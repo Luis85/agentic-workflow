@@ -14,7 +14,6 @@
     ".claude/skills/github-project-setup",
     ".claude/skills/grill",
     ".claude/skills/review-fix",
-    ".claude/skills/simplify",
     ".claude/skills/token-budget-review"
   ],
   "commands": [".claude/commands/token-review.md"],
@@ -49,7 +48,7 @@
         "properties": {
           "tool": {
             "type": "string",
-            "enum": ["caveman", "caveman-commit", "caveman-help", "caveman-review", "github-project-setup", "grill", "review-fix", "simplify", "token-budget-review"],
+            "enum": ["caveman", "caveman-commit", "caveman-help", "caveman-review", "github-project-setup", "grill", "review-fix", "token-budget-review"],
             "description": "The developer tool skill to invoke."
           },
           "args": {

@@ -12,7 +12,6 @@ skills:
   - .claude/skills/github-project-setup
   - .claude/skills/grill
   - .claude/skills/review-fix
-  - .claude/skills/simplify
   - .claude/skills/token-budget-review
 commands:
   - .claude/commands/token-review.md
@@ -61,7 +60,6 @@ The developer-tools plugin provides developer utilities and scheduled operationa
 | `github-project-setup` | Configure GitHub Projects board for a feature |
 | `grill` | Interrogate a plan/design/requirement one question at a time |
 | `review-fix` | Turn a review finding into an isolated worktree + plan |
-| `simplify` | Review changed code for reuse, quality, and efficiency |
 | `token-budget-review` | Quarterly token budget audit + per-area cleanup plan |
 
 ## Operational bots
