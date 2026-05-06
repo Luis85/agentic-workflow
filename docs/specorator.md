@@ -186,6 +186,7 @@ Every stage command runs two standard phases around the specialist agent's work.
 ### 3.6 Tasks
 - **Goal:** Break the spec into executable units (~½ day each).
 - **Quality gate:** Each task references ≥ 1 requirement ID. Dependencies explicit. TDD ordering: test tasks precede implementation tasks for the same requirement.
+- **Baseline-capture rule:** If any NFR references a "current performance" baseline (e.g., ≤ baseline + X%), sequence a baseline-capture task on the integration branch BEFORE implementation tasks; record the captured number in `test-plan.md`. The adopt-vitest review surfaced this gap as R-VITEST-003 — the pre-migration wall-time baseline became unrecoverable from the migration branch.
 - **Stability-loop rule:** Stability-loop NFRs (X consecutive flake-free runs) generate a 1:1 task with an explicit, countable DoD. The N from the NFR appears verbatim in the task title and DoD. See the worked example in [`templates/tasks-template.md`](../templates/tasks-template.md).
 
 ### 3.7 Implementation
@@ -195,6 +196,7 @@ Every stage command runs two standard phases around the specialist agent's work.
 ### 3.8 Testing
 - **Goal:** Validate behaviour against requirements and spec.
 - **Quality gate:** Every EARS clause has ≥ 1 test. Critical paths covered. Failures documented with reproduction.
+- **Baseline-relative NFRs:** If an NFR target is relative to a "current performance" baseline (e.g., ≤ baseline + X%), the captured baseline number must already exist in `test-plan.md` from a Stage 6 baseline-capture task on the integration branch — testing only records the post-change measurement and the comparison. The adopt-vitest review surfaced this gap as R-VITEST-003 — without an upstream capture, the baseline is irrecoverable post-migration and the comparison degrades to observational.
 
 ### 3.9 Review
 - **Goal:** Ensure correctness, quality, maintainability.
