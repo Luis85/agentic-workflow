@@ -1,0 +1,65 @@
+{
+  "name": "design",
+  "version": "1.0.0",
+  "description": "Design Track — brand-aware surface creation producing UX flows, UI components, design tokens, and a handoff artifact for /spec:design.",
+  "capabilities": [
+    "design:start",
+    "design:frame",
+    "design:sketch",
+    "design:mock",
+    "design:handoff",
+    "product:page"
+  ],
+  "agents": [
+    ".claude/agents/brand-reviewer.md",
+    ".claude/agents/design-lead.md",
+    ".claude/agents/product-page-designer.md",
+    ".claude/agents/ui-designer.md",
+    ".claude/agents/ux-designer.md"
+  ],
+  "skills": [
+    ".claude/skills/design-twice",
+    ".claude/skills/product-page",
+    ".claude/skills/specorator-design"
+  ],
+  "commands": [
+    ".claude/commands/design",
+    ".claude/commands/product"
+  ],
+  "inputs": [
+    "feature brief, surface definition, or brand brief"
+  ],
+  "outputs": [
+    "designs/<slug>/design-brief.md",
+    "designs/<slug>/sketch.md",
+    "designs/<slug>/mock.html",
+    "designs/<slug>/design-handoff.md",
+    "sites/index.html"
+  ],
+  "quality_gates": [
+    "design-handoff.md is the only permitted handoff from Design Track to /spec:design Part B",
+    "brand-reviewer validates any new HTML/CSS/JSX file producing user-visible UI",
+    "product page updated in the same PR as user-visible changes"
+  ],
+  "mcp_tools": [
+    {
+      "name": "run_design_phase",
+      "description": "Execute a named Design Track phase for a given design slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": ["start", "frame", "sketch", "mock", "handoff"],
+            "description": "The design phase to execute."
+          },
+          "design_slug": {
+            "type": "string",
+            "description": "The kebab-case slug of the design surface (used as designs/<design_slug>/)."
+          }
+        },
+        "required": ["phase", "design_slug"]
+      }
+    }
+  ]
+}
