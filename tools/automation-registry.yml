@@ -133,7 +133,7 @@ entries:
     kind: check
     command: npm run test
     path: scripts/test-scripts.ts
-    purpose: Standard npm test idiom alias delegating to test:scripts.
+    purpose: Standard npm test idiom alias delegating to test:scripts (Vitest-backed).
     read_only: true
     safe_to_run_locally: true
     emits_json: false
@@ -143,7 +143,7 @@ entries:
     kind: check
     command: npm run test:scripts
     path: scripts/test-scripts.ts
-    purpose: Run repository script unit tests.
+    purpose: Run repository script unit tests via Vitest (file-path or -t name filter forwarded).
     read_only: true
     safe_to_run_locally: true
     emits_json: false

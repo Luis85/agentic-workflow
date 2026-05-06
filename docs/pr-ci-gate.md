@@ -60,7 +60,7 @@ CI runs the same two commands on a fresh checkout. Failure modes:
 - **On pass:** verify prints `verify: ok in <Ns>`. CI job exits zero.
 - **On fail:** verify names the failing stage, prints diagnostics, suggests the per-check repro command. CI job exits non-zero.
 
-For narrow iteration, contributors run individual checks (`npm run check:specs`, `npm run check:traceability`, `npm run typecheck:scripts`, `npm run test:scripts`) — see [`verify-gate.md`](verify-gate.md) §This template repo for the tiered local gates (`check:fast`, `check:content`, `check:workflow`).
+For narrow iteration, contributors run individual checks (`npm run check:specs`, `npm run check:traceability`, `npm run typecheck:scripts`, `npm run test:scripts`) — see [`verify-gate.md`](verify-gate.md) §This template repo for the tiered local gates (`check:fast`, `check:content`, `check:workflow`). `npm run test:scripts` is backed by Vitest as of issue #295; the same exit-code contract applies. Scope to one file with `npm run test:scripts -- tests/scripts/<file>.test.ts` or filter by name with `-- -t "<substring>"`.
 
 ## False-positive guidance
 
