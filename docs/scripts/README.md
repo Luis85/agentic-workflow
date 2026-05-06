@@ -261,6 +261,8 @@ The generated files live in `docs/scripts/` and are checked in. Use the repair c
 npm run fix:script-docs
 ```
 
+`fix:script-docs` regenerates the top-level `docs/scripts/README.md` index AND every per-script `docs/scripts/<name>/README.md`. They drift together, so always stage at the folder level — `git add docs/scripts/` — never per-file. Staging only one page leaves the other out of sync and `check:script-docs` fails at the verify gate. The fixer prints an explicit staging hint after each run, and the check repeats it on failure.
+
 ## Generated Repairs
 
 Run all deterministic generated-block repairs:
