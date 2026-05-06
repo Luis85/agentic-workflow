@@ -43,13 +43,13 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** —
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `package.json` `devDependencies.vitest` is present, pinned to a semver that resolves against Node ≥ 20.6.
-  - [ ] Insertion is alphabetical (after `@types/node`, before `typedoc`).
-  - [ ] `npm-shrinkwrap.json` regenerated and committed.
-  - [ ] `package.json` `scripts.test` and `scripts.test:scripts` lines are byte-identical to pre-migration HEAD.
-  - [ ] `npx vitest --version` prints a semver and exits 0 from a clean `npm ci`.
-  - [ ] No other `devDependencies`, `dependencies`, `engines`, `bin`, or `scripts` entries changed.
-  - [ ] `npm run typecheck:scripts` still exits 0 (no spurious breakage from the new dep alone).
+  - [x] `package.json` `devDependencies.vitest` is present, pinned to a semver that resolves against Node ≥ 20.6.
+  - [x] Insertion is alphabetical (after `@types/node`, before `typedoc`).
+  - [x] `npm-shrinkwrap.json` regenerated and committed.
+  - [x] `package.json` `scripts.test` and `scripts.test:scripts` lines are byte-identical to pre-migration HEAD.
+  - [x] `npx vitest --version` prints a semver and exits 0 from a clean `npm ci`.
+  - [x] No other `devDependencies`, `dependencies`, `engines`, `bin`, or `scripts` entries changed.
+  - [x] `npm run typecheck:scripts` still exits 0 (no spurious breakage from the new dep alone).
 
 ---
 
@@ -61,14 +61,14 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-001
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `vitest.config.ts` exists at repo root.
-  - [ ] `test.include` equals `["tests/scripts/**/*.test.ts"]` (string-equal).
-  - [ ] `test.environment` equals `"node"`.
-  - [ ] `test.globals` equals `false`.
-  - [ ] `test.isolate` equals `true` (may be explicit or rely on default; if omitted, comment documents the default value).
-  - [ ] No forbidden fields (`reporters`, `coverage`, `watch`, `setupFiles`, `testTimeout`, `poolOptions`, `concurrent`) appear anywhere in the file.
-  - [ ] `find . -name "vitest.config.*" -not -path "*/node_modules/*"` returns exactly one path: `./vitest.config.ts`.
-  - [ ] `npm run typecheck:scripts` exits 0 (or if `vitest.config.ts` is outside the include list, T-VITEST-008 is triggered as a consequence — see that task).
+  - [x] `vitest.config.ts` exists at repo root.
+  - [x] `test.include` equals `["tests/scripts/**/*.test.ts"]` (string-equal).
+  - [x] `test.environment` equals `"node"`.
+  - [x] `test.globals` equals `false`.
+  - [x] `test.isolate` equals `true` (may be explicit or rely on default; if omitted, comment documents the default value).
+  - [x] No forbidden fields (`reporters`, `coverage`, `watch`, `setupFiles`, `testTimeout`, `poolOptions`, `concurrent`) appear anywhere in the file.
+  - [x] `find . -name "vitest.config.*" -not -path "*/node_modules/*"` returns exactly one path: `./vitest.config.ts`.
+  - [x] `npm run typecheck:scripts` exits 0 (or if `vitest.config.ts` is outside the include list, T-VITEST-008 is triggered as a consequence — see that task).
 
 ---
 
@@ -97,15 +97,15 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-001, T-VITEST-002
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] Wrapper resolves `node_modules/.bin/vitest` (POSIX) or `node_modules/.bin/vitest.cmd` (Windows) — not via `commandInvocation` from `runner.ts`; self-contained.
-  - [ ] Spawn args are always `["run", ...process.argv.slice(2)]`.
-  - [ ] `spawnSync` options include `stdio: "inherit"` and `windowsHide: true`; `shell`, `detached`, `encoding`, `signal`, `cwd`, `env` are NOT set.
-  - [ ] Exit-code mapping: branch 1 (result.error → exit 1), branch 2 (result.signal → exit 1), branch 3 (result.status ?? 1) — in this exact precedence.
-  - [ ] No `walkFiles`, `relativeToRoot`, or other file-discovery logic remains in the file.
-  - [ ] JSDoc summary describes Vitest-forwarder, accepted arg forms, and exit-code contract.
-  - [ ] `npm run typecheck:scripts` exits 0.
-  - [ ] `npm run test:scripts` (with no Vitest args) reaches the Vitest binary and runs (even if tests fail pre-migration-of-test-files, the wrapper must not error on spawn).
-  - [ ] No imports added beyond what is needed (`spawnSync` from `node:child_process`, `path` if used for binary resolution, optionally `import.meta.dirname` or `rootDir` from `./lib/repo.js`).
+  - [x] Wrapper resolves `node_modules/.bin/vitest` (POSIX) or `node_modules/.bin/vitest.cmd` (Windows) — not via `commandInvocation` from `runner.ts`; self-contained.
+  - [x] Spawn args are always `["run", ...process.argv.slice(2)]`.
+  - [x] `spawnSync` options include `stdio: "inherit"` and `windowsHide: true`; `shell`, `detached`, `encoding`, `signal`, `cwd`, `env` are NOT set.
+  - [x] Exit-code mapping: branch 1 (result.error → exit 1), branch 2 (result.signal → exit 1), branch 3 (result.status ?? 1) — in this exact precedence.
+  - [x] No `walkFiles`, `relativeToRoot`, or other file-discovery logic remains in the file.
+  - [x] JSDoc summary describes Vitest-forwarder, accepted arg forms, and exit-code contract.
+  - [x] `npm run typecheck:scripts` exits 0.
+  - [x] `npm run test:scripts` (with no Vitest args) reaches the Vitest binary and runs (even if tests fail pre-migration-of-test-files, the wrapper must not error on spawn).
+  - [x] No imports added beyond what is needed (`spawnSync` from `node:child_process`, `path` if used for binary resolution, optionally `import.meta.dirname` or `rootDir` from `./lib/repo.js`).
 
 ---
 
@@ -132,16 +132,16 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-004, T-VITEST-005
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `rg 'from "node:test"' tests/scripts` returns zero matches.
-  - [ ] `rg "from 'node:test'" tests/scripts` returns zero matches.
-  - [ ] `rg -l 'from "vitest"' tests/scripts | Measure-Object -Line` (PowerShell) or `rg -l 'from "vitest"' tests/scripts | wc -l` (POSIX) returns a count ≥ 28.
-  - [ ] Every modified file uses exactly `import { test } from "vitest";` (named export, minimal form — no additional vitest symbols added).
-  - [ ] `import assert from "node:assert/strict";` lines are untouched in every file.
-  - [ ] No assertion bodies changed (`assert.equal`, `assert.throws`, etc. remain as-is).
-  - [ ] No test names changed, no `.only` / `.skip` added or removed.
-  - [ ] All changes land in a single commit (commit message references T-VITEST-006 and SPEC-VITEST-006).
-  - [ ] `npm run typecheck:scripts` exits 0.
-  - [ ] `npm run test:scripts` exits 0 with ≥ 28 files and ≥ 291 passing tests.
+  - [x] `rg 'from "node:test"' tests/scripts` returns zero matches.
+  - [x] `rg "from 'node:test'" tests/scripts` returns zero matches.
+  - [x] `rg -l 'from "vitest"' tests/scripts | Measure-Object -Line` (PowerShell) or `rg -l 'from "vitest"' tests/scripts | wc -l` (POSIX) returns a count ≥ 28.
+  - [x] Every modified file uses exactly `import { test } from "vitest";` (named export, minimal form — no additional vitest symbols added).
+  - [x] `import assert from "node:assert/strict";` lines are untouched in every file.
+  - [x] No assertion bodies changed (`assert.equal`, `assert.throws`, etc. remain as-is).
+  - [x] No test names changed, no `.only` / `.skip` added or removed.
+  - [x] All changes land in a single commit (commit message references T-VITEST-006 and SPEC-VITEST-006).
+  - [x] `npm run typecheck:scripts` exits 0.
+  - [x] `npm run test:scripts` exits 0 with ≥ 28 files and ≥ 291 passing tests.
 
 ---
 
@@ -191,11 +191,11 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-006
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `git diff HEAD -- scripts/lib/tasks.ts` produces no output (byte-identical to pre-migration HEAD).
-  - [ ] `git diff HEAD -- scripts/lib/runner.ts` produces no output.
-  - [ ] The `checkTasks` array entry for `test:scripts` has `label: "Script unit tests"` and `command: ["npm", "run", "test:scripts"]` in unchanged position.
-  - [ ] `fastCheckTasks` still includes `"test:scripts"`.
-  - [ ] `npm run verify` completes the `test:scripts` stage successfully (using `tasks.ts` dispatch).
+  - [x] `git diff HEAD -- scripts/lib/tasks.ts` produces no output (byte-identical to pre-migration HEAD).
+  - [x] `git diff HEAD -- scripts/lib/runner.ts` produces no output.
+  - [x] The `checkTasks` array entry for `test:scripts` has `label: "Script unit tests"` and `command: ["npm", "run", "test:scripts"]` in unchanged position.
+  - [x] `fastCheckTasks` still includes `"test:scripts"`.
+  - [x] `npm run verify` completes the `test:scripts` stage successfully (using `tasks.ts` dispatch).
 
 ---
 
@@ -207,12 +207,12 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-004
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `script:test` `purpose` updated to include `(Vitest-backed)` qualifier.
-  - [ ] `script:test-scripts` `purpose` updated to include `via Vitest (file-path or -t name filter forwarded)`.
-  - [ ] All other fields for both entries are byte-identical to HEAD.
-  - [ ] No new registry entries added.
-  - [ ] `npm run check:automation-registry` exits 0 with no diff.
-  - [ ] `npm run check:workflow-docs` exits 0.
+  - [x] `script:test` `purpose` updated to include `(Vitest-backed)` qualifier.
+  - [x] `script:test-scripts` `purpose` updated to include `via Vitest (file-path or -t name filter forwarded)`.
+  - [x] All other fields for both entries are byte-identical to HEAD.
+  - [x] No new registry entries added.
+  - [x] `npm run check:automation-registry` exits 0 with no diff.
+  - [x] `npm run check:workflow-docs` exits 0.
 
 ---
 
@@ -224,12 +224,12 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-004
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `npm run fix:script-docs` runs without error.
-  - [ ] `docs/scripts/test-scripts/README.md` is regenerated and committed.
-  - [ ] Regenerated page does NOT contain references to `node --test` for the `test-scripts` entry.
-  - [ ] Page contains description of the Vitest-forwarder behaviour (at minimum the JSDoc summary).
-  - [ ] `npm run check:script-docs` exits 0.
-  - [ ] Frontmatter (`title`, `folder`, `description`, `entry_point: true`) preserved by the typedoc-plugin-markdown output.
+  - [x] `npm run fix:script-docs` runs without error.
+  - [x] `docs/scripts/test-scripts/README.md` is regenerated and committed.
+  - [x] Regenerated page does NOT contain references to `node --test` for the `test-scripts` entry.
+  - [x] Page contains description of the Vitest-forwarder behaviour (at minimum the JSDoc summary).
+  - [x] `npm run check:script-docs` exits 0.
+  - [x] Frontmatter (`title`, `folder`, `description`, `entry_point: true`) preserved by the typedoc-plugin-markdown output.
 
 ---
 
@@ -241,13 +241,13 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Depends on:** T-VITEST-004
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `docs/verify-gate.md` mentions Vitest and includes the single-file and name-filter command forms.
-  - [ ] `docs/pr-ci-gate.md` notes "Backed by Vitest" and shows a filter-syntax example where `test:scripts` appears.
-  - [ ] `scripts/README.md` describes `test-scripts.ts` as a "thin forwarder to Vitest's CLI" and lists all three contributor commands (full / single-file / name-filter).
-  - [ ] None of the updated docs mention `node --test` in the context of script tests.
-  - [ ] References to `npm run verify` and `npm run check:fast` are preserved in each file.
-  - [ ] `rg -i "vitest" docs/verify-gate.md docs/pr-ci-gate.md scripts/README.md` returns at least one match per file.
-  - [ ] `npm run check:fast` exits 0 (generated-doc check not broken by human-doc changes).
+  - [x] `docs/verify-gate.md` mentions Vitest and includes the single-file and name-filter command forms.
+  - [x] `docs/pr-ci-gate.md` notes "Backed by Vitest" and shows a filter-syntax example where `test:scripts` appears.
+  - [x] `scripts/README.md` describes `test-scripts.ts` as a "thin forwarder to Vitest's CLI" and lists all three contributor commands (full / single-file / name-filter).
+  - [x] None of the updated docs mention `node --test` in the context of script tests.
+  - [x] References to `npm run verify` and `npm run check:fast` are preserved in each file.
+  - [x] `rg -i "vitest" docs/verify-gate.md docs/pr-ci-gate.md scripts/README.md` returns at least one match per file.
+  - [x] `npm run check:fast` exits 0 (generated-doc check not broken by human-doc changes).
 
 ---
 

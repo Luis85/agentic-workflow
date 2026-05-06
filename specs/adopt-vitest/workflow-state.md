@@ -1,10 +1,10 @@
 ---
 feature: adopt-vitest
 area: VITEST
-current_stage: tasks
+current_stage: testing
 status: active
 last_updated: 2026-05-06
-last_agent: planner
+last_agent: dev
 issue: 295
 artifacts:
   idea.md: complete
@@ -13,7 +13,7 @@ artifacts:
   design.md: complete
   spec.md: complete
   tasks.md: complete
-  implementation-log.md: pending
+  implementation-log.md: complete
   test-plan.md: pending
   test-report.md: pending
   review.md: pending
@@ -36,7 +36,7 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 | 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | complete |
-| 7. Implementation | `implementation-log.md` + code | pending |
+| 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
 | 9. Review | `review.md`, `traceability.md` | pending |
 | 10. Release | `release-notes.md` | pending |
@@ -45,6 +45,10 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 ## Skips
 
 - `research.md` — issue body documents current state, alternatives (wrapper vs direct), and risks. Treating issue body as research artifact; no separate analyst pass needed.
+
+## Blocks
+
+None.
 
 ## Hand-off notes
 
@@ -135,4 +139,39 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
                           (install vitest dev-dep + lock).
                           Hand-off → qa: first ready task after T-VITEST-001+T-002
                           complete is T-VITEST-003 (author test-plan.md).
+2026-05-06 (dev):       implementation-log.md complete (IMPL-LOG-VITEST-001).
+                          All dev-owned tasks executed: T-VITEST-001/002 (deps +
+                          config), T-VITEST-004 (wrapper rewrite, with
+                          CLAR-VITEST-004 deviation: process.execPath +
+                          vitest.mjs instead of .cmd shim because Node ≥20
+                          spawnSync EINVAL on .cmd without shell: true),
+                          T-VITEST-006 (atomic 29-file import swap; one commit;
+                          317 tests passing across 29 files), T-VITEST-009
+                          (verified tasks.ts/runner.ts byte-identical),
+                          T-VITEST-010 (registry purpose text),
+                          T-VITEST-011 (typedoc regen via fix:script-docs),
+                          T-VITEST-012 (verify-gate.md, pr-ci-gate.md,
+                          scripts/README.md). Skipped with pre-condition
+                          rationale: T-VITEST-008 (typecheck:scripts already
+                          passes; no tsconfig edit needed), T-VITEST-013
+                          (no node --test in docs/scripts/README.md;
+                          tests/scripts/README.md does not exist).
+                          Verification gates run by dev: typecheck:scripts
+                          ok; test:scripts ok (29 files / 317 tests / 0 fail);
+                          check:fast ok in 11.1s; check:automation-registry ok;
+                          check:workflow-docs ok; check:script-docs ok.
+                          Commits: 2339108 (specs), a3fe1dd (deps+config),
+                          2158b08 (wrapper), 77b4def (atomic swap),
+                          d38a042 (registry+docs).
+                          One spec deviation logged with no ADR (single-file,
+                          reversible, runtime-equivalent). Two minor spec text
+                          inconsistencies noted (lockfile name; alphabetical
+                          position phrasing).
+                          Hand-off → qa: T-VITEST-003 (test plan) and
+                          T-VITEST-007/014/015 (verification + report) are
+                          ready. Pre-migration baseline cannot be re-captured
+                          from this branch (the import swap landed already);
+                          qa should reference HEAD~3..HEAD~2 wall time if a
+                          comparison is desired, or document NFR-VITEST-001 as
+                          observational.
 ```
