@@ -1,10 +1,10 @@
 ---
 feature: adopt-vitest
 area: VITEST
-current_stage: review
+current_stage: release
 status: active
 last_updated: 2026-05-06
-last_agent: qa
+last_agent: reviewer
 issue: 295
 artifacts:
   idea.md: complete
@@ -16,8 +16,8 @@ artifacts:
   implementation-log.md: complete
   test-plan.md: complete
   test-report.md: complete
-  review.md: pending
-  traceability.md: pending
+  review.md: complete
+  traceability.md: complete
   release-notes.md: pending
   retrospective.md: pending
 ---
@@ -38,7 +38,7 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 | 6. Tasks | `tasks.md` | complete |
 | 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | complete |
-| 9. Review | `review.md`, `traceability.md` | pending |
+| 9. Review | `review.md`, `traceability.md` | complete |
 | 10. Release | `release-notes.md` | pending |
 | 11. Learning | `retrospective.md` | pending |
 
@@ -278,4 +278,49 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
                           all stage-8 artifacts complete; DEFECT-VITEST-
                           001/002/003 resolved. Ready for Stage 9
                           (`/spec:review`).
+```
+
+```
+2026-05-06 (reviewer):  Stage 9 complete. review.md (REVIEW-VITEST-001) and
+                          traceability.md (RTM-VITEST-001) authored.
+                          Verdict: APPROVED WITH CONDITIONS — proceed to
+                          /spec:release. Reviewer re-ran `npm run verify`
+                          end-to-end from the worktree at HEAD 31178c1:
+                          exit 0 in 19.5 s, 29 files / 317 tests / 0 fail /
+                          0 skip. Spot-checked single-file filter
+                          (tests/scripts/repo.test.ts → 1 file / 5 tests)
+                          and name filter (-t "toPosix" → 1 passed / 316
+                          skipped) — both green.
+                          Findings: 4, all severity LOW.
+                            R-VITEST-001 — NFR-VITEST-002 stability loop
+                              ran 5/10 spec target. Owner: qa or release-
+                              manager. Recommend running 5 more before
+                              release notes.
+                            R-VITEST-002 — quality:metrics tool counts
+                              strikethrough Blocks entries as active
+                              blockers. False positive in metric tool;
+                              file as Specorator-improvement.
+                            R-VITEST-003 — pre-migration wall-time
+                              baseline unrecoverable from branch; carry
+                              into Stage 11 retrospective.
+                            R-VITEST-004 — fix:script-docs workflow gap
+                              (regen produces both per-script + index
+                              pages; index easy to forget). File as
+                              Specorator-improvement.
+                          No critical findings open. No constitution
+                          violations. Brand review: not-applicable
+                          (no UI surface in diff).
+                          Every REQ-VITEST-001..010 and NFR-VITEST-001..
+                          005 traces forward to ≥ 1 SPEC + ≥ 1 task +
+                          ≥ 1 test. No orphan tests / tasks / ADRs /
+                          code changes.
+                          Hand-off → release-manager: ready for /spec:
+                          release. Conditions for release-manager:
+                          (a) close R-VITEST-001 via 5 more
+                          npm run test:scripts runs OR accept 5-run
+                          evidence in release notes; (b) carry
+                          R-VITEST-003 into /spec:retro (Stage 11);
+                          (c) file R-VITEST-002 + R-VITEST-004 as
+                          separate Specorator-improvement issues — not
+                          in scope for this release.
 ```
