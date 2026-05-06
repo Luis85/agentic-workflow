@@ -35,9 +35,19 @@ try {
 
   addReadmeFrontmatter(generatedDir);
   compareGeneratedDocs();
+  if (errors.length > 0) {
+    printStagingHint();
+  }
   failIfErrors(errors, "check:script-docs");
 } finally {
   fs.rmSync(tempDir, { recursive: true, force: true });
+}
+
+function printStagingHint(): void {
+  console.error("");
+  console.error("Staging hint: run `npm run fix:script-docs` and `git add docs/scripts/`");
+  console.error("  (folder-level — index + per-script pages regenerate together; staging only one will leave check:script-docs red).");
+  console.error("");
 }
 
 function requireLocalDependency(packageName: string): void {

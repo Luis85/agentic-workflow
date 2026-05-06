@@ -19,10 +19,22 @@ if (result.signal) {
 }
 
 if (result.status === 0) {
-  addReadmeFrontmatter(path.resolve("docs/scripts"));
+  const outputDir = path.resolve("docs/scripts");
+  addReadmeFrontmatter(outputDir);
+  printStagingHint(outputDir);
 }
 
 process.exit(result.status ?? 1);
+
+function printStagingHint(outputDir: string): void {
+  const regenerated = walkMarkdownFiles(outputDir).map((file) => toPosix(path.relative(process.cwd(), file)));
+  console.log("");
+  console.log(`fix:script-docs: regenerated ${regenerated.length} file(s) under docs/scripts/`);
+  for (const rel of regenerated) console.log(`  ${rel}`);
+  console.log("");
+  console.log("Staging hint: git add docs/scripts/");
+  console.log("  (folder-level — the top-level index AND per-script pages regenerate together; staging only one will fail check:script-docs).");
+}
 
 function spawnNpm(args: string[], options: SpawnSyncOptions) {
   if (process.env.npm_execpath) {
