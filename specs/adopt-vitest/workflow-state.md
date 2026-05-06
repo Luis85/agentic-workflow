@@ -4,7 +4,7 @@ area: VITEST
 current_stage: testing
 status: active
 last_updated: 2026-05-06
-last_agent: dev
+last_agent: qa
 issue: 295
 artifacts:
   idea.md: complete
@@ -14,8 +14,8 @@ artifacts:
   spec.md: complete
   tasks.md: complete
   implementation-log.md: complete
-  test-plan.md: pending
-  test-report.md: pending
+  test-plan.md: complete
+  test-report.md: complete
   review.md: pending
   traceability.md: pending
   release-notes.md: pending
@@ -37,7 +37,7 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 | 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | complete |
 | 7. Implementation | `implementation-log.md` + code | complete |
-| 8. Testing | `test-plan.md`, `test-report.md` | pending |
+| 8. Testing | `test-plan.md`, `test-report.md` | complete (blocked — 2 dev defects) |
 | 9. Review | `review.md`, `traceability.md` | pending |
 | 10. Release | `release-notes.md` | pending |
 | 11. Learning | `retrospective.md` | pending |
@@ -48,7 +48,8 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 
 ## Blocks
 
-None.
+- DEFECT-VITEST-001 (S2): `docs/scripts/README.md` stale; dev must run `npm run fix:script-docs` and commit the updated index page. `check:script-docs` exits 1 without this fix.
+- DEFECT-VITEST-002 (S2): `specs/adopt-vitest/tasks.md` has invalid `TEST-VITEST-*` IDs in `Satisfies` fields (T-VITEST-007, T-VITEST-014) and a missing `Depends on` value for T-VITEST-001. `check:traceability` exits 1 with 11 errors; `npm run verify` exits 1. Must be fixed by dev/planner before `/spec:review`.
 
 ## Hand-off notes
 
@@ -116,6 +117,34 @@ None.
 - [x] CLAR-VITEST-004 — *(resolved 2026-05-06 by dev: SPEC-VITEST-002 directs the wrapper to spawn `node_modules/.bin/vitest.cmd` (Windows) or `node_modules/.bin/vitest` (POSIX). On Node ≥20 (CVE-2024-27980 mitigation), `child_process.spawnSync` of a `.cmd` shim returns `EINVAL` unless `shell: true` is passed — but SPEC-VITEST-003 forbids `shell: true`. The Windows invocation is therefore unspawnable as written. Resolution: keep the spec's intent (deterministic, self-contained, no `runner.ts` coupling, no shell interpretation) by spawning `process.execPath` with the resolved JS entry `node_modules/vitest/vitest.mjs` as argv[0] — read from `node_modules/vitest/package.json` `bin.vitest`. This mirrors the `node` branch of `commandInvocation` in `scripts/lib/runner.ts` and the `npm_execpath` trick already used elsewhere. The `.cmd` shim itself just calls `node` with the same `.mjs` file, so the runtime semantics are identical. SPEC-VITEST-002 is updated implicitly here; the dev agent records this as a deviation in `implementation-log.md`. No ADR required (single-file, reversible).*
 
 ## Hand-off notes (continued)
+
+```
+2026-05-06 (qa):        T-VITEST-003 (test-plan.md) and T-VITEST-007/005/014/015
+                          (verification + report) complete. All 23 TEST-VITEST-*
+                          scenarios enumerated; 20 automated scenarios pass; 3
+                          manual-only (EDGE-006/007 + NFR-001 observational).
+                          Suite: 29 files / 317 tests / 0 fail / 0 skip (exit 0).
+                          Stability: 5/5 consecutive runs green (no flakes).
+                          Wrapper smoke: file-filter, name-filter, missing-file
+                          all behave per spec. Full gate battery run.
+
+                          TWO DEFECTS BLOCK MERGE:
+                          DEFECT-VITEST-001 (S2): docs/scripts/README.md stale.
+                            Dev must run `npm run fix:script-docs` and commit the
+                            updated index. `check:script-docs` exits 1 without this.
+                          DEFECT-VITEST-002 (S2): specs/adopt-vitest/tasks.md has
+                            TEST-VITEST-* IDs in Satisfies fields of T-VITEST-007
+                            and T-VITEST-014 (not accepted by check:traceability),
+                            and T-VITEST-001 Depends on: — is flagged. 11 errors.
+                            `npm run verify` exits 1. Fix: remove TEST-VITEST-*
+                            from Satisfies (only REQ-/NFR-/SPEC- accepted); fix
+                            the empty Depends-on entry.
+
+                          After both defects resolved and `npm run verify` exits 0,
+                          proceed to /spec:review — no re-run of QA needed.
+                          The Vitest migration itself is fully verified.
+                          Hand-off → dev (defect fixes), then → reviewer.
+```
 
 ```
 2026-05-06 (planner):   tasks.md complete (TASKS-VITEST-001). 18 tasks total
