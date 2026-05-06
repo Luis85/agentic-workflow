@@ -204,7 +204,7 @@ No CI annotation changes. `test:scripts` does not set `jsonDiagnostics: true` an
 
 **External:** No external announcement. Specorator product page (`sites/index.html`) does not require an update — this change does not affect user-visible product capabilities, positioning, getting-started instructions, or public CTAs. The change is internal tooling visible to contributors and template adopters, not to the product's end-user audience.
 
-**Adopter notification:** Template adopters tracking `@luis85/agentic-workflow` via npm will see the migration when they run `npm update`. The migration notes section above is the relevant guidance. No separate blog post or changelog email is planned.
+**Adopter notification:** This release carries no package version bump; running `npm update` will not deliver these changes. Template adopters who sync from GitHub (pull or merge from `main`) will receive the changes directly. The migration notes section above is the relevant guidance. The Vitest dependency and configuration will be included in a future package version release. No separate blog post or changelog email is planned.
 
 ---
 
@@ -214,7 +214,7 @@ No CI annotation changes. `test:scripts` does not set `jsonDiagnostics: true` an
 - Go/no-go verdict: **Go.** `npm run verify` exits 0 (19.4 s); all 10 REQs and 5 NFRs satisfied; reviewer approved with conditions; all conditions met or explicitly accepted.
 - Conditions from review:
   - R-VITEST-001: accepted at 5-run evidence (documented above). No further run required before publishing these notes.
-  - R-VITEST-002 and R-VITEST-004: filed as Specorator-improvement issue #314. Out of scope.
+  - R-VITEST-002 and R-VITEST-004: Specorator-improvement items. Issue #314 covers only test-migration follow-ups (assert→expect, coverage, R-VITEST-001 completion); separate Specorator-improvement issues are pending for these two findings (see carry-forwards table). Out of scope for this release.
   - R-VITEST-003: carried into Stage 11 retrospective.
 
 ---
@@ -229,4 +229,4 @@ No CI annotation changes. `test:scripts` does not set `jsonDiagnostics: true` an
 - [x] Rollback plan documented with trigger criteria, mechanism (`git revert`), `npm install` note, data implications (none), and communication.
 - [x] Observability hooks described (`npm run verify` as canonical signal; no new dashboards or alerts).
 - [x] Communication plan ready (internal only; external and product-page not required).
-- [x] Carry-forwards captured and dispositioned (R-VITEST-001 accepted; R-VITEST-002/004 filed; R-VITEST-003 deferred to retro).
+- [x] Carry-forwards captured and dispositioned (R-VITEST-001 accepted; R-VITEST-002/004 pending separate Specorator-improvement issues; R-VITEST-003 deferred to retro).
