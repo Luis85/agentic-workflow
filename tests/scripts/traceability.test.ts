@@ -264,7 +264,7 @@ id: SPECDOC-FEAT-001
   const diagnostics = diagnose(cleanState, [requirements, spec]);
   assert.ok(
     diagnostics.includes(
-      `specs/feat/spec.md SPEC-FEAT-001 Satisfies should reference REQ/NFR IDs, got PRD-FEAT-001`,
+      `specs/feat/spec.md SPEC-FEAT-001 BAD_SATISFIES_PREFIX: Satisfies only accepts REQ-*, NFR-*, got PRD-FEAT-001 (prefix PRD-); PRD-* is a document-level ID; reference its per-item REQ-* / NFR-* IDs instead`,
     ),
   );
 });
@@ -297,8 +297,82 @@ id: TASKS-FEAT-001
   const diagnostics = diagnose(cleanState, [requirements, tasks]);
   assert.ok(
     diagnostics.includes(
-      `specs/feat/tasks.md T-FEAT-001 Satisfies should reference REQ/NFR/SPEC IDs, got PRD-FEAT-001`,
+      `specs/feat/tasks.md T-FEAT-001 BAD_SATISFIES_PREFIX: Satisfies only accepts REQ-*, NFR-*, SPEC-*, got PRD-FEAT-001 (prefix PRD-); PRD-* is a document-level ID; reference its per-item REQ-* / NFR-* IDs instead`,
     ),
+  );
+});
+
+test("T Satisfies TEST-* emits the named BAD_SATISFIES_PREFIX error with TEST-specific guidance (issue #321)", () => {
+  const requirements = record(
+    "requirements.md",
+    `---
+feature: feat
+id: PRD-FEAT-001
+---
+
+## REQ-FEAT-001 — Title
+
+- **Satisfies:** PRD-FEAT-001
+`,
+  );
+  const tasks = record(
+    "tasks.md",
+    `---
+feature: feat
+id: TASKS-FEAT-001
+---
+
+## T-FEAT-001 — Title
+
+- **Satisfies:** TEST-FEAT-001
+`,
+  );
+  const diagnostics = diagnose(cleanState, [requirements, tasks]);
+  assert.ok(
+    diagnostics.includes(
+      `specs/feat/tasks.md T-FEAT-001 BAD_SATISFIES_PREFIX: Satisfies only accepts REQ-*, NFR-*, SPEC-*, got TEST-FEAT-001 (prefix TEST-); TEST-* IDs belong in test-plan.md / test-report.md headings or in the spec.md TEST table; reference them from prose, not from Satisfies/Depends on/Requirement`,
+    ),
+    `expected named BAD_SATISFIES_PREFIX error, got: ${JSON.stringify(diagnostics)}`,
+  );
+  assert.equal(
+    diagnostics.some(
+      (message) => message === `specs/feat/tasks.md T-FEAT-001 Satisfies references unknown TEST-FEAT-001`,
+    ),
+    false,
+    "named-error path should suppress the generic 'references unknown' message for the same token",
+  );
+});
+
+test("T Satisfies a valid REQ-* emits no Satisfies-prefix diagnostic (issue #321 positive control)", () => {
+  const requirements = record(
+    "requirements.md",
+    `---
+feature: feat
+id: PRD-FEAT-001
+---
+
+## REQ-FEAT-001 — Title
+
+- **Satisfies:** PRD-FEAT-001
+`,
+  );
+  const tasks = record(
+    "tasks.md",
+    `---
+feature: feat
+id: TASKS-FEAT-001
+---
+
+## T-FEAT-001 — Title
+
+- **Satisfies:** REQ-FEAT-001
+`,
+  );
+  const diagnostics = diagnose(cleanState, [requirements, tasks]);
+  assert.equal(
+    diagnostics.some((message) => message.includes("BAD_SATISFIES_PREFIX")),
+    false,
+    `expected no BAD_SATISFIES_PREFIX, got: ${JSON.stringify(diagnostics)}`,
   );
 });
 
@@ -331,7 +405,7 @@ id: TASKS-FEAT-001
   const diagnostics = diagnose(cleanState, [requirements, tasks]);
   assert.ok(
     diagnostics.includes(
-      `specs/feat/tasks.md T-FEAT-001 Depends on should reference T IDs, got REQ-FEAT-001`,
+      `specs/feat/tasks.md T-FEAT-001 BAD_DEPENDS_ON_PREFIX: Depends on only accepts T-*, got REQ-FEAT-001 (prefix REQ-)`,
     ),
   );
 });
@@ -376,7 +450,7 @@ id: TESTPLAN-FEAT-001
   const diagnostics = diagnose(cleanState, [requirements, spec, testPlan]);
   assert.ok(
     diagnostics.includes(
-      `specs/feat/test-plan.md TEST-FEAT-001 Requirement should reference REQ/NFR IDs, got SPEC-FEAT-001`,
+      `specs/feat/test-plan.md TEST-FEAT-001 BAD_REQUIREMENT_PREFIX: Requirement only accepts REQ-*, NFR-*, got SPEC-FEAT-001 (prefix SPEC-)`,
     ),
   );
 });
