@@ -67,6 +67,20 @@ Each task ≤ ~½ day, has a stable ID, references ≥ 1 requirement, and has a 
   - [ ] Lint + type checks green.
   - [ ] Implementation log entry added.
 
+### T-<AREA>-NNN 🧪 — Stability loop — N runs of `<command>`
+
+> **Worked example: stability-loop NFR.** When an NFR specifies "0 flakes across N consecutive runs" (or similar countable stability target), generate a 1:1 task that encodes N verbatim in both the title and the Definition of Done. N comes from the originating NFR; if N is unspecified, the task is invalid — escalate to `/spec:clarify` rather than guess. The loop is what is being measured; under-running it (e.g. 5/10) is a defect, not a partial pass.
+
+- **Description:** Run `<command>` N consecutive times to exercise NFR-<AREA>-NNN's flake-free target.
+- **Satisfies:** NFR-<AREA>-NNN
+- **Owner:** qa
+- **Depends on:** <implementation task that closes the requirement>
+- **Estimate:** S
+- **Definition of done:**
+  - [ ] `for i in $(seq 1 N); do <command> || exit 1; done` exits 0 (every iteration must pass — bash `for` returns only the last iteration's status, so the explicit `|| exit 1` is required to fail-fast on any flake).
+  - [ ] Evidence appended to `test-report.md`: timestamp + pass/fail per iteration, plus aggregate count (`N/N green`).
+  - [ ] N in the title and DoD matches the N in NFR-<AREA>-NNN verbatim.
+
 ## Dependency graph
 
 ```mermaid
