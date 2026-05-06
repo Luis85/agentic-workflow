@@ -60,6 +60,8 @@ One paragraph: what we're building, for whom, and why now.
 
 ## Non-functional requirements
 
+> **Baseline-relative targets:** If the target is relative to a baseline (e.g., ≤ baseline + X%), specify in the table comment WHEN and WHERE the baseline is captured (integration branch, before implementation). Pair with a baseline-capture task in `tasks.md`.
+
 | ID | Category | Requirement | Target |
 |---|---|---|---|
 | NFR-<AREA>-001 | performance | API p95 latency | ≤ 200 ms |
