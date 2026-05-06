@@ -186,6 +186,7 @@ Every stage command runs two standard phases around the specialist agent's work.
 ### 3.6 Tasks
 - **Goal:** Break the spec into executable units (~½ day each).
 - **Quality gate:** Each task references ≥ 1 requirement ID. Dependencies explicit. TDD ordering: test tasks precede implementation tasks for the same requirement.
+- **Stability-loop rule:** Stability-loop NFRs (X consecutive flake-free runs) generate a 1:1 task with an explicit, countable DoD. The N from the NFR appears verbatim in the task title and DoD. See the worked example in [`templates/tasks-template.md`](../templates/tasks-template.md).
 
 ### 3.7 Implementation
 - **Goal:** Produce working software according to the spec.

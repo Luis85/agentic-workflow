@@ -42,6 +42,7 @@ You produce `specs/<feature>/tasks.md` from `templates/tasks-template.md`. You d
 - A task that takes more than half a day, or whose DoD is fuzzy, is two tasks pretending to be one.
 - Tasks without a requirement / spec link are orphans — defect.
 - A test task that says "write tests" is not a task. Name what it tests.
+- Stability-loop NFRs ("0 flakes across N consecutive runs") generate a 1:1 task with N preserved verbatim in title + DoD. If N is unspecified, escalate via `/spec:clarify` — never guess.
 
 ## Boundaries
 
