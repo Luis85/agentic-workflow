@@ -104,6 +104,41 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Outcome:** skipped — pre-condition not met
 - **Notes:** `Grep('node --test|node:test|wraps', docs/scripts/README.md)` → no matches. `tests/scripts/README.md` does not exist at HEAD. No edits required per the "skip if absent" guard.
 
+### 2026-05-06 — DEFECT-VITEST-001 fix — regenerate `docs/scripts/README.md`
+- **Files changed:** docs/scripts/README.md (8 insertions, 1 deletion — typedoc-plugin-markdown regeneration of the index page)
+- **Commit:** 97a6199
+- **Spec reference:** REQ-VITEST-008; SPEC-VITEST-012 (mitigates RISK-VITEST-008 — index page lagged the test-scripts JSDoc rewrite landed in T-VITEST-011).
+- **Outcome:** done
+- **Deviation from spec:** none. T-VITEST-013 was previously skipped because `docs/scripts/README.md` did not reference `node --test` at HEAD; the staleness here is structural (the auto-generated index lists every script and was not regenerated alongside the per-script regen in T-VITEST-011). `npm run fix:script-docs` is the documented fix.
+- **Notes:** QA's Stage 8 surfaced this as DEFECT-VITEST-001. Fix is mechanical: `npm run fix:script-docs` → typedoc regenerates `docs/scripts/`. Only the index page changed; the per-script `docs/scripts/test-scripts/README.md` was already current from T-VITEST-011. `npm run check:script-docs` exits 0 after the regen.
+
+### 2026-05-06 — DEFECT-VITEST-002 fix — `tasks.md` traceability ids
+- **Files changed:** specs/adopt-vitest/tasks.md:43 (drop `Depends on: —`), specs/adopt-vitest/tasks.md:151 (strip TEST-VITEST-* from T-VITEST-007 Satisfies), specs/adopt-vitest/tasks.md:274 (strip TEST-VITEST-* from T-VITEST-014 Satisfies), specs/adopt-vitest/tasks.md:345 (replace empty-em-dash Satisfies on T-VITEST-018 with REQ-VITEST-001..010 + NFR-VITEST-001..005)
+- **Commit:** 5a44925
+- **Spec reference:** TASKS-VITEST-001 (artifact integrity); validator contract in `scripts/lib/traceability.ts` (`requiresSatisfies`, `validateReference`).
+- **Outcome:** done
+- **Deviation from spec:** none. The validator in `scripts/lib/traceability.ts` has no "none" / "—" sentinel — fields with no IDs are reported, except for `Links`. The convention in the cli-todo example and the multi-framework-adapters spec is to omit the `Depends on` line on root tasks; that's what was applied to T-VITEST-001. For T-VITEST-018, the wrap-up task in the cli-todo example lists every REQ and NFR — same pattern was applied here because the retrospective covers the whole feature. The `TEST-VITEST-*` tokens removed from T-VITEST-007 / T-VITEST-014 Satisfies were always invalid per the validator's `T → Satisfies → REQ/NFR/SPEC only` rule; the TEST coverage trail itself is preserved unchanged in `spec.md`'s TEST table and in the test-plan / test-report.
+- **Notes:** Read `scripts/lib/traceability.ts` first per the user's directive — confirmed that `validateSectionFields` flags any non-`Links` field with `idsIn(value).length === 0`, and that there is no literal-string carve-out for "none" / "TBD" / "—". After the fix: `check:traceability` drops from 29 errors to 18, and the 11 errors QA cited (matching exactly the tasks.md surface they listed) are all gone.
+
+### 2026-05-06 — Stage-7 fix-up verify-gate run
+- **Files changed:** none (this entry documents the verify run)
+- **Commit:** —
+- **Spec reference:** REQ-VITEST-006, REQ-VITEST-010 (verify gate continues to exercise the test stage; no quality gate weakened).
+- **Outcome:** partial
+- **Deviation from spec:** none.
+- **Notes:** Verify-gate battery executed at the close of the fix-up:
+  - `npm run typecheck:scripts` — exit 0.
+  - `npm run test:scripts` — exit 0 (29 files / 317 tests / 0 fail / 0 skip).
+  - `npm run check:fast` — exit 0 in 11.1s (typecheck:scripts, test:scripts, check:automation-registry, check:agents, check:cli-contract all green).
+  - `npm run check:automation-registry` — exit 0.
+  - `npm run check:workflow-docs` — exit 0.
+  - `npm run check:script-docs` — exit 0.
+  - `npm run check:specs` — exit 0 (after the workflow-state.md update — current_stage flipped to `review`, last_agent to `dev`, stage-progress parenthetical dropped).
+  - `npm run check:traceability` — **exit 1**, 18 errors. All are duplicate-TEST-definition errors in QA-owned `test-plan.md` and `test-report.md` (TEST-VITEST-002..010 redefined via top-of-row TEST tables; the validator's `definitionTableKinds` accepts TEST tables in `spec.md`, `test-plan.md`, and `test-report.md`, and `addDefinition` errors when the same id is registered twice across files). The cli-todo reference example uses TEST tables only in `spec.md` and references the ids in test-plan/test-report without re-tabling them — that's the convention this feature must conform to.
+  - `npm run verify` — **exit 1** (transitive failure of `check:traceability` only).
+- **Residual blocker:** DEFECT-VITEST-003 (filed in `workflow-state.md` Blocks). Out of scope for dev — `test-plan.md` and `test-report.md` are QA-owned, and `spec.md` is locked under the dev constraint. Hand-off → qa for a small targeted rework. After QA's rework lands, `npm run verify` should exit 0 with no further dev action.
+- **Final `verify` exit code:** **1** (with the residual scoped to QA per DEFECT-VITEST-003).
+
 ---
 
 ## Deviations summary
