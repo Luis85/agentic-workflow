@@ -75,7 +75,7 @@ Each task ≤ ~½ day, has a stable ID, references ≥ 1 requirement, and has a 
 - **Depends on:** <implementation task that closes the requirement>
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `for i in $(seq 1 N); do <command>; done` exits 0 on every iteration (no early exit, no skipped runs).
+  - [ ] `for i in $(seq 1 N); do <command> || exit 1; done` exits 0 (every iteration must pass — bash `for` returns only the last iteration's status, so the explicit `|| exit 1` is required to fail-fast on any flake).
   - [ ] Evidence appended to `test-report.md`: timestamp + pass/fail per iteration, plus aggregate count (`N/N green`).
   - [ ] N in the title and DoD matches the N in NFR-<AREA>-NNN verbatim.
 
