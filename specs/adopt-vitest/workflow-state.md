@@ -4,7 +4,7 @@ area: VITEST
 current_stage: release
 status: active
 last_updated: 2026-05-06
-last_agent: reviewer
+last_agent: release-manager
 issue: 295
 artifacts:
   idea.md: complete
@@ -18,7 +18,7 @@ artifacts:
   test-report.md: complete
   review.md: complete
   traceability.md: complete
-  release-notes.md: pending
+  release-notes.md: complete
   retrospective.md: pending
 ---
 
@@ -39,7 +39,7 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 | 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | complete |
 | 9. Review | `review.md`, `traceability.md` | complete |
-| 10. Release | `release-notes.md` | pending |
+| 10. Release | `release-notes.md` | complete |
 | 11. Learning | `retrospective.md` | pending |
 
 ## Skips
@@ -323,4 +323,32 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
                           (c) file R-VITEST-002 + R-VITEST-004 as
                           separate Specorator-improvement issues — not
                           in scope for this release.
+```
+
+```
+2026-05-06 (release-manager): Stage 10 complete. release-notes.md
+                          (RELEASE-VITEST-001) authored.
+                          Verdict: Go. npm run verify exits 0 in 19.4 s;
+                          29 files / 317 tests / 0 failed / 0 skipped.
+                          All 4 reviewer conditions met:
+                          - R-VITEST-001: accepted at 5-run evidence;
+                            disclosed in Known Limitations.
+                          - R-VITEST-002 + R-VITEST-004: filed as
+                            Specorator-improvement issue #314.
+                          - R-VITEST-003: deferred to Stage 11 retro.
+                          Quality KPI: no saved baseline; npm run
+                          quality:metrics not run (template-internal
+                          release; no deploy, no version bump).
+                          Release readiness guide: not used (no
+                          multi-stakeholder approval, compliance, or
+                          operational risk beyond single-PR revert).
+                          No tag, no version bump, no publish. This is a
+                          template-internal change; PR #313 is the
+                          release artifact.
+                          Hand-off → retrospective: Stage 11
+                          (/spec:retro). Carry-forward: R-VITEST-003
+                          (baseline capture lesson for runtime-swap
+                          migrations); R-VITEST-001 5-run gap; general
+                          migration lessons from DEFECT-VITEST-001/002/003
+                          defect loop.
 ```
