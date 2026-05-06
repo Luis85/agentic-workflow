@@ -85,7 +85,7 @@ Enumerate. Include: empty inputs, max-length inputs, concurrent requests, networ
 
 Derivable from the above. The QA agent will turn these into automated tests.
 
-> **TEST-* IDs are defined ONLY here.** `test-plan.md` and `test-report.md` cross-reference these IDs — they never re-define them in a leading-cell column. See [`docs/traceability.md`](../docs/traceability.md).
+> **TEST-* IDs are defined ONLY here.** `test-plan.md` and `test-report.md` cross-reference these IDs — they never re-define them in a leading-cell column. See `docs/traceability.md` (path is repo-root-relative; resolves correctly from both this template and the instantiated `specs/<slug>/spec.md`).
 
 | Test ID | Scenario | Type |
 |---|---|---|
