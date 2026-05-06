@@ -160,6 +160,11 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │       ├── idea.md, research.md, …          # same artifact set as specs/<slug>/
 │       └── adr/                             # project-local ADRs for the example (NOT docs/adr/)
 │           └── NNNN-<slug>.md               # project-local sequence, e.g. ADR-CLI-0001
+├── plugins/                                 # capability contract layer — 12 plugin groups (per ADR-0036)
+│   ├── README.md                            # entry point: plugin registry, format, MCP integration path
+│   └── <group-name>/                        # one folder per plugin group (mirrors ADR-0026 track taxonomy)
+│       ├── manifest.md                      # human-readable: name, version, capabilities, agents, skills, commands, mcp_tools
+│       └── schema.json                      # machine-readable: MCP tool schemas for Specorator MCP Server
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
@@ -268,6 +273,9 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `portfolio/<slug>/portfolio-progress.md` | Y cycle (Y4) | Replaced each Y run; history in git |
 | `portfolio/<slug>/portfolio-improvements.md` | Y cycle (Y3, Y4) | Replaced each Y run; history in git |
 | `portfolio/<slug>/portfolio-log.md` | Z cycle (Z3) | **Append-only** — never edit previous entries |
+| `plugins/README.md` | Human (template maintainer) | Updated when group taxonomy or manifest format changes; add new group row for each ADR-approved group |
+| `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
+| `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
 | `sites/index.html`, `sites/**/*` | `product-page` skill / `product-page-designer` | Living public product page; updated with product positioning and user-visible changes |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
@@ -396,6 +404,15 @@ This is a lazy companion artifact, not a new lifecycle stage. `release-notes.md`
 When a team needs to manage **multiple parallel features** or operates as a **service provider**, the Portfolio Track adds a management layer above the Specorator. It lives at `portfolio/<portfolio-slug>/` parallel to `specs/` and `discovery/`. See [`docs/portfolio-track.md`](portfolio-track.md) for the methodology and [ADR-0009](adr/0009-add-portfolio-manager-role.md) for the rationale.
 
 A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle commands populate the five management documents. The portfolio track is **read-only on the `specs/` side** — it never modifies spec artifacts.
+
+## Plugin registry sub-tree
+
+`plugins/` is the **capability contract layer** — it exposes Specorator's skills, agents, and commands as 12 discoverable, versionable plugin groups. Adopted by [ADR-0036](adr/0036-adopt-plugin-manifest-standard.md).
+
+- **Permanent, ships populated.** Unlike the intake folders, `plugins/` ships fully populated in the release package. Every adopter receives the same 12 plugin groups and their manifests.
+- **Additive only.** Plugin manifests reference `.claude/` files by relative path; they never copy or replace them. The existing `.claude/` structure is unchanged.
+- **Two artifacts per group.** `manifest.md` (human-readable YAML frontmatter + prose) and `schema.json` (machine-readable MCP tool schemas). Both must stay in sync when a group's capability surface changes.
+- **MCP integration.** The Specorator MCP Server (issue #316) reads `plugins/*/schema.json` at startup to register capabilities as MCP tools. See `plugins/README.md` for the integration path.
 
 ## Released package shape
 
