@@ -40,7 +40,6 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 - **Description:** Add `vitest` at its latest stable minor compatible with Node ≥ 20.6 into `devDependencies` (alphabetically after `@types/node`, before `typedoc`) and run `npm install` to regenerate `npm-shrinkwrap.json`. No other `package.json` changes. Verify `npx vitest --version` succeeds and `npm run test` / `npm run test:scripts` npm-script lines remain byte-identical to HEAD.
 - **Satisfies:** REQ-VITEST-001; SPEC-VITEST-007 (devDependencies insertion, shrinkwrap regeneration).
 - **Owner:** dev
-- **Depends on:** —
 - **Estimate:** S
 - **Definition of done:**
   - [x] `package.json` `devDependencies.vitest` is present, pinned to a semver that resolves against Node ≥ 20.6.
@@ -148,7 +147,7 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 ### T-VITEST-007 🧪 — Verify full suite passes under Vitest (post-migration gate)
 
 - **Description:** Execute the full test suite via `npm run test:scripts` and `npm run test` after T-VITEST-006. Verify against the pre-migration baseline: ≥ 28 files, ≥ 291 passing tests, 0 failures, 0 net new skips. Run the stability loop (10 consecutive runs) per NFR-VITEST-002. Capture post-migration wall time and compare to pre-migration baseline for NFR-VITEST-001. Verify `npm run verify` and `npm run check:fast` both complete the `test:scripts` stage successfully.
-- **Satisfies:** REQ-VITEST-003, REQ-VITEST-004, REQ-VITEST-005, REQ-VITEST-006; NFR-VITEST-001, NFR-VITEST-002; TEST-VITEST-002, TEST-VITEST-003, TEST-VITEST-004, TEST-VITEST-004b, TEST-VITEST-005, TEST-VITEST-005b, TEST-VITEST-005c, TEST-VITEST-006, TEST-VITEST-006b, TEST-VITEST-NFR-001, TEST-VITEST-NFR-002.
+- **Satisfies:** REQ-VITEST-003, REQ-VITEST-004, REQ-VITEST-005, REQ-VITEST-006; NFR-VITEST-001, NFR-VITEST-002.
 - **Owner:** qa
 - **Depends on:** T-VITEST-006
 - **Estimate:** M
@@ -271,7 +270,7 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 ### T-VITEST-014 🧪 — Verify all quality gates: automation-registry, workflow-docs, typecheck, script-docs, verify
 
 - **Description:** Execute the full battery of deterministic checks on the migrated branch to confirm no quality gate has been weakened. Checks: `npm run check:automation-registry`, `npm run check:workflow-docs`, `npm run typecheck:scripts`, `npm run check:script-docs`, `npm run check:fast`, and finally `npm run verify`. Diff `scripts/lib/tasks.ts` `checkTasks` length pre vs post to confirm no entry was removed. Verify the net check count is unchanged.
-- **Satisfies:** REQ-VITEST-006, REQ-VITEST-007, REQ-VITEST-009, REQ-VITEST-010; TEST-VITEST-007, TEST-VITEST-007b, TEST-VITEST-008, TEST-VITEST-009, TEST-VITEST-010.
+- **Satisfies:** REQ-VITEST-006, REQ-VITEST-007, REQ-VITEST-009, REQ-VITEST-010.
 - **Owner:** qa
 - **Depends on:** T-VITEST-007, T-VITEST-008, T-VITEST-009, T-VITEST-010, T-VITEST-011, T-VITEST-012, T-VITEST-013
 - **Estimate:** M
@@ -342,7 +341,7 @@ Each task is ≤ ~½ day, carries a stable ID, references ≥ 1 requirement and 
 ### T-VITEST-018 🚀 — Retrospective placeholder (Stage 11)
 
 - **Description:** Stage 11 retrospective on the adopt-vitest feature. Produce `specs/adopt-vitest/retrospective.md` per the quality framework: what worked / what didn't / what to change, each with an owner; spec-adherence assessed; lessons fed back as proposed amendments.
-- **Satisfies:** — (process learning stage; no functional REQ).
+- **Satisfies:** REQ-VITEST-001, REQ-VITEST-002, REQ-VITEST-003, REQ-VITEST-004, REQ-VITEST-005, REQ-VITEST-006, REQ-VITEST-007, REQ-VITEST-008, REQ-VITEST-009, REQ-VITEST-010; NFR-VITEST-001, NFR-VITEST-002, NFR-VITEST-003, NFR-VITEST-004, NFR-VITEST-005 (whole-feature retrospective covering every REQ and NFR).
 - **Owner:** retrospective
 - **Depends on:** T-VITEST-017
 - **Estimate:** S
