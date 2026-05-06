@@ -194,10 +194,17 @@ npm run typecheck:scripts
 Run the script unit tests:
 
 ```bash
+# Full suite (verify-gate equivalent):
 npm run test:scripts
+
+# Single file:
+npm run test:scripts -- tests/scripts/<file>.test.ts
+
+# Filter by test-name substring or regex:
+npm run test:scripts -- -t "<pattern>"
 ```
 
-The test runner discovers `tests/scripts/**/*.test.ts` automatically, so new script tests do not need a package script edit.
+`scripts/test-scripts.ts` is a thin forwarder to Vitest's CLI: it spawns `vitest run` with any extra arguments forwarded verbatim. The test runner discovers `tests/scripts/**/*.test.ts` automatically via `vitest.config.ts`, so new script tests do not need a package script edit.
 
 ## Machine-readable diagnostics
 
