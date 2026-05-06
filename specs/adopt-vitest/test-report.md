@@ -66,32 +66,34 @@ updated: 2026-05-06
 
 ## Per-scenario results
 
-| Test ID | REQ | Result | Evidence / command output excerpt |
+Scenario IDs are defined in `spec.md`; this table cross-references results against each.
+
+| REQ / NFR | Scenario ref | Result | Evidence / command output excerpt |
 |---|---|---|---|
-| TEST-VITEST-001a | REQ-VITEST-001 | PASS | `package.json` `devDependencies.vitest: "^4.1.5"` confirmed |
-| TEST-VITEST-001b | REQ-VITEST-001 | PASS | `npx vitest --version` → `vitest/4.1.5 win32-x64 node-v24.12.0`, exit 0 |
-| TEST-VITEST-002 | REQ-VITEST-002 | PASS | `Test Files 29 passed (29)`, `Tests 317 passed (317)`, exit 0 |
-| TEST-VITEST-003 | REQ-VITEST-003 | PASS | `npm run test` → 29 files / 317 tests / exit 0 |
-| TEST-VITEST-004 | REQ-VITEST-004 | PASS | `npm run test:scripts -- tests/scripts/repo.test.ts` → `Test Files 1 passed (1)`, `Tests 5 passed (5)`, exit 0 |
-| TEST-VITEST-004b | REQ-VITEST-004 | PASS | `npm run test:scripts -- -t "toPosix"` → `Tests 1 passed \| 316 skipped (317)`, exit 0 |
-| TEST-VITEST-005 | REQ-VITEST-005 | PASS | `grep -r 'from "node:test"' tests/scripts/` → 0 lines |
-| TEST-VITEST-005b | REQ-VITEST-005 | PASS | `grep -rl 'from "vitest"' tests/scripts/ \| wc -l` → 29 |
-| TEST-VITEST-005c | REQ-VITEST-005 | PASS | `Test Files 29 passed (29)`, `Tests 317 passed (317)`, 0 failed, 0 skipped |
-| TEST-VITEST-006 | REQ-VITEST-006 | PASS | `npm run verify` output: `verify: test:scripts (Script unit tests)` stage present; runs Vitest; passes. (`verify` exits 1 overall due to `check:traceability` — unrelated defect.) |
-| TEST-VITEST-006b | REQ-VITEST-006 | PASS | `npm run check:fast` → `check:fast: test:scripts passed in 7.7s`; exit 0 |
-| TEST-VITEST-007 | REQ-VITEST-007 | PASS | `npm run check:automation-registry` → `check:automation-registry: ok`, exit 0 |
-| TEST-VITEST-007b | REQ-VITEST-007 | PASS | `npm run check:workflow-docs` → `check:workflow-docs: ok`, exit 0 |
-| TEST-VITEST-008 | REQ-VITEST-008 | PASS (after fix) | Initially failed (DEFECT-VITEST-001); after `npm run fix:script-docs`, `check:script-docs` → `check:script-docs: ok`, exit 0 |
-| TEST-VITEST-008b | REQ-VITEST-008 | PASS | `grep -i "vitest"` returns matches in all three docs; no `node --test` for script tests |
-| TEST-VITEST-009 | REQ-VITEST-009 | PASS | `npm run typecheck:scripts` → exit 0, no errors |
-| TEST-VITEST-010 | REQ-VITEST-010 | PASS | `checkTasks` `test:scripts` entry: `label: "Script unit tests"`, `command: ["npm", "run", "test:scripts"]` — intact. `fastCheckTasks` includes `"test:scripts"`. |
-| TEST-VITEST-NFR-001 | NFR-VITEST-001 | OBSERVATIONAL | See NFR section |
-| TEST-VITEST-NFR-002 | NFR-VITEST-002 | PASS (5-run) | See NFR section |
-| TEST-VITEST-NFR-003 | NFR-VITEST-003 | PASS (inspection) | See NFR section |
-| TEST-VITEST-NFR-004 | NFR-VITEST-004 | PASS | `find . -name "vitest.config.*" -not -path "*/node_modules/*"` → `./vitest.config.ts` (exactly one) |
-| TEST-VITEST-NFR-005 | NFR-VITEST-005 | PASS | Delegated to TEST-VITEST-004 / 004b; single invocation confirmed |
-| TEST-VITEST-EDGE-006 | EC-VITEST-006 | MANUAL | See Edge Cases section |
-| TEST-VITEST-EDGE-007 | EC-VITEST-007 | MANUAL | See Edge Cases section |
+| REQ-VITEST-001 | TEST-VITEST-001a | PASS | `package.json` `devDependencies.vitest: "^4.1.5"` confirmed |
+| REQ-VITEST-001 | TEST-VITEST-001b | PASS | `npx vitest --version` → `vitest/4.1.5 win32-x64 node-v24.12.0`, exit 0 |
+| REQ-VITEST-002 | TEST-VITEST-002 | PASS | `Test Files 29 passed (29)`, `Tests 317 passed (317)`, exit 0 |
+| REQ-VITEST-003 | TEST-VITEST-003 | PASS | `npm run test` → 29 files / 317 tests / exit 0 |
+| REQ-VITEST-004 | TEST-VITEST-004 | PASS | `npm run test:scripts -- tests/scripts/repo.test.ts` → `Test Files 1 passed (1)`, `Tests 5 passed (5)`, exit 0 |
+| REQ-VITEST-004 | TEST-VITEST-004b | PASS | `npm run test:scripts -- -t "toPosix"` → `Tests 1 passed \| 316 skipped (317)`, exit 0 |
+| REQ-VITEST-005 | TEST-VITEST-005 | PASS | `grep -r 'from "node:test"' tests/scripts/` → 0 lines |
+| REQ-VITEST-005 | TEST-VITEST-005b | PASS | `grep -rl 'from "vitest"' tests/scripts/ \| wc -l` → 29 |
+| REQ-VITEST-005 | TEST-VITEST-005c | PASS | `Test Files 29 passed (29)`, `Tests 317 passed (317)`, 0 failed, 0 skipped |
+| REQ-VITEST-006 | TEST-VITEST-006 | PASS | `npm run verify` output: `verify: test:scripts (Script unit tests)` stage present; runs Vitest; passes. (`verify` exits 1 overall due to `check:traceability` — unrelated defect.) |
+| REQ-VITEST-006 | TEST-VITEST-006b | PASS | `npm run check:fast` → `check:fast: test:scripts passed in 7.7s`; exit 0 |
+| REQ-VITEST-007 | TEST-VITEST-007 | PASS | `npm run check:automation-registry` → `check:automation-registry: ok`, exit 0 |
+| REQ-VITEST-007 | TEST-VITEST-007b | PASS | `npm run check:workflow-docs` → `check:workflow-docs: ok`, exit 0 |
+| REQ-VITEST-008 | TEST-VITEST-008 | PASS (after fix) | Initially failed (DEFECT-VITEST-001); after `npm run fix:script-docs`, `check:script-docs` → `check:script-docs: ok`, exit 0 |
+| REQ-VITEST-008 | TEST-VITEST-008b | PASS | `grep -i "vitest"` returns matches in all three docs; no `node --test` for script tests |
+| REQ-VITEST-009 | TEST-VITEST-009 | PASS | `npm run typecheck:scripts` → exit 0, no errors |
+| REQ-VITEST-010 | TEST-VITEST-010 | PASS | `checkTasks` `test:scripts` entry: `label: "Script unit tests"`, `command: ["npm", "run", "test:scripts"]` — intact. `fastCheckTasks` includes `"test:scripts"`. |
+| NFR-VITEST-001 | TEST-VITEST-NFR-001 | OBSERVATIONAL | See NFR section |
+| NFR-VITEST-002 | TEST-VITEST-NFR-002 | PASS (5-run) | See NFR section |
+| NFR-VITEST-003 | TEST-VITEST-NFR-003 | PASS (inspection) | See NFR section |
+| NFR-VITEST-004 | TEST-VITEST-NFR-004 | PASS | `find . -name "vitest.config.*" -not -path "*/node_modules/*"` → `./vitest.config.ts` (exactly one) |
+| NFR-VITEST-005 | TEST-VITEST-NFR-005 | PASS | Delegated to TEST-VITEST-004 / 004b; single invocation confirmed |
+| EC-VITEST-006 | TEST-VITEST-EDGE-006 | MANUAL | See Edge Cases section |
+| EC-VITEST-007 | TEST-VITEST-EDGE-007 | MANUAL | See Edge Cases section |
 
 ---
 

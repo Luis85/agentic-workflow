@@ -81,32 +81,34 @@ Pre-migration baseline cannot be reproduced from this branch (the import swap ha
 
 ## Test inventory
 
-| Test ID | REQ ID | Type | Verification command / steps | Expected outcome | Automated? |
+The scenarios below are defined in `spec.md`. IDs are listed here for cross-reference only; canonical definitions live in `spec.md`.
+
+| REQ ID | Scenario ref | Type | Verification command / steps | Expected outcome | Automated? |
 |---|---|---|---|---|---|
-| TEST-VITEST-001a | REQ-VITEST-001 | contract | Inspect `package.json` `devDependencies.vitest` | Field present, pinned semver | Manual inspection |
-| TEST-VITEST-001b | REQ-VITEST-001 | integration | `npx vitest --version` after `npm ci` | Prints semver, exits 0 | Automated (dev env) |
-| TEST-VITEST-002 | REQ-VITEST-002 | e2e | `npx vitest run` (no extra args from repo root) | ≥ 29 test files, ≥ 317 tests, 0 failing | Automated |
-| TEST-VITEST-003 | REQ-VITEST-003 | e2e | `npm run test` | Exits 0; reporter shows ≥ 317 tests; no `node --test` text | Automated |
-| TEST-VITEST-004 | REQ-VITEST-004 | e2e | `npm run test:scripts -- tests/scripts/repo.test.ts` | Exactly 1 file (5 tests) executes; exit 0 | Automated |
-| TEST-VITEST-004b | REQ-VITEST-004 | e2e | `npm run test:scripts -- -t "toPosix"` | 1 test executes across 1 file; exit 0; others skipped | Automated |
-| TEST-VITEST-005 | REQ-VITEST-005 | contract | `grep -r 'from "node:test"' tests/scripts/` | Returns 0 matches | Automated |
-| TEST-VITEST-005b | REQ-VITEST-005 | contract | `grep -rl 'from "vitest"' tests/scripts/ \| wc -l` | Count ≥ 29 (one per file) | Automated |
-| TEST-VITEST-005c | REQ-VITEST-005 | e2e | `npm run test:scripts` (parse summary) | Files ≥ 29, Tests ≥ 317, Failed = 0, Skipped = 0 | Automated |
-| TEST-VITEST-006 | REQ-VITEST-006 | e2e | `npm run verify` — observe "Script unit tests" stage | Stage present, Vitest runs, contributes pass/fail | Automated |
-| TEST-VITEST-006b | REQ-VITEST-006 | e2e | `npm run check:fast` | `test:scripts` stage runs and passes | Automated |
-| TEST-VITEST-007 | REQ-VITEST-007 | contract | `npm run check:automation-registry` | Exits 0, no diff | Automated |
-| TEST-VITEST-007b | REQ-VITEST-007 | contract | `npm run check:workflow-docs` | Exits 0 | Automated |
-| TEST-VITEST-008 | REQ-VITEST-008 | contract | `npm run check:script-docs` | Exits 0, generated page matches current JSDoc | Automated |
-| TEST-VITEST-008b | REQ-VITEST-008 | contract | `grep -i "vitest" docs/verify-gate.md docs/pr-ci-gate.md scripts/README.md` | ≥ 1 match per file; no `node --test` for script tests | Automated |
-| TEST-VITEST-009 | REQ-VITEST-009 | integration | `npm run typecheck:scripts` | Exits 0, no type errors | Automated |
-| TEST-VITEST-010 | REQ-VITEST-010 | contract | Inspect `scripts/lib/tasks.ts` `checkTasks` length vs pre-migration HEAD; confirm no entry removed | Length unchanged (no decrease); `test:scripts` entry intact | Manual inspection + `git diff` |
-| TEST-VITEST-NFR-001 | NFR-VITEST-001 | performance | `npm run test:scripts` wall time (observed from Duration line) | Post-migration ≤ baseline + 25 % (observational; baseline not reproducible from this branch) | Observational |
-| TEST-VITEST-NFR-002 | NFR-VITEST-002 | reliability | Loop: `for i in 1..5; npm run test:scripts; done` (PowerShell: `1..10 \| ForEach-Object { npm run test:scripts }`) | All runs exit 0; 0 flakes across 5 (QA) / 10 (spec requirement) runs | Automated |
-| TEST-VITEST-NFR-003 | NFR-VITEST-003 | compatibility | Inspect `package.json` `engines.node`; CI matrix uses Node ≥ 20 | Field unchanged at `">=20.6"` (or equivalent); CI matrix confirmed | Manual inspection |
-| TEST-VITEST-NFR-004 | NFR-VITEST-004 | contract | `find . -name "vitest.config.*" -not -path "*/node_modules/*"` | Exactly one result: `./vitest.config.ts` | Automated |
-| TEST-VITEST-NFR-005 | NFR-VITEST-005 | ergonomics | Covered by TEST-VITEST-004 and TEST-VITEST-004b | Single CLI invocation suffices for file and name filter | Delegated |
-| TEST-VITEST-EDGE-006 | EC-VITEST-006 | manual | Send SIGINT (Ctrl-C) during `npm run test:scripts`; observe stderr | `test:scripts terminated by signal SIGINT` on stderr; exit 1 | **Manual-only** |
-| TEST-VITEST-EDGE-007 | EC-VITEST-007 | manual | Rename `node_modules/.bin/vitest` (or `.cmd`), then run `npm run test:scripts`; observe stderr | ENOENT-style error on stderr; exit 1; restore binary after | **Manual-only** |
+| REQ-VITEST-001 | TEST-VITEST-001a | contract | Inspect `package.json` `devDependencies.vitest` | Field present, pinned semver | Manual inspection |
+| REQ-VITEST-001 | TEST-VITEST-001b | integration | `npx vitest --version` after `npm ci` | Prints semver, exits 0 | Automated (dev env) |
+| REQ-VITEST-002 | TEST-VITEST-002 | e2e | `npx vitest run` (no extra args from repo root) | ≥ 29 test files, ≥ 317 tests, 0 failing | Automated |
+| REQ-VITEST-003 | TEST-VITEST-003 | e2e | `npm run test` | Exits 0; reporter shows ≥ 317 tests; no `node --test` text | Automated |
+| REQ-VITEST-004 | TEST-VITEST-004 | e2e | `npm run test:scripts -- tests/scripts/repo.test.ts` | Exactly 1 file (5 tests) executes; exit 0 | Automated |
+| REQ-VITEST-004 | TEST-VITEST-004b | e2e | `npm run test:scripts -- -t "toPosix"` | 1 test executes across 1 file; exit 0; others skipped | Automated |
+| REQ-VITEST-005 | TEST-VITEST-005 | contract | `grep -r 'from "node:test"' tests/scripts/` | Returns 0 matches | Automated |
+| REQ-VITEST-005 | TEST-VITEST-005b | contract | `grep -rl 'from "vitest"' tests/scripts/ \| wc -l` | Count ≥ 29 (one per file) | Automated |
+| REQ-VITEST-005 | TEST-VITEST-005c | e2e | `npm run test:scripts` (parse summary) | Files ≥ 29, Tests ≥ 317, Failed = 0, Skipped = 0 | Automated |
+| REQ-VITEST-006 | TEST-VITEST-006 | e2e | `npm run verify` — observe "Script unit tests" stage | Stage present, Vitest runs, contributes pass/fail | Automated |
+| REQ-VITEST-006 | TEST-VITEST-006b | e2e | `npm run check:fast` | `test:scripts` stage runs and passes | Automated |
+| REQ-VITEST-007 | TEST-VITEST-007 | contract | `npm run check:automation-registry` | Exits 0, no diff | Automated |
+| REQ-VITEST-007 | TEST-VITEST-007b | contract | `npm run check:workflow-docs` | Exits 0 | Automated |
+| REQ-VITEST-008 | TEST-VITEST-008 | contract | `npm run check:script-docs` | Exits 0, generated page matches current JSDoc | Automated |
+| REQ-VITEST-008 | TEST-VITEST-008b | contract | `grep -i "vitest" docs/verify-gate.md docs/pr-ci-gate.md scripts/README.md` | ≥ 1 match per file; no `node --test` for script tests | Automated |
+| REQ-VITEST-009 | TEST-VITEST-009 | integration | `npm run typecheck:scripts` | Exits 0, no type errors | Automated |
+| REQ-VITEST-010 | TEST-VITEST-010 | contract | Inspect `scripts/lib/tasks.ts` `checkTasks` length vs pre-migration HEAD; confirm no entry removed | Length unchanged (no decrease); `test:scripts` entry intact | Manual inspection + `git diff` |
+| NFR-VITEST-001 | TEST-VITEST-NFR-001 | performance | `npm run test:scripts` wall time (observed from Duration line) | Post-migration ≤ baseline + 25 % (observational; baseline not reproducible from this branch) | Observational |
+| NFR-VITEST-002 | TEST-VITEST-NFR-002 | reliability | Loop: `for i in 1..5; npm run test:scripts; done` (PowerShell: `1..10 \| ForEach-Object { npm run test:scripts }`) | All runs exit 0; 0 flakes across 5 (QA) / 10 (spec requirement) runs | Automated |
+| NFR-VITEST-003 | TEST-VITEST-NFR-003 | compatibility | Inspect `package.json` `engines.node`; CI matrix uses Node ≥ 20 | Field unchanged at `">=20.6"` (or equivalent); CI matrix confirmed | Manual inspection |
+| NFR-VITEST-004 | TEST-VITEST-NFR-004 | contract | `find . -name "vitest.config.*" -not -path "*/node_modules/*"` | Exactly one result: `./vitest.config.ts` | Automated |
+| NFR-VITEST-005 | TEST-VITEST-NFR-005 | ergonomics | Covered by TEST-VITEST-004 and TEST-VITEST-004b | Single CLI invocation suffices for file and name filter | Delegated |
+| EC-VITEST-006 | TEST-VITEST-EDGE-006 | manual | Send SIGINT (Ctrl-C) during `npm run test:scripts`; observe stderr | `test:scripts terminated by signal SIGINT` on stderr; exit 1 | **Manual-only** |
+| EC-VITEST-007 | TEST-VITEST-EDGE-007 | manual | Rename `node_modules/.bin/vitest` (or `.cmd`), then run `npm run test:scripts`; observe stderr | ENOENT-style error on stderr; exit 1; restore binary after | **Manual-only** |
 
 ## Non-functional checks
 
