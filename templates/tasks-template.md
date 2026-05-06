@@ -31,7 +31,7 @@ Each task ≤ ~½ day, has a stable ID, references ≥ 1 requirement, and has a 
 
 ## Task list
 
-> **Baseline-capture before implementation:** If any NFR references a "current performance" baseline, sequence a baseline-capture task on the integration branch BEFORE implementation tasks. Record the captured number in `test-plan.md` (or a sibling `baseline.md`). Without this, the baseline becomes irrecoverable post-migration.
+> **Baseline-capture before implementation:** If any NFR references a "current performance" baseline, sequence a baseline-capture task on the integration branch BEFORE implementation tasks. Record the captured number in `test-plan.md` — this is the canonical sink (Stage 6/8 checks read from there). Without this, the baseline becomes irrecoverable post-migration.
 
 ### T-<AREA>-001 📐 — <short title>
 
