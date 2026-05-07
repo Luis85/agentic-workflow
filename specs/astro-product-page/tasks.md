@@ -59,13 +59,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** —
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `sites/package.json` present; `astro@^6`, `@tailwindcss/vite@^4`, `tailwindcss@^4`, `typescript@^6`, `zod@^3` listed; `engines.node` = `">=22"`.
-  - [ ] `sites/astro.config.ts` present; `output: 'static'`, `base: process.env.GITHUB_PAGES_BASE ?? '/agentic-workflow/'`, `outDir: './dist'`; vite `fs.allow` contains the five paths from SPEC-SITE-010; vite `server.watch.ignored` negates the three watched dirs.
-  - [ ] `sites/tsconfig.json` present; extends `astro/tsconfigs/strict`; `strict: true`; `noUncheckedIndexedAccess: true`.
-  - [ ] `sites/.gitignore` present; `dist/`, `src/data/`, `node_modules/` excluded; `!src/data/.gitkeep` re-included.
-  - [ ] `sites/src/data/.gitkeep` present.
-  - [ ] `sites/package-lock.json` committed.
-  - [ ] `sites/README.md` documents `npm install` and `sites:dev` / `sites:build` usage.
+  - [x] `sites/package.json` present; `astro@^6`, `@tailwindcss/vite@^4`, `tailwindcss@^4`, `typescript@^6`, `zod@^3` listed; `engines.node` = `">=22"`.
+  - [x] `sites/astro.config.ts` present; `output: 'static'`, `base: process.env.GITHUB_PAGES_BASE ?? '/agentic-workflow/'`, `outDir: './dist'`; vite `fs.allow` contains the five paths from SPEC-SITE-010; vite `server.watch.ignored` negates the three watched dirs.
+  - [x] `sites/tsconfig.json` present; extends `astro/tsconfigs/strict`; `strict: true`; `noUncheckedIndexedAccess: true`.
+  - [x] `sites/.gitignore` present; `dist/`, `src/data/`, `node_modules/` excluded; `!src/data/.gitkeep` re-included.
+  - [x] `sites/src/data/.gitkeep` present.
+  - [x] `sites/package-lock.json` committed.
+  - [x] `sites/README.md` documents `npm install` and `sites:dev` / `sites:build` usage.
 
 ---
 
@@ -77,9 +77,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-001
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file exists referencing `TEST-SITE-001` in name or metadata.
-  - [ ] Test exercises `npm run sites:build` (or equivalent `npx astro build` inside `sites/`) and asserts `sites/dist/index.html` non-empty.
-  - [ ] Test fails with a clear message when no `index.astro` page is present.
+  - [x] Test file exists referencing `TEST-SITE-001` in name or metadata.
+  - [x] Test exercises `npm run sites:build` (or equivalent `npx astro build` inside `sites/`) and asserts `sites/dist/index.html` non-empty.
+  - [x] Test fails with a clear message when no `index.astro` page is present.
 
 ---
 
