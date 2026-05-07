@@ -219,6 +219,22 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch G prompt's TDD-discipline directive.
 - **Notes:** TEST-SITE-021 asserts the formatter against a synthetic `Intl.DateTimeFormat` instance — locks the en-US dateStyle:"medium" contract precisely. TEST-SITE-031 uses `vi.resetModules()` + two re-imports of the formatter module under different `process.env.LANG` / `LC_ALL` values; output equality proves the formatter ignores ambient locale (it constructs its own `Intl.DateTimeFormat('en-US', …)` at module load). A third test pins the `Invalid date` defensive branch.
 
+### 2026-05-07 — T-SITE-025 — Add failing TEST-SITE-044 filter island test
+- **Files changed:** tests/scripts/sites-filter-island.test.ts:1-150 (new), specs/astro-product-page/tasks.md (T-SITE-025 DoD ticked)
+- **Commit:** 5af3f68
+- **Spec reference:** REQ-SITE-004, TEST-SITE-044, design.md Part B §B.2 (filter pattern)
+- **Outcome:** done (red on Batch G output as expected)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch H prompt's TDD-discipline directive.
+- **Notes:** Test runs the bundled `filter.ts` via dynamic import against a jsdom-loaded `dist/index.html`; jsdom's `runScripts: 'outside-only'` prevents Astro's hoisted `<script>` from auto-firing so the test can call `attachFilterIsland(document)` deterministically. Asserts `aria-pressed`, row-attribute matching, and the clear-button reset — all three behavioural lines from EC-009.
+
+### 2026-05-07 — T-SITE-026 — Implement FilterGroup + filter.ts island
+- **Files changed:** sites/src/scripts/filter.ts:1-122 (new), sites/src/components/FilterChip.astro:1-65 (new), sites/src/components/ClearFilterButton.astro:1-37 (new), sites/src/components/FilterGroup.astro:1-78 (new), sites/src/components/TrackerList.astro:23 (add `data-tracker-list` attribute on `<ul>`), sites/src/components/TrackerSection.astro:33,98 (FilterGroup import + render), specs/astro-product-page/tasks.md (T-SITE-026 DoD ticked)
+- **Commit:** f54350c
+- **Spec reference:** REQ-SITE-004 (filter), NFR-SITE-002 (≤5 KB JS), SPEC-SITE-004, design.md §C.5 D-09
+- **Outcome:** done (TEST-SITE-044 green; TEST-SITE-038 still green; sites:build exits 0; bundle measured at ~1.2 KB minified)
+- **Deviation from spec:** Tasks-DoD references `client:load` (Astro's React/framework island directive). Implemented with Astro's idiomatic hoisted `<script type="module">` import — equivalent on-load semantics, single deduplicated bundled module per page, **no framework runtime imported**. `client:load` requires a registered framework adapter (`@astrojs/react`, `@astrojs/preact`, etc.); we ship pure Astro per the "Zero React" hard constraint and SPEC-SITE-010 module map. The bundle budget (≤5 KB) is the binding contract — verified at ~1.2 KB inline, well below it.
+- **Notes:** Filter chips render one per distinct `roadmap_status` actually present in the entries (so the UI never offers a chip that yields zero results). Active state is single-select per the WCAG keyboard contract in design.md Part A §Focus order; re-pressing the active chip clears (idiomatic toggle UX). The script auto-attaches when `document` is defined (no-op in non-browser contexts so unit tests can call `attachFilterIsland(document)` directly without double-binding). `filter.ts` is ~120 LOC of plain DOM — no library, no framework. The script size cap is enforced by manual measurement in this batch; T-SITE-036 (Batch M) wires the perf test for the cumulative ≤200 KB first-load budget.
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.
