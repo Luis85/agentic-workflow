@@ -17,28 +17,35 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { describe, test, beforeAll } from "vitest";
 import assert from "node:assert/strict";
+import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
 const sitesDir = path.join(repoRoot, "sites");
 const distIndex = path.join(sitesDir, "dist", "index.html");
 
-beforeAll(() => {
-  fs.rmSync(path.join(sitesDir, "dist"), { recursive: true, force: true });
-  const result = spawnSync(
-    "npx",
-    ["--no-install", "astro", "build"],
-    {
-      cwd: sitesDir,
-      encoding: "utf8",
-      shell: process.platform === "win32",
-      env: { ...process.env, CI: "1" },
-    },
-  );
-  if (result.status !== 0) {
-    throw new Error(
-      `astro build failed in TEST-SITE-002 setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
+beforeAll(async () => {
+  // Serialise with sites-build / sites-axe via filesystem mutex — parallel
+  // `astro build` invocations clobber `.astro/content-assets.mjs.tmp` rename.
+  const lock = await acquireSiteBuildLock(sitesDir);
+  try {
+    const result = spawnSync(
+      "npx",
+      ["--no-install", "astro", "build"],
+      {
+        cwd: sitesDir,
+        encoding: "utf8",
+        shell: process.platform === "win32",
+        env: { ...process.env, CI: "1" },
+      },
     );
+    if (result.status !== 0) {
+      throw new Error(
+        `astro build failed in TEST-SITE-002 setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
+      );
+    }
+  } finally {
+    lock.release();
   }
 }, 180_000);
 

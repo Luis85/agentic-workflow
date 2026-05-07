@@ -24,8 +24,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { describe, test, beforeAll } from "vitest";
+import { describe, test } from "vitest";
 import assert from "node:assert/strict";
+import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -37,28 +38,29 @@ function workspaceInstalled(): boolean {
 }
 
 describe("TEST-SITE-001 sites:build produces dist/index.html", () => {
-  beforeAll(() => {
-    // Remove a stale dist/ so we never assert on a previous run's output.
-    fs.rmSync(path.join(sitesDir, "dist"), { recursive: true, force: true });
-  });
-
-  test("running astro build inside sites/ produces a non-empty dist/index.html", () => {
+  test("running astro build inside sites/ produces a non-empty dist/index.html", async () => {
     if (!workspaceInstalled()) {
       assert.fail(
         "sites/node_modules/astro is missing — run `npm run sites:install` before this test (TEST-SITE-027)."
       );
     }
 
-    const result = spawnSync(
-      "npx",
-      ["--no-install", "astro", "build"],
-      {
-        cwd: sitesDir,
-        encoding: "utf8",
-        shell: process.platform === "win32",
-        env: { ...process.env, CI: "1" },
-      },
-    );
+    const lock = await acquireSiteBuildLock(sitesDir);
+    let result;
+    try {
+      result = spawnSync(
+        "npx",
+        ["--no-install", "astro", "build"],
+        {
+          cwd: sitesDir,
+          encoding: "utf8",
+          shell: process.platform === "win32",
+          env: { ...process.env, CI: "1" },
+        },
+      );
+    } finally {
+      lock.release();
+    }
 
     assert.equal(
       result.status,

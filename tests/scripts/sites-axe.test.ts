@@ -23,24 +23,30 @@ import { JSDOM } from "jsdom";
 // `axe-core` reads `window`/`document` at module import — we install jsdom
 // globals first, then dynamically import axe inside the test body.
 import type AxeType from "axe-core";
+import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
 const sitesDir = path.join(repoRoot, "sites");
 const distIndex = path.join(sitesDir, "dist", "index.html");
 
-beforeAll(() => {
+beforeAll(async () => {
   if (fs.existsSync(distIndex)) return;
-  const result = spawnSync("npx", ["--no-install", "astro", "build"], {
-    cwd: sitesDir,
-    encoding: "utf8",
-    shell: process.platform === "win32",
-    env: { ...process.env, CI: "1" },
-  });
-  if (result.status !== 0) {
-    throw new Error(
-      `astro build failed in TEST-SITE-038 setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
-    );
+  const lock = await acquireSiteBuildLock(sitesDir);
+  try {
+    const result = spawnSync("npx", ["--no-install", "astro", "build"], {
+      cwd: sitesDir,
+      encoding: "utf8",
+      shell: process.platform === "win32",
+      env: { ...process.env, CI: "1" },
+    });
+    if (result.status !== 0) {
+      throw new Error(
+        `astro build failed in TEST-SITE-038 setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
+      );
+    }
+  } finally {
+    lock.release();
   }
 }, 180_000);
 
