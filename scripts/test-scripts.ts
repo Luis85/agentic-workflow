@@ -53,8 +53,24 @@ const repoRoot = repoRootFromHere();
 // the deleted workspace. The check scripts themselves (check:product-page,
 // check:sites-tokens-mirror) honour the same skip path; this aligns the
 // test runner with that contract.
-const sitesAbsent = !fs.existsSync(path.join(repoRoot, "sites"));
-const sitesExcludeArgs = sitesAbsent
+//
+// Also exclude on a fresh clone where `sites/` exists but
+// `sites/node_modules/` is missing — root-only `npm ci` does not install
+// the workspace, and vitest fails during import/transform of
+// `sites/src/...` modules before the suite runs. `typecheck-sites-tests`
+// installs deps on demand for the same reason; the runner short-circuits
+// instead, since `npm run test:scripts` should not silently install.
+const sitesDir = path.join(repoRoot, "sites");
+const sitesAbsent = !fs.existsSync(sitesDir);
+const sitesNodeModulesMissing =
+  !sitesAbsent && !fs.existsSync(path.join(sitesDir, "node_modules"));
+const skipSitesTests = sitesAbsent || sitesNodeModulesMissing;
+if (sitesNodeModulesMissing) {
+  process.stderr.write(
+    "[test-scripts] sites/node_modules missing — excluding sites-coupled tests. Run `npm --prefix sites ci` to enable them.\n",
+  );
+}
+const sitesExcludeArgs = skipSitesTests
   ? [
       "--exclude",
       "tests/scripts/sites-*.test.ts",

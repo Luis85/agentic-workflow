@@ -37,6 +37,9 @@ const STAGE_LANE: Record<string, "define" | "build" | "ship"> = {
   review: "ship",
   release: "ship",
   learning: "ship",
+  // Terminal stage — completed features stay in the ship lane so the
+  // visual treatment is preserved after the workflow closes out.
+  done: "ship",
 };
 
 const lane = stage ? STAGE_LANE[stage] : null;
