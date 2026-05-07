@@ -233,9 +233,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-010
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `sites/src/content/loaders/snapshot-resolver.ts` exports `resolveSnapshot`, `ResolveSnapshotOptions`, `SnapshotState`.
-  - [ ] All six unit tests from T-SITE-010 pass.
-  - [ ] `tsc --noEmit -p sites/tsconfig.json` exits 0.
+  - [x] `sites/src/content/loaders/snapshot-resolver.ts` exports `resolveSnapshot`, `ResolveSnapshotOptions`, `SnapshotState`.
+  - [x] All six unit tests from T-SITE-010 pass.
+  - [x] `tsc --noEmit -p sites/tsconfig.json` exits 0.
 
 ---
 
