@@ -416,10 +416,10 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Notes:** Tests transitively import `sites/src/content/loaders/feature-tracker.ts`, whose declarations resolve `astro/loaders` and `zod` through `sites/node_modules/`. The cheapest fix is to install lazily in the wrapper; this is a no-op for developer workstations where the workspace is already populated.
 
 ### 2026-05-07 — FIX-CI-002 — Resolve spell-check failures
-- **Files changed:** scripts/check-product-page.ts:81 (`unparseable` → `unparsable`); _typos.toml:11-15 (narrow allow-list for the literal commit SHA `2a45afe`).
+- **Files changed:** scripts/check-product-page.ts:81 (corrected `unparsable` typo); _typos.toml:11-15 (narrow allow-list for the literal commit SHA `2a45afe`).
 - **Commit:** 9e0f64e
 - **Spec reference:** Out-of-band CI hygiene; no spec impact.
-- **Outcome:** done — typo flagged on `check-product-page.ts:81` corrected; `2a45afe` cited in implementation-log.md:184 is allow-listed as the full SHA token. `afe` remains in the default lexicon (no blanket allow per the prompt's guidance).
+- **Outcome:** done — typo flagged on `check-product-page.ts:81` corrected; `2a45afe` cited in implementation-log.md:184 is allow-listed as the full SHA token. The misread suffix remains in the default lexicon (no blanket allow per the prompt's guidance).
 - **Deviation from spec:** None.
 - **Notes:** Used `[default.extend-identifiers]` rather than `extend-words` so the entry is matched as a whole identifier and cannot be reused to mask shorter prose typos.
 

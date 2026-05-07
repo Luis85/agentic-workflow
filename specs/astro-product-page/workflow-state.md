@@ -658,7 +658,7 @@ _(none)_
 
 2026-05-07 (dev): CI failures + Codex P1/P2 fixed in fixup commits. FIX-CI-001
                  (typecheck-sites-tests installs sites deps when missing),
-                 FIX-CI-002 (spell-check: `unparseable`→`unparsable` + `2a45afe`
+                 FIX-CI-002 (spell-check: corrected `unparsable` typo + `2a45afe`
                  SHA allow-list), FIX-CI-003 (drop dangling `fix:sites-tokens`
                  task entry → `npm run fix` exits 0), FIX-CI-004 (feature-tracker
                  reads workflow-states from disk; new test locks Step-4
