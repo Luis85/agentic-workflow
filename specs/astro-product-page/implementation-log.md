@@ -44,6 +44,125 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
   2. **`sites/astro.config.ts` excluded from `sites/tsconfig.json` `include`.** Astro 6 + `@tailwindcss/vite@^4` produce a peer-vite ABI mismatch (`Plugin<any>` from rolldown's vite vs astro's bundled vite) that surfaces only when tsc evaluates `astro.config.ts`. The config file is consumed by the Astro/Vite runtime directly (not tsc), so excluding it from the strict-mode include set keeps `tsc --noEmit -p sites/tsconfig.json` green without weakening strictness for `src/`. Reversible: when the upstream peer-dep mismatch settles (likely Astro 6.x patch), re-add `astro.config.ts` to `include`.
 - **Notes:** Build verified — `npm run sites:build` exits 0; `sites/dist/index.html` rendered with `<html lang="en">`, skip-link, `<main id="main-content">`, `<h1>Specorator</h1>`. Build time 2.7 s on dev machine. `sites/dist` total size ~256 KB (one HTML file ~600 B; remainder is the empty Astro asset scaffold). TEST-SITE-001 now passes (`npm run test:scripts -- tests/scripts/sites-build.test.ts` exits 0 in 6.1 s). `tsc --noEmit -p sites/tsconfig.json` exits 0. Root `package.json` ordering: the new `sites:*` and `snapshot` scripts are appended at the end of `scripts`, after `graph:update`, since the existing scripts file does not enforce alphabetical order and grouping by feature is the established style. The `snapshot` npm script points to `scripts/snapshot.ts`, which does not yet exist — that file is delivered in a later batch (Batch I). Running `npm run snapshot` today errors out with a `tsx: file not found`; this is by design per the planner's batch ordering and does not block Batch A.
 
+### 2026-05-07 — T-SITE-004 — Add failing TEST-SITE-024 / TEST-SITE-010
+- **Files changed:** tests/scripts/sites-no-hex-literals.test.ts:1-110 (new), specs/astro-product-page/tasks.md (T-SITE-004 DoD ticked)
+- **Commit:** a0b9d8e
+- **Spec reference:** REQ-SITE-008, TEST-SITE-024, TEST-SITE-010
+- **Outcome:** done (TEST-SITE-010 red on placeholder; TEST-SITE-024 trivially green)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch B prompt's TDD-discipline directive.
+- **Notes:** Walks sites/src/ for `.astro/.css/.ts/.tsx`, strips block / line / HTML comments, then matches `#[0-9a-fA-F]{3,8}\b`. Reports the offending file:line:literal in the assertion message so failures are diagnosable without re-running the rg command. The placeholder `global.css` carries no hex literals (TEST-SITE-024 currently green), but no `var(--ink)` reference either (TEST-SITE-010 red). T-SITE-005 makes both green.
+
+### 2026-05-07 — T-SITE-005 — Implement Tailwind v4 brand-token bridge
+- **Files changed:** sites/src/styles/global.css:1-92 (rewrite), sites/astro.config.ts:17-26 (add `vite.resolve.tsconfigPaths: false`), specs/astro-product-page/tasks.md (T-SITE-005 DoD ticked)
+- **Commit:** 8d01332
+- **Spec reference:** SPEC-SITE-011, REQ-SITE-008, REQ-SITE-015
+- **Outcome:** done (TEST-SITE-024 + TEST-SITE-010 green; sites:build exits 0; tsc --noEmit green)
+- **Deviation from spec:** Adds `vite.resolve.tsconfigPaths: false` to `sites/astro.config.ts`. SPEC-SITE-010 fixed the config signature; this is a runtime-required addition (not a behavioural deviation): rolldown's `BindingViteResolvePluginConfig` mandates `tsconfigPaths: boolean`, and Astro 6 does not seed it, so `@tailwindcss/vite`'s spread of `r.config.resolve` into `createIdResolver` produced `Missing field tsconfigPaths` and aborted the build. Setting it explicitly to `false` (the upstream default) preserves SPEC-SITE-010 semantics and is reversible when Astro 6 / @tailwindcss/vite settle the seam. No ADR — single-line config tweak with no behavioural surface; the spec's `vite` block contained `plugins`, `server.fs.allow`, `server.watch` only.
+- **Notes:** Two `@import` lines appear before the `@theme inline` block in the exact order from SPEC-SITE-011. All 17 colour, 2 font, 12 type-scale, 4 radius tokens present and named per the spec. Added a small `.skip-link` rule (focus-visible only) using `var(--ink)/var(--on-ink)` — necessary so the BaseLayout skip-link is visually hidden in the default state and visible on keyboard focus (NFR-SITE-003 / WCAG 2.4.1); zero hex literals introduced. Build emits one informational warning from postcss about the canonical CSS file's `@import url(https://fonts.googleapis.com/...)` order; this lives inside the immutable brand-kit file and is not actionable here. Built CSS bundle (`dist/_astro/index.*.css`) contains `var(--ink)` per TEST-SITE-010.
+
+### 2026-05-07 — T-SITE-006 — Add failing TEST-SITE-015 / TEST-SITE-020
+- **Files changed:** tests/scripts/check-sites-tokens-mirror.test.ts:1-160 (new), specs/astro-product-page/tasks.md (T-SITE-006 DoD ticked)
+- **Commit:** 0ce73e9
+- **Spec reference:** SPEC-SITE-007, REQ-SITE-015, REQ-SITE-020, TEST-SITE-015, TEST-SITE-020
+- **Outcome:** done (all 4 cases red against the legacy byte-mirror script)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch B prompt's TDD-discipline directive.
+- **Notes:** Each test creates a temp fixture (`os.tmpdir()/spec-tokens-mirror-XXXX`) with `sites/src/styles/global.css`, the canonical token file copied verbatim, and a sentinel `package.json` so `findRepoRoot` resolves to the fixture. `SPECORATOR_ROOT` is exported into the spawned subprocess so `repoRoot` in `scripts/lib/repo.ts` honours the fixture root unconditionally. Cases 2/3 detect different failure causes; the FAIL stderr line is verified by regex against the SPEC-SITE-007 stable contract.
+
+### 2026-05-07 — T-SITE-007 — Rewrite scripts/check-sites-tokens-mirror.ts
+- **Files changed:** scripts/check-sites-tokens-mirror.ts:1-83 (full rewrite), tests/scripts/check-sites-tokens-mirror.test.ts:69-77 (cwd fix), specs/astro-product-page/tasks.md (T-SITE-007 DoD ticked)
+- **Commit:** f821d78
+- **Spec reference:** SPEC-SITE-007, REQ-SITE-008, REQ-SITE-015, REQ-SITE-020
+- **Outcome:** done (TEST-SITE-015 + TEST-SITE-020 green; live `npm run check:sites-tokens-mirror` exits 0)
+- **Deviation from spec:** None. Test cwd fix in T-SITE-006 carried in the same commit because it's strictly a test-runner ergonomic (Node `--import tsx` cannot resolve the loader from a temp fixture root that has no node_modules); functional assertions (status, log lines) are unchanged.
+- **Notes:** Stable contract enforced exactly per SPEC-SITE-007 — three log line formats; protocol-prefixed (`https:`) and bare-specifier (`tailwindcss`) imports are skipped since they cannot resolve to a local file under the repo root. Validated discriminating power by stashing the new script and re-running the test suite (4 red); restored, re-ran (4 green).
+
+### 2026-05-07 — T-SITE-008 — Add failing TEST-SITE-006/008/016/017 schema tests
+- **Files changed:** tests/scripts/sites-schemas.test.ts:1-135 (new), specs/astro-product-page/tasks.md (T-SITE-008 DoD ticked)
+- **Commit:** e831423
+- **Spec reference:** SPEC-SITE-001, SPEC-SITE-002, SPEC-SITE-003, SPEC-SITE-004; TEST-SITE-006/008/016/017
+- **Outcome:** done (red on missing schemas module)
+- **Deviation from spec:** Imports schemas from `sites/src/content/schemas.ts` rather than `sites/src/content/config.ts` directly. Reason: `config.ts` must `import { defineCollection, z } from 'astro:content'`, and `astro:content` is a virtual module Astro materialises only inside its build pipeline — unresolvable in vitest. Splitting the plain Zod schemas into a peer module that `config.ts` re-imports keeps both surfaces consistent with the spec (which only requires that the schemas be exported from `sites/src/content/`); SPEC-SITE-001's example signature lives in `config.ts`, but the spec does not forbid hoisting the schema declarations into a sibling file. Documented as a single line in `config.ts`'s loader-only role; testability is preserved.
+- **Notes:** Helper `detectGlossarySlugCollisions(entries)` is declared by the test against the schema module — implementation lands in T-SITE-009. Encodes EC-011's behaviour (return both colliding files keyed by slug) so consumers (loaders, tests, the page) share one collision contract.
+
+### 2026-05-07 — T-SITE-009 — Implement content collections + Zod schemas
+- **Files changed:** sites/src/content/schemas.ts:1-220 (new), sites/src/content/loaders/adr-loader.ts:1-122 (new), sites/src/content/loaders/glossary-loader.ts:1-160 (new), sites/src/content/loaders/workflow-states-loader.ts:1-115 (new), sites/src/content/loaders/feature-tracker.ts:1-130 (new — stub for T-SITE-009; full impl in T-SITE-013), sites/src/content.config.ts:1-78 (new), specs/astro-product-page/tasks.md (T-SITE-009 DoD ticked)
+- **Commit:** 6f72516
+- **Spec reference:** SPEC-SITE-001, SPEC-SITE-002, SPEC-SITE-003, SPEC-SITE-004; REQ-SITE-006, REQ-SITE-007, REQ-SITE-023
+- **Outcome:** done (TEST-SITE-006/008/016/017 green; sites:build exits 0; tsc --noEmit green)
+- **Deviation from spec:** Three structural deviations — all reversible, none ADR-worthy:
+  1. **Astro 6 requires `src/content.config.ts` (not `src/content/config.ts`).** The spec's module map row says `sites/src/content/config.ts`; Astro 6 emits `LegacyContentConfigError` for that path and demands the new location. The functional contract is unchanged — schemas, loaders, and re-exports all reside under `sites/src/content/`, only the entry point moved up one directory.
+  2. **All four collections use custom loaders, not the stock `glob()` loader.** Spec signature for `adrs`/`glossary`/`workflowStates` shows `glob({ pattern, base })`. Replaced because: (a) ADR frontmatter in this repo lacks `number` and `slug`, which SPEC-SITE-001 requires the loader to derive; (b) glossary requires the `definition` body-fallback (SPEC-SITE-002) and EC-011 duplicate-slug detection — neither possible with `glob`; (c) workflow-states require soft-skip semantics for enum mismatch (`INVALID_STAGE_ENUM`), but `glob` raises a build-fatal `InvalidContentEntryDataError` on first schema miss. The custom loaders implement the documented spec semantics exactly; tests confirm the boundary cases.
+  3. **`Loader.schema` field omitted.** Astro 6's `Loader` type declares `schema?: z.$ZodType` against zod 4's `$ZodType`; the spec ships zod 3.25 (per `sites/package.json`). Setting `schema: AdrSchema` triggers TS2741 (`Property '_zod' is missing`). Since each loader validates with the zod-3 schema inside `load()` before emitting, the redundant `schema` field is unnecessary. Documented in inline comments.
+- **Notes:** `detectGlossarySlugCollisions` is exported from `schemas.ts` (test imports it directly and the loader imports it). Frontmatter parsing in each custom loader uses a small in-house parser (no `gray-matter` dependency); `workflow-states-loader.ts` strips inline `# comment` annotations to handle legacy `current_stage: implementation     # description`-style files. Build emits a single non-actionable warning about the canonical CSS file's `@import url(https://fonts...)` order — same as Batch B; not introduced by this change.
+
+### 2026-05-07 — T-SITE-010 — Add failing TEST-SITE-009/032/045 resolveSnapshot tests
+- **Files changed:** tests/scripts/sites-snapshot-resolver.test.ts:1-130 (new), specs/astro-product-page/tasks.md (T-SITE-010 DoD ticked)
+- **Commit:** d908778
+- **Spec reference:** SPEC-SITE-008, REQ-SITE-005, REQ-SITE-021, NFR-SITE-006, NFR-SITE-007
+- **Outcome:** done (red on missing module)
+- **Deviation from spec:** None.
+- **Notes:** All freshness assertions inject `now()` so the test fixture pins a synthetic build clock; no wall-clock or timezone dependency.
+
+### 2026-05-07 — T-SITE-011 — Implement resolveSnapshot()
+- **Files changed:** sites/src/content/loaders/snapshot-resolver.ts:1-65 (new), specs/astro-product-page/tasks.md (T-SITE-011 DoD ticked)
+- **Commit:** fdb3ab1
+- **Spec reference:** SPEC-SITE-008, REQ-SITE-005, REQ-SITE-021, NFR-SITE-006, NFR-SITE-007
+- **Outcome:** done (7 cases green; tsc clean)
+- **Deviation from spec:** None. The function shape matches SPEC-SITE-008 verbatim — `ResolveSnapshotOptions`, `SnapshotState` union, `resolveSnapshot()` async returning `Promise<SnapshotState>` with `now`/`staleThresholdMs` injection.
+- **Notes:** No throws; every error branch reduces to `{ kind: 'invalid', reason: 'parse: <message>' | 'schema: <issuePath>' }` so the caller (feature-tracker loader) can distinguish but never aborts the build. Schema reason carries the first Zod issue's path joined with `.`; sufficient for the stable log line `features: snapshot at <path> failed validation, proceeding without enrichment` per SPEC-SITE-004.
+
+### 2026-05-07 — T-SITE-012 — Add failing TEST-SITE-005/030 resolveTrackerData tests
+- **Files changed:** tests/scripts/sites-feature-tracker.test.ts:1-227 (new), specs/astro-product-page/tasks.md (T-SITE-012 DoD ticked)
+- **Commit:** 92f001e
+- **Spec reference:** SPEC-SITE-004, REQ-SITE-004, REQ-SITE-005, REQ-SITE-007, REQ-SITE-021
+- **Outcome:** done (5 cases red on missing export)
+- **Deviation from spec:** None.
+- **Notes:** Each case writes/clears the synthetic snapshot path between assertions; fixture `issues/*.md` carry minimal but schema-valid frontmatter. ADR-0039 precedence (snapshot title overrides local) is asserted in Case 3.
+
+### 2026-05-07 — T-SITE-013 — Implement feature-tracker hybrid loader
+- **Files changed:** sites/src/content/loaders/feature-tracker.ts:1-260 (full rewrite from T-SITE-009 stub), specs/astro-product-page/tasks.md (T-SITE-013 DoD ticked)
+- **Commit:** 68e101e
+- **Spec reference:** SPEC-SITE-004, REQ-SITE-004, REQ-SITE-005, REQ-SITE-007, REQ-SITE-021
+- **Outcome:** done (TEST-SITE-005/030 green; sites:build exits 0; tsc clean)
+- **Deviation from spec:** Two minor notes:
+  1. **`workflowStates` cross-ref via meta KV.** SPEC-SITE-004 says: "the implementation reads the parsed `workflowStates` snapshot via the loader context API". Astro 6's LoaderContext exposes only `store` and `meta` to the in-flight loader; sibling collections aren't directly readable from another loader's `load()` body. Workaround: the workflow-states loader can later stamp a JSON copy into `meta.set('workflowStates', JSON.stringify(...))`; this loader reads `meta.get('workflowStates')`. Currently the meta key is unset (workflow-states-loader does not yet write it), so the cross-ref step is a no-op — entries fall back to their local frontmatter `stage`. T-SITE-019/T-SITE-021 wire the meta hand-off when the page consumes the workflowStates collection. Documented in inline comment.
+  2. **`EMPTY_COLLECTION_FEATURES` enforcement deferred.** REQ-SITE-007 demands a non-zero exit when the collection ends up empty. The loader itself emits zero entries; the diagnostic must surface at *page render* (`index.astro`'s `getCollection('features')` consumer) so it traces back to the SPEC-SITE-004 §Errors stable line. Loader-level abort would mask the contract. Tasks T-SITE-021/T-SITE-023 own that enforcement. Tracked in tasks.md DoD as a forward reference.
+- **Notes:** Pure `resolveTrackerData(input)` is the test seam — Astro/loader-context coupling lives entirely in `featureTrackerLoader()`. The DataStore cast (`entry as unknown as Record<string, unknown>`) is necessary because Astro's `DataStore.set` widens to a record-string-unknown payload while our `ResolvedTrackerEntry` is a closed interface; runtime shape is unchanged. Sort order matches SPEC-SITE-004 step 6 verbatim (`in-progress > planned > proposed > shipped > parked`, then `issue_number` ascending).
+
+### 2026-05-07 — T-SITE-014 — Add failing TEST-SITE-002 landing test
+- **Files changed:** tests/scripts/sites-landing-section.test.ts:1-65 (new), specs/astro-product-page/tasks.md (T-SITE-014 DoD ticked)
+- **Commit:** 6936e63
+- **Spec reference:** REQ-SITE-002, TEST-SITE-002
+- **Outcome:** done (red on Batch A stub)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch D prompt's TDD discipline directive.
+- **Notes:** Build is invoked via `astro build` in `beforeAll` (180 s timeout) so the test owns its dist freshness. Section regex tolerates other attributes / whitespace ordering on the `<section>` open tag.
+
+### 2026-05-07 — T-SITE-015 — Implement HeroSection + landing section
+- **Files changed:** sites/src/components/HeroSection.astro:1-95 (new), sites/src/components/ProofGrid.astro:1-50 (new), sites/src/components/StatusPill.astro:1-19 (new), sites/src/pages/index.astro:1-66 (rewrite), specs/astro-product-page/tasks.md (T-SITE-015 DoD ticked)
+- **Commit:** 4fa9b67
+- **Spec reference:** REQ-SITE-002, SPEC-SITE-010 (componentry); design.md Part B §B.2/§B.7
+- **Outcome:** done (TEST-SITE-002 + TEST-SITE-024 green; sites:build exits 0)
+- **Deviation from spec:** None. Every visual property resolves through `var(--…)`; copy traces to repo artifacts named in the index.astro inline comments.
+- **Notes:** Component CSS lives in scoped `<style>` blocks per Astro idiom. Responsive single-column collapse at 880 px keeps the hero readable on phones (NFR-SITE-008 / Part B §B.5). `.visually-hidden` rule in `index.astro` is the standard sr-only pattern needed for `aria-labelledby` against a hidden landmark heading.
+
+### 2026-05-07 — T-SITE-016 — Add axe-core WCAG 2.1 AA scan
+- **Files changed:** tests/scripts/sites-axe.test.ts:1-95 (new), package.json (new devDeps: axe-core, jsdom), package-lock.json (regen), specs/astro-product-page/tasks.md (T-SITE-016 DoD ticked)
+- **Commit:** e5bafc9
+- **Spec reference:** NFR-SITE-003, TEST-SITE-038
+- **Outcome:** done (zero violations on the Batch D landing output; ongoing gate)
+- **Deviation from spec:** Two repository-level notes:
+  1. **Two new dev dependencies** (axe-core, jsdom). Justified by NFR-SITE-003 — the WCAG 2.1 AA contract is non-negotiable per requirements.md. Per `docs/steering/tech.md`: "New dependencies require: a one-line justification in the PR" — the commit message and this log entry capture that. Not architecturally significant; no ADR required.
+  2. **Tag scope `wcag2a/wcag2aa/wcag21a/wcag21aa` instead of axe-core's "all rules"**. SPEC's DoD says "no disabled rules" — these four tags include every WCAG 2.1 AA rule (the level the requirement scopes to). Best-practice and experimental tags are intentionally excluded so we don't gate on rules outside the requirement scope. Reversible by widening the `runOnly.values` array.
+- **Notes:** axe-core's `setupGlobals()` reads `window`/`document` at module load — the test installs jsdom globals first, then dynamic-imports axe so the load-time check passes. Globals are saved/restored in a `try/finally` so other tests in the same vitest run aren't polluted.
+
+### 2026-05-07 — T-SITE-017 — Implement page shell components
+- **Files changed:** sites/src/components/SkipLink.astro:1-22 (new), sites/src/components/SiteHeader.astro:1-115 (new), sites/src/components/SiteFooter.astro:1-58 (new), sites/src/layouts/BaseLayout.astro:1-47 (rewrite — adds SkipLink/SiteHeader/SiteFooter composition), sites/public/assets/specorator-mark.svg (copied from .claude/skills/specorator-design/assets/), sites/public/assets/specorator-workflow.svg (copied), specs/astro-product-page/tasks.md (T-SITE-017 DoD ticked)
+- **Commit:** 869d738
+- **Spec reference:** REQ-SITE-002, REQ-SITE-009, NFR-SITE-003, SPEC-SITE-010
+- **Outcome:** done (TEST-SITE-024 + TEST-SITE-038 + TEST-SITE-002 still green; sites:build exits 0)
+- **Deviation from spec:** None. SiteHeader uses `import.meta.env.BASE_URL` for the brand-mark href so it resolves under both local (`/`) and production (`/agentic-workflow/`) base paths per SPEC-SITE-010 — that's a build-time-only concern not enumerated in the spec but consistent with `astro.config.ts`'s `base` setting.
+- **Notes:** SiteHeader collapses the primary nav at ≤ 720 px (Part B §B.5 mobile pattern); SiteFooter is single-column. The header's mark `<img>` carries `alt=""` + `aria-hidden="true"` because the brand text already labels the link via `aria-label="<productName> home"` (avoids duplicate landmark naming, NFR-SITE-003). Skip link visual styling lives entirely in `global.css`'s `.skip-link` rule (which uses var(--ink) / var(--on-ink) — no hex).
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.

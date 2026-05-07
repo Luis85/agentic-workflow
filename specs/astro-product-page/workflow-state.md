@@ -291,6 +291,42 @@ _(none)_
                   bridge per SPEC-SITE-011). Batches B, C, D, E, L
                   can all run in parallel after T-SITE-001 (already
                   done) per planner's parallelism note.
+
+2026-05-07 (dev): batches B/C/D complete; on to E (product tour) + F (info hub).
+                  Done: T-SITE-004..017 (14 tasks, 10 commits). Batch B
+                  (token bridge): TEST-SITE-024 + TEST-SITE-010 green;
+                  check:sites-tokens-mirror rewritten per SPEC-SITE-007
+                  (4 cases green). Batch C (collections): all four Zod
+                  schemas in sites/src/content/schemas.ts (TEST-SITE-006
+                  /008/016/017 green); custom loaders for adrs / glossary
+                  / workflowStates / features (avoids stock glob-loader
+                  hard-fail on schema mismatch); resolveSnapshot() exposes
+                  4-state union; resolveTrackerData() implements
+                  ADR-0039 hybrid merge (TEST-SITE-005/030 + 009/032/045
+                  all green). Batch D (landing): Hero/ProofGrid/StatusPill
+                  + SkipLink/SiteHeader/SiteFooter wired in BaseLayout;
+                  copy traces to AGENTS.md / memory/constitution.md /
+                  docs/specorator.md per inline annotations; brand SVGs
+                  copied to sites/public/assets/. axe-core gate
+                  (TEST-SITE-038) green on the landing output and is now
+                  the ongoing a11y check. Side fixes: vite.resolve.
+                  tsconfigPaths=false in astro.config.ts (Astro 6 +
+                  @tailwindcss/vite peer mismatch); content.config.ts
+                  moved to sites/src/content.config.ts (Astro 6 v6
+                  requirement); filesystem mutex on sites/.build-lock
+                  serialises three vitest test files that each run
+                  astro build (Windows EPERM rename race). Verified:
+                  29/29 tests green across 3 back-to-back runs;
+                  cd sites && npm run build exits 0; rg
+                  '#[0-9a-fA-F]{3,8}' sites/src returns 0 matches; tsc
+                  --noEmit -p sites/tsconfig.json exits 0;
+                  npm run check:sites-tokens-mirror returns OK.
+                  Open clarifications: none new. HAND-OFF: Next agent
+                  picks up T-SITE-018 (qa, product-tour build test)
+                  / T-SITE-019 (dev, TourSection + StageRail + StagePill
+                  derived from docs/specorator.md) for Batch E, then
+                  Batch F (T-SITE-020/021 — InfoHubSection / AdrList /
+                  GlossaryList).
 ```
 
 ## Open clarifications
