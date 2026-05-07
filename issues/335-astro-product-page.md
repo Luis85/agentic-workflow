@@ -1,0 +1,45 @@
+---
+issue_number: 335
+title: "Migrate product page to Astro — automated, repo-driven content hub on GitHub Pages"
+feature_slug: astro-product-page
+type: feature
+roadmap_status: planned
+stage: idea
+github_url: https://github.com/Luis85/agentic-workflow/issues/335
+labels: [enhancement]
+milestone: null
+assignees: []
+created_at: 2026-05-07
+updated_at: 2026-05-07
+---
+
+# Migrate product page to Astro — automated, repo-driven content hub on GitHub Pages
+
+> Issue for `specs/astro-product-page/`. Linked to GitHub #335.
+
+## Summary
+
+Replace hand-maintained `sites/index.html` with an Astro-based static site that pulls content from existing repo artifacts (issues, ADRs, specs, docs, changelogs). Hosted on GitHub Pages. Workflow template itself unchanged; `sites/` is a self-contained Astro workspace removable without breaking anything else.
+
+## Acceptance criteria
+
+See full criteria in GitHub issue #335. Will be lifted into EARS form in `specs/astro-product-page/requirements.md` at Stage 3.
+
+- [ ] Astro project under `sites/` builds and deploys via existing Pages workflow
+- [ ] Four sections render from real repo content: landing, product tour, feature tracker, info hub
+- [ ] Brand tokens from `.claude/skills/specorator-design/` are the single source of truth
+- [ ] `npm run verify` passes from repo root
+- [ ] ADR filed for Astro framework adoption + content-sourcing strategy
+- [ ] Removing `sites/` leaves rest of repo functional
+
+## Links
+
+- Spec folder: `specs/astro-product-page/`
+- Workflow state: `specs/astro-product-page/workflow-state.md`
+- GitHub: https://github.com/Luis85/agentic-workflow/issues/335
+
+## Changelog
+
+| Date | Stage | Event |
+|---|---|---|
+| 2026-05-07 | idea | Spec scaffolded by `/spec:start` (orchestrator); links to existing GH issue #335 |
