@@ -4,7 +4,7 @@ title: "Migrate product page to Astro — automated, repo-driven content hub on 
 feature_slug: astro-product-page
 type: feature
 roadmap_status: planned
-stage: done
+stage: learning
 github_url: https://github.com/Luis85/agentic-workflow/issues/335
 labels: [enhancement]
 milestone: null
