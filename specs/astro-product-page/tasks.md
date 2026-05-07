@@ -512,11 +512,11 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-009
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-013`, `TEST-SITE-018`, `TEST-SITE-022`.
-  - [ ] Five test cases covering all five states enumerated above.
-  - [ ] Test (5) validates written JSON against `SnapshotFileSchema`.
-  - [ ] Stable log-line grep contracts used (exact strings from SPEC-SITE-005 observability section).
-  - [ ] All five fail before snapshot script exists.
+  - [x] Test file references `TEST-SITE-013`, `TEST-SITE-018`, `TEST-SITE-022`.
+  - [x] Five test cases covering all five states enumerated above.
+  - [x] Test (5) validates written JSON against `SnapshotFileSchema`.
+  - [x] Stable log-line grep contracts used (exact strings from SPEC-SITE-005 observability section).
+  - [x] All five fail before snapshot script exists.
 
 ---
 

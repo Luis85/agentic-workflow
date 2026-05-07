@@ -103,6 +103,7 @@
     "node": ">=20.6"
   },
   "dependencies": {
+    "@octokit/rest": "^21.1.1",
     "tsx": "^4.20.6"
   },
   "devDependencies": {
