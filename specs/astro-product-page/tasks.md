@@ -113,9 +113,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-001
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test `TEST-SITE-024` exists: `rg` hex-scan on `sites/src` returns 0 non-comment matches; fails if any are found.
-  - [ ] Test `TEST-SITE-010`: built CSS or `global.css` contains at least one `var(--ink)` reference.
-  - [ ] Both tests fail on a stub `global.css` that contains a hardcoded hex colour.
+  - [x] Test `TEST-SITE-024` exists: `rg` hex-scan on `sites/src` returns 0 non-comment matches; fails if any are found.
+  - [x] Test `TEST-SITE-010`: built CSS or `global.css` contains at least one `var(--ink)` reference.
+  - [x] Both tests fail on a stub `global.css` that contains a hardcoded hex colour.
 
 ---
 
