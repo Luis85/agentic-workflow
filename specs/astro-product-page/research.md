@@ -312,7 +312,7 @@ The current URL `https://luis85.github.io/agentic-workflow/` maps to a repositor
 
 **Q7 — Brand token format and Tailwind compatibility.**
 
-The canonical tokens are CSS custom properties in `.claude/skills/specorator-design/colors_and_type.css` under `:root`. No JSON, YAML, or design-token JSON format — pure CSS. Tailwind v4's `@theme inline` directive can reference these variables directly (`--color-ink: var(--ink)`) without any transform. The existing `fix:sites-tokens` copy mechanism becomes redundant once the import path is wired directly. The `check:sites-tokens-mirror` script must be updated to verify the import reference exists rather than checking a copied file. Sources: [Tailwind v4 theme docs](https://tailwindcss.com/docs/theme), [colors_and_type.css in repo](/.claude/skills/specorator-design/colors_and_type.css).
+The canonical tokens are CSS custom properties in `.claude/skills/specorator-design/colors_and_type.css` under `:root`. No JSON, YAML, or design-token JSON format — pure CSS. Tailwind v4's `@theme inline` directive can reference these variables directly (`--color-ink: var(--ink)`) without any transform. The existing `fix:sites-tokens` copy mechanism becomes redundant once the import path is wired directly. The `check:sites-tokens-mirror` script must be updated to verify the import reference exists rather than checking a copied file. Sources: [Tailwind v4 theme docs](https://tailwindcss.com/docs/theme), [colors_and_type.css in repo](../../.claude/skills/specorator-design/colors_and_type.css).
 
 ---
 

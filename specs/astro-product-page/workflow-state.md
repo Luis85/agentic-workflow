@@ -28,7 +28,7 @@ artifacts:
 | Stage | Artifact | Status |
 |---|---|---|
 | 1. Idea | `idea.md` | complete |
-| 2. Research | `research.md` | pending |
+| 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | complete |
@@ -39,7 +39,7 @@ artifacts:
 | 10. Release | `release-notes.md` | pending |
 | 11. Learning | `retrospective.md` | pending |
 
-> **Statuses:** `pending` | `in-progress` | `complete` | `skipped` | `blocked`. Section semantics + status enums: see [`_shared/state-file-sections.md`](./_shared/state-file-sections.md).
+> **Statuses:** `pending` | `in-progress` | `complete` | `skipped` | `blocked`. Section semantics + status enums: see [`templates/_shared/state-file-sections.md`](../../templates/_shared/state-file-sections.md).
 
 ## Skips
 

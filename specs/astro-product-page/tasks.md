@@ -56,7 +56,6 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Description:** Create the `sites/` directory and its configuration files. Write `sites/package.json` pinning `astro@^6`, `@tailwindcss/vite@^4`, `tailwindcss@^4`, `typescript@^6`, `zod@^3`, with `engines: node>=22`. Write `sites/astro.config.ts` per SPEC-SITE-010 exact signature (output static, base `/agentic-workflow/`, outDir `./dist`, vite fs.allow for repo root + docs/specs/issues + specorator-design, vite watch). Write `sites/tsconfig.json` extending `astro/tsconfigs/strict` with `noUncheckedIndexedAccess: true`. Write `sites/.gitignore` excluding `dist/`, `src/data/`, `node_modules/`, re-including `src/data/.gitkeep`. Write `sites/README.md` one-screen overview. Create `sites/src/data/.gitkeep`. Run `npm install` inside `sites/` to produce `sites/package-lock.json`.
 - **Satisfies:** REQ-SITE-001, REQ-SITE-022, REQ-SITE-023, SPEC-SITE-010
 - **Owner:** dev
-- **Depends on:** —
 - **Estimate:** M
 - **Definition of done:**
   - [x] `sites/package.json` present; `astro@^6`, `@tailwindcss/vite@^4`, `tailwindcss@^4`, `typescript@^6`, `zod@^3` listed; `engines.node` = `">=22"`.
@@ -72,7 +71,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-002 🧪 — Test: `sites:build` produces `dist/index.html` (TEST-SITE-001)
 
 - **Description:** Write a build-level test that runs `npm run sites:build` from the repo root and asserts: (a) exit code 0; (b) `sites/dist/index.html` exists; (c) `sites/dist/index.html` is non-empty. This test fails on the stub (no `index.astro` page yet). Test lives in `tests/` or as a `vitest` test file; use the project's existing test runner (`npm run test:scripts`).
-- **Satisfies:** REQ-SITE-001, TEST-SITE-001
+- **Satisfies:** REQ-SITE-001
 - **Owner:** qa
 - **Depends on:** T-SITE-001
 - **Estimate:** S
@@ -108,7 +107,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-004 🧪 — Test: no hex literals in `sites/src/` CSS/Astro files (TEST-SITE-024, TEST-SITE-010)
 
 - **Description:** Write a lint test that runs `rg --no-ignore -n '#[0-9a-fA-F]{3,8}' sites/src --type css` (and an equivalent Astro-file scan) and asserts zero matches outside CSS comments. Also write a test that the built CSS bundle contains `var(--ink)` references (TEST-SITE-010). Both tests fail until `global.css` is properly written with the `@theme inline` block (no raw hex tokens, only `var(--…)` references).
-- **Satisfies:** REQ-SITE-008, TEST-SITE-024, TEST-SITE-010
+- **Satisfies:** REQ-SITE-008
 - **Owner:** qa
 - **Depends on:** T-SITE-001
 - **Estimate:** S
@@ -139,7 +138,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-006 🧪 — Test: `check:sites-tokens-mirror` exit codes (TEST-SITE-015, TEST-SITE-020)
 
 - **Description:** Write unit tests for the rewritten `scripts/check-sites-tokens-mirror.ts`: (1) exits 0 when `global.css` contains the canonical `@import` line; (2) exits 1 when the `@import` is absent; (3) exits 1 when the `@import` resolves to a different path; (4) exits 0 with skip message when `sites/` is absent (TEST-SITE-020). Tests run against the actual script via `tsx scripts/check-sites-tokens-mirror.ts` in a temp-fixture environment.
-- **Satisfies:** REQ-SITE-015, REQ-SITE-020, TEST-SITE-015, TEST-SITE-020
+- **Satisfies:** REQ-SITE-015, REQ-SITE-020
 - **Owner:** qa
 - **Depends on:** T-SITE-005
 - **Estimate:** S
@@ -280,7 +279,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-014 🧪 — Test: landing section structure in built HTML (TEST-SITE-002)
 
 - **Description:** Write a build test that: (a) runs `npm run sites:build`; (b) parses `sites/dist/index.html`; (c) asserts `<section id="landing">` exists; (d) asserts an `<h1>` containing "Specorator" is present inside that section. Fails until `HeroSection.astro` is wired into `index.astro`.
-- **Satisfies:** REQ-SITE-002, TEST-SITE-002
+- **Satisfies:** REQ-SITE-002
 - **Owner:** qa
 - **Depends on:** T-SITE-003
 - **Estimate:** S
@@ -310,7 +309,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-016 🧪 — Test: WCAG 2.1 AA — axe-core on built HTML (TEST-SITE-038)
 
 - **Description:** Write an axe-core accessibility test that loads the built `sites/dist/index.html` (using jsdom or playwright) and runs the full axe-core ruleset. Assert zero violations. This test will fail initially (no complete page yet); it is the ongoing gate for every subsequent component added. Mark as skipped until at least one content section is present (T-SITE-015 complete).
-- **Satisfies:** NFR-SITE-003, TEST-SITE-038
+- **Satisfies:** NFR-SITE-003
 - **Owner:** qa
 - **Depends on:** T-SITE-015
 - **Estimate:** S
@@ -346,7 +345,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-018 🧪 — Test: product-tour section in built HTML (TEST-SITE-003)
 
 - **Description:** Write a build test asserting: (a) `<section id="product-tour">` exists in `sites/dist/index.html`; (b) at least one stage pill element is present inside that section. Fails until `TourSection.astro` is implemented.
-- **Satisfies:** REQ-SITE-003, TEST-SITE-003
+- **Satisfies:** REQ-SITE-003
 - **Owner:** qa
 - **Depends on:** T-SITE-003
 - **Estimate:** S
@@ -382,7 +381,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-020 🧪 — Test: `adrs` collection loads from `docs/adr/`; empty collection fails build (TEST-SITE-006, TEST-SITE-007)
 
 - **Description:** Write build tests: (a) given ≥ 1 `docs/adr/*.md`, built page lists each ADR by id + title + status in `<section id="info-hub">` (TEST-SITE-006); (b) given a fixture with empty `docs/adr/`, `astro build` exits non-zero with stderr containing `Content collection "adrs" returned zero entries` (TEST-SITE-007). Test (b) uses a temp fixture directory.
-- **Satisfies:** REQ-SITE-006, REQ-SITE-007, TEST-SITE-006, TEST-SITE-007
+- **Satisfies:** REQ-SITE-006, REQ-SITE-007
 - **Owner:** qa
 - **Depends on:** T-SITE-009
 - **Estimate:** S
@@ -420,7 +419,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-022 🧪 — Test: feature tracker section in built HTML; no-snapshot banner (TEST-SITE-004, TEST-SITE-005)
 
 - **Description:** Write build tests: (a) given ≥ 1 valid `issues/*.md`, built page contains `<section id="feature-tracker">` listing those entries with title, stage, and status (TEST-SITE-004); (b) given no `sites/src/data/issues.json`, page contains the no-snapshot `InlineBanner` (TEST-SITE-005, EC-004). Test (a) checks for tracker list items. Test (b) checks for `role="note"` banner element.
-- **Satisfies:** REQ-SITE-004, REQ-SITE-005, TEST-SITE-004, TEST-SITE-005
+- **Satisfies:** REQ-SITE-004, REQ-SITE-005
 - **Owner:** qa
 - **Depends on:** T-SITE-013
 - **Estimate:** S
@@ -453,7 +452,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-024 🧪 — Test: `LastUpdated` timestamp and locale invariance (TEST-SITE-021, TEST-SITE-031)
 
 - **Description:** Write unit tests: (1) `LastUpdated.astro` renders timestamp text matching `Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })` applied to `generated_at` (TEST-SITE-021); (2) the output is consistent regardless of `process.env.LANG` / system locale (TEST-SITE-031, EC-019). Use Astro component testing or SSG render helper.
-- **Satisfies:** REQ-SITE-021, TEST-SITE-021, TEST-SITE-031
+- **Satisfies:** REQ-SITE-021
 - **Owner:** qa
 - **Depends on:** T-SITE-023
 - **Estimate:** S
@@ -471,7 +470,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-025 🧪 — Test: toggle filter client-side behaviour (TEST-SITE-044)
 
 - **Description:** Write an E2E (or jsdom/playwright) test: clicking a `FilterChip` sets `aria-pressed="true"` and the tracker list re-renders to matching entries only; clicking "Clear" resets `aria-pressed="false"` and shows the full list (TEST-SITE-044, EC-009). Fails until `FilterGroup.astro` + `filter.ts` are implemented.
-- **Satisfies:** REQ-SITE-004, TEST-SITE-044
+- **Satisfies:** REQ-SITE-004
 - **Owner:** qa
 - **Depends on:** T-SITE-023
 - **Estimate:** S
@@ -581,7 +580,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-031 🧪 — Test: pages workflow YAML structure (TEST-SITE-026, TEST-SITE-011 gate)
 
 - **Description:** Write lint tests: (1) `.github/workflows/pages.yml` contains `path: sites/dist` (not `path: sites`) under the `actions/upload-pages-artifact` step; (2) the snapshot step has `continue-on-error: true` and `if: ${{ env.GITHUB_TOKEN != '' }}`; (3) fork-PR simulation: assert that `npm run snapshot` (with `GITHUB_TOKEN` unset) exits 0 (TEST-SITE-026, EC-008, EC-013). Tests fail on the current `pages.yml`.
-- **Satisfies:** REQ-SITE-009, REQ-SITE-013, NFR-SITE-007, SPEC-SITE-012, TEST-SITE-026
+- **Satisfies:** REQ-SITE-009, REQ-SITE-013, NFR-SITE-007, SPEC-SITE-012
 - **Owner:** qa
 - **Depends on:** T-SITE-028
 - **Estimate:** S
@@ -619,7 +618,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-033 🧪 — Test: `docs/sink.md` + `docs/specorator-product/tech.md` updated; ADRs filed (TEST-SITE-040, TEST-SITE-041, TEST-SITE-042)
 
 - **Description:** Write lint tests (grep-based): (1) `docs/sink.md` lists `sites/src/`, `sites/dist/`, `sites/src/data/`, `sites/astro.config.ts`; does not list `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css` as current (TEST-SITE-040); (2) `docs/specorator-product/tech.md` contains "Astro static site under `sites/`" and does not contain "static HTML/CSS/JS" in the sites/ section (TEST-SITE-041); (3) `docs/adr/` contains ADR-0037, ADR-0038, ADR-0039 with `status: accepted` (TEST-SITE-042). All three fail before the docs are updated.
-- **Satisfies:** REQ-SITE-016, REQ-SITE-017, REQ-SITE-018, TEST-SITE-040, TEST-SITE-041, TEST-SITE-042
+- **Satisfies:** REQ-SITE-016, REQ-SITE-017, REQ-SITE-018
 - **Owner:** qa
 - **Depends on:** T-SITE-001
 - **Estimate:** S
@@ -639,13 +638,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-033
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `docs/sink.md` lists the four new Astro paths; `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css` absent from "current" listings.
-  - [ ] `docs/specorator-product/tech.md` says "Astro static site under `sites/`"; no stale "static HTML/CSS/JS" in sites/ description.
-  - [ ] `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css` deleted from repo.
-  - [ ] `scripts/fix-sites-tokens.ts` deleted.
-  - [ ] `fix:sites-tokens` script entry already removed from root `package.json` (T-SITE-003).
-  - [ ] ADR-0037, ADR-0038, ADR-0039 present with `status: accepted`.
-  - [ ] TEST-SITE-040, TEST-SITE-041, TEST-SITE-042 pass.
+  - [x] `docs/sink.md` lists the four new Astro paths; `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css` absent from "current" listings.
+  - [x] `docs/specorator-product/tech.md` says "Astro static site under `sites/`"; no stale "static HTML/CSS/JS" in sites/ description.
+  - [x] `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css` deleted from repo.
+  - [x] `scripts/fix-sites-tokens.ts` deleted.
+  - [x] `fix:sites-tokens` script entry already removed from root `package.json` (T-SITE-003).
+  - [x] ADR-0037, ADR-0038, ADR-0039 present with `status: accepted`.
+  - [x] TEST-SITE-040, TEST-SITE-041, TEST-SITE-042 pass.
 
 ---
 
@@ -656,7 +655,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-035 🧪 — Test: removability — `rm -rf sites/` + `npm run verify` exits 0 (TEST-SITE-019, TEST-SITE-020)
 
 - **Description:** Write an integration test (or a manual procedure captured in `test-plan.md`) that: (1) on a temp copy of the repo, deletes `sites/`; (2) runs `npm run check:product-page` — asserts exit 0 with skip message; (3) runs `npm run check:sites-tokens-mirror` — asserts exit 0 with skip message; (4) runs `npm run verify` — asserts exit 0. This is the reversibility lever for REQ-SITE-019/020. EC-016.
-- **Satisfies:** REQ-SITE-019, REQ-SITE-020, NFR-SITE-010, TEST-SITE-019, TEST-SITE-020
+- **Satisfies:** REQ-SITE-019, REQ-SITE-020, NFR-SITE-010
 - **Owner:** qa
 - **Depends on:** T-SITE-030, T-SITE-007
 - **Estimate:** S
@@ -672,7 +671,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-036 🧪 — Test: TypeScript strict-mode compile (TEST-SITE-023)
 
 - **Description:** Write (or wire into CI) a test that runs `tsc --noEmit -p sites/tsconfig.json` and `npm run typecheck:scripts` (for `scripts/snapshot.ts`). Assert both exit 0. Assert absence of `@ts-ignore` or `as any` in `sites/src/` and `scripts/snapshot.ts` without an accompanying justification comment. Fails if any strict errors remain.
-- **Satisfies:** REQ-SITE-023, NFR-SITE-009, TEST-SITE-023
+- **Satisfies:** REQ-SITE-023, NFR-SITE-009
 - **Owner:** qa
 - **Depends on:** T-SITE-028, T-SITE-013
 - **Estimate:** S
@@ -687,7 +686,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-037 🧪 — Test: four-touchpoint contract (TEST-SITE-043)
 
 - **Description:** Write a lint/grep test verifying the four-touchpoint isolation contract (REQ-SITE-019, TEST-SITE-043): outside of `sites/`, `docs/sink.md`, `docs/specorator-product/tech.md`, `package.json`, `package-lock.json`, the only modified files are `scripts/snapshot.ts`, `scripts/check-product-page.ts`, `scripts/check-sites-tokens-mirror.ts`, `scripts/fix-sites-tokens.ts` (deletion), `.github/workflows/pages.yml`. Uses `git diff --name-only origin/develop` filtered through an allow-list.
-- **Satisfies:** REQ-SITE-019, TEST-SITE-043
+- **Satisfies:** REQ-SITE-019
 - **Owner:** qa
 - **Depends on:** T-SITE-034
 - **Estimate:** S
@@ -700,7 +699,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-038 🧪 — Test: ADR duplicate-id detection + workflow-state invalid enum (TEST-SITE-029, TEST-SITE-017)
 
 - **Description:** Write unit tests: (1) two ADR files with the same `id` field — build emits a non-blocking warning naming both files; page still renders both rows (TEST-SITE-029, EC-017); (2) `workflow-state.md` with `current_stage: foo` — entry skipped with stderr log; other states load (TEST-SITE-017, EC-012).
-- **Satisfies:** REQ-SITE-007, SPEC-SITE-001, SPEC-SITE-003, TEST-SITE-029, TEST-SITE-017
+- **Satisfies:** REQ-SITE-007, SPEC-SITE-001, SPEC-SITE-003
 - **Owner:** qa
 - **Depends on:** T-SITE-021
 - **Estimate:** S
@@ -729,7 +728,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-040 🧪 — Test: snapshot empty `issues[]` and DST-boundary freshness (TEST-SITE-030, TEST-SITE-032)
 
 - **Description:** Write unit tests: (1) fresh snapshot with `issues[]` empty — tracker renders local entries, `LastUpdated` shows timestamp, no stale banner (TEST-SITE-030, EC-018); (2) snapshot `generated_at` at 7d+1h ago across a DST transition — freshness math uses UTC milliseconds; result is `stale` regardless (TEST-SITE-032, EC-020).
-- **Satisfies:** REQ-SITE-021, SPEC-SITE-008, TEST-SITE-030, TEST-SITE-032
+- **Satisfies:** REQ-SITE-021, SPEC-SITE-008
 - **Owner:** qa
 - **Depends on:** T-SITE-023
 - **Estimate:** S
@@ -742,7 +741,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-041 🧪 — Test: `npm run verify` integration gate (TEST-SITE-012)
 
 - **Description:** Write an integration test (or verify it is already covered by the existing `verify.ts` harness) that runs `npm run verify` from the repo root against the Astro-migrated codebase and asserts exit 0. This is the integration smoke test for the entire pipeline. Fails if any previously-passing check now fails (REQ-SITE-010).
-- **Satisfies:** REQ-SITE-010, NFR-SITE-010, TEST-SITE-012
+- **Satisfies:** REQ-SITE-010, NFR-SITE-010
 - **Owner:** qa
 - **Depends on:** T-SITE-030, T-SITE-032, T-SITE-034
 - **Estimate:** S
@@ -760,7 +759,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-042 🧪 — Test: page-weight budget ≤ 200 KB (TEST-SITE-036)
 
 - **Description:** Write a build-output size test: after `npm run sites:build`, compute uncompressed total of `sites/dist/index.html` + all CSS + all JS referenced from the page. Assert total ≤ 200 KB (NFR-SITE-002, TEST-SITE-036).
-- **Satisfies:** NFR-SITE-002, TEST-SITE-036
+- **Satisfies:** NFR-SITE-002
 - **Owner:** qa
 - **Depends on:** T-SITE-026
 - **Estimate:** S
@@ -774,7 +773,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-043 🧪 — Test: local build time ≤ 60 s (TEST-SITE-034)
 
 - **Description:** Record and assert: cold-node_modules `cd sites && npm run build` completes in ≤ 60 s on the developer machine. Measured once; result logged to `test-plan.md` as evidence for NFR-SITE-004.
-- **Satisfies:** NFR-SITE-004, TEST-SITE-034
+- **Satisfies:** NFR-SITE-004
 - **Owner:** qa
 - **Depends on:** T-SITE-003
 - **Estimate:** S
@@ -788,7 +787,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-044 🚀 — Human gate: trigger `pages.yml` on `demo`; verify deployed URL returns HTTP 200 and four sections render
 
 - **Description:** After `pages.yml` updates are merged to the `demo` branch, a human (or sre) verifies: (1) the deployed URL `https://luis85.github.io/agentic-workflow/` returns HTTP 200; (2) all four sections (landing, product tour, feature tracker, info hub) render; (3) no broken images. This is the E2E smoke test for TEST-SITE-011 and acceptance gate 8.
-- **Satisfies:** REQ-SITE-009, TEST-SITE-011
+- **Satisfies:** REQ-SITE-009
 - **Owner:** human
 - **Depends on:** T-SITE-032
 - **Estimate:** S
@@ -802,8 +801,8 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 
 #### T-SITE-045 🚀 — Human gate: fork-PR simulation — `pages.yml` with `GITHUB_TOKEN` masked → build succeeds (TEST-SITE-026)
 
-- **Description:** A human (or sre) manually runs or simulates `pages.yml` with `GITHUB_TOKEN` masked / empty: verify build succeeds (snapshot step warns but exits 0; Astro build completes; artefact uploads). Evidence for NFR-SITE-007 / acceptance gate 10.
-- **Satisfies:** NFR-SITE-007, TEST-SITE-026
+- **Description:** A human (or sre) manually runs or simulates `pages.yml` with `GITHUB_TOKEN` masked / empty: verify build succeeds (snapshot step warns but exits 0; Astro build completes; artefact uploads). Evidence for NFR-SITE-007 / acceptance gate 10. Covers TEST-SITE-026.
+- **Satisfies:** NFR-SITE-007
 - **Owner:** human
 - **Depends on:** T-SITE-032
 - **Estimate:** S
@@ -816,8 +815,8 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 
 #### T-SITE-046 🚀 — Post-deploy: axe-core WCAG 2.1 AA scan on deployed URL (TEST-SITE-038 final gate)
 
-- **Description:** Run axe-core (or equivalent) against the live `https://luis85.github.io/agentic-workflow/` URL. Assert zero WCAG 2.1 AA violations using the full ruleset. This is acceptance gate 9.
-- **Satisfies:** NFR-SITE-003, TEST-SITE-038
+- **Description:** Run axe-core (or equivalent) against the live `https://luis85.github.io/agentic-workflow/` URL. Assert zero WCAG 2.1 AA violations using the full ruleset. This is acceptance gate 9. Covers TEST-SITE-038.
+- **Satisfies:** NFR-SITE-003
 - **Owner:** qa
 - **Depends on:** T-SITE-044
 - **Estimate:** S
@@ -831,7 +830,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-047 🧪 — Test: LCP ≤ 2.5 s on deployed page (TEST-SITE-037) and Lighthouse CI budget
 
 - **Description:** Run Lighthouse (or WebPageTest) against the deployed page (desktop, cold cache, Fast 4G throttle). Assert LCP ≤ 2.5 s (NFR-SITE-001, TEST-SITE-037). Note result in `test-plan.md`.
-- **Satisfies:** NFR-SITE-001, TEST-SITE-037
+- **Satisfies:** NFR-SITE-001
 - **Owner:** qa
 - **Depends on:** T-SITE-044
 - **Estimate:** S
@@ -845,7 +844,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-048 🧪 — Test: CI job duration ≤ 3 min (TEST-SITE-035)
 
 - **Description:** After a successful `pages.yml` run, record the GitHub Actions job duration. Assert snapshot + build + deploy completed in ≤ 3 min (NFR-SITE-005, TEST-SITE-035). Log evidence in `test-report.md`.
-- **Satisfies:** NFR-SITE-005, TEST-SITE-035
+- **Satisfies:** NFR-SITE-005
 - **Owner:** sre
 - **Depends on:** T-SITE-044
 - **Estimate:** S
@@ -859,7 +858,7 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 #### T-SITE-049 🧪 — Test: HMR live-reload within 3 s on dev server (TEST-SITE-025)
 
 - **Description:** Manual integration test (or automated with Playwright + dev server): start `npm run sites:dev`, edit `docs/adr/0037-*.md`, assert Vite HMR event fires within 3 s (REQ-SITE-022, TEST-SITE-025).
-- **Satisfies:** REQ-SITE-022, TEST-SITE-025
+- **Satisfies:** REQ-SITE-022
 - **Owner:** qa
 - **Depends on:** T-SITE-003
 - **Estimate:** S

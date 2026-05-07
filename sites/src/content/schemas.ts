@@ -106,7 +106,7 @@ export type GlossaryEntry = z.infer<typeof GlossarySchema>;
  *   `[astro-product-page] glossary: duplicate slug "<slug>" in <fileA> and <fileB>`
  */
 export function detectGlossarySlugCollisions(
-  entries: ReadonlyArray<{ file: string; entry: { slug: string } }>,
+  entries: ReadonlyArray<{ file: string; entry: { slug: string; [key: string]: unknown } }>,
 ): Map<string, Set<string>> {
   const bySlug = new Map<string, Set<string>>();
   for (const { file, entry } of entries) {

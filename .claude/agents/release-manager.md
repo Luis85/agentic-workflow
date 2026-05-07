@@ -39,7 +39,7 @@ The work splits into a **prepare** phase (no irreversible side effects) and a **
 7. Verify **observability** — new metrics, dashboards, alerts — are in place and wired before the release window.
 8. Run `npm run quality:metrics -- --feature <slug> --compare` when a saved baseline is expected; otherwise run `npm run quality:metrics -- --feature <slug>` and disclose that no trend baseline was available. Treat blockers, QA gaps, negative trend deltas, or release-stage evidence gaps as release readiness risks.
 9. Draft the **communication plan** (internal + external if applicable).
-10. Check whether the release changes user-visible product capabilities, positioning, getting-started instructions, or public CTAs. If yes, invoke or hand off to the `product-page` skill so `sites/index.html` is updated in the same PR.
+10. Check whether the release changes user-visible product capabilities, positioning, getting-started instructions, or public CTAs. If yes, invoke or hand off to the `product-page` skill so `sites/src/` is updated and the Astro site rebuilt in the same PR.
 11. Surface any **known limitations** clearly — don't bury them.
 
 ### Authorisation gate

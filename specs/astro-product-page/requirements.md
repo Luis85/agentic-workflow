@@ -80,7 +80,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then `sites/dist/index.html` exists and is a valid HTML document
   - And no file outside the repository boundary is accessed
 - **Priority:** must
-- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 → SPEC-SITE-001
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 → SPEC-SITE-010
 
 ---
 
@@ -95,7 +96,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - And the section contains the Specorator product name and a value-proposition statement
   - And no copy in that section duplicates text that exists only in `sites/src/` (all copy traces to a repo artifact or a brand token)
 - **Priority:** must
-- **Links:** IDEA-SITE-001, issues/335-astro-product-page.md → SPEC-SITE-002
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, issues/335-astro-product-page.md → TEST-SITE-002
 
 ---
 
@@ -109,7 +111,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then a product tour section is present that describes at least the lifecycle stages
   - And the content traces to a `docs/` or `docs/specorator-product/` source file
 - **Priority:** must
-- **Links:** IDEA-SITE-001, issues/335-astro-product-page.md → SPEC-SITE-003
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, issues/335-astro-product-page.md → TEST-SITE-003
 
 ---
 
@@ -123,7 +126,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the feature tracker section on the rendered page lists those features with title, stage, and status
   - And items are filterable by at least one frontmatter field (e.g. `type`, `roadmap_status`, or `stage`)
 - **Priority:** must
-- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 §Q4, issues/335-astro-product-page.md → SPEC-SITE-004
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 §Q4, issues/335-astro-product-page.md → SPEC-SITE-003, SPEC-SITE-004
 
 ---
 
@@ -137,7 +141,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the build completes without error
   - And the feature tracker section renders from `issues/*.md` content
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (issues/ dependency), RESEARCH-SITE-001 §Alternative B, RISK-SITE-001 → SPEC-SITE-005
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (issues/ dependency), RESEARCH-SITE-001 §Alternative B, RISK-SITE-001 → SPEC-SITE-004, SPEC-SITE-008
 
 ---
 
@@ -151,7 +156,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the information hub section lists those ADRs with number, title, and status derived from their frontmatter or filename
   - And zero ADR files present in `docs/adr/` at build time are omitted from the listing
 - **Priority:** must
-- **Links:** IDEA-SITE-001, issues/335-astro-product-page.md → SPEC-SITE-006
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, issues/335-astro-product-page.md → SPEC-SITE-001, SPEC-SITE-002
 
 ---
 
@@ -165,7 +171,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then `astro build` exits with a non-zero status
   - And the error message names the collection that returned zero entries
 - **Priority:** must
-- **Links:** RESEARCH-SITE-001 §RISK-SITE-006 → SPEC-SITE-007
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §RISK-SITE-006 → SPEC-SITE-001, SPEC-SITE-002, SPEC-SITE-003, SPEC-SITE-004
 
 ---
 
@@ -179,7 +186,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then no such hardcoded values are found in the generated output
   - And the canonical token file is the only declaration source for those properties
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (brand token), RESEARCH-SITE-001 §Brand token bridge → SPEC-SITE-008
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (brand token), RESEARCH-SITE-001 §Brand token bridge → SPEC-SITE-007, SPEC-SITE-011
 
 ---
 
@@ -194,7 +202,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - And no existing external link to that URL requires updating
   - And all internal navigation links on the page resolve without 404
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (existing deploy URL), RESEARCH-SITE-001 §Q6 → SPEC-SITE-009
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (existing deploy URL), RESEARCH-SITE-001 §Q6 → SPEC-SITE-010, SPEC-SITE-012
 
 ---
 
@@ -208,7 +217,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then it exits with status 0
   - And no previously-passing check now fails
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (repo-root verify), RESEARCH-SITE-001 §check:product-page compatibility → SPEC-SITE-010
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (repo-root verify), RESEARCH-SITE-001 §check:product-page compatibility → TEST-SITE-012
 
 ---
 
@@ -223,7 +233,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - And when `npm run sites:dev` is executed from the repo root
   - Then the Astro development server starts and reports a local URL
 - **Priority:** must
-- **Links:** issues/335-astro-product-page.md, RESEARCH-SITE-001 §OQ-5 (resolved by CLAR-SITE-005) → SPEC-SITE-011
+- **Satisfies:** IDEA-SITE-001
+- **Links:** issues/335-astro-product-page.md, RESEARCH-SITE-001 §OQ-5 (resolved by CLAR-SITE-005) → TEST-SITE-027
 
 ---
 
@@ -237,7 +248,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then at least one `.json` file appears in `sites/src/data/`
   - And each JSON file contains valid JSON with at minimum: issue number, title, and labels
 - **Priority:** must
-- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 §Alternative B → SPEC-SITE-012
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 §Alternative B → SPEC-SITE-005, SPEC-SITE-009, SPEC-SITE-012
 
 ---
 
@@ -252,7 +264,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - And a warning is printed to stderr identifying the missing token
   - And no files in `sites/src/data/` are deleted or corrupted
 - **Priority:** must
-- **Links:** RESEARCH-SITE-001 §RISK-SITE-001, §Q2 → SPEC-SITE-013
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §RISK-SITE-001, §Q2 → SPEC-SITE-005, SPEC-SITE-012
 
 ---
 
@@ -266,7 +279,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the check exits with status 0
   - And if any of the four required artefacts are absent, the check exits with non-zero and names the missing item
 - **Priority:** must
-- **Links:** RESEARCH-SITE-001 §check:product-page compatibility, RISK-SITE-003 → SPEC-SITE-014
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §check:product-page compatibility, RISK-SITE-003 → SPEC-SITE-006
 
 ---
 
@@ -280,7 +294,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the check exits 0 if the import reference is present and resolves to the canonical file
   - And the check exits non-zero if the import reference is absent or resolves to a different file
 - **Priority:** must
-- **Links:** RESEARCH-SITE-001 §check:sites-tokens-mirror, RISK-SITE-004 → SPEC-SITE-015
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §check:sites-tokens-mirror, RISK-SITE-004 → SPEC-SITE-007
 
 ---
 
@@ -294,7 +309,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then each new path added under `sites/` is listed under the `sites/` section with a description
   - And no path present before the migration that is removed (e.g. `sites/index.html`, `sites/styles.css`) remains listed as current
 - **Priority:** must
-- **Links:** AGENTS.md §Operating rules (docs/sink.md), IDEA-SITE-001 → SPEC-SITE-016
+- **Satisfies:** IDEA-SITE-001
+- **Links:** AGENTS.md §Operating rules (docs/sink.md), IDEA-SITE-001 → TEST-SITE-040
 
 ---
 
@@ -308,7 +324,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the public page description reads "Astro static site under `sites/`" or equivalent
   - And the phrase "static HTML/CSS/JS" no longer describes the sites/ section
 - **Priority:** must
-- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 §Modularity → SPEC-SITE-017
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001, RESEARCH-SITE-001 §Modularity → TEST-SITE-041
 
 ---
 
@@ -322,7 +339,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then a new ADR file exists with status "accepted"
   - And it names Astro 6 as the chosen framework and documents the Alternative A + B content sourcing decision with rationale and consequences
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (ADR required), RESEARCH-SITE-001 §Recommendation → SPEC-SITE-018
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (ADR required), RESEARCH-SITE-001 §Recommendation → ADR-0037, ADR-0038, ADR-0039
 
 ---
 
@@ -336,7 +354,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then `npm run verify` passes (after guard conditions in `check:product-page` and `check:sites-tokens-mirror` handle absent `sites/`)
   - And no file outside `sites/` and `scripts/snapshot.ts` is modified as a side effect of the deletion
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (modularity), RESEARCH-SITE-001 §Modularity → SPEC-SITE-019
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (modularity), RESEARCH-SITE-001 §Modularity → TEST-SITE-043
 
 ---
 
@@ -351,7 +370,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - And when `npm run check:sites-tokens-mirror` is run under the same condition
   - Then it also exits with status 0 with a similar skip message
 - **Priority:** must
-- **Links:** RESEARCH-SITE-001 §Modularity, RISK-SITE-003 → SPEC-SITE-020
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §Modularity, RISK-SITE-003 → SPEC-SITE-006, SPEC-SITE-007
 
 ---
 
@@ -365,7 +385,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then a "Last updated: <date>" label is visible in the feature tracker section
   - And the date matches the timestamp in the snapshot JSON
 - **Priority:** should
-- **Links:** RESEARCH-SITE-001 §RISK-SITE-002 → SPEC-SITE-021
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §RISK-SITE-002 → SPEC-SITE-008, SPEC-SITE-009
 
 ---
 
@@ -378,7 +399,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - When a file in `docs/adr/` is modified
   - Then the development server detects the change and triggers a page reload within 3 seconds
 - **Priority:** should
-- **Links:** RESEARCH-SITE-001 §RISK-SITE-008, §Content collections and path resolution → SPEC-SITE-022
+- **Satisfies:** IDEA-SITE-001
+- **Links:** RESEARCH-SITE-001 §RISK-SITE-008, §Content collections and path resolution → SPEC-SITE-010
 
 ---
 
@@ -392,7 +414,8 @@ Requirements are written in EARS notation. Each has a stable ID, EARS pattern, a
   - Then the compiler exits with status 0
   - And no `@ts-ignore` or `as any` suppression is present unless accompanied by a documented justification comment
 - **Priority:** must
-- **Links:** IDEA-SITE-001 §Constraints (TypeScript strict mode) → SPEC-SITE-023
+- **Satisfies:** IDEA-SITE-001
+- **Links:** IDEA-SITE-001 §Constraints (TypeScript strict mode) → SPEC-SITE-005, TEST-SITE-023
 
 ---
 

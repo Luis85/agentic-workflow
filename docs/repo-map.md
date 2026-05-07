@@ -78,7 +78,7 @@ Each lifecycle stage has **one owner** (a specialist AI agent), **one output** (
 | [`.claude/skills/`](../.claude/skills/) | Reusable skill bundles (`orchestrate`, `grill`, `tdd-cycle`, `verify`, …) |
 | [`agents/operational/`](../agents/operational/) | Scheduled bots: review-bot, dep-triage-bot, plan-recon-bot, and more |
 | [`CONTRIBUTING.md`](../CONTRIBUTING.md) | How to improve this template |
-| [`sites/index.html`](../sites/index.html) | Public product page source, deployable through GitHub Pages |
+| [`sites/src/pages/index.astro`](../sites/src/pages/index.astro) | Public product page (Astro static site, built into `sites/dist/`), deployable through GitHub Pages per ADR-0037 |
 | [`AGENTS.md`](../AGENTS.md) | Cross-tool root context (Codex, Cursor, Aider, Copilot all read this) |
 | [`CLAUDE.md`](../CLAUDE.md) | Claude Code entry point — imports `AGENTS.md` |
 | [`.codex/`](../.codex/) | Codex-specific instructions and workflow playbooks |

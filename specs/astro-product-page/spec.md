@@ -745,15 +745,15 @@ Every requirement and NFR maps to ≥ 1 TEST-SITE-NNN. **TEST-* IDs are defined 
 | TEST-SITE-006 | Given ≥ 1 `docs/adr/*.md`, built page lists each ADR by id + title + status. | build | REQ-SITE-006 |
 | TEST-SITE-007 | Given empty `docs/adr/`, `astro build` exits non-zero with stderr containing `Content collection "adrs" returned zero entries`. | build | REQ-SITE-007 |
 | TEST-SITE-008 | Given a malformed `issues/X.md` (invalid `type` enum), build succeeds with that entry skipped + stderr log; remaining entries listed. | unit + build | REQ-SITE-007 (soft-fail branch) |
-| TEST-SITE-009 | Given `sites/src/data/issues.json` with truncated JSON, `resolveSnapshot` returns `{kind:'invalid', reason:/^parse:/}`; build succeeds. | unit | SPEC-SITE-008 |
+| TEST-SITE-009 | Given `sites/src/data/issues.json` with truncated JSON, `resolveSnapshot` returns `{kind:'invalid', reason:/^parse:/}`; build succeeds. | unit | REQ-SITE-005, SPEC-SITE-008 |
 | TEST-SITE-010 | Built CSS bundle contains `var(--ink)` references and zero hex literals when scanned with `rg --type=html '#[0-9a-fA-F]{3,8}' sites/src` (and equivalent regex on built CSS). | lint | REQ-SITE-008 |
 | TEST-SITE-011 | After `pages.yml` runs with the `path: sites/dist` change, the deployed URL `https://luis85.github.io/agentic-workflow/` returns HTTP 200. | E2E (post-deploy smoke) | REQ-SITE-009 |
 | TEST-SITE-012 | `npm run verify` from repo root exits 0 after the migration. | integration | REQ-SITE-010, NFR-SITE-010 |
 | TEST-SITE-013 | `GITHUB_TOKEN=`'' `npm run snapshot` exits 0 with stderr `no GITHUB_TOKEN — skipping snapshot generation`. | unit | REQ-SITE-013, NFR-SITE-007 |
 | TEST-SITE-014 | `npm run check:product-page` emits warning when the only `sites/src/data/issues.json` has `generated_at` 8 days ago; exit 0. | unit | NFR-SITE-006 |
 | TEST-SITE-015 | `npm run check:sites-tokens-mirror` exits 0 when `global.css` contains the canonical `@import`. | unit | REQ-SITE-015 |
-| TEST-SITE-016 | Given two glossary files resolving to the same slug, build logs `duplicate slug` and excludes both; if collection becomes empty, exit non-zero. | unit | EC-011 |
-| TEST-SITE-017 | Given `workflow-state.md` with `current_stage: foo`, that file is skipped; other entries load. | unit | EC-012 |
+| TEST-SITE-016 | Given two glossary files resolving to the same slug, build logs `duplicate slug` and excludes both; if collection becomes empty, exit non-zero. | unit | REQ-SITE-006, REQ-SITE-007, EC-011 |
+| TEST-SITE-017 | Given `workflow-state.md` with `current_stage: foo`, that file is skipped; other entries load. | unit | REQ-SITE-007, EC-012 |
 | TEST-SITE-018 | `scripts/snapshot.ts` writes a JSON file matching `SnapshotFileSchema` when given a fixture-mocked Octokit. | unit | REQ-SITE-012 |
 | TEST-SITE-019 | After `rm -rf sites/`, `npm run check:product-page` exits 0 with skip message. | unit | REQ-SITE-019, REQ-SITE-020 |
 | TEST-SITE-020 | After `rm -rf sites/`, `npm run check:sites-tokens-mirror` exits 0 with skip message. | unit | REQ-SITE-019, REQ-SITE-020 |
@@ -764,10 +764,10 @@ Every requirement and NFR maps to ≥ 1 TEST-SITE-NNN. **TEST-* IDs are defined 
 | TEST-SITE-025 | `npm run sites:dev`: editing `docs/adr/0037-*.md` triggers a Vite HMR event within 3 s. | integration | REQ-SITE-022 |
 | TEST-SITE-026 | Fork-PR simulation (run `pages.yml` with `secrets: GITHUB_TOKEN` masked to empty): build succeeds, snapshot step warns, deploy step still runs (artefact uploaded). | integration | NFR-SITE-007, EC-008, EC-013 |
 | TEST-SITE-027 | `npm run sites:build` from a fresh clone (no `sites/node_modules`) exits non-zero with a clear "run sites:install first" hint surfaced from `sites/README.md`. The maintainer-friendly flow: run `npm run sites:install`, then `sites:build`. | integration | EC-014, REQ-SITE-011 |
-| TEST-SITE-028 | When `sites/public/assets/specorator-mark.svg` is missing, the build still succeeds; an extension to `check:product-page` (file-existence assertion for referenced public assets) flags it. | unit | EC-015 |
-| TEST-SITE-029 | Given two ADRs with the same `id` field, the build emits a non-blocking warning naming both files; the page still renders both rows. | unit | EC-017 |
-| TEST-SITE-030 | Given a fresh snapshot whose `issues[]` is `[]`, the tracker renders the local entries and shows `LastUpdated`; no banner. | unit | EC-018 |
-| TEST-SITE-031 | `LastUpdated.astro` formats `generated_at` consistently regardless of `process.env.LANG` (uses fixed `Intl.DateTimeFormat('en-US')`). | unit | EC-019 |
+| TEST-SITE-028 | When `sites/public/assets/specorator-mark.svg` is missing, the build still succeeds; an extension to `check:product-page` (file-existence assertion for referenced public assets) flags it. | unit | REQ-SITE-014, EC-015 |
+| TEST-SITE-029 | Given two ADRs with the same `id` field, the build emits a non-blocking warning naming both files; the page still renders both rows. | unit | REQ-SITE-006, EC-017 |
+| TEST-SITE-030 | Given a fresh snapshot whose `issues[]` is `[]`, the tracker renders the local entries and shows `LastUpdated`; no banner. | unit | REQ-SITE-021, EC-018 |
+| TEST-SITE-031 | `LastUpdated.astro` formats `generated_at` consistently regardless of `process.env.LANG` (uses fixed `Intl.DateTimeFormat('en-US')`). | unit | REQ-SITE-021, EC-019 |
 | TEST-SITE-032 | Snapshot freshness math is timezone-independent; a snapshot generated 7 days + 1 hour ago is `stale`, 6 days 23 h ago is `fresh`, regardless of DST. | unit | EC-020, NFR-SITE-006 |
 | TEST-SITE-033 | After running `npm run verify` with `CHECK_REQUIRE_BUILT=1`, `check:product-page` asserts `sites/dist/index.html` exists. | integration | REQ-SITE-014 |
 | TEST-SITE-034 | After full migration: `cd sites && npm run build` completes in ≤ 60 s on the developer machine baseline (NFR-SITE-004) measured from a cold `node_modules`. | perf | NFR-SITE-004 |

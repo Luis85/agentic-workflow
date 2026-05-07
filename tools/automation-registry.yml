@@ -488,16 +488,52 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run fix:script-docs
-  - id: fix:sites-tokens
-    kind: fix
-    command: npm run fix:sites-tokens
-    path: scripts/fix-sites-tokens.ts
-    purpose: Mirror .claude/skills/specorator-design/colors_and_type.css into sites/colors_and_type.css so GitHub Pages can serve the tokens.
+  - id: sites:install
+    kind: script
+    command: npm run sites:install
+    purpose: Install npm dependencies for the Astro site under sites/ (root proxy for `npm --prefix sites install`).
     read_only: false
     safe_to_run_locally: true
     emits_json: false
     used_by: [human, agent]
-    rerun_command: npm run fix:sites-tokens
+    rerun_command: npm run sites:install
+  - id: sites:dev
+    kind: script
+    command: npm run sites:dev
+    purpose: Run the Astro dev server with hot-reload watching docs/adr/, docs/glossary/, and issues/ for the local product page.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run sites:dev
+  - id: sites:build
+    kind: script
+    command: npm run sites:build
+    purpose: Build the Astro static site into sites/dist/ for GitHub Pages deployment.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run sites:build
+  - id: sites:preview
+    kind: script
+    command: npm run sites:preview
+    purpose: Serve the built sites/dist/ output locally for pre-deploy verification.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run sites:preview
+  - id: script:snapshot
+    kind: script
+    command: npm run snapshot
+    path: scripts/snapshot.ts
+    purpose: Fetch open and closed GitHub issues into sites/src/data/issues.json for the feature tracker. Never fails CI; degradation paths exit 0 with stable stderr lines.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run snapshot
   - id: workflow:actionlint
     kind: workflow
     path: .github/workflows/actionlint.yml
