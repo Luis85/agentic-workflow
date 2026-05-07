@@ -315,10 +315,10 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-015
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-038`.
-  - [ ] axe-core used with full ruleset (no disabled rules).
-  - [ ] Test fails if any WCAG 2.1 AA violation present.
-  - [ ] Passes on the landing section built output.
+  - [x] Test file references `TEST-SITE-038`.
+  - [x] axe-core used with full ruleset (no disabled rules).
+  - [x] Test fails if any WCAG 2.1 AA violation present.
+  - [x] Passes on the landing section built output.
 
 ---
 
