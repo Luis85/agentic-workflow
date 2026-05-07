@@ -550,9 +550,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-003
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-014`, `TEST-SITE-019`, `TEST-SITE-033`.
-  - [ ] Five cases as enumerated; each references its TEST-SITE ID.
-  - [ ] All five fail against current `check-product-page.ts`.
+  - [x] Test file references `TEST-SITE-014`, `TEST-SITE-019`, `TEST-SITE-033`.
+  - [x] Five cases as enumerated; each references its TEST-SITE ID.
+  - [x] All five fail against current `check-product-page.ts`.
 
 ---
 
