@@ -179,6 +179,14 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Deviation from spec:** None. Lane assignment (define 1..5, build 6..8, ship 9..11) is encoded as a deterministic function of stage number rather than a separate column; this matches the AGENTS.md §"Agent classes" Lifecycle row breakdown and design.md Part B §B.3 lane-token table without introducing a new upstream column to maintain.
 - **Notes:** Stage table parsed from `docs/specorator.md` §3 (regex on Markdown table rows; tolerates inline links/code in cells). The loader hard-fails the build if fewer than 11 stages are parsed — defensive against an upstream table-shape regression. All visual properties resolve through `var(--lane-*-soft)` / `var(--lane-*-text)`; no hex literals introduced. Mobile rail uses `flex-wrap: nowrap; overflow-x: auto; scroll-snap-type` per design.md §B.5 mobile pattern. The dist/ now renders 11 stage pills inside `<section id="product-tour">`.
 
+### 2026-05-07 — T-SITE-020 — Add failing TEST-SITE-006/007 info-hub tests
+- **Files changed:** tests/scripts/sites-info-hub-section.test.ts:1-115 (new), sites/src/content/guards.ts:1-49 (new helper used by TEST-SITE-007 and consumed by T-SITE-021's page rewire), specs/astro-product-page/tasks.md (T-SITE-020 DoD ticked)
+- **Commit:** 2a45afe
+- **Spec reference:** REQ-SITE-006, REQ-SITE-007, SPEC-SITE-001 §Errors
+- **Outcome:** done (TEST-SITE-006 red on Batch E output as expected; TEST-SITE-007 contract-tested via the new guard module)
+- **Deviation from spec:** TEST-SITE-007's spec text describes a fixture-driven `astro build` invocation that exits non-zero. Astro's per-collection loaders resolve content directories via `import.meta.url` — relocating only the content roots (without forking the loader) is not feasible without invasive monkey-patching. Tested instead at the **consumer-layer seam**: the new `assertCollectionNonEmpty()` helper (`sites/src/content/guards.ts`) emits the stable SPEC-SITE-001 diagnostic to stderr and throws — exactly the behaviour `index.astro` will trigger when `getCollection('adrs')` returns zero entries (and the only deterministic, hermetic surface for the guard contract). T-SITE-021 wires the helper into the page consumer; the build-level non-zero exit is then a derived consequence of throwing inside an Astro page module.
+- **Notes:** Stable diagnostic asserted verbatim per design.md §"Build failure" copy and SPEC-SITE-001/002/003/004 §Errors. Stderr is mirrored AND thrown so a verify-gate harness that greps logs (rather than catching the exception) still detects the abort. The non-empty case is covered by an additional positive assertion to lock the function contract.
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.

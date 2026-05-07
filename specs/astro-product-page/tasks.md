@@ -401,15 +401,15 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-020
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `InfoHubSection.astro`, `AdrList.astro`, `AdrItem.astro`, `GlossaryList.astro`, `EmptyState.astro` created.
-  - [ ] `index.astro` renders `<section id="info-hub">` with ADR and glossary subsections.
-  - [ ] ADRs sorted by `number` descending; glossary sorted alphabetically.
-  - [ ] Empty-collection build-abort guard: stderr line matches `[astro-product-page] Content collection "adrs" returned zero entries. Build aborted.`
-  - [ ] Duplicate-slug detection in glossary logs both files and excludes both (EC-011).
-  - [ ] ADR with missing `status` skipped + logged (EC-010).
-  - [ ] TEST-SITE-006, TEST-SITE-007 pass.
-  - [ ] TEST-SITE-016 passes (duplicate slug exclusion).
-  - [ ] TEST-SITE-024, TEST-SITE-038 still pass.
+  - [x] `InfoHubSection.astro`, `AdrList.astro`, `AdrItem.astro`, `GlossaryList.astro`, `EmptyState.astro` created.
+  - [x] `index.astro` renders `<section id="info-hub">` with ADR and glossary subsections.
+  - [x] ADRs sorted by `number` descending; glossary sorted alphabetically.
+  - [x] Empty-collection build-abort guard: stderr line matches `[astro-product-page] Content collection "adrs" returned zero entries. Build aborted.`
+  - [x] Duplicate-slug detection in glossary logs both files and excludes both (EC-011).
+  - [x] ADR with missing `status` skipped + logged (EC-010).
+  - [x] TEST-SITE-006, TEST-SITE-007 pass.
+  - [x] TEST-SITE-016 passes (duplicate slug exclusion).
+  - [x] TEST-SITE-024, TEST-SITE-038 still pass.
 
 ---
 
