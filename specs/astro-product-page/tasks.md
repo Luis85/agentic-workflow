@@ -351,9 +351,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-003
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-003`.
-  - [ ] Asserts `<section id="product-tour">` and at least one stage pill descendant.
-  - [ ] Fails on the current stub.
+  - [x] Test file references `TEST-SITE-003`.
+  - [x] Asserts `<section id="product-tour">` and at least one stage pill descendant.
+  - [x] Fails on the current stub.
 
 ---
 
