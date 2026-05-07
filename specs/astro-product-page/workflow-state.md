@@ -100,14 +100,17 @@ _(none)_
                  deletion) as early design decisions. CLAR-SITE-001 through
                  CLAR-SITE-005 are the first items for maintainer review before
                  /spec:design proceeds.
+
+2026-05-07 (pm): CLAR-SITE-001..005 resolved by accepting recommended answers
+                 (autonomous run). Requirements now unblocked for design.
 ```
 
 ## Open clarifications
 
 | ID | Question | Recommended answer | Status |
 |---|---|---|---|
-| CLAR-SITE-001 | Are check script rewrites in scope? | Yes — in scope (RISK-SITE-003 is high/certain) | awaiting maintainer |
-| CLAR-SITE-002 | Zod schema owned by PM or architect? | PM defines output fields; architect owns Zod shape | awaiting maintainer |
-| CLAR-SITE-003 | Delete old flat files in same PR or preserve? | Delete in same PR | awaiting maintainer |
-| CLAR-SITE-004 | Snapshot age warning threshold? | 7 days | awaiting maintainer |
-| CLAR-SITE-005 | `sites:dev` at repo root or from `sites/` directly? | Expose at repo root as `sites:dev` | awaiting maintainer |
+| CLAR-SITE-001 | Are check script rewrites in scope? | Yes — in scope (RISK-SITE-003 is high/certain) | resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator) |
+| CLAR-SITE-002 | Zod schema owned by PM or architect? | PM defines output fields; architect owns Zod shape | resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator) |
+| CLAR-SITE-003 | Delete old flat files in same PR or preserve? | Delete in same PR | resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator) |
+| CLAR-SITE-004 | Snapshot age warning threshold? | 7 days | resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator) |
+| CLAR-SITE-005 | `sites:dev` at repo root or from `sites/` directly? | Expose at repo root as `sites:dev` | resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator) |

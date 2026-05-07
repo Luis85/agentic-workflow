@@ -407,7 +407,7 @@ Thresholds below are either inherited from steering documents or introduced new 
 | NFR-SITE-003 | Accessibility | The rendered page shall conform to WCAG 2.1 Level AA | Zero automated WCAG 2.1 AA violations in axe-core or equivalent | Inherited from `docs/specorator-product/quality.md` principle of evidence-backed quality |
 | NFR-SITE-004 | Build time — local | `npm run sites:build` (without snapshot step) completes on a developer machine | ≤ 60 s | **new** — local DX target; aligns with CI budget expectations |
 | NFR-SITE-005 | Build time — CI | The full CI job (snapshot + build) completes | ≤ 3 min | **new** — to avoid blocking the Pages deployment workflow |
-| NFR-SITE-006 | Snapshot freshness — warning threshold | If the snapshot JSON in `sites/src/data/` is older than N days, `check:product-page` emits a CI warning (non-blocking) | See CLAR-SITE-004 for N | Addresses RISK-SITE-002; threshold deferred to CLAR-SITE-004 |
+| NFR-SITE-006 | Snapshot freshness — warning threshold | If the snapshot JSON in `sites/src/data/` is older than 7 days, `check:product-page` emits a CI warning (non-blocking) | 7 days (resolved by CLAR-SITE-004, 2026-05-07) | Addresses RISK-SITE-002 |
 | NFR-SITE-007 | Fork-PR safety | No build step shall require secrets that are unavailable to fork PRs; the build shall complete (possibly with degraded tracker data) without any secret present | Zero fork-PR build failures caused by absent `GITHUB_TOKEN` | RESEARCH-SITE-001 §RISK-SITE-001 |
 | NFR-SITE-008 | Browser support | The rendered page shall display correctly in the two most recent stable releases of Chrome, Firefox, and Safari | No layout breakage in those six browser versions | **new** — standard product-page target |
 | NFR-SITE-009 | TypeScript strict mode | All TS files under `sites/src/` and `scripts/snapshot.ts` compile under `"strict": true` | Zero compiler errors | IDEA-SITE-001 §Constraints |
@@ -459,7 +459,7 @@ The five open questions below were escalated from research to PM (OQ-1 through O
 
 **Recommended answer:** In scope. Research identified RISK-SITE-003 (severity: high, likelihood: certain) — both scripts check for flat `sites/index.html` and `sites/styles.css` which will not exist after migration. If those scripts are not updated in this PR, `npm run verify` will fail on merge, which violates the acceptance criterion for REQ-SITE-010. Deferral creates an unshippable intermediate state. Both REQ-SITE-014 and REQ-SITE-015 are therefore `must`-priority requirements in this PRD.
 
-**Status:** awaiting maintainer confirmation
+**Status:** resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator)
 
 ---
 
@@ -471,7 +471,7 @@ The five open questions below were escalated from research to PM (OQ-1 through O
 
 **Recommended answer:** The PM defines the required output fields (the "what") in requirements; the architect defines the Zod schema and merge strategy (the "how") in the specification. This document lists the observable fields the feature tracker must display (issue number, title, type, roadmap_status, stage) as part of REQ-SITE-004. The exact Zod shape, discriminated unions, and merge order belong in the spec. This split matches the separation of concerns in `memory/constitution.md` §Article II.
 
-**Status:** awaiting maintainer confirmation
+**Status:** resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator)
 
 ---
 
@@ -483,7 +483,7 @@ The five open questions below were escalated from research to PM (OQ-1 through O
 
 **Recommended answer:** Delete in the same PR. Preserving the old flat files alongside the Astro project introduces confusion about which is the authoritative source and causes `check:product-page` to pass against the wrong files. RESEARCH-SITE-001 §Modularity notes that the modularity goal is already satisfied by guarding the check scripts — a fallback copy of `index.html` is not the mechanism. RISK-SITE-007 (rollback risk) should be mitigated by the architect via the Pages workflow (e.g. the existing `demo` branch deploy protects against a broken build by keeping the last successful deployment live until a new one succeeds). If the maintainer prefers a transitional period, the alternative is to keep `sites/index.html` but update `check:product-page` to check the Astro output, not the flat file.
 
-**Status:** awaiting maintainer confirmation
+**Status:** resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator)
 
 ---
 
@@ -495,7 +495,7 @@ The five open questions below were escalated from research to PM (OQ-1 through O
 
 **Recommended answer:** 7 days. The feature tracker is the primary freshness-sensitive section. A snapshot older than 7 days is likely to be missing recently merged or opened issues that would be visible to evaluators. A 7-day threshold aligns with a weekly release cadence without being so strict that the warning fires on weekends. The warning is non-blocking (does not fail CI) per RISK-SITE-002. If the maintainer prefers 30 days, the NFR-SITE-006 target should be updated before /spec:design.
 
-**Status:** awaiting maintainer confirmation
+**Status:** resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator)
 
 ---
 
@@ -507,7 +507,7 @@ The five open questions below were escalated from research to PM (OQ-1 through O
 
 **Recommended answer:** Expose `sites:dev` at the repo root alongside `sites:build`. The product steering (`docs/specorator-product/product.md` §Strategic Priorities item 1) emphasises making first-run adoption legible without reading the whole repository. A developer who runs `npm run sites:dev` from the repo root — consistent with `npm run verify` and all other repo-root scripts — will find it immediately. A separate `cd sites` step breaks the discoverability pattern. REQ-SITE-011 includes both scripts at the root as `must` requirements.
 
-**Status:** awaiting maintainer confirmation
+**Status:** resolved 2026-05-07 — recommended answer accepted (autonomous run, orchestrator)
 
 ---
 
