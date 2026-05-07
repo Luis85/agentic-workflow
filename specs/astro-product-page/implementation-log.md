@@ -26,6 +26,24 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Deviation from spec:** Minor — `sites/.gitignore` uses `src/data/*` (with glob) instead of the literal `src/data/` from SPEC-SITE-009 §Lifecycle. Reason: gitignore semantics make it impossible to re-include `!src/data/.gitkeep` when the parent directory itself is excluded (`src/data/`). The DoD requires both `src/data/` exclusion and `!src/data/.gitkeep` re-inclusion; the only way to satisfy both is the `src/data/*` pattern. Net effect is identical to the spec intent: every file under `src/data/` is gitignored except `.gitkeep`. No ADR needed — single-line, semantically equivalent to spec intent.
 - **Notes:** Astro config matches SPEC-SITE-010 verbatim (site, base with `GITHUB_PAGES_BASE` env override, output: 'static', outDir, vite.server.fs.allow with 5 paths anchored on `repoRoot = resolve(__dirname, '..')`, vite.server.watch.ignored negating the three watched dirs). Workspace npm install completed in ~1 min on the dev machine; 282 packages, 0 vulnerabilities. `sites/package-lock.json` committed per DoD. The legacy files `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css`, and `sites/assets/` remain in tree — they are scheduled for removal in a later batch per CLAR-SITE-003 (delete in same PR).
 
+### 2026-05-07 — T-SITE-002 — Add failing TEST-SITE-001 build test
+- **Files changed:** tests/scripts/sites-build.test.ts:1-79 (new), specs/astro-product-page/tasks.md (T-SITE-001/T-SITE-002 DoD checkboxes ticked)
+- **Commit:** 1d477ea9d463c7f090340c3d1b94d0b856225826
+- **Spec reference:** REQ-SITE-001, TEST-SITE-001
+- **Outcome:** done (test red on the stub, as expected)
+- **Deviation from spec:** The task is owned by `qa` per the planner's allocation; this dev agent wrote the paired test as the prompt explicitly directed for the Batch A skeleton ("Write paired tests where the planner ordered them (TDD discipline)"). qa scope still applies for the rest of Batch B+ test tasks.
+- **Notes:** Test invokes `npx --no-install astro build` inside `sites/` (semantically equivalent to root `sites:build` proxy that T-SITE-003 will wire). Verified red: `npm run test:scripts -- tests/scripts/sites-build.test.ts` failed with "expected sites/dist/index.html to exist after astro build" because Astro warned `Missing pages directory: src/pages` and built 0 pages. Test asserts on the absence of `dist/index.html` rather than build exit code, so the diagnostic message clearly identifies the missing page as the failure cause. Test will go green at T-SITE-003 once `index.astro` is in place. 180 s timeout accommodates a cold first-run Astro build.
+
+### 2026-05-07 — T-SITE-003 — Add BaseLayout, stub index.astro, wire root scripts
+- **Files changed:** sites/src/layouts/BaseLayout.astro:1-32 (new), sites/src/pages/index.astro:1-12 (new), sites/src/styles/global.css:1-3 (new placeholder), sites/tsconfig.json:7-8 (move astro.config.ts from include to exclude), package.json:90-99 (remove fix:sites-tokens; add sites:install / sites:dev / sites:build / sites:preview / snapshot)
+- **Commit:** b3b6bf5602f48745307b7962fb272515d0e2cb7e
+- **Spec reference:** SPEC-SITE-010; REQ-SITE-001, REQ-SITE-011
+- **Outcome:** done
+- **Deviation from spec:** Two minor.
+  1. **`sites/src/styles/global.css` is a placeholder file in this batch.** SPEC-SITE-011 owns its full content; T-SITE-005 (Batch B) replaces this stub wholesale with the Tailwind v4 `@theme inline` brand-token bridge. The placeholder is required because BaseLayout's `import "../styles/global.css"` (per T-SITE-003 DoD) cannot resolve to a non-existent file. The stub contains only a comment — no hex literals, so future TEST-SITE-024 still passes against the placeholder.
+  2. **`sites/astro.config.ts` excluded from `sites/tsconfig.json` `include`.** Astro 6 + `@tailwindcss/vite@^4` produce a peer-vite ABI mismatch (`Plugin<any>` from rolldown's vite vs astro's bundled vite) that surfaces only when tsc evaluates `astro.config.ts`. The config file is consumed by the Astro/Vite runtime directly (not tsc), so excluding it from the strict-mode include set keeps `tsc --noEmit -p sites/tsconfig.json` green without weakening strictness for `src/`. Reversible: when the upstream peer-dep mismatch settles (likely Astro 6.x patch), re-add `astro.config.ts` to `include`.
+- **Notes:** Build verified — `npm run sites:build` exits 0; `sites/dist/index.html` rendered with `<html lang="en">`, skip-link, `<main id="main-content">`, `<h1>Specorator</h1>`. Build time 2.7 s on dev machine. `sites/dist` total size ~256 KB (one HTML file ~600 B; remainder is the empty Astro asset scaffold). TEST-SITE-001 now passes (`npm run test:scripts -- tests/scripts/sites-build.test.ts` exits 0 in 6.1 s). `tsc --noEmit -p sites/tsconfig.json` exits 0. Root `package.json` ordering: the new `sites:*` and `snapshot` scripts are appended at the end of `scripts`, after `graph:update`, since the existing scripts file does not enforce alphabetical order and grouping by feature is the established style. The `snapshot` npm script points to `scripts/snapshot.ts`, which does not yet exist — that file is delivered in a later batch (Batch I). Running `npm run snapshot` today errors out with a `tsx: file not found`; this is by design per the planner's batch ordering and does not block Batch A.
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.
@@ -33,6 +51,8 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 | Date | Task | Deviation | Reason | ADR |
 |---|---|---|---|---|
 | 2026-05-07 | T-SITE-001 | `src/data/*` instead of `src/data/` in `sites/.gitignore` | Re-inclusion of `.gitkeep` impossible with directory-level exclusion | — (single-line, reversible) |
+| 2026-05-07 | T-SITE-003 | `sites/src/styles/global.css` is a comment-only placeholder | T-SITE-005 (Batch B) owns the full token-bridge content; BaseLayout import requires a resolvable file | — (replaced wholesale in Batch B) |
+| 2026-05-07 | T-SITE-003 | `astro.config.ts` excluded from `sites/tsconfig.json` `include` | Astro 6 + @tailwindcss/vite peer-vite ABI mismatch trips tsc on a runtime-only config | — (reversible when upstream peer-dep settles) |
 
 ## Quality gate
 

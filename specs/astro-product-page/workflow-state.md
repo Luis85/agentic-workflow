@@ -4,7 +4,7 @@ area: SITE
 current_stage: implementation
 status: active
 last_updated: 2026-05-07
-last_agent: planner
+last_agent: dev
 artifacts:
   idea.md: complete
   research.md: complete
@@ -12,7 +12,7 @@ artifacts:
   design.md: complete
   spec.md: complete
   tasks.md: complete
-  implementation-log.md: pending
+  implementation-log.md: in-progress
   test-plan.md: pending
   test-report.md: pending
   review.md: pending
@@ -33,7 +33,7 @@ artifacts:
 | 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | complete |
-| 7. Implementation | `implementation-log.md` + code | pending |
+| 7. Implementation | `implementation-log.md` + code | in-progress |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
 | 9. Review | `review.md`, `traceability.md` | pending |
 | 10. Release | `release-notes.md` | pending |
@@ -243,6 +243,54 @@ _(none)_
                  — everything else depends on it. After T-SITE-001,
                  qa writes T-SITE-002 (failing build test) before dev
                  writes T-SITE-003 (stub layout + root scripts).
+
+2026-05-07 (dev): Batch A complete. T-SITE-001, T-SITE-002, T-SITE-003
+                  all done with DoD ticked.
+                  - T-SITE-001 (commit febf299): scaffold sites/ —
+                    package.json (astro@^6, @tailwindcss/vite@^4,
+                    tailwindcss@^4, typescript@^6, zod@^3, engines
+                    node>=22), astro.config.ts per SPEC-SITE-010
+                    verbatim, tsconfig.json strict +
+                    noUncheckedIndexedAccess, .gitignore (using
+                    `src/data/*` glob to keep .gitkeep tracked),
+                    src/data/.gitkeep, package-lock.json (npm install
+                    completed in ~1 min, 282 packages, 0 vulns), and
+                    sites/README.md rewritten as Astro workspace
+                    overview (documents npm run sites:install).
+                  - T-SITE-002 (commit 1d477ea, qa task written by
+                    dev per prompt's TDD discipline directive):
+                    tests/scripts/sites-build.test.ts. Verified red on
+                    the stub (Astro warned "Missing pages directory:
+                    src/pages" → built 0 pages → dist/index.html absent
+                    → assert.fail with clear message). Test goes green
+                    after T-SITE-003. 180 s timeout.
+                  - T-SITE-003 (commit b3b6bf5): BaseLayout.astro
+                    (html lang=en, head with global.css import,
+                    skip-link to #main-content, <main id=main-content>),
+                    index.astro (renders <h1>Specorator</h1>),
+                    sites/src/styles/global.css placeholder (replaced
+                    wholesale by T-SITE-005 in Batch B). Root
+                    package.json: removed fix:sites-tokens; added
+                    sites:install / sites:dev / sites:build /
+                    sites:preview / snapshot scripts. Excluded
+                    astro.config.ts from sites/tsconfig.json include
+                    (Astro 6 + @tailwindcss/vite peer-vite ABI
+                    mismatch). TEST-SITE-001 now passes; tsc --noEmit
+                    -p sites/tsconfig.json exits 0.
+                  Verify: `cd sites && npm install && npm run build`
+                  exits 0; 1 page built in 1.76 s; sites/dist/index.html
+                  is 382 B (256 KB allocation block on Windows).
+                  No clarifications surfaced. 3 minor deviations
+                  logged in implementation-log.md (gitignore glob,
+                  global.css placeholder, astro.config.ts tsc-exclude)
+                  — all reversible, none ADR-worthy.
+                  Stage 7 still in-progress: Batches B–N pending.
+                  HAND-OFF: Next agent picks up T-SITE-004 (qa, hex-
+                  literal lint test for global.css) and T-SITE-005
+                  (dev, full Tailwind v4 @theme inline brand-token
+                  bridge per SPEC-SITE-011). Batches B, C, D, E, L
+                  can all run in parallel after T-SITE-001 (already
+                  done) per planner's parallelism note.
 ```
 
 ## Open clarifications
