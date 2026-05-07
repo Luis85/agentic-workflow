@@ -15,6 +15,12 @@ import HeroSection from "../components/HeroSection.astro";
 import TourSection from "../components/TourSection.astro";
 import InfoHubSection from "../components/InfoHubSection.astro";
 import TrackerSection from "../components/TrackerSection.astro";
+// Source-of-truth: repo root `package.json`. Vite inlines the JSON at
+// build time so the status pill always reflects the published release
+// instead of a hardcoded literal.
+import rootPkg from "../../../package.json";
+
+const versionLabel = `v${(rootPkg as { version: string }).version}`;
 
 // Tagline & lead trace to memory/constitution.md (Article I) and
 // AGENTS.md §"Project" — "template for spec-driven, agentic software
@@ -31,7 +37,7 @@ const cta = {
   href: "https://github.com/Luis85/agentic-workflow/blob/main/docs/specorator.md",
 };
 
-const status = { label: "v0.5 · Active" };
+const status = { label: `${versionLabel} · Active` };
 
 // ProofGrid values trace to repo facts:
 //   - "11 stages" = the lifecycle stage count enumerated in
