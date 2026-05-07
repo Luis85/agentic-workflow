@@ -55,8 +55,11 @@ function cleanup(fixture: Fixture): void {
 }
 
 function runCheck(root: string): SpawnSyncReturns<string> {
+  // cwd stays at the real repo root so Node can resolve `tsx` from
+  // `node_modules`; SPECORATOR_ROOT redirects the script's `repoRoot` lookup
+  // to the temp fixture (see `scripts/lib/repo.ts` resolveRepoRoot()).
   return spawnSync(process.execPath, ["--import", "tsx", checkScript], {
-    cwd: root,
+    cwd: realRepoRoot,
     env: { ...process.env, SPECORATOR_ROOT: root },
     encoding: "utf8",
     windowsHide: true,

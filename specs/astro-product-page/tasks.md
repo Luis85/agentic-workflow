@@ -161,12 +161,12 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-006
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `scripts/check-sites-tokens-mirror.ts` rewrites to SPEC-SITE-007 exact behaviour.
-  - [ ] Sites-absent path: logs `[check:sites-tokens-mirror] sites/ not present, skipping import-reference check`; exits 0.
-  - [ ] OK path: logs `[check:sites-tokens-mirror] OK: import resolves to <canonical-relative-path>`; exits 0.
-  - [ ] FAIL path: logs `[check:sites-tokens-mirror] FAIL: no @import in sites/src/styles/global.css resolves to .claude/skills/specorator-design/colors_and_type.css`; exits 1.
-  - [ ] TEST-SITE-015 and TEST-SITE-020 both pass.
-  - [ ] `npm run verify` (with `sites/` present) exits 0.
+  - [x] `scripts/check-sites-tokens-mirror.ts` rewrites to SPEC-SITE-007 exact behaviour.
+  - [x] Sites-absent path: logs `[check:sites-tokens-mirror] sites/ not present, skipping import-reference check`; exits 0.
+  - [x] OK path: logs `[check:sites-tokens-mirror] OK: import resolves to <canonical-relative-path>`; exits 0.
+  - [x] FAIL path: logs `[check:sites-tokens-mirror] FAIL: no @import in sites/src/styles/global.css resolves to .claude/skills/specorator-design/colors_and_type.css`; exits 1.
+  - [x] TEST-SITE-015 and TEST-SITE-020 both pass.
+  - [x] `npm run verify` (with `sites/` present) exits 0.
 
 ---
 
