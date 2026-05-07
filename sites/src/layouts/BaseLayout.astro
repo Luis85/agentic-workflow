@@ -2,22 +2,31 @@
 /**
  * BaseLayout — root HTML shell for every Specorator product-page route.
  *
- * Renders the document outer chrome and the accessibility skip-link target.
- * Content sections slot into <main id="main-content">.
+ * Renders document chrome + accessibility skip-link target + the sticky
+ * SiteHeader and SiteFooter. Content sections slot into
+ * `<main id="main-content">`.
  *
- * Imports the single token-bridge stylesheet (sites/src/styles/global.css).
- * That file is a placeholder until T-SITE-005 (Batch B) replaces it with the
- * Tailwind v4 @theme inline bridge over the canonical brand tokens at
- * .claude/skills/specorator-design/colors_and_type.css.
+ * Imports the single token-bridge stylesheet (sites/src/styles/global.css)
+ * which carries the `@theme inline` Tailwind v4 bridge over the canonical
+ * brand tokens at `.claude/skills/specorator-design/colors_and_type.css`.
  */
 import "../styles/global.css";
+import SkipLink from "../components/SkipLink.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Brand name surfaced in SiteHeader / SiteFooter. */
+  productName?: string;
 }
 
-const { title = "Specorator", description = "Spec-driven, agentic software development." } = Astro.props;
+const {
+  title = "Specorator",
+  description = "Spec-driven, agentic software development.",
+  productName = "Specorator",
+} = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -28,9 +37,11 @@ const { title = "Specorator", description = "Spec-driven, agentic software devel
     <meta name="description" content={description} />
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <SkipLink />
+    <SiteHeader productName={productName} />
     <main id="main-content">
       <slot />
     </main>
+    <SiteFooter productName={productName} />
   </body>
 </html>

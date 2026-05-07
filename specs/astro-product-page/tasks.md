@@ -330,12 +330,12 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-016
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `SiteHeader.astro`, `SkipLink.astro`, `SiteFooter.astro` created.
-  - [ ] `sites/public/assets/specorator-mark.svg` and `specorator-workflow.svg` present.
-  - [ ] `BaseLayout.astro` renders skip-link before header; `<main id="main-content">` wraps page body.
-  - [ ] TEST-SITE-024 still passes (no hex literals).
-  - [ ] TEST-SITE-038 still passes (no axe violations).
-  - [ ] `npm run sites:build` exits 0.
+  - [x] `SiteHeader.astro`, `SkipLink.astro`, `SiteFooter.astro` created.
+  - [x] `sites/public/assets/specorator-mark.svg` and `specorator-workflow.svg` present.
+  - [x] `BaseLayout.astro` renders skip-link before header; `<main id="main-content">` wraps page body.
+  - [x] TEST-SITE-024 still passes (no hex literals).
+  - [x] TEST-SITE-038 still passes (no axe violations).
+  - [x] `npm run sites:build` exits 0.
 
 ---
 
