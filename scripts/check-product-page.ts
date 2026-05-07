@@ -60,11 +60,27 @@ function logErr(line: string): void {
 }
 
 function checkPagesUploadPath(yamlText: string): "ok" | "wrong-path" {
-  // Match a `path:` value of exactly `sites/dist` (optionally quoted), anchored to the
-  // end of the YAML token so siblings like `sites`, `sites/distribution`, or
-  // `sites/dist-old` do not satisfy the contract.
-  const exactPathPattern = /^\s*path:\s*(?:"sites\/dist"|'sites\/dist'|sites\/dist)\s*(?:#.*)?$/m;
-  return exactPathPattern.test(yamlText) ? "ok" : "wrong-path";
+  // Two-part contract: pages.yml must contain at least one `path: sites/dist`
+  // line AND must NOT contain any `path: sites...` line whose value is not
+  // exactly `sites/dist`. The earlier presence-only check let a mixed-path
+  // file pass when a legacy `path: sites` line still sat alongside the
+  // correct one — see Codex review on PR #337.
+  const PATH_LINE = /^\s*path:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))\s*(?:#.*)?$/;
+  let foundExact = false;
+  for (const line of yamlText.split(/\r?\n/)) {
+    const match = line.match(PATH_LINE);
+    if (!match) continue;
+    const value = match[1] ?? match[2] ?? match[3] ?? "";
+    // Ignore `path:` keys whose value is unrelated to the Pages artifact
+    // root (e.g. checkout `path: src/foo`, cache-dependency-path).
+    if (!/^sites($|\/)/.test(value)) continue;
+    if (value === "sites/dist") {
+      foundExact = true;
+      continue;
+    }
+    return "wrong-path";
+  }
+  return foundExact ? "ok" : "wrong-path";
 }
 
 interface SnapshotShape {
