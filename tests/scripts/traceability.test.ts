@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import {
   type ArtifactRecord,
   idsIn,
@@ -44,16 +43,16 @@ id: PRD-FEAT-001
 );
 
 test("clean fixture passes with no diagnostics", () => {
-  assert.deepEqual(diagnose(cleanState, [cleanRequirements]), []);
+  expect(diagnose(cleanState, [cleanRequirements])).toEqual([]);
 });
 
 test("workflow-state without frontmatter is reported", () => {
-  assert.deepEqual(diagnose("no frontmatter\n", []), [`${STATE_REL} is missing YAML frontmatter`]);
+  expect(diagnose("no frontmatter\n", [])).toEqual([`${STATE_REL} is missing YAML frontmatter`]);
 });
 
 test("workflow-state without area is reported", () => {
   const text = cleanState.replace("area: FEAT\n", "");
-  assert.deepEqual(diagnose(text, []), [`${STATE_REL} missing frontmatter key: area`]);
+  expect(diagnose(text, [])).toEqual([`${STATE_REL} missing frontmatter key: area`]);
 });
 
 test("artifact frontmatter feature mismatch is reported", () => {
@@ -70,9 +69,7 @@ id: PRD-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(
-    diagnostics.includes(`specs/feat/requirements.md frontmatter feature must match workflow feature: feat`),
-  );
+  expect(diagnostics.includes(`specs/feat/requirements.md frontmatter feature must match workflow feature: feat`)).toBeTruthy();
 });
 
 test("artifact frontmatter id area mismatch is reported", () => {
@@ -89,11 +86,9 @@ id: PRD-OTHER-001
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/requirements.md frontmatter id area OTHER must match workflow area FEAT`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("heading defining wrong-area ID is reported", () => {
@@ -110,9 +105,7 @@ id: PRD-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(
-    diagnostics.includes(`specs/feat/requirements.md defines REQ-OTHER-001, but workflow area is FEAT`),
-  );
+  expect(diagnostics.includes(`specs/feat/requirements.md defines REQ-OTHER-001, but workflow area is FEAT`)).toBeTruthy();
 });
 
 test("body referencing wrong-area ID is reported", () => {
@@ -130,9 +123,7 @@ id: PRD-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(
-    diagnostics.includes(`specs/feat/requirements.md references REQ-OTHER-002, but workflow area is FEAT`),
-  );
+  expect(diagnostics.includes(`specs/feat/requirements.md references REQ-OTHER-002, but workflow area is FEAT`)).toBeTruthy();
 });
 
 test("duplicate definition across files is reported", () => {
@@ -149,11 +140,9 @@ id: SPECDOC-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [cleanRequirements, second]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/spec.md duplicates REQ-FEAT-001; first defined in specs/feat/requirements.md`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("duplicate frontmatter id across files is reported", () => {
@@ -170,11 +159,9 @@ id: PRD-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [cleanRequirements, second]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/spec.md duplicates PRD-FEAT-001; first defined in specs/feat/requirements.md`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("REQ section without Satisfies field is reported", () => {
@@ -191,7 +178,7 @@ This requirement has no Satisfies bullet.
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(diagnostics.includes(`specs/feat/requirements.md REQ-FEAT-001 missing Satisfies field`));
+  expect(diagnostics.includes(`specs/feat/requirements.md REQ-FEAT-001 missing Satisfies field`)).toBeTruthy();
 });
 
 test("non-Links field with no IDs is reported", () => {
@@ -208,11 +195,9 @@ id: PRD-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/requirements.md REQ-FEAT-001 Satisfies field has no traceability IDs`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("unknown reference is reported", () => {
@@ -229,11 +214,9 @@ id: PRD-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [wrong]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/requirements.md REQ-FEAT-001 Satisfies references unknown PRD-FEAT-002`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("SPEC Satisfies non-REQ/NFR is reported", () => {
@@ -262,11 +245,9 @@ id: SPECDOC-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, spec]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/spec.md SPEC-FEAT-001 BAD_SATISFIES_PREFIX: Satisfies only accepts REQ-*, NFR-*, got PRD-FEAT-001 (prefix PRD-); PRD-* is a document-level ID; reference its per-item REQ-* / NFR-* IDs instead`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("T Satisfies non-REQ/NFR/SPEC is reported", () => {
@@ -295,11 +276,9 @@ id: TASKS-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, tasks]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/tasks.md T-FEAT-001 BAD_SATISFIES_PREFIX: Satisfies only accepts REQ-*, NFR-*, SPEC-*, got PRD-FEAT-001 (prefix PRD-); PRD-* is a document-level ID; reference its per-item REQ-* / NFR-* IDs instead`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("T Satisfies TEST-* emits the named BAD_SATISFIES_PREFIX error with TEST-specific guidance (issue #321)", () => {
@@ -328,19 +307,12 @@ id: TASKS-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, tasks]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/tasks.md T-FEAT-001 BAD_SATISFIES_PREFIX: Satisfies only accepts REQ-*, NFR-*, SPEC-*, got TEST-FEAT-001 (prefix TEST-); TEST-* IDs belong in test-plan.md / test-report.md headings or in the spec.md TEST table; reference them from prose, not from Satisfies/Depends on/Requirement`,
-    ),
-    `expected named BAD_SATISFIES_PREFIX error, got: ${JSON.stringify(diagnostics)}`,
-  );
-  assert.equal(
-    diagnostics.some(
+    )).toBeTruthy();
+  expect(diagnostics.some(
       (message) => message === `specs/feat/tasks.md T-FEAT-001 Satisfies references unknown TEST-FEAT-001`,
-    ),
-    false,
-    "named-error path should suppress the generic 'references unknown' message for the same token",
-  );
+    ), "named-error path should suppress the generic 'references unknown' message for the same token").toBe(false);
 });
 
 test("T Satisfies a valid REQ-* emits no Satisfies-prefix diagnostic (issue #321 positive control)", () => {
@@ -369,11 +341,7 @@ id: TASKS-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, tasks]);
-  assert.equal(
-    diagnostics.some((message) => message.includes("BAD_SATISFIES_PREFIX")),
-    false,
-    `expected no BAD_SATISFIES_PREFIX, got: ${JSON.stringify(diagnostics)}`,
-  );
+  expect(diagnostics.some((message) => message.includes("BAD_SATISFIES_PREFIX")), `expected no BAD_SATISFIES_PREFIX, got: ${JSON.stringify(diagnostics)}`).toBe(false);
 });
 
 test("T Depends on non-T is reported", () => {
@@ -403,11 +371,9 @@ id: TASKS-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, tasks]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/tasks.md T-FEAT-001 BAD_DEPENDS_ON_PREFIX: Depends on only accepts T-*, got REQ-FEAT-001 (prefix REQ-)`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("TEST Requirement non-REQ/NFR is reported", () => {
@@ -448,11 +414,9 @@ id: TESTPLAN-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, spec, testPlan]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/test-plan.md TEST-FEAT-001 BAD_REQUIREMENT_PREFIX: Requirement only accepts REQ-*, NFR-*, got SPEC-FEAT-001 (prefix SPEC-)`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("TEST defined as heading without a covering REQ or NFR reference is reported", () => {
@@ -493,11 +457,9 @@ id: TESTPLAN-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, spec, testPlan]);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `specs/feat/test-plan.md TEST-FEAT-001 has no covering REQ or NFR reference`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("TEST heading with a Requirement REQ field is treated as covered", () => {
@@ -526,10 +488,7 @@ id: TESTPLAN-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, testPlan]);
-  assert.equal(
-    diagnostics.some((message) => message.includes("has no covering REQ or NFR reference")),
-    false,
-  );
+  expect(diagnostics.some((message) => message.includes("has no covering REQ or NFR reference"))).toBe(false);
 });
 
 test("TEST defined in a spec.md table row without a REQ or NFR reference is reported", () => {
@@ -562,9 +521,7 @@ id: SPECDOC-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, spec]);
-  assert.ok(
-    diagnostics.includes(`specs/feat/spec.md TEST-FEAT-001 has no covering REQ or NFR reference`),
-  );
+  expect(diagnostics.includes(`specs/feat/spec.md TEST-FEAT-001 has no covering REQ or NFR reference`)).toBeTruthy();
 });
 
 test("TEST table row that names a REQ on the same row passes the coverage check", () => {
@@ -597,10 +554,7 @@ id: SPECDOC-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, spec]);
-  assert.equal(
-    diagnostics.some((message) => message.includes("has no covering REQ or NFR reference")),
-    false,
-  );
+  expect(diagnostics.some((message) => message.includes("has no covering REQ or NFR reference"))).toBe(false);
 });
 
 test("orphan TEST in spec.md is not rescued by a REQ mention in traceability.md", () => {
@@ -645,9 +599,7 @@ id: RTM-FEAT-001
 `,
   );
   const diagnostics = diagnose(cleanState, [requirements, spec, traceability]);
-  assert.ok(
-    diagnostics.includes(`specs/feat/spec.md TEST-FEAT-001 has no covering REQ or NFR reference`),
-  );
+  expect(diagnostics.includes(`specs/feat/spec.md TEST-FEAT-001 has no covering REQ or NFR reference`)).toBeTruthy();
 });
 
 test("splitItemSections splits markdown body by traceability headings", () => {
@@ -664,14 +616,14 @@ body of two
 `,
     ),
   );
-  assert.equal(sections.length, 2);
-  assert.equal(sections[0].id, "REQ-FEAT-001");
-  assert.equal(sections[1].id, "REQ-FEAT-002");
-  assert.match(sections[0].body, /body of one/);
-  assert.match(sections[1].body, /body of two/);
+  expect(sections.length).toBe(2);
+  expect(sections[0].id).toBe("REQ-FEAT-001");
+  expect(sections[1].id).toBe("REQ-FEAT-002");
+  expect(sections[0].body).toMatch(/body of one/);
+  expect(sections[1].body).toMatch(/body of two/);
 });
 
 test("idsIn extracts traceability IDs from a free-form value", () => {
-  assert.deepEqual(idsIn("see REQ-FEAT-001 and SPEC-FEAT-002"), ["REQ-FEAT-001", "SPEC-FEAT-002"]);
-  assert.deepEqual(idsIn("none"), []);
+  expect(idsIn("see REQ-FEAT-001 and SPEC-FEAT-002")).toEqual(["REQ-FEAT-001", "SPEC-FEAT-002"]);
+  expect(idsIn("none")).toEqual([]);
 });

@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import {
   examplesCoverageDiagnostics,
   parseStageProgressTable,
@@ -76,48 +75,48 @@ function diagnose(text: string, options?: { artifactExists?: (name: string) => b
 }
 
 test("clean fixture passes with no diagnostics", () => {
-  assert.deepEqual(diagnose(cleanText), []);
+  expect(diagnose(cleanText)).toEqual([]);
 });
 
 test("missing YAML frontmatter is reported", () => {
   const text = "no frontmatter here\n";
-  assert.deepEqual(diagnose(text), [`${REL} is missing YAML frontmatter`]);
+  expect(diagnose(text)).toEqual([`${REL} is missing YAML frontmatter`]);
 });
 
 test("missing required frontmatter key is reported", () => {
   const text = cleanText.replace("area: FEAT\n", "");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} missing frontmatter key: area`));
+  expect(diagnostics.includes(`${REL} missing frontmatter key: area`)).toBeTruthy();
 });
 
 test("non-uppercase area code is rejected", () => {
   const text = cleanText.replace("area: FEAT", "area: feat");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} area must be an uppercase alphanumeric code`));
+  expect(diagnostics.includes(`${REL} area must be an uppercase alphanumeric code`)).toBeTruthy();
 });
 
 test("unsupported current_stage is rejected", () => {
   const text = cleanText.replace("current_stage: idea", "current_stage: ideation");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} has unsupported current_stage: ideation`));
+  expect(diagnostics.includes(`${REL} has unsupported current_stage: ideation`)).toBeTruthy();
 });
 
 test("non-ISO last_updated is rejected", () => {
   const text = cleanText.replace("last_updated: 2026-04-29", "last_updated: 04/29/2026");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} last_updated must use YYYY-MM-DD`));
+  expect(diagnostics.includes(`${REL} last_updated must use YYYY-MM-DD`)).toBeTruthy();
 });
 
 test("feature must match folder name", () => {
   const text = cleanText.replace("feature: feat", "feature: other-feat");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} feature must match its folder name: ${FEATURE_DIR}`));
+  expect(diagnostics.includes(`${REL} feature must match its folder name: ${FEATURE_DIR}`)).toBeTruthy();
 });
 
 test("artifact map missing a canonical artifact is reported", () => {
   const text = cleanText.replace("  research.md: pending\n", "");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} artifacts missing research.md`));
+  expect(diagnostics.includes(`${REL} artifacts missing research.md`)).toBeTruthy();
 });
 
 test("unknown artifact name is rejected", () => {
@@ -126,35 +125,31 @@ test("unknown artifact name is rejected", () => {
     "  retrospective.md: pending\n  ghost.md: pending\n---",
   );
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} artifacts includes unknown artifact ghost.md`));
+  expect(diagnostics.includes(`${REL} artifacts includes unknown artifact ghost.md`)).toBeTruthy();
 });
 
 test("unsupported artifact status is rejected", () => {
   const text = cleanText.replace("idea.md: in-progress", "idea.md: ongoing");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} artifact idea.md has unsupported status: ongoing`));
+  expect(diagnostics.includes(`${REL} artifact idea.md has unsupported status: ongoing`)).toBeTruthy();
 });
 
 test("complete artifact whose file is missing is reported", () => {
   const text = cleanText.replace("idea.md: in-progress", "idea.md: complete");
   const diagnostics = diagnose(text, { artifactExists: () => false });
-  assert.ok(
-    diagnostics.includes(`${REL} marks idea.md as complete, but idea.md does not exist`),
-  );
+  expect(diagnostics.includes(`${REL} marks idea.md as complete, but idea.md does not exist`)).toBeTruthy();
 });
 
 test("retrospective skipped is rejected", () => {
   const text = cleanText.replace("retrospective.md: pending", "retrospective.md: skipped");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} must not skip retrospective.md`));
+  expect(diagnostics.includes(`${REL} must not skip retrospective.md`)).toBeTruthy();
 });
 
 test("active status without an open current-stage artifact is reported", () => {
   const text = cleanText.replace("idea.md: in-progress", "idea.md: complete");
   const diagnostics = diagnose(text);
-  assert.ok(
-    diagnostics.includes(`${REL} status is active, but no idea artifact is pending or in-progress`),
-  );
+  expect(diagnostics.includes(`${REL} status is active, but no idea artifact is pending or in-progress`)).toBeTruthy();
 });
 
 test("blocked status without a blocked current-stage artifact is reported", () => {
@@ -162,7 +157,7 @@ test("blocked status without a blocked current-stage artifact is reported", () =
     .replace("status: active", "status: blocked")
     .replace("idea.md: in-progress", "idea.md: pending");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} status is blocked, but no idea artifact is blocked`));
+  expect(diagnostics.includes(`${REL} status is blocked, but no idea artifact is blocked`)).toBeTruthy();
 });
 
 test("done status with non-complete artifact is reported", () => {
@@ -173,11 +168,9 @@ test("done status with non-complete artifact is reported", () => {
     .replace("idea.md: in-progress", "idea.md: complete")
     .replace("retrospective.md: complete", "retrospective.md: pending");
   const diagnostics = diagnose(text);
-  assert.ok(
-    diagnostics.some((message) =>
+  expect(diagnostics.some((message) =>
       message.startsWith(`${REL} status is done, but retrospective.md is pending`),
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("done status with unresolved clarifications is reported", () => {
@@ -186,9 +179,7 @@ test("done status with unresolved clarifications is reported", () => {
     "## Open clarifications\n\n- [ ] CLAR-FEAT-001 — Resolve before completion.",
   );
   const diagnostics = diagnose(text);
-  assert.ok(
-    diagnostics.includes(`${REL} status is done, but Open clarifications has 1 unresolved item(s)`),
-  );
+  expect(diagnostics.includes(`${REL} status is done, but Open clarifications has 1 unresolved item(s)`)).toBeTruthy();
 });
 
 test("done status with only resolved clarifications passes the clarification gate", () => {
@@ -197,16 +188,13 @@ test("done status with only resolved clarifications passes the clarification gat
     "## Open clarifications\n\n- [x] CLAR-FEAT-001 — resolved 2026-05-01.",
   );
   const diagnostics = diagnose(text);
-  assert.equal(
-    diagnostics.some((message) => message.includes("Open clarifications has")),
-    false,
-  );
+  expect(diagnostics.some((message) => message.includes("Open clarifications has"))).toBe(false);
 });
 
 test("missing Stage progress artifact table is reported", () => {
   const text = cleanText.replace(/\| Stage \| Artifact \| Status \|[\s\S]*?Learning \| `retrospective.md` \| pending \|\n/m, "");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} missing Stage progress artifact table`));
+  expect(diagnostics.includes(`${REL} missing Stage progress artifact table`)).toBeTruthy();
 });
 
 test("Stage progress table missing an artifact row is reported", () => {
@@ -215,7 +203,7 @@ test("Stage progress table missing an artifact row is reported", () => {
     "",
   );
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} Stage progress table missing research.md`));
+  expect(diagnostics.includes(`${REL} Stage progress table missing research.md`)).toBeTruthy();
 });
 
 test("Stage progress table drift between table and frontmatter is reported", () => {
@@ -224,17 +212,15 @@ test("Stage progress table drift between table and frontmatter is reported", () 
     "| 2. Research | `research.md` | complete |",
   );
   const diagnostics = diagnose(text);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `${REL} Stage progress table has research.md as complete, but frontmatter says pending`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("missing required section is reported", () => {
   const text = cleanText.replace("## Skips\n\n> None.\n\n", "");
   const diagnostics = diagnose(text);
-  assert.ok(diagnostics.includes(`${REL} missing section: Skips`));
+  expect(diagnostics.includes(`${REL} missing section: Skips`)).toBeTruthy();
 });
 
 test("skipped artifact without mention in Skips section is reported", () => {
@@ -245,11 +231,9 @@ test("skipped artifact without mention in Skips section is reported", () => {
       "| 2. Research | `research.md` | skipped |",
     );
   const diagnostics = diagnose(text);
-  assert.ok(
-    diagnostics.includes(
+  expect(diagnostics.includes(
       `${REL} marks research.md as skipped, but Skips section does not document it`,
-    ),
-  );
+    )).toBeTruthy();
 });
 
 test("skipped artifact mentioned in Skips section passes the skip-doc check", () => {
@@ -261,26 +245,20 @@ test("skipped artifact mentioned in Skips section passes the skip-doc check", ()
     )
     .replace("## Skips\n\n> None.", "## Skips\n\n- `research.md` skipped because no upstream sources required.");
   const diagnostics = diagnose(text);
-  assert.equal(
-    diagnostics.some((message) =>
+  expect(diagnostics.some((message) =>
       message.includes("Skips section does not document"),
-    ),
-    false,
-  );
+    )).toBe(false);
 });
 
 test("examplesCoverageDiagnostics passes when no example subdirs are missing workflow-state.md", () => {
-  assert.deepEqual(examplesCoverageDiagnostics([]), []);
+  expect(examplesCoverageDiagnostics([])).toEqual([]);
 });
 
 test("examplesCoverageDiagnostics reports each example subdir missing workflow-state.md", () => {
-  assert.deepEqual(
-    examplesCoverageDiagnostics(["examples/foo", "examples/bar"]),
-    [
+  expect(examplesCoverageDiagnostics(["examples/foo", "examples/bar"])).toEqual([
       "examples/foo missing workflow-state.md",
       "examples/bar missing workflow-state.md",
-    ],
-  );
+    ]);
 });
 
 test("parseStageProgressTable extracts artifact-status pairs", () => {
@@ -290,9 +268,9 @@ test("parseStageProgressTable extracts artifact-status pairs", () => {
 | 1. Idea | \`idea.md\` | complete |
 | 8. Testing | \`test-plan.md\`, \`test-report.md\` | pending |
 `);
-  assert.equal(table.get("idea.md"), "complete");
-  assert.equal(table.get("test-plan.md"), "pending");
-  assert.equal(table.get("test-report.md"), "pending");
+  expect(table.get("idea.md")).toBe("complete");
+  expect(table.get("test-plan.md")).toBe("pending");
+  expect(table.get("test-report.md")).toBe("pending");
 });
 
 function completeWorkflowText(): string {
