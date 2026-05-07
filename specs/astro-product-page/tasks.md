@@ -365,13 +365,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-018
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `TourSection.astro`, `StageRail.astro`, `StagePill.astro` created.
-  - [ ] `index.astro` renders `<section id="product-tour">` with at least 11 stage pills.
-  - [ ] Content traces to `docs/specorator.md` or `AGENTS.md` — not hardcoded in `sites/src/`.
-  - [ ] Lane colours use `--color-lane-{define,build,ship}-{soft,text}` tokens.
-  - [ ] TEST-SITE-003 passes.
-  - [ ] TEST-SITE-024 still passes.
-  - [ ] TEST-SITE-038 still passes.
+  - [x] `TourSection.astro`, `StageRail.astro`, `StagePill.astro` created.
+  - [x] `index.astro` renders `<section id="product-tour">` with at least 11 stage pills.
+  - [x] Content traces to `docs/specorator.md` or `AGENTS.md` — not hardcoded in `sites/src/`.
+  - [x] Lane colours use `--color-lane-{define,build,ship}-{soft,text}` tokens.
+  - [x] TEST-SITE-003 passes.
+  - [x] TEST-SITE-024 still passes.
+  - [x] TEST-SITE-038 still passes.
 
 ---
 
