@@ -1,10 +1,10 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: review
+current_stage: release
 status: active
 last_updated: 2026-05-07
-last_agent: qa
+last_agent: reviewer
 artifacts:
   idea.md: complete
   research.md: complete
@@ -15,8 +15,8 @@ artifacts:
   implementation-log.md: complete
   test-plan.md: complete
   test-report.md: complete
-  review.md: pending
-  traceability.md: pending
+  review.md: complete
+  traceability.md: complete
   release-notes.md: pending
   retrospective.md: pending
 ---
@@ -35,7 +35,7 @@ artifacts:
 | 6. Tasks | `tasks.md` | complete |
 | 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | complete |
-| 9. Review | `review.md`, `traceability.md` | pending |
+| 9. Review | `review.md`, `traceability.md` | complete |
 | 10. Release | `release-notes.md` | pending |
 | 11. Learning | `retrospective.md` | pending |
 
@@ -498,6 +498,84 @@ _(none)_
                  RECOMMENDED NEXT STEP: /spec:review. After reviewer
                  signs off, release manager should trigger pages.yml
                  on demo to close gates 8, 9, and 10 before merge.
+
+2026-05-07 (reviewer): Stage 9 (Review) complete. review.md and
+                 traceability.md authored. Verdict: APPROVED WITH
+                 CONDITIONS. 0 S1, 2 S2, 7 S3, 3 S4 findings;
+                 0 unmapped requirements (23/23 must+should mapped;
+                 10/10 NFRs mapped; 20/20 edge cases mapped; 13/13
+                 acceptance gates mapped — 9 green automated, 4
+                 deferred to release-manager).
+
+                 KEY FACTS FOR RELEASE-MANAGER:
+                 - Verdict: APPROVED WITH CONDITIONS. Mark draft PR
+                   #337 ready for review.
+                 - Independently verified: zero hex literals in
+                   sites/src; snapshot.ts five-state envelope correct;
+                   removability skip-paths in 4 scripts; pages.yml
+                   permissions / triggers / upload path correct;
+                   brand review PASS.
+                 - 4 release-time prerequisites (DEFERRED ACCEPTANCE
+                   GATES) before /spec:release can close:
+                     1. Gate 8 — trigger pages.yml on `demo`; assert
+                        HTTP 200 + four sections render at
+                        https://luis85.github.io/agentic-workflow/.
+                        REQ-SITE-009, TEST-SITE-011.
+                     2. Gate 9 (live) — Lighthouse + axe-core against
+                        the deployed URL; LCP ≤ 2.5 s; zero WCAG 2.1
+                        AA violations. NFR-SITE-001, NFR-SITE-003,
+                        TEST-SITE-037, TEST-SITE-038.
+                     3. Gate 10 (live) — fork-PR build with
+                        GITHUB_TOKEN unavailable; build + upload
+                        succeed; CI < 3 min. NFR-SITE-005,
+                        NFR-SITE-007, TEST-SITE-026, TEST-SITE-035.
+                     4. R-SITE-001 disposition — diff scope exceeds
+                        TEST-SITE-043's strict allow-list (15+ files
+                        outside `sites/` + the documented operational
+                        paths). Behavioural removability gate holds;
+                        the strict diff allow-list does not. Pick:
+                        (a) update REQ-SITE-019/SPEC-SITE-019/TEST-
+                        SITE-043 to enumerate the operational expansions,
+                        (b) ADR addendum, or (c) explicit accept in
+                        release notes.
+
+                 NON-BLOCKING FINDINGS for retrospective:
+                 - R-SITE-002 (S3): client:load → hoisted module
+                   script (already logged; behaviour-equivalent;
+                   spec text update follow-up).
+                 - R-SITE-003 (S3): pages.yml has an undocumented
+                   root `npm ci` step (operationally required;
+                   spec text gap).
+                 - R-SITE-004 (S3): TrackerSection re-probes
+                   resolveSnapshot() instead of consuming loader-
+                   meta side channel (Astro 6 limitation; logged).
+                 - R-SITE-005 (S3): REQ-SITE-022 HMR 3 s SLA
+                   structurally satisfied; runtime SLA fixture
+                   deferred. Track as follow-up issue.
+                 - R-SITE-006 (S2 process): T-SITE-034 repaired
+                   pre-existing trace defects in requirements.md /
+                   spec.md / tasks.md inside dev commits — Article
+                   II separation-of-concerns deviation. Retrospective
+                   capture.
+                 - R-SITE-007 (S3): 16 qa-owned test tasks were
+                   authored by dev under the Batch prompt's "TDD-
+                   discipline directive" — Article VI agent-
+                   specialisation deviation. Retrospective capture.
+                 - R-SITE-008 / R-SITE-009 (S3): quality:metrics
+                   walker reports 50.5% / 0% coverage because per-
+                   item REQ headings lack `Satisfies: SPEC-*` and
+                   per-item TEST headings lack `Requirement: REQ-*`.
+                   Cosmetic; the spec.md inverse table provides full
+                   coverage. Specorator-improvement track follow-up.
+                 - R-SITE-010..012 (S4): glossary candidates
+                   deferred; gap-tracking follow-ups.
+
+                 RECOMMENDED NEXT STEP: /spec:release. release-
+                 manager picks up the four deferred gates, decides
+                 R-SITE-001 disposition, files release notes, and
+                 hands off to retrospective for Stage 11 (R-SITE-006
+                 / R-SITE-007 / R-SITE-008 / R-SITE-009 capture).
+                 No new clarifications surfaced.
 ```
 
 ## Open clarifications
