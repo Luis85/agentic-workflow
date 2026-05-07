@@ -19,14 +19,13 @@ interface Props {
   navItems?: NavItem[];
 }
 
+// Nav anchors are added by Batches E/F/G as their sections land. For
+// Batch D the header renders just the brand and the GitHub CTA — no
+// anchors that would 404 against the absent sections.
 const {
   productName,
   repoUrl = "https://github.com/Luis85/agentic-workflow",
-  navItems = [
-    { label: "Tour", href: "#product-tour" },
-    { label: "Tracker", href: "#feature-tracker" },
-    { label: "Info hub", href: "#info-hub" },
-  ],
+  navItems = [],
 } = Astro.props;
 
 // `import.meta.env.BASE_URL` ends with a slash and prefixes paths so the
@@ -38,16 +37,18 @@ const markHref = `${import.meta.env.BASE_URL}assets/specorator-mark.svg`.replace
     <img class="site-header__mark" src={markHref} alt="" width="36" height="36" aria-hidden="true" />
     <span class="site-header__title">{productName}</span>
   </a>
-  <nav class="site-header__nav" aria-label="Primary">
-    <ul class="site-header__list">
-      {navItems.map((item) => (
-        <li class="site-header__item">
-          <a class="site-header__link" href={item.href}>{item.label}</a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-  <a class="site-header__cta" href={repoUrl} rel="noopener">GitHub</a>
+  {navItems.length > 0 && (
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul class="site-header__list">
+        {navItems.map((item) => (
+          <li class="site-header__item">
+            <a class="site-header__link" href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <a class="site-header__cta site-header__cta--end" href={repoUrl} rel="noopener">GitHub</a>
 </header>
 
 <style>
@@ -79,6 +80,9 @@ const markHref = `${import.meta.env.BASE_URL}assets/specorator-mark.svg`.replace
   }
   .site-header__title { letter-spacing: -0.01em; }
   .site-header__nav { margin-left: auto; }
+  /* CTA sits at the right edge — explicit when nav is absent (Batch D). */
+  .site-header__cta--end { margin-left: auto; }
+  .site-header__nav + .site-header__cta--end { margin-left: 0; }
   .site-header__list {
     list-style: none;
     display: flex;
