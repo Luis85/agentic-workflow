@@ -91,13 +91,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-002
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `sites/src/layouts/BaseLayout.astro` exists; renders `<html lang="en">`, imports `global.css`, has skip-link target `id="main-content"`.
-  - [ ] `sites/src/pages/index.astro` exists and uses `BaseLayout`.
-  - [ ] `npm run sites:build` (from repo root) exits 0; `sites/dist/index.html` is non-empty.
-  - [ ] Root `package.json` has `sites:install`, `sites:dev`, `sites:build`, `sites:preview`, `snapshot` scripts.
-  - [ ] Root `package.json` no longer has `fix:sites-tokens`.
-  - [ ] TEST-SITE-001 passes.
-  - [ ] TEST-SITE-027 (no-node_modules error message) path is documentable — `sites/README.md` mentions running `npm run sites:install` first.
+  - [x] `sites/src/layouts/BaseLayout.astro` exists; renders `<html lang="en">`, imports `global.css`, has skip-link target `id="main-content"`.
+  - [x] `sites/src/pages/index.astro` exists and uses `BaseLayout`.
+  - [x] `npm run sites:build` (from repo root) exits 0; `sites/dist/index.html` is non-empty.
+  - [x] Root `package.json` has `sites:install`, `sites:dev`, `sites:build`, `sites:preview`, `snapshot` scripts.
+  - [x] Root `package.json` no longer has `fix:sites-tokens`.
+  - [x] TEST-SITE-001 passes.
+  - [x] TEST-SITE-027 (no-node_modules error message) path is documentable — `sites/README.md` mentions running `npm run sites:install` first.
 
 ---
 

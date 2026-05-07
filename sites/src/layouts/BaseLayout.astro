@@ -1,0 +1,36 @@
+---
+/**
+ * BaseLayout — root HTML shell for every Specorator product-page route.
+ *
+ * Renders the document outer chrome and the accessibility skip-link target.
+ * Content sections slot into <main id="main-content">.
+ *
+ * Imports the single token-bridge stylesheet (sites/src/styles/global.css).
+ * That file is a placeholder until T-SITE-005 (Batch B) replaces it with the
+ * Tailwind v4 @theme inline bridge over the canonical brand tokens at
+ * .claude/skills/specorator-design/colors_and_type.css.
+ */
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = "Specorator", description = "Spec-driven, agentic software development." } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <main id="main-content">
+      <slot />
+    </main>
+  </body>
+</html>

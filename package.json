@@ -91,9 +91,13 @@
     "fix:adr-index": "tsx scripts/fix-adr-index.ts",
     "fix:commands": "tsx scripts/fix-command-docs.ts",
     "fix:script-docs": "tsx scripts/fix-script-docs.ts",
-    "fix:sites-tokens": "tsx scripts/fix-sites-tokens.ts",
     "graph": "tsx scripts/graphify-run.ts",
-    "graph:update": "tsx scripts/graphify-run.ts --update"
+    "graph:update": "tsx scripts/graphify-run.ts --update",
+    "sites:install": "npm --prefix sites install",
+    "sites:dev": "npm --prefix sites run dev",
+    "sites:build": "npm --prefix sites run build",
+    "sites:preview": "npm --prefix sites run preview",
+    "snapshot": "tsx scripts/snapshot.ts"
   },
   "engines": {
     "node": ">=20.6"
