@@ -25,15 +25,16 @@ interface Props {
 
 const { entries } = Astro.props;
 
-// Preserve the priority ordering used by the loader (in-progress > planned
-// > proposed > shipped > parked) so chips render in the same priority
-// order as the rows themselves.
+// Mirror feature-tracker.ts ROADMAP_PRIORITY so chips render in the same
+// priority order as the rows themselves.
 const PRIORITY: Record<string, number> = {
   "in-progress": 0,
-  planned: 1,
-  proposed: 2,
-  shipped: 3,
-  parked: 4,
+  "in-review": 1,
+  planned: 2,
+  proposed: 3,
+  shipped: 4,
+  cancelled: 5,
+  parked: 6,
 };
 
 const distinctStatuses = Array.from(

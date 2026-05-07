@@ -25,6 +25,8 @@ export const AdrStatusEnum = z.enum([
   "rejected",
 ]);
 
+// Mirrors `VALID_STAGES` in `scripts/check-issues.ts` and the `stage` enum
+// documented in `issues/README.md` (`shipped` → release → learning → done).
 export const StageEnum = z.enum([
   "idea",
   "research",
@@ -37,6 +39,7 @@ export const StageEnum = z.enum([
   "review",
   "release",
   "learning",
+  "done",
 ]);
 
 export const StateStatusEnum = z.enum([
@@ -50,11 +53,16 @@ export const StateStatusEnum = z.enum([
 
 export const FeatureTypeEnum = z.enum(["feature", "chore", "bug", "spike", "docs"]);
 
+// Mirrors `VALID_ROADMAP_STATUSES` in `scripts/check-issues.ts` and the
+// `roadmap_status` enum documented in `issues/README.md`. `proposed` and
+// `parked` retained for non-issue tracker entries used by the Astro page.
 export const RoadmapStatusEnum = z.enum([
   "proposed",
   "planned",
   "in-progress",
+  "in-review",
   "shipped",
+  "cancelled",
   "parked",
 ]);
 
@@ -144,14 +152,18 @@ export type WorkflowState = z.infer<typeof WorkflowStateSchema>;
 /**
  * SPEC-SITE-004 — `issues/*.md` frontmatter schema (input to feature-tracker).
  */
+// `issue_number` and `github_url` may be null in `issues/*.md` files created
+// before `gh issue create` runs (see `issues/README.md` and the nullable-key
+// contract in `scripts/check-issues.ts`). The feature-tracker loader skips
+// entries with a null `issue_number` because the tracker keys by issue id.
 export const IssueFrontmatterSchema = z.object({
-  issue_number: z.number().int().positive(),
+  issue_number: z.number().int().positive().nullable(),
   title: z.string().min(1).max(200),
   feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   type: FeatureTypeEnum,
   roadmap_status: RoadmapStatusEnum,
   stage: StageEnum.optional(),
-  github_url: z.string().url(),
+  github_url: z.string().url().nullable(),
   labels: z.array(z.string()).default([]),
   milestone: z.string().nullable().default(null),
   assignees: z.array(z.string()).default([]),

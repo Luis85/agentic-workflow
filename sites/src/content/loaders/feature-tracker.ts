@@ -73,10 +73,12 @@ export interface ResolveTrackerDataInput {
 
 const ROADMAP_PRIORITY: Record<string, number> = {
   "in-progress": 0,
-  planned: 1,
-  proposed: 2,
-  shipped: 3,
-  parked: 4,
+  "in-review": 1,
+  planned: 2,
+  proposed: 3,
+  shipped: 4,
+  cancelled: 5,
+  parked: 6,
 };
 
 function defaultLog(message: string): void {
@@ -223,6 +225,13 @@ export async function resolveTrackerData(
         continue;
       }
       const data = parsed.data;
+      // Issues created before `gh issue create` runs have null
+      // `issue_number` / `github_url` (per `issues/README.md`). The tracker
+      // keys by issue id and links to GitHub, so skip these until they sync.
+      if (data.issue_number === null || data.github_url === null) {
+        log(`[astro-product-page] features: skipping ${file}: issue not yet pushed to GitHub`);
+        continue;
+      }
       localEntries.set(data.issue_number, {
         issue_number: data.issue_number,
         title: data.title,
