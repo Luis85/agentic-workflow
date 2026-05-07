@@ -195,6 +195,30 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Deviation from spec:** None. The `assertCollectionNonEmpty()` consumer-layer guard (T-SITE-020) wires into the page module via `await getCollection(...)` — throwing surfaces the SPEC-SITE-001 stable diagnostic to stderr and aborts the build non-zero (verified manually by stubbing the loader to emit zero entries; restored before commit). Outbound URLs are constructed deterministically from `slug + number` (ADRs) or `slug` (glossary) so no URL data needs to be added to the schemas.
 - **Notes:** ADR ids render with `data-adr-id="ADR-NNNN"` for grep-testability (TEST-SITE-006). `AdrItem`'s status renders via the shared `StatusPill` component for visual consistency with the tracker. EmptyState is the defensive zero-entries surface; the production build hard-fails before it renders, but it provides keyboard- and screen-reader-correct copy when the guard is relaxed downstream. Two-column responsive layout collapses to single column at ≤880 px per design.md §B.5 tablet pattern. No hex literals introduced; all visual rules use `var(--ink)` / `var(--accent-strong)` / `var(--soft-green)` / `var(--line)` / `var(--muted)` from the brand-token bridge.
 
+### 2026-05-07 — T-SITE-022 — Add failing TEST-SITE-004/005 tracker tests
+- **Files changed:** tests/scripts/sites-tracker-section.test.ts:1-110 (new), specs/astro-product-page/tasks.md (T-SITE-022 DoD ticked)
+- **Commit:** afd35e0
+- **Spec reference:** REQ-SITE-004, REQ-SITE-005, TEST-SITE-004, TEST-SITE-005
+- **Outcome:** done (both red on Batch F output as expected)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch G prompt's TDD-discipline directive.
+- **Notes:** beforeAll deletes `sites/src/data/issues.json` if present so the no-snapshot branch is exercised deterministically (matches the gitignored baseline). Asserts on `data-feature-slug` (the row-level grep contract added by `TrackerItem`) and the issues/335-*.md title rendered verbatim. Banner detected via `role="note"` plus the design.md Part B §B.4 no-snapshot copy.
+
+### 2026-05-07 — T-SITE-023 — Implement TrackerSection + InlineBanner + LastUpdated
+- **Files changed:** sites/src/components/InlineBanner.astro:1-50 (new), sites/src/components/LastUpdated.astro:1-50 (new), sites/src/components/last-updated.ts:1-26 (new), sites/src/components/TrackerItem.astro:1-160 (new), sites/src/components/TrackerList.astro:1-65 (new), sites/src/components/TrackerSection.astro:1-115 (new), sites/src/pages/index.astro (TrackerSection import + section wire), specs/astro-product-page/tasks.md (T-SITE-023 DoD ticked)
+- **Commit:** 4a34bcf
+- **Spec reference:** REQ-SITE-004, REQ-SITE-005, REQ-SITE-021, SPEC-SITE-004, design.md Part B §B.2/§B.4
+- **Outcome:** done (TEST-SITE-004/005 green; sites:build exits 0; TEST-SITE-038 + TEST-SITE-024 still green)
+- **Deviation from spec:** TrackerSection re-probes `resolveSnapshot()` directly to recover `lastSnapshotAt` / `snapshotState` rather than reading them from the loader's `meta` KV. Reason: Astro 6's `getCollection` does not surface loader-meta to consumers, and there is no public side-channel from the loader to `index.astro`. Re-probing is cheap (single fs.stat + fs.readFile) and the SPEC-SITE-008 contract is preserved — `resolveSnapshot` is the canonical seam owned by spec, callable from anywhere. Documented in TrackerSection.astro inline comment.
+- **Notes:** Stage→lane mapping inside `TrackerItem` matches the design.md §B.3 lane table (define 1..5, build 6..8, ship 9..11) and is identical to the `lifecycle-stages.ts` helper in T-SITE-019 (kept inline rather than imported because TrackerItem only consumes the stage *string*, not the upstream stage table). Each row carries four `data-` attributes (`feature-slug`, `roadmap-status`, `stage`, `feature-type`) so the T-SITE-026 filter island can match values without parsing inner markup. EmptyState is the defensive `<TrackerList>` branch — the empty-collection guard fires upstream via `assertCollectionNonEmpty`. `formatLastUpdated()` lives in a sibling `last-updated.ts` so unit tests (T-SITE-024) can lock the locale-invariance contract without an Astro build pipeline.
+
+### 2026-05-07 — T-SITE-024 — Add LastUpdated locale-invariance tests
+- **Files changed:** tests/scripts/sites-last-updated.test.ts:1-78 (new), specs/astro-product-page/tasks.md (T-SITE-024 DoD ticked)
+- **Commit:** 4ee6b37
+- **Spec reference:** REQ-SITE-021, TEST-SITE-021, TEST-SITE-031, EC-019
+- **Outcome:** done (3 cases green)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch G prompt's TDD-discipline directive.
+- **Notes:** TEST-SITE-021 asserts the formatter against a synthetic `Intl.DateTimeFormat` instance — locks the en-US dateStyle:"medium" contract precisely. TEST-SITE-031 uses `vi.resetModules()` + two re-imports of the formatter module under different `process.env.LANG` / `LC_ALL` values; output equality proves the formatter ignores ambient locale (it constructs its own `Intl.DateTimeFormat('en-US', …)` at module load). A third test pins the `Invalid date` defensive branch.
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.
