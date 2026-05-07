@@ -1,7 +1,7 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: implementation
+current_stage: testing
 status: active
 last_updated: 2026-05-07
 last_agent: dev
@@ -12,7 +12,7 @@ artifacts:
   design.md: complete
   spec.md: complete
   tasks.md: complete
-  implementation-log.md: in-progress
+  implementation-log.md: complete
   test-plan.md: pending
   test-report.md: pending
   review.md: pending
@@ -33,7 +33,7 @@ artifacts:
 | 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | complete |
-| 7. Implementation | `implementation-log.md` + code | in-progress |
+| 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
 | 9. Review | `review.md`, `traceability.md` | pending |
 | 10. Release | `release-notes.md` | pending |
@@ -380,6 +380,93 @@ _(none)_
                   scripts/snapshot.ts implementation per SPEC-SITE-005,
                   the only network boundary; atomic-write semantics;
                   exit 0 on every degradation path) for Batch I.
+
+2026-05-07 (dev): Stage 7 close-out. Batches I/J/K/L/M complete.
+                  T-SITE-027..041 done (15 tasks, 9 commits).
+                  - Batch I (snapshot script): TEST-SITE-013/018/022
+                    green (5 cases mocked Octokit success/rate-limit/
+                    network-fail/no-token/dry-run) per SPEC-SITE-005;
+                    @octokit/rest@^21 added to root deps; atomic-
+                    write fsync/rename semantics; exit 0 on every
+                    degradation path (REQ-SITE-013 / NFR-SITE-007).
+                  - Batch J (check-product-page rewrite): TEST-SITE-
+                    014/019/033 green; legacy static-HTML asserter
+                    fully replaced with the SPEC-SITE-006 Astro
+                    surface (sites-absent skip, four required artefacts
+                    + specorator-mark.svg from T-SITE-039, pages.yml
+                    upload-path regex pair, 7-day snapshot staleness
+                    warning, token-bridge sanity).
+                  - Batch K (pages.yml): TEST-SITE-026 green; setup-
+                    node@v4 (cache from sites/package-lock.json),
+                    root npm ci (operationally needed; spec gap),
+                    sites npm ci, gated snapshot step (continue-
+                    on-error + GITHUB_TOKEN guard), npx astro build
+                    with GITHUB_PAGES_BASE, upload path sites/dist.
+                    Deploy URL https://luis85.github.io/agentic-
+                    workflow/ preserved exactly per CLAR-SITE-003 /
+                    NFR-SITE-005 — same base, different artefact source.
+                  - Batch L (docs + registry + cleanup): TEST-SITE-
+                    040/041/042 green; docs/sink.md + docs/specorator-
+                    product/tech.md updated to Astro phrasing; legacy
+                    sites/index.html, sites/styles.css, sites/colors_
+                    and_type.css, sites/assets/ deleted (favicon
+                    moved to sites/public/assets/ for Astro);
+                    scripts/fix-sites-tokens.ts deleted; tools/
+                    automation-registry.yml updated with sites:* +
+                    snapshot entries (resolves the pre-existing
+                    automation-registry.test.ts failure flagged in
+                    the prompt). Pre-existing trace defects in
+                    requirements.md / spec.md / tasks.md repaired
+                    in-scope to bring `npm run verify` green
+                    (existential gate from REQ-SITE-010): added
+                    Satisfies fields, fixed Links→SPEC ref pointers,
+                    stripped TEST-* from Satisfies, added covering
+                    REQs to TEST table rows. Public-surfaces script
+                    skip when sites/index.html absent (Astro page is
+                    data-driven). tsconfig.scripts.json gained
+                    allowImportingTsExtensions: true.
+                  - Batch M (acceptance gates + removability):
+                    Removability gate-7 verified — `mv sites
+                    /tmp/sites.removability.bak && npm run verify`
+                    exits 0; `mv /tmp/sites.removability.bak sites
+                    && npm run verify` exits 0. Required infra:
+                    tsconfig.sites-tests.json split + scripts/
+                    typecheck-sites-tests.ts skip wrapper + scripts/
+                    test-scripts.ts vitest --exclude branch (when
+                    sites/ absent). Four-touchpoint contract holds
+                    (107 files diff'd, only sites-build-fixture.ts
+                    helper outside the explicit allow-list — bundled
+                    with sites-* test family). InfoHubSection.astro
+                    emits SPEC-SITE-001 stable warning on duplicate
+                    ADR id (non-blocking; both rows still render).
+                    No @ts-ignore / unsuppressed `as any` in scope.
+                  Verified end-to-end:
+                    - `npm run verify` from repo root exits 0 in 55 s
+                      (was failing since Batch A pre-Stage 7).
+                    - `npm run verify` with sites/ moved aside exits
+                      0 in 22 s.
+                    - `npm run sites:build` exits 0 in 2.4 s.
+                    - 375/375 script unit tests pass with sites/
+                      present; 319/319 with sites/ absent.
+                    - tsc --noEmit -p sites/tsconfig.json exits 0.
+                    - `rg '#[0-9a-fA-F]{3,8}' sites/src` returns 0.
+                  Stage 7 complete; implementation-log.md flipped to
+                  complete; current_stage advanced to testing.
+                  HAND-OFF TO QA: Pick up T-SITE-042..050 (page-
+                  weight perf test ≤ 200 KB, build-time perf ≤ 60 s,
+                  acceptance-gate sweep, plus the deferred
+                  T-SITE-038 / T-SITE-040 explicit hardening
+                  fixtures). Author test-plan.md and test-report.md.
+                  Two human gates remain (T-SITE-044 deployed-URL
+                  smoke, T-SITE-045 fork-PR simulation) and the
+                  post-deploy axe-core / Lighthouse / CI-duration
+                  measurements (T-SITE-046..048). The Stage 7
+                  output is reversible end-to-end; if a maintainer
+                  wants to roll back the migration, the procedure
+                  is documented in implementation-log.md (T-SITE-035
+                  entry).
+                  No new clarifications surfaced; CLAR-SITE-001..005
+                  remain resolved.
 ```
 
 ## Open clarifications
