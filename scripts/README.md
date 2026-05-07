@@ -198,9 +198,13 @@ npm run test:scripts -- tests/scripts/<file>.test.ts
 
 # Filter by test-name substring or regex:
 npm run test:scripts -- -t "<pattern>"
+
+# Opt-in text + lcov coverage report:
+npm run test:scripts:coverage
 ```
 
 `scripts/test-scripts.ts` is a thin forwarder to Vitest's CLI: it spawns `vitest run` with any extra arguments forwarded verbatim. The test runner discovers `tests/scripts/**/*.test.ts` automatically via `vitest.config.ts`, so new script tests do not need a package script edit.
+Coverage is available through `npm run test:scripts:coverage`; it writes text output to the terminal and lcov data under `coverage/`. Coverage is opt-in and does not run in `verify`.
 
 ## Machine-readable diagnostics
 

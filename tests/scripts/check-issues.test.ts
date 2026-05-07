@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -39,12 +38,12 @@ test("check:issues rejects blank required frontmatter values", () => {
       windowsHide: true,
     });
 
-    assert.notEqual(result.status, 0);
+    expect(result.status).not.toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[] };
-    assert.ok(output.errors.some((error) => error.includes('missing required frontmatter key "title"')));
-    assert.ok(output.errors.some((error) => error.includes('missing required frontmatter key "feature_slug"')));
-    assert.ok(output.errors.some((error) => error.includes('missing required frontmatter key "created_at"')));
-    assert.ok(output.errors.some((error) => error.includes('missing required frontmatter key "updated_at"')));
+    expect(output.errors.some((error) => error.includes('missing required frontmatter key "title"'))).toBeTruthy();
+    expect(output.errors.some((error) => error.includes('missing required frontmatter key "feature_slug"'))).toBeTruthy();
+    expect(output.errors.some((error) => error.includes('missing required frontmatter key "created_at"'))).toBeTruthy();
+    expect(output.errors.some((error) => error.includes('missing required frontmatter key "updated_at"'))).toBeTruthy();
   } finally {
     fs.rmSync(tempIssue, { force: true });
   }
@@ -82,11 +81,11 @@ test("check:issues rejects malformed required frontmatter value types", () => {
       windowsHide: true,
     });
 
-    assert.notEqual(result.status, 0);
+    expect(result.status).not.toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[] };
-    assert.ok(output.errors.some((error) => error.includes("title must be a string scalar")));
-    assert.ok(output.errors.some((error) => error.includes("feature_slug must be a string scalar")));
-    assert.ok(output.errors.some((error) => error.includes("created_at must be a string scalar")));
+    expect(output.errors.some((error) => error.includes("title must be a string scalar"))).toBeTruthy();
+    expect(output.errors.some((error) => error.includes("feature_slug must be a string scalar"))).toBeTruthy();
+    expect(output.errors.some((error) => error.includes("created_at must be a string scalar"))).toBeTruthy();
   } finally {
     fs.rmSync(tempIssue, { force: true });
   }
@@ -124,9 +123,9 @@ test("check:issues accepts canonical specification stage value", () => {
       windowsHide: true,
     });
 
-    assert.equal(result.status, 0);
+    expect(result.status).toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[] };
-    assert.deepEqual(output.errors, []);
+    expect(output.errors).toEqual([]);
   } finally {
     fs.rmSync(tempIssue, { force: true });
   }
@@ -167,11 +166,11 @@ test("check:issues rejects feature_slug that does not match filename slug", () =
       windowsHide: true,
     });
 
-    assert.notEqual(result.status, 0);
+    expect(result.status).not.toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[]; warnings: string[] };
-    assert.ok(output.errors.some((e) => e.includes('feature_slug "wrong-slug" does not match filename slug "slug-mismatch-test"')));
+    expect(output.errors.some((e) => e.includes('feature_slug "wrong-slug" does not match filename slug "slug-mismatch-test"'))).toBeTruthy();
     // The spec whose name matches the filename should NOT also produce a "no linked issue" warning.
-    assert.ok(!output.warnings.some((w) => w.includes("specs/slug-mismatch-test/")));
+    expect(!output.warnings.some((w) => w.includes("specs/slug-mismatch-test/"))).toBeTruthy();
   } finally {
     fs.rmSync(mismatchFile, { force: true });
     fs.rmSync(specDir, { recursive: true, force: true });
@@ -210,9 +209,9 @@ test("check:issues rejects issue_number: 0", () => {
       windowsHide: true,
     });
 
-    assert.notEqual(result.status, 0);
+    expect(result.status).not.toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[] };
-    assert.ok(output.errors.some((e) => e.includes("issue_number must be a positive integer or null, got 0")));
+    expect(output.errors.some((e) => e.includes("issue_number must be a positive integer or null, got 0"))).toBeTruthy();
   } finally {
     fs.rmSync(tempIssue, { force: true });
   }
@@ -250,10 +249,10 @@ test("check:issues rejects non-ISO date in created_at and updated_at", () => {
       windowsHide: true,
     });
 
-    assert.notEqual(result.status, 0);
+    expect(result.status).not.toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[] };
-    assert.ok(output.errors.some((e) => e.includes('created_at must be in YYYY-MM-DD format, got "05/03/2026"')));
-    assert.ok(output.errors.some((e) => e.includes('updated_at must be in YYYY-MM-DD format, got "someday"')));
+    expect(output.errors.some((e) => e.includes('created_at must be in YYYY-MM-DD format, got "05/03/2026"'))).toBeTruthy();
+    expect(output.errors.some((e) => e.includes('updated_at must be in YYYY-MM-DD format, got "someday"'))).toBeTruthy();
   } finally {
     fs.rmSync(tempIssue, { force: true });
   }
@@ -292,9 +291,9 @@ test("check:issues rejects issue_number that does not match filename prefix", ()
       windowsHide: true,
     });
 
-    assert.notEqual(result.status, 0);
+    expect(result.status).not.toBe(0);
     const output = JSON.parse(result.stdout) as { errors: string[] };
-    assert.ok(output.errors.some((e) => e.includes("issue_number 99 does not match filename prefix 42")));
+    expect(output.errors.some((e) => e.includes("issue_number 99 does not match filename prefix 42"))).toBeTruthy();
   } finally {
     fs.rmSync(mismatchFile, { force: true });
   }
