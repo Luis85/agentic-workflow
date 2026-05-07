@@ -327,6 +327,59 @@ _(none)_
                   derived from docs/specorator.md) for Batch E, then
                   Batch F (T-SITE-020/021 — InfoHubSection / AdrList /
                   GlossaryList).
+
+2026-05-07 (dev): batches E/F/G/H complete; on to I (snapshot script).
+                  Done: T-SITE-018..026 (9 tasks, 13 commits).
+                  Batch E (product tour): TourSection / StageRail /
+                  StagePill render <section id="product-tour"> with the
+                  11 lifecycle stages parsed at build time from
+                  docs/specorator.md §3 (lifecycle-stages.ts). Lane
+                  assignment (define 1..5, build 6..8, ship 9..11)
+                  matches design.md §B.3. TEST-SITE-003 green.
+                  Batch F (info hub): InfoHubSection /
+                  AdrList / AdrItem / GlossaryList / EmptyState render
+                  37 ADRs (descending by number) + 11 glossary terms
+                  (alphabetical). Empty-collection guard wired via
+                  assertCollectionNonEmpty() helper (sites/src/content/
+                  guards.ts) — throwing in the page consumer surfaces
+                  the SPEC-SITE-001 stable diagnostic and aborts the
+                  build non-zero. TEST-SITE-006/007/016 green.
+                  Batch G (tracker): TrackerSection / TrackerList /
+                  TrackerItem / InlineBanner / LastUpdated render
+                  <section id="feature-tracker"> with the no-snapshot
+                  banner (role="note") on the gitignored baseline.
+                  TrackerSection re-probes resolveSnapshot() to recover
+                  lastSnapshotAt + snapshotState (Astro 6 getCollection
+                  does not surface loader-meta — see implementation-log
+                  T-SITE-013/T-SITE-023 deviation notes). LastUpdated
+                  formatter pinned to en-US dateStyle:medium per
+                  EC-019. TEST-SITE-004/005/021/031 green.
+                  Batch H (filter island): FilterGroup / FilterChip /
+                  ClearFilterButton / filter.ts wire toggle-button
+                  group above the tracker (resolves OQ-DESIGN-001).
+                  Implemented via Astro's idiomatic <script type="module">
+                  hoist (no client:load — would require a framework
+                  adapter; pure Astro per the Zero React constraint).
+                  Bundle measured at ~1.2 KB minified inline — well
+                  under the 5 KB D-09 / NFR-SITE-002 budget.
+                  TEST-SITE-044 green.
+                  Verified: 41 of 42 test files green (357/358 tests);
+                  the single failing file is the pre-existing
+                  automation-registry.test.ts which has been failing
+                  since T-SITE-003 added the sites:* npm scripts to
+                  package.json but the registry has not been updated
+                  yet — out of scope for batches E-H, will be addressed
+                  in Batch L (T-SITE-034 docs/registry update).
+                  cd sites && npm run build exits 0 in ~4.6 s; dist
+                  size ~1.0 MB (HTML 39 KB, CSS 25 KB, inline JS 1.2 KB).
+                  rg '#[0-9a-fA-F]{3,8}' sites/src returns 0 matches.
+                  tsc --noEmit -p sites/tsconfig.json exits 0.
+                  Open clarifications: none new. HAND-OFF: Next agent
+                  picks up T-SITE-027 (qa, snapshot.ts five-state test
+                  with mocked Octokit) / T-SITE-028 (dev,
+                  scripts/snapshot.ts implementation per SPEC-SITE-005,
+                  the only network boundary; atomic-write semantics;
+                  exit 0 on every degradation path) for Batch I.
 ```
 
 ## Open clarifications
