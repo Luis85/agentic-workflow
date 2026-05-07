@@ -199,13 +199,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-008
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `sites/src/content/config.ts` exports all schemas and all four `defineCollection` calls.
-  - [ ] `AdrSchema` regex, enum, and derived-from-filename `id` logic match SPEC-SITE-001.
-  - [ ] `GlossarySchema` with `definition` fallback logic matches SPEC-SITE-002.
-  - [ ] `WorkflowStateSchema` with `StageEnum` and `StateStatusEnum` matches SPEC-SITE-003.
-  - [ ] TEST-SITE-006, TEST-SITE-008, TEST-SITE-016, TEST-SITE-017 all pass.
-  - [ ] `npm run sites:build` still exits 0 with the stub `index.astro`.
-  - [ ] `tsc --noEmit -p sites/tsconfig.json` exits 0.
+  - [x] `sites/src/content/config.ts` exports all schemas and all four `defineCollection` calls.
+  - [x] `AdrSchema` regex, enum, and derived-from-filename `id` logic match SPEC-SITE-001.
+  - [x] `GlossarySchema` with `definition` fallback logic matches SPEC-SITE-002.
+  - [x] `WorkflowStateSchema` with `StageEnum` and `StateStatusEnum` matches SPEC-SITE-003.
+  - [x] TEST-SITE-006, TEST-SITE-008, TEST-SITE-016, TEST-SITE-017 all pass.
+  - [x] `npm run sites:build` still exits 0 with the stub `index.astro`.
+  - [x] `tsc --noEmit -p sites/tsconfig.json` exits 0.
 
 ---
 
