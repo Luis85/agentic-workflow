@@ -24,6 +24,11 @@ export const checkTasks = [
     command: ["npm", "run", "typecheck:scripts"],
   },
   {
+    name: "typecheck:sites-tests",
+    label: "Sites-coupled test types",
+    command: ["npm", "run", "typecheck:sites-tests"],
+  },
+  {
     name: "test:scripts",
     label: "Script unit tests",
     command: ["npm", "run", "test:scripts"],

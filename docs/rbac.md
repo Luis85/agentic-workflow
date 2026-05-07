@@ -110,7 +110,7 @@ The release workflow's permission shape is **self-validated** at runtime by `npm
 | Build | OIDC-authenticated upload + deploy | `id-token: write` on the deploy job; no PAT. |
 | Custom domain | Optional | Set the `CNAME` file under `sites/` if used. |
 
-The product page lives at [`sites/src/pages/index.astro`](../sites/src/pages/index.astro) (Astro static site, built into `sites/dist/` per ADR-0037); see [`docs/sink.md`](sink.md) ownership row.
+The product page lives at `sites/src/pages/index.astro` (Astro static site, built into `sites/dist/` per [ADR-0037](adr/0037-adopt-astro-for-product-page.md)); see [`docs/sink.md`](sink.md) ownership row.
 
 ### GitHub Packages (npm registry)
 

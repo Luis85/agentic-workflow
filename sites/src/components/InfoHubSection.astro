@@ -25,6 +25,24 @@ const glossaryEntries = await getCollection("glossary");
 assertCollectionNonEmpty("adrs", adrEntries);
 assertCollectionNonEmpty("glossary", glossaryEntries);
 
+// EC-017 / TEST-SITE-029 — non-blocking duplicate-id detection for ADRs.
+// Stable warning line per SPEC-SITE-001 §Errors so the verify-gate harness
+// can grep for it; both rows still render so reviewers see what collided.
+const adrIdToFiles = new Map<string, string[]>();
+for (const entry of adrEntries) {
+  const list = adrIdToFiles.get(entry.data.id) ?? [];
+  list.push(entry.id);
+  adrIdToFiles.set(entry.data.id, list);
+}
+for (const [id, files] of adrIdToFiles) {
+  if (files.length > 1) {
+    const [fileA, fileB] = files;
+    console.warn(
+      `[astro-product-page] adrs: duplicate id "${id}" in ${fileA} and ${fileB}`,
+    );
+  }
+}
+
 const adrs = adrEntries
   .map((entry) => ({
     id: entry.data.id,

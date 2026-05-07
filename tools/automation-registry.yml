@@ -129,6 +129,16 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run typecheck:scripts
+  - id: script:typecheck-sites-tests
+    kind: check
+    command: npm run typecheck:sites-tests
+    path: scripts/typecheck-sites-tests.ts
+    purpose: Typecheck the sites-coupled test files; skips when sites/ is absent so the verify gate stays green during a removability dry-run (REQ-SITE-019, REQ-SITE-020).
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run typecheck:sites-tests
   - id: script:test
     kind: check
     command: npm run test

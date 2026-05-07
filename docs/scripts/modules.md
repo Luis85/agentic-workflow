@@ -78,6 +78,7 @@
 - [snapshot](snapshot/README.md)
 - [sync-issues](sync-issues/README.md)
 - [test-scripts](test-scripts/README.md)
+- [typecheck-sites-tests](typecheck-sites-tests/README.md)
 - [verify](verify/README.md)
 - [verify-changed](verify-changed/README.md)
 - [verify-json](verify-json/README.md)
