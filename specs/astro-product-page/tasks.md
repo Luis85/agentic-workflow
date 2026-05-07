@@ -458,9 +458,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-023
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test (1) references `TEST-SITE-021`; asserts rendered text matches `en-US` `DateTimeFormat` output for a fixture `generated_at`.
-  - [ ] Test (2) references `TEST-SITE-031`; runs under a different `LANG` env and asserts same output.
-  - [ ] Both pass after T-SITE-023.
+  - [x] Test (1) references `TEST-SITE-021`; asserts rendered text matches `en-US` `DateTimeFormat` output for a fixture `generated_at`.
+  - [x] Test (2) references `TEST-SITE-031`; runs under a different `LANG` env and asserts same output.
+  - [x] Both pass after T-SITE-023.
 
 ---
 
