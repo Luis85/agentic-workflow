@@ -1,13 +1,13 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: research
+current_stage: requirements
 status: active
 last_updated: 2026-05-07
 last_agent: analyst
 artifacts:
   idea.md: complete
-  research.md: pending
+  research.md: complete
   requirements.md: pending
   design.md: pending
   spec.md: pending
@@ -67,6 +67,16 @@ _(none)_
                       compatibility, feature-tracker unified data schema, #333
                       dependency fallback, base-path URL verification, and brand
                       token format. Handing off to research stage.
+
+2026-05-07 (analyst): research.md complete. 4 alternatives evaluated (glob loader,
+                      hybrid snapshot+local, live API only, file copy). Recommended
+                      Alt-A + Alt-B (glob loader for static markdown, hybrid
+                      snapshot/local-fallback for issue tracker). 8 risks logged.
+                      17 sources cited. Tailwind v4 + Astro 6 confirmed; brand token
+                      bridge via @theme inline requires no transform. check:product-
+                      page and check:sites-tokens-mirror scripts must be updated in-
+                      scope — flagged as OQ-1 for PM. Q4 (unified schema) deferred
+                      to PM/architect. Handing off to requirements stage (PM).
 ```
 
 ## Open clarifications
