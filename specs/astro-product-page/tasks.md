@@ -476,10 +476,10 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-023
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-044`.
-  - [ ] FilterChip click sets `aria-pressed` to true and filters the list.
-  - [ ] ClearFilterButton click resets `aria-pressed` and restores full list.
-  - [ ] Fails before filter island implemented.
+  - [x] Test file references `TEST-SITE-044`.
+  - [x] FilterChip click sets `aria-pressed` to true and filters the list.
+  - [x] ClearFilterButton click resets `aria-pressed` and restores full list.
+  - [x] Fails before filter island implemented.
 
 ---
 
