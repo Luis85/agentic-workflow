@@ -602,13 +602,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-031
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `pages.yml` has `actions/setup-node@v4` with node 22 and `cache-dependency-path: sites/package-lock.json`.
-  - [ ] `npm ci` step has `working-directory: sites`.
-  - [ ] Snapshot step has `continue-on-error: true` and conditional `if: ${{ env.GITHUB_TOKEN != '' }}`.
-  - [ ] `npx astro build` step has `working-directory: sites` and `GITHUB_PAGES_BASE: /agentic-workflow/`.
-  - [ ] `upload-pages-artifact` uses `path: sites/dist`.
-  - [ ] All three tests from T-SITE-031 pass.
-  - [ ] `npm run check:product-page` exits 0.
+  - [x] `pages.yml` has `actions/setup-node@v4` with node 22 and `cache-dependency-path: sites/package-lock.json`.
+  - [x] `npm ci` step has `working-directory: sites`.
+  - [x] Snapshot step has `continue-on-error: true` and conditional `if: ${{ env.GITHUB_TOKEN != '' }}`.
+  - [x] `npx astro build` step has `working-directory: sites` and `GITHUB_PAGES_BASE: /agentic-workflow/`.
+  - [x] `upload-pages-artifact` uses `path: sites/dist`.
+  - [x] All three tests from T-SITE-031 pass.
+  - [x] `npm run check:product-page` exits 0.
 
 ---
 
