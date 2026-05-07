@@ -1,15 +1,15 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: design
+current_stage: specification
 status: active
 last_updated: 2026-05-07
-last_agent: arc42-baseline
+last_agent: architect
 artifacts:
   idea.md: complete
   research.md: complete
   requirements.md: complete
-  design.md: pending
+  design.md: complete
   spec.md: pending
   tasks.md: pending
   implementation-log.md: pending
@@ -30,7 +30,7 @@ artifacts:
 | 1. Idea | `idea.md` | complete |
 | 2. Research | `research.md` | pending |
 | 3. Requirements | `requirements.md` | complete |
-| 4. Design | `design.md` | pending |
+| 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | pending |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
@@ -120,6 +120,59 @@ _(none)_
                  Next: /spec:design — architect inherits §5–§8 from this
                  questionnaire; Part C of design.md captures only feature-
                  specific deltas.
+
+2026-05-07 (ux-designer): Part A drafted — 3 flows (evaluator, maintainer/
+                 contributor, adopter), 6 empty/degraded states (no tracker
+                 files, no snapshot, stale snapshot, filter zero-results,
+                 empty ADRs, empty glossary) + CI build-failure diagnostic
+                 copy, full accessibility plan (focus order, keyboard
+                 contract, ARIA table, contrast obligation, motion-reduce
+                 strategy). design.md initialised from template.
+                 ui-designer next (Part B — key screens, components, tokens,
+                 final microcopy). 2 open questions logged for ui-designer
+                 (OQ-DESIGN-001: filter control pattern) and architect
+                 (OQ-DESIGN-002: glossary scope).
+
+2026-05-07 (ui-designer): Part B drafted — 17 states, 20 components,
+                 44 tokens. OQ-DESIGN-001 resolved: toggle-button group
+                 chosen over <select> for tracker filters (better scannability,
+                 same WCAG keyboard contract). All colors and typography
+                 reference named tokens from colors_and_type.css; no hex
+                 literals. Final microcopy written for all 7 surfaces.
+                 3-breakpoint responsive behavior documented (desktop/tablet/
+                 mobile). Iconography: no icon set; brand substitutions only.
+                 2 marginal lane-contrast pairs flagged for implementation
+                 verification. architect next for Part C.
+
+2026-05-07 (architect): Part C drafted as feature-specific deltas only —
+                 arc42-questionnaire.md is the canonical baseline for
+                 §5–§8 + §10–§11. Authored: 1 system-overview Mermaid
+                 (§C.1); 12 component rows + four-touchpoint deletion
+                 contract (§C.2 — `sites/astro.config.ts`, content/config,
+                 feature-tracker loader, global.css token bridge,
+                 index.astro, src/data/, snapshot.ts, two updated check
+                 scripts, pages.yml, root + sites package.json,
+                 sites/.gitignore); 4 collection rows + snapshot shape
+                 (§C.3); 3 data-flow diagrams — build path, tracker
+                 resolution, brand-token flow (§C.4); 12 inline-reversible
+                 decisions D-01..D-12 (§C.5 — none ADR-worthy; no new
+                 ADRs filed); 7 feature-specific rejected alternatives
+                 (§C.6); 3 new risks RISK-SITE-009..011 (§C.7); perf,
+                 security, observability deltas (§C.8). Resolved
+                 OQ-DESIGN-002 (glossary in scope, D-12) and arc42 §9.2
+                 rows 1, 3, 4, 6 inline (D-07, D-03, D-04, D-10).
+                 §9.2 row 5 deferred (out of scope follow-up); row 2
+                 is QA scope. Cross-cutting requirements coverage table
+                 maps all 23 REQs + 10 NFRs to UXA/UIB/ARC sections —
+                 zero unmapped. design.md status: accepted; quality gate
+                 closed. /spec:specify next (architect) — produce spec.md
+                 with full Zod schemas for the four collections (per
+                 CLAR-SITE-002), exact snapshot JSON shape, error-code
+                 enumeration for snapshot.ts and check scripts, edge
+                 cases (empty issues/, malformed frontmatter, snapshot
+                 with unexpected fields), and observability surface
+                 (log line formats for snapshot.ts and the 7-day
+                 staleness warning). Open clarifications: none new.
 ```
 
 ## Open clarifications
