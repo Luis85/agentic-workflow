@@ -299,11 +299,11 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-014
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `HeroSection.astro`, `ProofGrid.astro`, `StatusPill.astro` created.
-  - [ ] `index.astro` renders `<section id="landing">` containing `HeroSection`.
-  - [ ] No hex literals introduced — TEST-SITE-024 still passes.
-  - [ ] TEST-SITE-002 passes.
-  - [ ] `npm run sites:build` exits 0.
+  - [x] `HeroSection.astro`, `ProofGrid.astro`, `StatusPill.astro` created.
+  - [x] `index.astro` renders `<section id="landing">` containing `HeroSection`.
+  - [x] No hex literals introduced — TEST-SITE-024 still passes.
+  - [x] TEST-SITE-002 passes.
+  - [x] `npm run sites:build` exits 0.
 
 ---
 

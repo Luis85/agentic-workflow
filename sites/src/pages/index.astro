@@ -1,14 +1,70 @@
 ---
 /**
- * Specorator product page — single-route stub.
+ * Specorator product page — single static route.
  *
- * T-SITE-003 (Batch A — Astro skeleton): renders the minimal heading required
- * to satisfy TEST-SITE-001 (sites/dist/index.html non-empty). Subsequent
- * batches (D, E, F, G, H) replace this body with the four-section landing,
- * product tour, info hub, and feature tracker per Part B of the design.
+ * Composes the four content sections per design.md Part A:
+ *   - <section id="landing">       (Batch D — T-SITE-015 / T-SITE-017)
+ *   - <section id="product-tour">  (Batch E — T-SITE-019)
+ *   - <section id="info-hub">      (Batch F — T-SITE-021)
+ *   - <section id="feature-tracker"> (Batch G — T-SITE-023)
+ *
+ * Copy traces to a repo artifact for every literal — see in-line comments.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSection from "../components/HeroSection.astro";
+
+// Tagline & lead trace to memory/constitution.md (Article I) and
+// AGENTS.md §"Project" — "template for spec-driven, agentic software
+// development". The product page restates these without paraphrasing.
+const productName = "Specorator";
+const tagline = "SPEC-DRIVEN, AGENTIC DEVELOPMENT";
+const lead =
+  "Template for spec-driven, agentic software development. The workflow itself is the deliverable — eleven stages, role-scoped agents, traceable artifacts.";
+
+// CTA links to the canonical workflow guide (docs/specorator.md is the
+// authoritative methodology source per AGENTS.md §"Read these first").
+const cta = {
+  label: "Read the workflow",
+  href: "https://github.com/Luis85/agentic-workflow/blob/main/docs/specorator.md",
+};
+
+const status = { label: "v0.5 · Active" };
+
+// ProofGrid values trace to repo facts:
+//   - "11 stages" = the lifecycle stage count enumerated in
+//     AGENTS.md §"Read these first" point 5 and docs/specorator.md.
+//   - "10 articles" = the article count in memory/constitution.md.
+//   - "14 tracks" = the agent-class count in AGENTS.md §"Agent classes" table.
+const proof = [
+  { value: "11", label: "Lifecycle stages" },
+  { value: "10", label: "Constitution articles" },
+  { value: "14", label: "Agent tracks" },
+];
 ---
-<BaseLayout title="Specorator">
-  <h1>Specorator</h1>
+<BaseLayout title="Specorator — spec-driven, agentic software development">
+  <section id="landing" aria-labelledby="landing-heading">
+    <span id="landing-heading" class="visually-hidden">{productName}</span>
+    <HeroSection
+      productName={productName}
+      tagline={tagline}
+      lead={lead}
+      cta={cta}
+      status={status}
+      proof={proof}
+    />
+  </section>
 </BaseLayout>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
