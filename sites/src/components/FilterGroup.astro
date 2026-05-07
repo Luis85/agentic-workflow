@@ -55,11 +55,12 @@ const labelFor = (s: string): string =>
 </div>
 
 <script>
-  // Auto-attach the filter island. Astro hoists this <script> into a single
-  // bundled, minified module per page (no `is:inline` so it's processed by
-  // the build pipeline and dedup'd if multiple FilterGroups render).
-  import { attachFilterIsland } from "../scripts/filter.ts";
-  attachFilterIsland(document);
+  // Importing the module is enough — `filter.ts` self-attaches on
+  // DOMContentLoaded (or immediately if the document is already ready).
+  // Astro hoists this <script> into a single bundled, minified module per
+  // page (no `is:inline` so it's processed by the build pipeline and
+  // dedup'd if multiple FilterGroups render).
+  import "../scripts/filter.ts";
 </script>
 
 <style>
