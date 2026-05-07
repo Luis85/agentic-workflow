@@ -4,7 +4,7 @@ title: "Migrate product page to Astro — automated, repo-driven content hub on 
 feature_slug: astro-product-page
 type: feature
 roadmap_status: planned
-stage: testing
+stage: review
 github_url: https://github.com/Luis85/agentic-workflow/issues/335
 labels: [enhancement]
 milestone: null
@@ -47,3 +47,4 @@ See full criteria in GitHub issue #335. Will be lifted into EARS form in `specs/
 | 2026-05-07 | specification | Stage 5 complete — `spec.md` accepted. 12 SPEC-SITE-NNN interface contracts (4 content collections + Zod schemas, 3 CLI scripts, 1 resolver function, 1 snapshot file shape, 1 Astro config, 1 token bridge, 1 pages.yml). 20 edge cases. 45 TEST-SITE-NNN scenarios. 13 acceptance gates. Zero unmapped REQs/NFRs. No new clarifications. Stage advanced to tasks. |
 | 2026-05-07 | implementation | Stage 6 complete — `tasks.md` accepted. 50 tasks T-SITE-001..050 across 14 batches, TDD-ordered. Three risk-flagged tasks: T-SITE-017 (brand-token bridge), T-SITE-028 (snapshot.ts), T-SITE-030 (check-product-page rewrite). ~39 half-days estimated. All 45 TEST-SITE and 33 REQ/NFR IDs covered. Stage advanced to implementation; first task is T-SITE-001. |
 | 2026-05-07 | testing | Stage 7 (Implementation) complete — Batches A through M done. T-SITE-001..041 closed (T-SITE-042..050 are the qa / sre / human gates owned by downstream stages). All three risk-flagged tasks implemented per spec: snapshot.ts never fails CI (5 stable log lines + atomic write); check-product-page.ts rewritten with sites-absent skip path (REQ-SITE-020 reversibility lever); brand-token bridge holds with `check:sites-tokens-mirror` as drift detector. `npm run verify` exits 0 from repo root (existential gate from REQ-SITE-010); `npm run sites:build` exits 0 in 2.4 s. Removability gate-7 verified: `mv sites /tmp/x && npm run verify` exits 0; restore round-trips clean. Four-touchpoint contract (REQ-SITE-019) holds per `git diff --name-only origin/develop` allow-list scan. Stage advanced to testing; first task is T-SITE-042 (page-weight perf test) plus the T-SITE-038 / T-SITE-040 deferred hardening fixtures and the human-gate post-deploy measurements. |
+| 2026-05-07 | review | Stage 8 (Testing) complete — test-plan.md and test-report.md authored. 384/384 tests pass (48 files). Verdict: GREEN. Two new qa test files added: sites-dup-id-and-invalid-stage.test.ts (T-SITE-038 hardening) and sites-page-weight.test.ts (T-SITE-042/T-SITE-043). Acceptance gates 1..7 and 11..13 pass (9/13); gates 8, 9, 10 deferred pending live deployment. Page weight 62 KB (budget 200 KB); 0 axe violations; 0 S1/S2 defects. Stage advanced to review. |

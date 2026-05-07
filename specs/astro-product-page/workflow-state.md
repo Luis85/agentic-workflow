@@ -1,10 +1,10 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: testing
+current_stage: review
 status: active
 last_updated: 2026-05-07
-last_agent: dev
+last_agent: qa
 artifacts:
   idea.md: complete
   research.md: complete
@@ -13,8 +13,8 @@ artifacts:
   spec.md: complete
   tasks.md: complete
   implementation-log.md: complete
-  test-plan.md: pending
-  test-report.md: pending
+  test-plan.md: complete
+  test-report.md: complete
   review.md: pending
   traceability.md: pending
   release-notes.md: pending
@@ -34,7 +34,7 @@ artifacts:
 | 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | complete |
 | 7. Implementation | `implementation-log.md` + code | complete |
-| 8. Testing | `test-plan.md`, `test-report.md` | pending |
+| 8. Testing | `test-plan.md`, `test-report.md` | complete |
 | 9. Review | `review.md`, `traceability.md` | pending |
 | 10. Release | `release-notes.md` | pending |
 | 11. Learning | `retrospective.md` | pending |
@@ -467,6 +467,37 @@ _(none)_
                   entry).
                   No new clarifications surfaced; CLAR-SITE-001..005
                   remain resolved.
+
+2026-05-07 (qa): Stage 8 (Testing) complete. test-plan.md and
+                 test-report.md authored. Two new test files added:
+                 tests/scripts/sites-dup-id-and-invalid-stage.test.ts
+                 (T-SITE-038 hardening: TEST-SITE-029 ADR dup-id +
+                 TEST-SITE-017 invalid stage, 6 assertions) and
+                 tests/scripts/sites-page-weight.test.ts (T-SITE-042/
+                 T-SITE-043: TEST-SITE-036 page weight + TEST-SITE-034
+                 build time, 3 assertions). Total test count: 384/384
+                 (48 files). Verdict: GREEN.
+
+                 KEY FACTS FOR REVIEWER:
+                 - Acceptance gates 1..7 and 11..13: PASS (9/13 total).
+                 - Gates 8, 9 (live URL), 10: DEFERRED — require a
+                   Pages deployment on demo branch. Not blocking for
+                   /spec:review; the reviewer should note for the
+                   release manager.
+                 - Page weight: 62 KB (budget 200 KB); build 2.1 s
+                   (budget 60 s); 0 axe violations on built HTML.
+                 - S1/S2 defects: none.
+                 - S3 gaps: 5 (GAP-SITE-001..005 in test-report.md);
+                   all post-deploy or visual-regression items.
+                 - REQ-SITE-022 (dev-server HMR) coverage is manual/
+                   deferred (S4). Vite watch config is wired; no
+                   automated dev-server fixture was implemented.
+                 - Four-touchpoint contract holds; removability
+                   verified end-to-end.
+
+                 RECOMMENDED NEXT STEP: /spec:review. After reviewer
+                 signs off, release manager should trigger pages.yml
+                 on demo to close gates 8, 9, and 10 before merge.
 ```
 
 ## Open clarifications
