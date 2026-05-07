@@ -54,7 +54,7 @@ The feature required three fix-up passes after the main implementation (dev → 
 
 **Root cause of DEFECT-VITEST-001 — `docs/scripts/README.md` not regenerated:**
 
-`npm run fix:script-docs` regenerates both per-script pages (`docs/scripts/<name>/README.md`) and the top-level index page (`docs/scripts/README.md`). The dev committed only the per-script page. This is a tooling documentation gap: the script's behaviour (regenerate the entire `docs/scripts/` tree) is not prominently called out in `scripts/README.md` or `docs/verify-gate.md`. The natural contributor instinct is to stage only the file that changed semantically, not the auto-generated sibling. Action: A1, A2.
+`npm run fix:script-docs` regenerates both per-script pages (`docs/scripts/<name>/README.md`) and the top-level index page (`docs/scripts/README.md`). The dev committed only the per-script page. This is a tooling documentation gap: the script's behaviour (regenerate the entire `docs/scripts/` tree) is not prominently called out in `scripts/README.md` or `docs/verify-gate.md`. The natural contributor instinct is to stage only the file that changed semantically, not the auto-generated sibling. Action: A2.
 
 **Root cause of DEFECT-VITEST-002 — `TEST-VITEST-*` IDs in `Satisfies` fields:**
 
@@ -100,7 +100,7 @@ The spec asked for 10 consecutive runs with 0 flakes. QA ran 5. The reviewer acc
 
 **Quality gates that produced noise — tune them:**
 
-- `quality:metrics` tool's `## Blocks` counter reads struck-through (resolved) entries as active blockers. The tool reported `blockers: 3` at Stage 9 when all three were resolved and marked with strikethrough. This is R-VITEST-002; no gate was compromised, but the false positive could mislead a release manager. Action: A1 (separate Specorator-improvement issue to be filed).
+- `quality:metrics` tool's `## Blocks` counter reads struck-through (resolved) entries as active blockers. The tool reported `blockers: 3` at Stage 9 when all three were resolved and marked with strikethrough. This is R-VITEST-002; no gate was compromised, but the false positive could mislead a release manager. Action: A8 (separate Specorator-improvement issue to be filed).
 
 **Agents that needed manual intervention:**
 
@@ -148,6 +148,7 @@ If Bash is available in a future session: run `npm run quality:metrics -- --feat
 | A5 | Amend `templates/prd-template.md` NFR table guidance (or Stage 6 planner notes in `docs/specorator.md`) to require a baseline-capture task gated before any implementation task when an NFR is a "wall time ≤ baseline + X%" clause. For runtime-swap migrations: capture the baseline on a sibling branch checkout BEFORE the swap commits land. | template + docs | specorator-improvement | next release cycle | _to file_ |
 | A6 | Amend `templates/tasks-template.md` (or `docs/specorator.md` Stage 6 planner guidance) to require that stability-loop verification tasks (NFR-type; "N consecutive runs, 0 flakes") include an explicit run-count in their definition of done, not leave it to the QA agent to infer. | template + docs | specorator-improvement | next release cycle | _to file_ |
 | A7 | Correct `release-notes.md` carry-forwards table: R-VITEST-002 and R-VITEST-004 are Specorator-improvement items (quality-metrics false positive; fix:script-docs staging gap) that were incorrectly attributed to issue #314 alongside the test-migration follow-ups (assert→expect, coverage). The release notes should note that separate Specorator-improvement issues need to be filed for R-VITEST-002 and R-VITEST-004. This correction is applied in this PR (see commit `docs(adopt-vitest): correct R-VITEST-002/004 attribution in release notes`). | docs | release-manager / retrospective | this PR | _applied_ |
+| A8 | File Specorator-improvement issue: `quality:metrics` should ignore struck-through `## Blocks` entries when counting active blockers, or report resolved and active blocker counts separately. Target: quality metrics parser / report output. | tooling | specorator-improvement | next release cycle | _to file_ |
 
 ---
 
@@ -156,7 +157,7 @@ If Bash is available in a future session: run `npm run quality:metrics -- --feat
 **Filed:**
 - Issue [#314](https://github.com/Luis85/agentic-workflow/issues/314) — test-migration follow-ups: assert→expect style migration, coverage enablement, stability loop completion (R-VITEST-001 recommendation). Not Specorator-improvement items.
 
-**Pending — Specorator-improvement issues to file (A1–A6 above):**
+**Pending — Specorator-improvement issues to file (A1–A6 and A8 above):**
 
 | Proposed issue title | Action ref |
 |---|---|
@@ -166,6 +167,7 @@ If Bash is available in a future session: run `npm run quality:metrics -- --feat
 | `chore(templates): remind spec-template that test-plan/test-report cross-reference, not redefine, TEST IDs` | A4 |
 | `chore(templates/specorator): require baseline-capture task before impl tasks for perf-NFR migrations` | A5 |
 | `chore(templates/specorator): require explicit run-count in stability-loop task DoD` | A6 |
+| `fix(quality-metrics): ignore struck-through Blocks entries in blocker counts` | A8 |
 
 **Residual observation (no action):**
 - R-VITEST-003 (pre-migration wall-time baseline unrecoverable) — lesson captured in A5. Not a follow-up issue; the migration is done.
@@ -192,4 +194,4 @@ If Bash is available in a future session: run `npm run quality:metrics -- --feat
 - [x] Spec adherence assessed.
 - [x] Improvements proposed back into the kit (templates / agents / constitution).
 - [x] Constitution check complete; near-miss named.
-- [x] Carry-forwards linked (filed: #314; pending: A1–A6 issue titles provided for the human to file).
+- [x] Carry-forwards linked (filed: #314; pending: A1–A6 and A8 issue titles provided for the human to file).

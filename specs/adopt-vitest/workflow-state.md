@@ -333,8 +333,9 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
                           All 4 reviewer conditions met:
                           - R-VITEST-001: accepted at 5-run evidence;
                             disclosed in Known Limitations.
-                          - R-VITEST-002 + R-VITEST-004: filed as
-                            Specorator-improvement issue #314.
+                          - R-VITEST-002 + R-VITEST-004: pending as
+                            separate Specorator-improvement issues;
+                            #314 covers only test-migration follow-ups.
                           - R-VITEST-003: deferred to Stage 11 retro.
                           Quality KPI: no saved baseline; npm run
                           quality:metrics not run (template-internal
