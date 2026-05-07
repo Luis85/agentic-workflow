@@ -144,12 +144,12 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-005
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Four test cases defined; each references `TEST-SITE-015` or `TEST-SITE-020` in metadata.
-  - [ ] Case 1: `exit 0` when canonical `@import` present.
-  - [ ] Case 2: `exit 1` when `@import` absent.
-  - [ ] Case 3: `exit 1` when `@import` resolves to a wrong path.
-  - [ ] Case 4: `exit 0` + stdout contains `sites/ not present` when `sites/` absent.
-  - [ ] All four cases fail with the *current* (pre-rewrite) `check-sites-tokens-mirror.ts`.
+  - [x] Four test cases defined; each references `TEST-SITE-015` or `TEST-SITE-020` in metadata.
+  - [x] Case 1: `exit 0` when canonical `@import` present.
+  - [x] Case 2: `exit 1` when `@import` absent.
+  - [x] Case 3: `exit 1` when `@import` resolves to a wrong path.
+  - [x] Case 4: `exit 0` + stdout contains `sites/ not present` when `sites/` absent.
+  - [x] All four cases fail with the *current* (pre-rewrite) `check-sites-tokens-mirror.ts`.
 
 ---
 
