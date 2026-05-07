@@ -49,6 +49,9 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0034](0034-expose-specorator-scripts-as-cli-binary.md) | Expose specorator scripts as a CLI binary via bin entry in the existing package | Accepted |
 | [0035](0035-add-issue-draft-track.md) | Add issue-draft track for early draft PR and living PRD from /spec:idea | Proposed |
 | [0036](0036-adopt-plugin-manifest-standard.md) | Adopt plugin manifests as the Specorator capability contract | Accepted |
+| [0037](0037-adopt-astro-for-product-page.md) | Adopt Astro 6 with glob-loader + snapshot hybrid content sourcing for the product page | Accepted |
+| [0038](0038-adopt-tailwind-v4-with-vite-plugin.md) | Adopt Tailwind v4 with @tailwindcss/vite and bridge brand tokens via @theme inline | Accepted |
+| [0039](0039-adopt-hybrid-feature-tracker-data-source.md) | Adopt hybrid feature-tracker data source — issues/ folder primary, GitHub-API snapshot fallback | Accepted |
 <!-- END GENERATED: adr-index -->
 
 ## Conventions

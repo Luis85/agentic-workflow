@@ -4,7 +4,7 @@ area: SITE
 current_stage: design
 status: active
 last_updated: 2026-05-07
-last_agent: pm
+last_agent: arc42-baseline
 artifacts:
   idea.md: complete
   research.md: complete
@@ -103,6 +103,23 @@ _(none)_
 
 2026-05-07 (pm): CLAR-SITE-001..005 resolved by accepting recommended answers
                  (autonomous run). Requirements now unblocked for design.
+
+2026-05-07 (arc42-baseline): questionnaire answered (specs/astro-product-page/
+                 arc42-questionnaire.md, status: answered). All sections
+                 pre-filled from idea/research/requirements + steering;
+                 autonomous-run accepted recommended answers. ADRs filed:
+                 ADR-0037 (Astro 6 + glob-loader + snapshot hybrid),
+                 ADR-0038 (Tailwind v4 + @theme inline token bridge),
+                 ADR-0039 (hybrid feature-tracker data source).
+                 12-Factor tally: Ready=6 / Partial=2 / Gap=0 / N/A=4.
+                 6 §9.2 open decisions logged for architect (5) and qa (1)
+                 hand-off — no new CLARs (no maintainer-blocking
+                 clarifications surfaced). ADR-0018's byte-mirror clause is
+                 partially superseded by ADR-0038's import-reference
+                 mechanism; left at status accepted per §11.2 row 3 rationale.
+                 Next: /spec:design — architect inherits §5–§8 from this
+                 questionnaire; Part C of design.md captures only feature-
+                 specific deltas.
 ```
 
 ## Open clarifications
