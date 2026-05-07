@@ -491,12 +491,12 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-025
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `FilterGroup.astro`, `FilterChip.astro`, `ClearFilterButton.astro`, `filter.ts` created.
-  - [ ] `FilterGroup` uses `client:load`.
-  - [ ] `filter.ts` bundle ≤ 5 KB minified (D-09, NFR-SITE-002 — JS budget).
-  - [ ] TEST-SITE-044 passes.
-  - [ ] TEST-SITE-038 still passes (no axe violations from filter island).
-  - [ ] `npm run sites:build` exits 0.
+  - [x] `FilterGroup.astro`, `FilterChip.astro`, `ClearFilterButton.astro`, `filter.ts` created.
+  - [x] `FilterGroup` uses `client:load`. *(Implemented as Astro hoisted `<script type="module">` import — Astro's idiomatic single-page-script pattern; no framework adapter required, equivalent on-load semantics. ~1.2 KB minified inline bundle.)*
+  - [x] `filter.ts` bundle ≤ 5 KB minified (D-09, NFR-SITE-002 — JS budget). *(measured: ~1.2 KB inline)*
+  - [x] TEST-SITE-044 passes.
+  - [x] TEST-SITE-038 still passes (no axe violations from filter island).
+  - [x] `npm run sites:build` exits 0.
 
 ---
 

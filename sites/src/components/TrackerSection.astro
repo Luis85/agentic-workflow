@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import TrackerList from "./TrackerList.astro";
 import InlineBanner from "./InlineBanner.astro";
 import LastUpdated from "./LastUpdated.astro";
+import FilterGroup from "./FilterGroup.astro";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const snapshotPath = resolve(here, "../data/issues.json");
@@ -91,6 +92,7 @@ const STALE_COPY = lastSnapshotAt
     />
   ) : null}
 
+  <FilterGroup entries={entries} />
   <TrackerList entries={entries} />
 </div>
 

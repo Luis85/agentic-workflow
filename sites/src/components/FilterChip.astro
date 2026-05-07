@@ -1,0 +1,66 @@
+---
+/**
+ * FilterChip — single toggle button inside the `FilterGroup` (per design.md
+ * Part B §B.2 / OQ-DESIGN-001 resolution: toggle-button group, not <select>).
+ *
+ * `aria-pressed` is the active-state attribute (default `false`); the
+ * client-side filter island flips it on click and sibling chips back to
+ * `false`. `data-filter-key` / `data-filter-value` carry the row-attribute
+ * to match against (e.g. `data-stage="implementation"`).
+ *
+ * Visual:
+ *   - inactive: `--surface` bg, `--ink` text, `--line` border, `--r-pill`.
+ *   - active:   `--soft-green` bg, `--accent-strong` text, `--accent` border.
+ */
+interface Props {
+  /** Row-attribute key to match (e.g. `stage`, `roadmap-status`, `feature-type`). */
+  filterKey: string;
+  /** Row-attribute value to match. */
+  value: string;
+  /** Visible chip label. */
+  label: string;
+}
+
+const { filterKey, value, label } = Astro.props;
+---
+<button
+  type="button"
+  class="filter-chip"
+  data-filter-chip
+  data-filter-key={filterKey}
+  data-filter-value={value}
+  aria-pressed="false"
+>
+  {label}
+</button>
+
+<style>
+  .filter-chip {
+    appearance: none;
+    cursor: pointer;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-medium);
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+  .filter-chip:hover {
+    border-color: var(--accent);
+  }
+  .filter-chip:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .filter-chip[aria-pressed="true"] {
+    background: var(--soft-green);
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+</style>

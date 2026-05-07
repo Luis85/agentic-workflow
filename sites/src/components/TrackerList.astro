@@ -28,7 +28,7 @@ interface Props {
 const { entries } = Astro.props;
 ---
 {entries.length > 0 ? (
-  <ul class="tracker-list" role="list" aria-live="polite">
+  <ul class="tracker-list" role="list" aria-live="polite" data-tracker-list>
     {entries.map((entry) => (
       <TrackerItem
         issueNumber={entry.issue_number}
