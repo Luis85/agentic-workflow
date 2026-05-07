@@ -1,14 +1,14 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: requirements
+current_stage: design
 status: active
 last_updated: 2026-05-07
-last_agent: analyst
+last_agent: pm
 artifacts:
   idea.md: complete
   research.md: complete
-  requirements.md: pending
+  requirements.md: complete
   design.md: pending
   spec.md: pending
   tasks.md: pending
@@ -29,7 +29,7 @@ artifacts:
 |---|---|---|
 | 1. Idea | `idea.md` | complete |
 | 2. Research | `research.md` | pending |
-| 3. Requirements | `requirements.md` | pending |
+| 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | pending |
 | 5. Specification | `spec.md` | pending |
 | 6. Tasks | `tasks.md` | pending |
@@ -77,8 +77,37 @@ _(none)_
                       page and check:sites-tokens-mirror scripts must be updated in-
                       scope — flagged as OQ-1 for PM. Q4 (unified schema) deferred
                       to PM/architect. Handing off to requirements stage (PM).
+
+2026-05-07 (pm): requirements.md complete. 23 functional requirements (REQ-SITE-001
+                 through REQ-SITE-023) in EARS notation; 21 must-priority, 2
+                 should-priority. 10 NFRs in structured table (LCP ≤ 2.5 s, page
+                 weight ≤ 200 KB, WCAG 2.1 AA, build ≤ 60 s local / ≤ 3 min CI,
+                 fork-PR safety, TypeScript strict, browser support). 5 open
+                 clarifications (CLAR-SITE-001 through CLAR-SITE-005) with
+                 recommended answers — all 5 OQ items from research resolved or
+                 escalated. RISK-SITE-003 (check:product-page) addressed in scope
+                 as REQ-SITE-014 and REQ-SITE-015 (must). Handing off to design
+                 stage (ux-designer, ui-designer, architect).
+
+                 DESIGN STAGE NOTE: The research recommendation is to run an
+                 arc42-baseline (stock-taking) pass before /spec:design to document
+                 the existing sites/ layout, pages.yml workflow shape, and check
+                 script contracts. This is strongly recommended given the brownfield
+                 nature of the migration (existing CI scripts, deploy workflow, and
+                 brand token mechanism must all be updated in-scope). The ux-designer
+                 should address the four-section IA; the architect should pick up
+                 CLAR-SITE-002 (Zod schema ownership) and CLAR-SITE-003 (old files
+                 deletion) as early design decisions. CLAR-SITE-001 through
+                 CLAR-SITE-005 are the first items for maintainer review before
+                 /spec:design proceeds.
 ```
 
 ## Open clarifications
 
-_(none)_
+| ID | Question | Recommended answer | Status |
+|---|---|---|---|
+| CLAR-SITE-001 | Are check script rewrites in scope? | Yes — in scope (RISK-SITE-003 is high/certain) | awaiting maintainer |
+| CLAR-SITE-002 | Zod schema owned by PM or architect? | PM defines output fields; architect owns Zod shape | awaiting maintainer |
+| CLAR-SITE-003 | Delete old flat files in same PR or preserve? | Delete in same PR | awaiting maintainer |
+| CLAR-SITE-004 | Snapshot age warning threshold? | 7 days | awaiting maintainer |
+| CLAR-SITE-005 | `sites:dev` at repo root or from `sites/` directly? | Expose at repo root as `sites:dev` | awaiting maintainer |
