@@ -96,6 +96,12 @@ export function adrLoader(opts?: Partial<AdrLoaderOptions>): Loader {
         const fm = parseFrontmatter(text);
 
         const id = typeof fm["id"] === "string" ? fm["id"] : `ADR-${String(filenameNumber).padStart(4, "0")}`;
+        // ADR frontmatter uses the hyphenated `superseded-by` key (see
+        // `templates/adr-template.md` and every ADR under `docs/adr/`).
+        // Map it to the schema's `superseded_by` field. Empty default
+        // (`[]`) and YAML null (`~`) collapse to undefined; the schema
+        // only accepts a single `ADR-NNNN` string.
+        const supersededByRaw = fm["superseded-by"];
         const candidate = {
           id,
           number: filenameNumber,
@@ -104,7 +110,7 @@ export function adrLoader(opts?: Partial<AdrLoaderOptions>): Loader {
           date: fm["date"],
           slug: typeof fm["slug"] === "string" ? fm["slug"] : filenameSlug,
           supersedes: Array.isArray(fm["supersedes"]) ? fm["supersedes"] : [],
-          superseded_by: typeof fm["superseded_by"] === "string" ? fm["superseded_by"] : undefined,
+          superseded_by: typeof supersededByRaw === "string" ? supersededByRaw : undefined,
         };
 
         const parsed = AdrSchema.safeParse(candidate);
