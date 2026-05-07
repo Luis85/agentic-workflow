@@ -16,6 +16,15 @@ export default defineConfig({
   integrations: [],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      // Rolldown's native vite resolver requires `tsconfigPaths` to be present
+      // as a boolean in resolveOptions (see binding-zH1vcmbM.d.mts:1851).
+      // Astro 6 does not seed this field; @tailwindcss/vite spreads it via
+      // `createIdResolver`, so the missing field surfaces as a build error
+      // ("Missing field tsconfigPaths on BindingViteResolvePluginConfig").
+      // Setting it explicitly here unblocks the brand-token bridge build.
+      tsconfigPaths: false,
+    },
     server: {
       fs: {
         allow: [

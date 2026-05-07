@@ -1,2 +1,90 @@
-/* Placeholder created by T-SITE-003 so BaseLayout's import resolves.
-   Replaced wholesale by T-SITE-005 (Batch B — brand-token bridge). */
+/*
+ * Specorator product page — global stylesheet.
+ *
+ * Single token-bridge file (T-SITE-005, SPEC-SITE-011, ADR-0038).
+ *
+ * Order matters:
+ *   1. `@import "tailwindcss"` — Tailwind v4 base.
+ *   2. `@import "../../../.claude/skills/specorator-design/colors_and_type.css"`
+ *      — canonical brand tokens (single source of truth, REQ-SITE-008).
+ *   3. `@theme inline { … }` — re-expose canonical tokens under Tailwind's
+ *      `--color-*`, `--font-*`, `--text-*`, `--radius-*` namespace so
+ *      utilities resolve correctly without any byte-mirror copy.
+ *
+ * No hex literal, `rgb(`, `hsl(`, named colour, or hardcoded `font-family`
+ * value may appear inside `sites/src/`. Drift-detection: `npm run
+ * check:sites-tokens-mirror` (SPEC-SITE-007) and the lint test in
+ * `tests/scripts/sites-no-hex-literals.test.ts` (TEST-SITE-024).
+ */
+
+@import "tailwindcss";
+@import "../../../.claude/skills/specorator-design/colors_and_type.css";
+
+@theme inline {
+  /* Color tokens */
+  --color-paper:        var(--paper);
+  --color-surface:      var(--surface);
+  --color-surface-2:    var(--surface-2);
+  --color-surface-3:    var(--surface-3);
+  --color-ink:          var(--ink);
+  --color-ink-soft:     var(--ink-soft);
+  --color-muted:        var(--muted);
+  --color-accent:       var(--accent);
+  --color-accent-strong:var(--accent-strong);
+  --color-highlighter:  var(--highlighter);
+  --color-line:         var(--line);
+  --color-line-soft:    var(--line-soft);
+  --color-soft-green:   var(--soft-green);
+  --color-soft-blue:    var(--soft-blue);
+  --color-soft-yellow:  var(--soft-yellow);
+  --color-on-ink:       var(--on-ink);
+  --color-on-ink-mute:  var(--on-ink-mute);
+  --color-lane-define-soft: var(--lane-define-soft);
+  --color-lane-build-soft:  var(--lane-build-soft);
+  --color-lane-ship-soft:   var(--lane-ship-soft);
+  --color-lane-define-text: var(--lane-define-text);
+  --color-lane-build-text:  var(--lane-build-text);
+  --color-lane-ship-text:   var(--lane-ship-text);
+
+  /* Typography */
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  /* Type scale (passed through unchanged) */
+  --text-display:  var(--fs-display);
+  --text-h2:       var(--fs-h2);
+  --text-h3:       var(--fs-h3);
+  --text-lead:     var(--fs-lead);
+  --text-body:     var(--fs-body);
+  --text-body-sm:  var(--fs-body-sm);
+  --text-body-lg:  var(--fs-body-lg);
+  --text-caption:  var(--fs-caption);
+  --text-meta:     var(--fs-meta);
+  --text-eyebrow:  var(--fs-eyebrow);
+  --text-micro:    var(--fs-micro);
+  --text-mono:     var(--fs-mono);
+
+  /* Radius */
+  --radius-sm:   var(--r-sm);
+  --radius-md:   var(--r-md);
+  --radius-lg:   var(--r-lg);
+  --radius-pill: var(--r-pill);
+}
+
+/* Skip-link — visible only when keyboard-focused (NFR-SITE-003 / WCAG 2.4.1). */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--on-ink);
+}

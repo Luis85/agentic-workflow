@@ -127,12 +127,12 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-004
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `sites/src/styles/global.css` exists with the exact two `@import` lines (order preserved) before `@theme inline`.
-  - [ ] All 17 `--color-*`, 2 `--font-*`, 12 `--text-*`, and 4 `--radius-*` custom properties present in `@theme inline`.
-  - [ ] `BaseLayout.astro` imports `global.css`.
-  - [ ] TEST-SITE-024 passes (zero hex literals in `sites/src/`).
-  - [ ] TEST-SITE-010 passes (built CSS contains `var(--ink)`).
-  - [ ] `npm run sites:build` exits 0.
+  - [x] `sites/src/styles/global.css` exists with the exact two `@import` lines (order preserved) before `@theme inline`.
+  - [x] All 17 `--color-*`, 2 `--font-*`, 12 `--text-*`, and 4 `--radius-*` custom properties present in `@theme inline`.
+  - [x] `BaseLayout.astro` imports `global.css`.
+  - [x] TEST-SITE-024 passes (zero hex literals in `sites/src/`).
+  - [x] TEST-SITE-010 passes (built CSS contains `var(--ink)`).
+  - [x] `npm run sites:build` exits 0.
 
 ---
 
