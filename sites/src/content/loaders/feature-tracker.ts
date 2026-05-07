@@ -344,10 +344,15 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
       });
 
       for (const entry of result.entries) {
-        // Astro's DataStore wants `data: Record<string, unknown>`; the typed
-        // interface has known keys only, so we widen with a cast at the
-        // boundary. Runtime shape is unchanged.
-        store.set({ id: entry.feature_slug, data: entry as unknown as Record<string, unknown> });
+        // Key by `issue_number` because `check-issues.ts` does not enforce
+        // unique `feature_slug` across `issues/*.md` files; using the slug
+        // would let later entries overwrite earlier ones in DataStore.
+        // `issue_number` is unique by construction (Map key in
+        // `resolveTrackerData`). Astro's DataStore wants
+        // `data: Record<string, unknown>`; the typed interface has known
+        // keys only, so we widen with a cast at the boundary. Runtime
+        // shape is unchanged.
+        store.set({ id: String(entry.issue_number), data: entry as unknown as Record<string, unknown> });
       }
 
       // Surface lastSnapshotAt + snapshotState via the meta KV so

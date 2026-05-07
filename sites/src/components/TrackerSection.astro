@@ -33,8 +33,9 @@ const snapshotPath = resolve(here, "../data/issues.json");
 const featureEntries = await getCollection("features");
 assertCollectionNonEmpty("features", featureEntries);
 
-// Loader emits one Astro entry per `feature_slug` — the data shape matches
-// `ResolvedTrackerEntry` from `sites/src/content/schemas.ts`.
+// Loader emits one Astro entry per `issue_number` (unique by construction).
+// The data shape matches `ResolvedTrackerEntry` from
+// `sites/src/content/schemas.ts`.
 const entries = featureEntries.map((e) => e.data) as Array<{
   issue_number: number;
   title: string;
