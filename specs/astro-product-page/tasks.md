@@ -528,13 +528,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-027
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `scripts/snapshot.ts` written per SPEC-SITE-005 7-step sequence.
-  - [ ] All five log lines are exact strings from spec (stable contract).
-  - [ ] Atomic write: writes to `<out>.tmp`, fsyncs, renames to `<out>`; never deletes existing file before rename.
-  - [ ] Dry-run: logs `[snapshot] dry-run: would write <out> with <n> issues`, exits 0, no FS write.
-  - [ ] `@octokit/rest@^21` added to root `package.json` dependencies.
-  - [ ] All five unit tests from T-SITE-027 pass.
-  - [ ] `tsc --project tsconfig.scripts.json --noEmit` exits 0.
+  - [x] `scripts/snapshot.ts` written per SPEC-SITE-005 7-step sequence.
+  - [x] All five log lines are exact strings from spec (stable contract).
+  - [x] Atomic write: writes to `<out>.tmp`, fsyncs, renames to `<out>`; never deletes existing file before rename.
+  - [x] Dry-run: logs `[snapshot] dry-run: would write <out> with <n> issues`, exits 0, no FS write.
+  - [x] `@octokit/rest@^21` added to root `package.json` dependencies.
+  - [x] All five unit tests from T-SITE-027 pass.
+  - [x] `tsc --project tsconfig.scripts.json --noEmit` exits 0.
 
 ---
 
