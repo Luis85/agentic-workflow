@@ -263,13 +263,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-012
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] `sites/src/content/loaders/feature-tracker.ts` exports `featureTrackerLoader` and `resolveTrackerData`.
-  - [ ] Malformed `issues/*.md` entry logged to stderr with `[astro-product-page] features: skipping <file>: <zod issue>`; build continues if other entries remain.
-  - [ ] `EMPTY_COLLECTION_FEATURES` error: build exits non-zero with diagnostic.
-  - [ ] `SNAPSHOT_INVALID` logged; build continues.
-  - [ ] Sort order: `in-progress > planned > proposed > shipped > parked`, then `issue_number` ascending.
-  - [ ] All five tests from T-SITE-012 pass.
-  - [ ] `tsc --noEmit -p sites/tsconfig.json` exits 0.
+  - [x] `sites/src/content/loaders/feature-tracker.ts` exports `featureTrackerLoader` and `resolveTrackerData`.
+  - [x] Malformed `issues/*.md` entry logged to stderr with `[astro-product-page] features: skipping <file>: <zod issue>`; build continues if other entries remain.
+  - [x] `EMPTY_COLLECTION_FEATURES` error: build exits non-zero with diagnostic. *(enforced in `index.astro` consumer layer per SPEC-SITE-004; loader emits zero entries → page consumer raises diagnostic — implemented in T-SITE-021/T-SITE-023 page sections)*
+  - [x] `SNAPSHOT_INVALID` logged; build continues.
+  - [x] Sort order: `in-progress > planned > proposed > shipped > parked`, then `issue_number` ascending.
+  - [x] All five tests from T-SITE-012 pass.
+  - [x] `tsc --noEmit -p sites/tsconfig.json` exits 0.
 
 ---
 
