@@ -285,9 +285,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-003
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-002`.
-  - [ ] Test parses built HTML; asserts `<section id="landing">` and `<h1>` with "Specorator".
-  - [ ] Fails on the current stub (no `id="landing"` section).
+  - [x] Test file references `TEST-SITE-002`.
+  - [x] Test parses built HTML; asserts `<section id="landing">` and `<h1>` with "Specorator".
+  - [x] Fails on the current stub (no `id="landing"` section).
 
 ---
 
