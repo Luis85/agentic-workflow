@@ -103,6 +103,56 @@ Use this checklist after creating a downstream repository or auditing this upstr
 | GitHub Pages | Enable Pages for the product page workflow if the project publishes `sites/index.html`. | [`rbac.md#github-pages`](rbac.md#github-pages) |
 | CODEOWNERS | Replace placeholder owners in [`.github/CODEOWNERS`](../.github/CODEOWNERS) with real users or teams for a live repository, or document that the file is template-only. | [`branching.md`](branching.md#required-ruleset-for-develop-main-demo) |
 
+### Settings evidence record
+
+Project reviews and security posture checks should record dated evidence for the settings above. Store the evidence in the review artifact that requested it, usually `quality/<review-slug>/history-review.md` or `quality/<review-slug>/findings.md`; do not commit screenshots or raw API payloads unless a maintainer explicitly wants that audit bundle in the repository.
+
+For each checked setting, record:
+
+| Field | What to record |
+| --- | --- |
+| Date | UTC date when the setting was inspected. |
+| Actor/tool | Human reviewer, Codex, Claude Code, `gh`, browser UI, or other tool. |
+| Repository | `owner/name` and branch model shape under review. |
+| Setting | The checklist row being inspected. |
+| Source | API command, workflow URL, UI path, or screenshot filename if stored out of repo. |
+| Observed posture | Short factual summary, including rule names and required checks where applicable. |
+| Result | `matches`, `partial`, `missing`, `not visible to token`, or `not applicable`, plus a linked follow-up issue for anything unresolved. |
+
+Use `gh api` where the token can inspect the setting:
+
+```bash
+# Rulesets, required checks, bypass actors, and target refs.
+gh api repos/OWNER/REPO/rulesets --jq '.[] | {name, target, enforcement, conditions, bypass_actors, rules}'
+
+# Repository security and vulnerability settings visible to the token.
+gh api repos/OWNER/REPO --jq '{visibility, default_branch, has_vulnerability_alerts, security_and_analysis}'
+
+# Pages source, custom domain, and build type when Pages is enabled.
+gh api repos/OWNER/REPO/pages --jq '{status, html_url, source, build_type, cname}'
+
+# Repository variables used by release readiness and operational bots.
+gh variable list --repo OWNER/REPO
+
+# Secret names only; values are never retrievable.
+gh secret list --repo OWNER/REPO
+
+# Recent code-scanning analyses, including CodeQL and uploaded SARIF tools.
+gh api repos/OWNER/REPO/code-scanning/analyses --paginate --jq '.[] | {tool: .tool.name, category, ref, commit_sha, created_at}' | head -20
+```
+
+Some settings remain manual because GitHub does not expose them consistently to every token or plan:
+
+| Setting | Manual evidence expectation |
+| --- | --- |
+| Secret scanning availability and push protection | Security -> Secret scanning UI summary, or note `not visible to token` with the account plan if unavailable. |
+| Dependabot alerts and security updates | Security -> Dependabot UI summary when `has_vulnerability_alerts` or `security_and_analysis` is absent from the API response. |
+| Maintainer 2FA or organization security policy | Organization/user security settings, recorded as maintainer-attested if the reviewer cannot inspect them. |
+| Branch ruleset bypass actor identity | Ruleset UI confirmation when API output redacts or abbreviates actor details. |
+| Pages environment allow-list and deployment approvals | Environments -> `github-pages` UI summary when environment APIs are unavailable to the token. |
+
+If a setting is manual-only, record the UI path and the reviewer who inspected it. If the reviewer cannot inspect it, record `not visible to token` and file a follow-up rather than inferring the posture from workflow YAML.
+
 ## Dependency review policy
 
 The dependency-review workflow uses GitHub's dependency graph diff for pull requests. It runs only when a PR changes the npm manifest/lock or GitHub Actions workflow/action files.
