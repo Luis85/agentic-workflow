@@ -207,9 +207,4 @@ export const fixTasks = [
     label: "Generated script docs",
     script: "scripts/fix-script-docs.ts",
   },
-  {
-    name: "fix:sites-tokens",
-    label: "Sites tokens mirror",
-    script: "scripts/fix-sites-tokens.ts",
-  },
 ];
