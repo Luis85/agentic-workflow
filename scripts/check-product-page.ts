@@ -78,7 +78,7 @@ function checkSnapshotFreshness(snapshotPath: string): { stale: false } | { stal
   try {
     parsed = JSON.parse(fs.readFileSync(snapshotPath, "utf8")) as SnapshotShape;
   } catch {
-    return null; // unparseable file — owned by snapshot-resolver / Zod path, not this check.
+    return null; // unparsable file — owned by snapshot-resolver / Zod path, not this check.
   }
   if (typeof parsed.generated_at !== "string") return null;
   const generatedMs = Date.parse(parsed.generated_at);
