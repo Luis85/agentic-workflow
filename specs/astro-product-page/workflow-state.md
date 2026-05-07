@@ -1,10 +1,10 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: release
+current_stage: learning
 status: active
 last_updated: 2026-05-07
-last_agent: reviewer
+last_agent: release-manager
 artifacts:
   idea.md: complete
   research.md: complete
@@ -17,7 +17,7 @@ artifacts:
   test-report.md: complete
   review.md: complete
   traceability.md: complete
-  release-notes.md: pending
+  release-notes.md: complete
   retrospective.md: pending
 ---
 
@@ -506,6 +506,67 @@ _(none)_
                  10/10 NFRs mapped; 20/20 edge cases mapped; 13/13
                  acceptance gates mapped — 9 green automated, 4
                  deferred to release-manager).
+
+2026-05-07 (release-manager): Stage 10 (Release) complete.
+                 release-notes.md authored (RELEASE-SITE-001, draft).
+                 CHANGELOG.md updated with [Unreleased] entry for
+                 astro-product-page (PR #337). Quality metrics:
+                 stage score 94.5%, EARS 100%, test coverage 100%,
+                 zero blockers (no saved baseline — first run).
+                 Readiness: 10 GREEN items, 4 YELLOW (deferred post-
+                 deploy gates 8/9-live/10 + R-SITE-001 explicit
+                 accept), 1 AMBER (pre-tag immutable-releases check,
+                 not applicable until tag is cut). No RED items.
+
+                 DEFERRED GATE PROCEDURE (maintainer action required):
+                 Merge PR #337 into develop → push/FF demo →
+                 pages.yml triggers automatically → verify gate 8
+                 (curl four anchors), gate 9 (Lighthouse LCP + live
+                 axe), gate 10 (fork-PR build under 3 min). Procedure
+                 documented in release-notes.md §Deploy procedure.
+
+                 R-SITE-001 DISPOSITION: Explicit accept. Behavioural
+                 removability gate (REQ-SITE-019) verified; strict
+                 diff allow-list in TEST-SITE-043 does not hold but
+                 is an advisory heuristic, not a correctness
+                 criterion. Each out-of-allow-list file is traceable
+                 to implementation-log T-SITE-034/037. Documented in
+                 release-notes.md §R-SITE-001 disposition.
+
+                 R-SITE-006 DISPOSITION: Process deviation accepted
+                 for retrospective capture. Dev agent repaired pre-
+                 existing trace defects in upstream artifacts during
+                 T-SITE-034. Correct outcome; Article II concern.
+                 Retrospective should codify escalation path for
+                 verify-gate failures traceable to upstream artifact
+                 defects. Documented in release-notes.md
+                 §R-SITE-006 disposition.
+
+                 HAND-OFF TO RETROSPECTIVE (Stage 11):
+                 Required actions:
+                 1. R-SITE-006 — codify the "upstream trace defect
+                    during implementation" escalation path (Article II
+                    process improvement): either update the orchestrator
+                    prompt or add a Specorator memory entry.
+                 2. R-SITE-007 — evaluate whether the orchestrator/dev
+                    agent TDD-discipline directive should yield to
+                    planner ownership assignments, or whether planner
+                    should allocate paired test tasks to dev when TDD
+                    is the chosen pattern.
+                 3. R-SITE-008/009 — file a Specorator-improvement
+                    issue to extend the quality:metrics walker to read
+                    the spec.md REQ → SPEC inverse table and per-item
+                    TEST `Requirement:` fields.
+                 4. R-SITE-001 follow-up — update REQ-SITE-019 /
+                    TEST-SITE-043 wording to reflect the behavioural
+                    gate as the primary contract in a subsequent PR.
+                 5. R-SITE-011 — release-manager to file a follow-up
+                    GitHub issue tracking the Playwright + dev-server
+                    fixture for REQ-SITE-022 HMR 3 s SLA.
+                 Publish authorisation is pending — release-manager
+                 has NOT deployed, tagged, or published. Deploy
+                 requires explicit maintainer authorisation per
+                 Article IX.
 
                  KEY FACTS FOR RELEASE-MANAGER:
                  - Verdict: APPROVED WITH CONDITIONS. Mark draft PR
