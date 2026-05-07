@@ -217,11 +217,11 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-009
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-009`, `TEST-SITE-032`, `TEST-SITE-045`.
-  - [ ] Six test cases covering absent / parse-fail / schema-fail / fresh / stale / `lastSnapshotAt` equality.
-  - [ ] Stale test uses injected `now()` so it is deterministic (no wall-clock dependency).
-  - [ ] DST-boundary test (EC-020): snapshot from 7d+1h ago is stale regardless of timezone offset.
-  - [ ] All six cases fail before `snapshot-resolver.ts` is written.
+  - [x] Test file references `TEST-SITE-009`, `TEST-SITE-032`, `TEST-SITE-045`.
+  - [x] Six test cases covering absent / parse-fail / schema-fail / fresh / stale / `lastSnapshotAt` equality.
+  - [x] Stale test uses injected `now()` so it is deterministic (no wall-clock dependency).
+  - [x] DST-boundary test (EC-020): snapshot from 7d+1h ago is stale regardless of timezone offset.
+  - [x] All six cases fail before `snapshot-resolver.ts` is written.
 
 ---
 
