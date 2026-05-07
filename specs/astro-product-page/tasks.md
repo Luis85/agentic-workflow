@@ -182,12 +182,12 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-001
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] Test file exists referencing `TEST-SITE-006`, `TEST-SITE-008`, `TEST-SITE-016`, `TEST-SITE-017`.
-  - [ ] Test (a): `AdrSchema.safeParse({ title: 'x', number: 1, slug: 'x' })` (missing `status`) returns `success: false`.
-  - [ ] Test (b): `IssueFrontmatterSchema.safeParse({ …, type: 'invalid' })` returns `success: false`.
-  - [ ] Test (c): two glossary entries with identical `slug` are both excluded; if collection empties, `EMPTY_COLLECTION_GLOSSARY` logic applies.
-  - [ ] Test (d): `WorkflowStateSchema.safeParse({ …, current_stage: 'foo' })` returns `success: false`.
-  - [ ] All four fail before `config.ts` is written.
+  - [x] Test file exists referencing `TEST-SITE-006`, `TEST-SITE-008`, `TEST-SITE-016`, `TEST-SITE-017`.
+  - [x] Test (a): `AdrSchema.safeParse({ title: 'x', number: 1, slug: 'x' })` (missing `status`) returns `success: false`.
+  - [x] Test (b): `IssueFrontmatterSchema.safeParse({ …, type: 'invalid' })` returns `success: false`.
+  - [x] Test (c): two glossary entries with identical `slug` are both excluded; if collection empties, `EMPTY_COLLECTION_GLOSSARY` logic applies.
+  - [x] Test (d): `WorkflowStateSchema.safeParse({ …, current_stage: 'foo' })` returns `success: false`.
+  - [x] All four fail before `config.ts` is written.
 
 ---
 
