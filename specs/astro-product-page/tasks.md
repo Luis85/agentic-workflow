@@ -564,13 +564,13 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-029
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] `scripts/check-product-page.ts` rewritten per SPEC-SITE-006.
-  - [ ] Sites-absent exit-0 log matches exact string: `[check:product-page] sites/ not present, skipping product-page checks`.
-  - [ ] Missing-artefact error format: `[check:product-page] missing required artefact: <path>`.
-  - [ ] Pages-workflow error: `[check:product-page] .github/workflows/pages.yml does not upload from sites/dist`.
-  - [ ] Staleness warning: `[check:product-page] WARNING: snapshot at sites/src/data/issues.json is <n> days old (>7 day threshold)`.
-  - [ ] All five tests from T-SITE-029 pass.
-  - [ ] `npm run verify` exits 0 with `sites/` present.
+  - [x] `scripts/check-product-page.ts` rewritten per SPEC-SITE-006.
+  - [x] Sites-absent exit-0 log matches exact string: `[check:product-page] sites/ not present, skipping product-page checks`.
+  - [x] Missing-artefact error format: `[check:product-page] missing required artefact: <path>`.
+  - [x] Pages-workflow error: `[check:product-page] .github/workflows/pages.yml does not upload from sites/dist`.
+  - [x] Staleness warning: `[check:product-page] WARNING: snapshot at sites/src/data/issues.json is <n> days old (>7 day threshold)`.
+  - [x] All five tests from T-SITE-029 pass.
+  - [x] `npm run verify` exits 0 with `sites/` present. (Confirmed after T-SITE-032 lands the pages.yml upload-path fix; locally verified post-Batch L.)
 
 ---
 
