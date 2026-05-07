@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -169,11 +168,7 @@ test("Scenario 1 — valid release passes with no diagnostics", () => {
   const repoRoot = createFixture();
   try {
     const report = run(repoRoot);
-    assert.deepEqual(
-      report.diagnostics,
-      [],
-      `expected zero diagnostics, got: ${JSON.stringify(report.diagnostics, null, 2)}`,
-    );
+    expect(report.diagnostics, `expected zero diagnostics, got: ${JSON.stringify(report.diagnostics, null, 2)}`).toEqual([]);
   } finally {
     cleanup(repoRoot);
   }
@@ -186,8 +181,8 @@ test("Scenario 2 — missing CHANGELOG entry fails with stable diagnostic", () =
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.ChangelogMissing,
     );
-    assert.ok(d, "expected RELEASE_READINESS_CHANGELOG_MISSING diagnostic");
-    assert.match(d.message, /\[v0\.5\.0\]/);
+    expect(d).toBeTruthy();
+    expect(d!.message).toMatch(/\[v0\.5\.0\]/);
   } finally {
     cleanup(repoRoot);
   }
@@ -200,7 +195,7 @@ test("Scenario 2b — absent CHANGELOG.md file also fails with the same code", (
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.ChangelogMissing,
     );
-    assert.ok(d, "expected RELEASE_READINESS_CHANGELOG_MISSING diagnostic for absent file");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -213,8 +208,8 @@ test("Scenario 3 — missing lifecycle release notes fails with stable diagnosti
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.ReleaseNotesMissing,
     );
-    assert.ok(d, "expected RELEASE_READINESS_RELEASE_YML_MISSING diagnostic");
-    assert.equal(d.path, ".github/release.yml");
+    expect(d).toBeTruthy();
+    expect(d!.path).toBe(".github/release.yml");
   } finally {
     cleanup(repoRoot);
   }
@@ -227,7 +222,7 @@ test("Scenario 3b — release.yml missing changelog block fails ReleaseNotesShap
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.ReleaseNotesShape,
     );
-    assert.ok(d, "expected RELEASE_READINESS_RELEASE_YML_SHAPE diagnostic");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -258,8 +253,8 @@ changelog:
         x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.ReleaseNotesShape &&
         /changelog\.exclude\.authors/.test(x.message),
     );
-    assert.ok(labels, "expected diagnostic for missing exclude.labels");
-    assert.ok(authors, "expected diagnostic for missing exclude.authors");
+    expect(labels).toBeTruthy();
+    expect(authors).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -278,15 +273,9 @@ test("Scenario 4 — package metadata drift fails per drifting field", () => {
   try {
     const report = run(repoRoot);
     const codes = new Set(report.diagnostics.map((d) => d.code));
-    assert.ok(codes.has(RELEASE_READINESS_DIAGNOSTIC_CODES.PkgName), "expected PkgName drift");
-    assert.ok(
-      codes.has(RELEASE_READINESS_DIAGNOSTIC_CODES.PkgRegistry),
-      "expected PkgRegistry drift",
-    );
-    assert.ok(
-      codes.has(RELEASE_READINESS_DIAGNOSTIC_CODES.PkgRepository),
-      "expected PkgRepository drift",
-    );
+    expect(codes.has(RELEASE_READINESS_DIAGNOSTIC_CODES.PkgName)).toBeTruthy();
+    expect(codes.has(RELEASE_READINESS_DIAGNOSTIC_CODES.PkgRegistry)).toBeTruthy();
+    expect(codes.has(RELEASE_READINESS_DIAGNOSTIC_CODES.PkgRepository)).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -309,10 +298,10 @@ test("Scenario 4d — missing entries in package.json#files fail PkgFiles (Codex
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.PkgFiles,
     );
-    assert.ok(d, "expected PkgFiles diagnostic when files omits contract entries");
-    assert.match(d.message, /missing required entries/);
-    assert.match(d.message, /scripts\//);
-    assert.match(d.message, /templates\//);
+    expect(d).toBeTruthy();
+    expect(d!.message).toMatch(/missing required entries/);
+    expect(d!.message).toMatch(/scripts\//);
+    expect(d!.message).toMatch(/templates\//);
   } finally {
     cleanup(repoRoot);
   }
@@ -327,7 +316,7 @@ test("Scenario 4b — empty package.json#files fails PkgFiles", () => {
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.PkgFiles,
     );
-    assert.ok(d, "expected RELEASE_READINESS_PKG_FILES diagnostic when files is empty");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -342,7 +331,7 @@ test("Scenario 4c — version mismatch fails Version code", () => {
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.Version,
     );
-    assert.ok(d, "expected RELEASE_READINESS_VERSION_MISMATCH diagnostic");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -369,15 +358,9 @@ jobs:
     const perms = report.diagnostics.filter(
       (d) => d.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
     );
-    assert.ok(perms.length >= 2, "expected diagnostics for both disallowed scopes");
-    assert.ok(
-      perms.some((d) => /actions/.test(d.message)),
-      "expected diagnostic naming `actions`",
-    );
-    assert.ok(
-      perms.some((d) => /id-token/.test(d.message)),
-      "expected diagnostic naming `id-token`",
-    );
+    expect(perms.length >= 2).toBeTruthy();
+    expect(perms.some((d) => /actions/.test(d.message))).toBeTruthy();
+    expect(perms.some((d) => /id-token/.test(d.message))).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -401,8 +384,8 @@ jobs:
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
     );
-    assert.ok(d, "expected WorkflowPermissions diagnostic for write-all");
-    assert.match(d.message, /write-all/);
+    expect(d).toBeTruthy();
+    expect(d!.message).toMatch(/write-all/);
   } finally {
     cleanup(repoRoot);
   }
@@ -436,7 +419,7 @@ jobs:
         x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions &&
         /jobs\.release\.permissions\.actions/.test(x.message),
     );
-    assert.ok(d, "expected diagnostic for job-level `actions: write` override");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -465,7 +448,7 @@ jobs:
         x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions &&
         /jobs\.release\.permissions: write-all/.test(x.message),
     );
-    assert.ok(d, "expected diagnostic for job-level write-all override");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -478,7 +461,7 @@ test("Scenario 5c — workflow file absent fails WorkflowMissing", () => {
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowMissing,
     );
-    assert.ok(d, "expected WorkflowMissing diagnostic");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -512,20 +495,11 @@ test("Scenario 6 — fresh-surface composition surfaces RELEASE_PKG_* unchanged"
     const report = run(repoRoot, archive);
 
     const codes = new Set(report.diagnostics.map((d) => d.code));
-    assert.ok(
-      codes.has(RELEASE_PACKAGE_DIAGNOSTIC_CODES.Adr),
-      "fresh-surface ADR diagnostic must surface unchanged",
-    );
-    assert.ok(
-      codes.has(RELEASE_PACKAGE_DIAGNOSTIC_CODES.Intake),
-      "fresh-surface Intake diagnostic must surface unchanged",
-    );
-    assert.ok(
-      codes.has(RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub),
-      "fresh-surface DocStub diagnostic must surface unchanged",
-    );
-    assert.ok(report.freshSurface, "report must expose the fresh-surface sub-report");
-    assert.equal(report.freshSurface.archive, archive);
+    expect(codes.has(RELEASE_PACKAGE_DIAGNOSTIC_CODES.Adr)).toBeTruthy();
+    expect(codes.has(RELEASE_PACKAGE_DIAGNOSTIC_CODES.Intake)).toBeTruthy();
+    expect(codes.has(RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub)).toBeTruthy();
+    expect(report.freshSurface).toBeTruthy();
+    expect(report.freshSurface!.archive).toBe(archive);
   } finally {
     cleanup(archive);
     cleanup(repoRoot);
@@ -544,7 +518,7 @@ test("quality signals: missing signals fail closed with Quality code", () => {
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.Quality,
     );
-    assert.ok(d, "expected Quality diagnostic when signals absent");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -558,7 +532,7 @@ test("quality signals: red CI status fails Quality", () => {
       (x) =>
         x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.Quality && /CI status/.test(x.message),
     );
-    assert.ok(d, "expected Quality diagnostic for red CI status");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -578,7 +552,7 @@ test("quality signals: explicit operator waiver bypasses Quality assertions", ()
     const quality = report.diagnostics.filter(
       (d) => d.code === RELEASE_READINESS_DIAGNOSTIC_CODES.Quality,
     );
-    assert.equal(quality.length, 0, "waiver must suppress Quality diagnostics");
+    expect(quality.length, "waiver must suppress Quality diagnostics").toBe(0);
   } finally {
     cleanup(repoRoot);
   }
@@ -596,7 +570,7 @@ test("tag readiness: missing tag fails TagMissing", () => {
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.TagMissing,
     );
-    assert.ok(d, "expected RELEASE_READINESS_TAG_MISSING when tag absent");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -631,12 +605,8 @@ test("tag readiness: tag SHA off `main` first-parent chain fails TagNotAtMain", 
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.TagNotAtMain,
     );
-    assert.ok(d, "expected TagNotAtMain when tag SHA is not on main first-parent chain");
-    assert.match(
-      d!.message,
-      /first-parent history/,
-      "diagnostic message should explain the first-parent semantics",
-    );
+    expect(d).toBeTruthy();
+    expect(d!.message, "diagnostic message should explain the first-parent semantics").toMatch(/first-parent history/);
   } finally {
     cleanup(repoRoot);
   }
@@ -671,11 +641,7 @@ test("tag readiness: tag SHA on `main` first-parent ancestry (not at HEAD) passe
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.TagNotAtMain,
     );
-    assert.equal(
-      d,
-      undefined,
-      "TagNotAtMain must not fire when tag is on main first-parent ancestry — #233 prevention F",
-    );
+    expect(d, "TagNotAtMain must not fire when tag is on main first-parent ancestry — #233 prevention F").toBe(undefined);
   } finally {
     cleanup(repoRoot);
   }
@@ -700,7 +666,7 @@ test("tag readiness: unresolvable first-parent chain fails TagNotAtMain", () => 
     const d = report.diagnostics.find(
       (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.TagNotAtMain,
     );
-    assert.ok(d, "expected TagNotAtMain when first-parent chain is unresolvable");
+    expect(d).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -709,15 +675,15 @@ test("tag readiness: unresolvable first-parent chain fails TagNotAtMain", () => 
 test("checkRepoImmutableSetting: setting enabled -> emits ImmutableRepo (#233 prevention E)", () => {
   const github: GitHubInterface = { immutableReleasesSetting: () => "enabled" };
   const warnings = checkRepoImmutableSetting(github);
-  assert.equal(warnings.length, 1, "expected exactly one warning");
-  assert.equal(warnings[0].code, RELEASE_READINESS_WARNING_CODES.ImmutableRepo);
-  assert.match(warnings[0].message, /ENABLED/);
-  assert.match(warnings[0].message, /tag/);
+  expect(warnings.length, "expected exactly one warning").toBe(1);
+  expect(warnings[0].code).toBe(RELEASE_READINESS_WARNING_CODES.ImmutableRepo);
+  expect(warnings[0].message).toMatch(/ENABLED/);
+  expect(warnings[0].message).toMatch(/tag/);
 });
 
 test("checkRepoImmutableSetting: setting disabled -> no warning", () => {
   const github: GitHubInterface = { immutableReleasesSetting: () => "disabled" };
-  assert.deepEqual(checkRepoImmutableSetting(github), []);
+  expect(checkRepoImmutableSetting(github)).toEqual([]);
 });
 
 test("checkRepoImmutableSetting: probe denied (401/403) -> emits distinct ImmutableProbeDenied (Codex P2 round 4)", () => {
@@ -728,35 +694,31 @@ test("checkRepoImmutableSetting: probe denied (401/403) -> emits distinct Immuta
   // from "could not verify".
   const github: GitHubInterface = { immutableReleasesSetting: () => "denied" };
   const warnings = checkRepoImmutableSetting(github);
-  assert.equal(warnings.length, 1, "expected exactly one warning for denied probe");
-  assert.equal(warnings[0].code, RELEASE_READINESS_WARNING_CODES.ImmutableProbeDenied);
-  assert.match(warnings[0].message, /Could not verify/);
-  assert.match(warnings[0].message, /401\/403/);
+  expect(warnings.length, "expected exactly one warning for denied probe").toBe(1);
+  expect(warnings[0].code).toBe(RELEASE_READINESS_WARNING_CODES.ImmutableProbeDenied);
+  expect(warnings[0].message).toMatch(/Could not verify/);
+  expect(warnings[0].message).toMatch(/401\/403/);
 });
 
 test("checkRepoImmutableSetting: probe unknown (network / parse error) -> no warning, fail-quiet", () => {
   const github: GitHubInterface = { immutableReleasesSetting: () => "unknown" };
-  assert.deepEqual(
-    checkRepoImmutableSetting(github),
-    [],
-    "unknown result must NOT emit a warning — the probe is informational and a missing signal must not block dispatch",
-  );
+  expect(checkRepoImmutableSetting(github), "unknown result must NOT emit a warning — the probe is informational and a missing signal must not block dispatch").toEqual([]);
 });
 
 test("parseReleaseReadinessArgs accepts --version and --archive in argv and env", () => {
-  assert.deepEqual(parseReleaseReadinessArgs(["--version", "0.5.0", "--archive", "/tmp/pkg"], {}), {
+  expect(parseReleaseReadinessArgs(["--version", "0.5.0", "--archive", "/tmp/pkg"], {})).toEqual({
     kind: "args",
     version: "0.5.0",
     versionSource: "argv",
     archive: "/tmp/pkg",
     archiveSource: "argv",
   });
-  assert.deepEqual(parseReleaseReadinessArgs(["--version=0.5.0"], {}), {
+  expect(parseReleaseReadinessArgs(["--version=0.5.0"], {})).toEqual({
     kind: "args",
     version: "0.5.0",
     versionSource: "argv",
   });
-  assert.deepEqual(parseReleaseReadinessArgs([], { RELEASE_VERSION: "0.5.0" }), {
+  expect(parseReleaseReadinessArgs([], { RELEASE_VERSION: "0.5.0" })).toEqual({
     kind: "args",
     version: "0.5.0",
     versionSource: "env",
@@ -764,19 +726,19 @@ test("parseReleaseReadinessArgs accepts --version and --archive in argv and env"
 });
 
 test("parseReleaseReadinessArgs flags empty --version value (Codex P1 regression)", () => {
-  assert.deepEqual(parseReleaseReadinessArgs(["--version"], {}), {
+  expect(parseReleaseReadinessArgs(["--version"], {})).toEqual({
     kind: "argv-empty",
     rawFlag: "--version",
   });
-  assert.deepEqual(parseReleaseReadinessArgs(["--version", ""], {}), {
+  expect(parseReleaseReadinessArgs(["--version", ""], {})).toEqual({
     kind: "argv-empty",
     rawFlag: "--version",
   });
-  assert.deepEqual(parseReleaseReadinessArgs(["--version", "--archive"], {}), {
+  expect(parseReleaseReadinessArgs(["--version", "--archive"], {})).toEqual({
     kind: "argv-empty",
     rawFlag: "--version",
   });
-  assert.deepEqual(parseReleaseReadinessArgs(["--version="], {}), {
+  expect(parseReleaseReadinessArgs(["--version="], {})).toEqual({
     kind: "argv-empty",
     rawFlag: "--version=",
   });
@@ -784,8 +746,8 @@ test("parseReleaseReadinessArgs flags empty --version value (Codex P1 regression
 
 test("parseReleaseReadinessArgs returns no version when nothing provided (skip path)", () => {
   const out = parseReleaseReadinessArgs([], {});
-  assert.equal(out.kind, "args");
-  assert.equal((out as { version?: string }).version, undefined);
+  expect(out.kind).toBe("args");
+  expect((out as { version?: string }).version).toBe(undefined);
 });
 
 test("CLI: archive without version fails closed (Codex P1 PR #158 regression)", () => {
@@ -798,16 +760,9 @@ test("CLI: archive without version fails closed (Codex P1 PR #158 regression)", 
       RELEASE_PACKAGE_ARCHIVE: "",
     },
   });
-  assert.equal(
-    result.status,
-    1,
-    `expected non-zero exit, got status=${result.status}; stdout=${result.stdout}; stderr=${result.stderr}`,
-  );
-  assert.match(result.stderr + result.stdout, /RELEASE_READINESS_ARG/);
-  assert.match(
-    result.stderr + result.stdout,
-    /`--archive` provided without `--version`/,
-  );
+  expect(result.status, `expected non-zero exit, got status=${result.status}; stdout=${result.stdout}; stderr=${result.stderr}`).toBe(1);
+  expect(result.stderr + result.stdout).toMatch(/RELEASE_READINESS_ARG/);
+  expect(result.stderr + result.stdout).toMatch(/`--archive` provided without `--version`/);
 });
 
 test("CLI: relative archive path resolves against repoRoot, not caller CWD (Codex P2 PR #158 regression)", () => {
@@ -831,17 +786,13 @@ test("CLI: relative archive path resolves against repoRoot, not caller CWD (Code
       },
     });
     const combined = result.stdout + result.stderr;
-    assert.equal(result.status, 1, `expected non-zero exit; combined=${combined}`);
-    assert.match(combined, /RELEASE_READINESS_ARG/);
-    assert.match(combined, /resolved:.*does-not-exist-here/);
+    expect(result.status, `expected non-zero exit; combined=${combined}`).toBe(1);
+    expect(combined).toMatch(/RELEASE_READINESS_ARG/);
+    expect(combined).toMatch(/resolved:.*does-not-exist-here/);
     // If the CLI regresses to `process.cwd()`, the resolved path will start
     // with `tmpCwd`. Assert that `tmpCwd` does NOT appear in the diagnostic
     // and that the resolved path is in fact the worktree root + relative path.
-    assert.doesNotMatch(
-      combined,
-      new RegExp(tmpCwd.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-      `resolved path must not be relative to caller CWD (${tmpCwd})`,
-    );
+    expect(combined, `resolved path must not be relative to caller CWD (${tmpCwd})`).not.toMatch(new RegExp(tmpCwd.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   } finally {
     fs.rmSync(tmpCwd, { recursive: true, force: true });
   }

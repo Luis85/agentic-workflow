@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { runNodeTasks, runNodeTasksJson } from "../../scripts/lib/runner.js";
 
 test("runNodeTasks emits GitHub Actions annotations for JSON diagnostics", () => {
@@ -57,14 +56,11 @@ test("runNodeTasks emits GitHub Actions annotations for JSON diagnostics", () =>
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 
-  assert.equal(logs.some((line) => line.includes("test: check:fixture (Fixture check)")), true);
-  assert.equal(
-    logs.includes(
+  expect(logs.some((line) => line.includes("test: check:fixture (Fixture check)"))).toBe(true);
+  expect(logs.includes(
       "::error file=docs/example.md,line=3,title=LINK_FILE::links to missing file ./missing.md",
-    ),
-    true,
-  );
-  assert.equal(errors.includes("- docs/example.md:3 [LINK_FILE] links to missing file ./missing.md"), true);
+    )).toBe(true);
+  expect(errors.includes("- docs/example.md:3 [LINK_FILE] links to missing file ./missing.md")).toBe(true);
 });
 
 test("runNodeTasksJson emits rerun commands for machine consumers", () => {
@@ -95,14 +91,11 @@ test("runNodeTasksJson emits rerun commands for machine consumers", () => {
       throw new Error(`exit:${code}`);
     }) as typeof process.exit;
 
-    assert.throws(
-      () =>
+    expect(() =>
         runNodeTasksJson(
           [{ name: "check:fixture", label: "Fixture check", script: scriptPath, jsonDiagnostics: true }],
           { heading: "verify" },
-        ),
-      /exit:1/,
-    );
+        )).toThrow(/exit:1/);
   } finally {
     console.log = originalLog;
     process.exit = originalExit;
@@ -114,10 +107,10 @@ test("runNodeTasksJson emits rerun commands for machine consumers", () => {
     status: string;
     results: Array<{ rerun: string; errors: Array<{ rerun: string }> }>;
   };
-  assert.equal(output.check, "verify");
-  assert.equal(output.status, "fail");
-  assert.equal(output.results[0].rerun, "npm run check:fixture");
-  assert.equal(output.results[0].errors[0].rerun, "npm run check:fixture");
+  expect(output.check).toBe("verify");
+  expect(output.status).toBe("fail");
+  expect(output.results[0].rerun).toBe("npm run check:fixture");
+  expect(output.results[0].errors[0].rerun).toBe("npm run check:fixture");
 });
 
 test("runNodeTasksJson falls back when JSON diagnostics have the wrong shape", () => {
@@ -144,14 +137,11 @@ test("runNodeTasksJson falls back when JSON diagnostics have the wrong shape", (
       throw new Error(`exit:${code}`);
     }) as typeof process.exit;
 
-    assert.throws(
-      () =>
+    expect(() =>
         runNodeTasksJson(
           [{ name: "check:fixture", label: "Fixture check", script: scriptPath, jsonDiagnostics: true }],
           { heading: "verify" },
-        ),
-      /exit:1/,
-    );
+        )).toThrow(/exit:1/);
   } finally {
     console.log = originalLog;
     process.exit = originalExit;
@@ -164,11 +154,11 @@ test("runNodeTasksJson falls back when JSON diagnostics have the wrong shape", (
       errors: Array<{ code: string; message: string; rerun: string; stdout_tail: string; command: string; exit_code: number }>;
     }>;
   };
-  assert.equal(output.status, "fail");
-  assert.equal(output.results[0].errors[0].code, "TASK_FAILED");
-  assert.match(output.results[0].errors[0].message, /"status":"fail"/);
-  assert.equal(output.results[0].errors[0].rerun, "npm run check:fixture");
-  assert.match(output.results[0].errors[0].stdout_tail, /"status":"fail"/);
-  assert.match(output.results[0].errors[0].command, /bad-json-check/);
-  assert.equal(output.results[0].errors[0].exit_code, 1);
+  expect(output.status).toBe("fail");
+  expect(output.results[0].errors[0].code).toBe("TASK_FAILED");
+  expect(output.results[0].errors[0].message).toMatch(/"status":"fail"/);
+  expect(output.results[0].errors[0].rerun).toBe("npm run check:fixture");
+  expect(output.results[0].errors[0].stdout_tail).toMatch(/"status":"fail"/);
+  expect(output.results[0].errors[0].command).toMatch(/bad-json-check/);
+  expect(output.results[0].errors[0].exit_code).toBe(1);
 });
