@@ -387,9 +387,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-009
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test (a): references `TEST-SITE-006`; asserts `<section id="info-hub">` contains ADR items.
-  - [ ] Test (b): references `TEST-SITE-007`; asserts non-zero exit + stderr diagnostic.
-  - [ ] Both fail before `InfoHubSection.astro` is implemented.
+  - [x] Test (a): references `TEST-SITE-006`; asserts `<section id="info-hub">` contains ADR items.
+  - [x] Test (b): references `TEST-SITE-007`; asserts non-zero exit + stderr diagnostic.
+  - [x] Both fail before `InfoHubSection.astro` is implemented.
 
 ---
 
