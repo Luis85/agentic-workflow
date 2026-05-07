@@ -425,9 +425,9 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-013
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test (a) references `TEST-SITE-004`; asserts tracker section list items from `issues/*.md`.
-  - [ ] Test (b) references `TEST-SITE-005`; asserts `role="note"` banner present when no snapshot.
-  - [ ] Both fail before tracker section is wired in `index.astro`.
+  - [x] Test (a) references `TEST-SITE-004`; asserts tracker section list items from `issues/*.md`.
+  - [x] Test (b) references `TEST-SITE-005`; asserts `role="note"` banner present when no snapshot.
+  - [x] Both fail before tracker section is wired in `index.astro`.
 
 ---
 
