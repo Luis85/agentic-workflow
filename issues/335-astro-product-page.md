@@ -4,7 +4,7 @@ title: "Migrate product page to Astro — automated, repo-driven content hub on 
 feature_slug: astro-product-page
 type: feature
 roadmap_status: planned
-stage: learning
+stage: done
 github_url: https://github.com/Luis85/agentic-workflow/issues/335
 labels: [enhancement]
 milestone: null
@@ -50,3 +50,4 @@ See full criteria in GitHub issue #335. Will be lifted into EARS form in `specs/
 | 2026-05-07 | review | Stage 8 (Testing) complete — test-plan.md and test-report.md authored. 384/384 tests pass (48 files). Verdict: GREEN. Two new qa test files added: sites-dup-id-and-invalid-stage.test.ts (T-SITE-038 hardening) and sites-page-weight.test.ts (T-SITE-042/T-SITE-043). Acceptance gates 1..7 and 11..13 pass (9/13); gates 8, 9, 10 deferred pending live deployment. Page weight 62 KB (budget 200 KB); 0 axe violations; 0 S1/S2 defects. Stage advanced to review. |
 | 2026-05-07 | release | Stage 9 (Review) complete — review.md (verdict: APPROVED WITH CONDITIONS) and traceability.md (RTM-SITE-001) authored. 0 S1 / 2 S2 / 7 S3 / 3 S4 findings. 0 unmapped requirements (23/23 functional + 10/10 NFRs + 20/20 edge cases). Brand review PASS. Independently verified: zero hex literals in sites/src; snapshot.ts five-state envelope; removability skip-paths in 4 scripts; pages.yml permissions / upload path. Four release-time prerequisites for release-manager: gate 8 (HTTP 200 on deployed URL), gate 9 (live Lighthouse + axe), gate 10 (fork-PR build under 3 min), and R-SITE-001 disposition (diff scope exceeds TEST-SITE-043 strict allow-list — pick spec update, ADR addendum, or explicit accept). Stage advanced to release. |
 | 2026-05-07 | learning | Stage 10 (Release) complete — release-notes.md (RELEASE-SITE-001) authored; CHANGELOG.md updated with [Unreleased] entry. Quality metrics: stage score 94.5%, EARS 100%, test coverage 100%, zero blockers. Readiness: 10 GREEN, 4 YELLOW deferred post-deploy gates (8/9-live/10), R-SITE-001 explicit accept, 1 AMBER pre-tag check. Deploy procedure documented in release-notes.md. R-SITE-001 accepted; R-SITE-006 captured for retrospective. Publish authorisation pending — maintainer must authorise before any deploy/tag/publish action. Stage advanced to learning (retrospective). |
+| 2026-05-07 | done | Stage 11 (Learning/Retrospective) complete — retrospective.md (RETRO-SITE-001) authored. 9 actions filed (RETRO-SITE-001..009). 6 kit amendments proposed. Quality baseline saved (94.7% stage score, first snapshot). Feature shipped; PR #337 pending maintainer merge authorisation. 4 deferred acceptance gates (8, 9-live, 10) require a Pages deployment before release is fully closed. |

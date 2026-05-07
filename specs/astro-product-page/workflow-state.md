@@ -2,9 +2,9 @@
 feature: astro-product-page
 area: SITE
 current_stage: learning
-status: active
+status: done
 last_updated: 2026-05-07
-last_agent: release-manager
+last_agent: retrospective
 artifacts:
   idea.md: complete
   research.md: complete
@@ -18,7 +18,7 @@ artifacts:
   review.md: complete
   traceability.md: complete
   release-notes.md: complete
-  retrospective.md: pending
+  retrospective.md: complete
 ---
 
 # Workflow state — astro-product-page
@@ -36,8 +36,8 @@ artifacts:
 | 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | complete |
 | 9. Review | `review.md`, `traceability.md` | complete |
-| 10. Release | `release-notes.md` | pending |
-| 11. Learning | `retrospective.md` | pending |
+| 10. Release | `release-notes.md` | complete |
+| 11. Learning | `retrospective.md` | complete |
 
 > **Statuses:** `pending` | `in-progress` | `complete` | `skipped` | `blocked`. Section semantics + status enums: see [`templates/_shared/state-file-sections.md`](../../templates/_shared/state-file-sections.md).
 
@@ -637,6 +637,24 @@ _(none)_
                  hands off to retrospective for Stage 11 (R-SITE-006
                  / R-SITE-007 / R-SITE-008 / R-SITE-009 capture).
                  No new clarifications surfaced.
+
+2026-05-07 (retrospective): Stage 11 (Learning) complete. retrospective.md authored
+                 (RETRO-SITE-001). Feature shipped; PR #337 ready for maintainer
+                 review and merge into develop. 9 actions filed (RETRO-SITE-001..009)
+                 covering: scope-bounding gate wording, cross-stage repair escalation
+                 path, autonomous CLAR audit trail, Windows parallel-build mutex
+                 documentation, release-manager deferred-gate checklist, TDD
+                 ownership policy, quality:metrics walker extension,
+                 REQ-SITE-022 follow-up issue, and the 4 deferred acceptance gates.
+                 Quality baseline saved: quality/metrics/feature-astro-product-page/
+                 2026-05-07T15-41-40-434Z.json (stage score 94.7%, first snapshot).
+
+                 OUTSTANDING FOR MAINTAINER (required before release is fully closed):
+                 1. Gate 8 — trigger pages.yml on demo; assert HTTP 200 + 4 sections.
+                 2. Gate 9 — live Lighthouse LCP ≤ 2.5 s + axe-core WCAG 2.1 AA.
+                 3. Gate 10 — fork-PR build without GITHUB_TOKEN under 3 min.
+                 4. Merge PR #337 into develop (authorisation required per Article IX).
+                 Verification commands in release-notes.md §Deploy procedure.
 ```
 
 ## Open clarifications
