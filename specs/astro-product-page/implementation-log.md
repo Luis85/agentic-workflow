@@ -163,6 +163,22 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Deviation from spec:** None. SiteHeader uses `import.meta.env.BASE_URL` for the brand-mark href so it resolves under both local (`/`) and production (`/agentic-workflow/`) base paths per SPEC-SITE-010 — that's a build-time-only concern not enumerated in the spec but consistent with `astro.config.ts`'s `base` setting.
 - **Notes:** SiteHeader collapses the primary nav at ≤ 720 px (Part B §B.5 mobile pattern); SiteFooter is single-column. The header's mark `<img>` carries `alt=""` + `aria-hidden="true"` because the brand text already labels the link via `aria-label="<productName> home"` (avoids duplicate landmark naming, NFR-SITE-003). Skip link visual styling lives entirely in `global.css`'s `.skip-link` rule (which uses var(--ink) / var(--on-ink) — no hex).
 
+### 2026-05-07 — T-SITE-018 — Add failing TEST-SITE-003 product-tour test
+- **Files changed:** tests/scripts/sites-product-tour-section.test.ts:1-72 (new), specs/astro-product-page/tasks.md (T-SITE-018 DoD ticked)
+- **Commit:** 1787a64
+- **Spec reference:** REQ-SITE-003, TEST-SITE-003
+- **Outcome:** done (red against Batch D output as expected)
+- **Deviation from spec:** None. Owner is qa per planner; written by dev per Batch E prompt's TDD-discipline directive.
+- **Notes:** Test reuses `acquireSiteBuildLock` to serialise alongside the existing build-spawning tests (sites-build, sites-axe, sites-landing-section). Asserts `class="stage-pill"` rather than a `data-` attribute — matches the design.md §B.2 component name (`StagePill.astro`).
+
+### 2026-05-07 — T-SITE-019 — Implement TourSection + StageRail + StagePill
+- **Files changed:** sites/src/components/StagePill.astro:1-95 (new), sites/src/components/StageRail.astro:1-92 (new), sites/src/components/TourSection.astro:1-58 (new), sites/src/content/loaders/lifecycle-stages.ts:1-122 (new), sites/src/pages/index.astro:13-15,55-57 (TourSection import + section wire), specs/astro-product-page/tasks.md (T-SITE-019 DoD ticked)
+- **Commit:** 937d14f
+- **Spec reference:** REQ-SITE-003, SPEC-SITE-010 (componentry); design.md Part B §B.2/§B.3/§B.4
+- **Outcome:** done (TEST-SITE-003 green; TEST-SITE-024 + TEST-SITE-038 still green; sites:build exits 0)
+- **Deviation from spec:** None. Lane assignment (define 1..5, build 6..8, ship 9..11) is encoded as a deterministic function of stage number rather than a separate column; this matches the AGENTS.md §"Agent classes" Lifecycle row breakdown and design.md Part B §B.3 lane-token table without introducing a new upstream column to maintain.
+- **Notes:** Stage table parsed from `docs/specorator.md` §3 (regex on Markdown table rows; tolerates inline links/code in cells). The loader hard-fails the build if fewer than 11 stages are parsed — defensive against an upstream table-shape regression. All visual properties resolve through `var(--lane-*-soft)` / `var(--lane-*-text)`; no hex literals introduced. Mobile rail uses `flex-wrap: nowrap; overflow-x: auto; scroll-snap-type` per design.md §B.5 mobile pattern. The dist/ now renders 11 stage pills inside `<section id="product-tour">`.
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.
