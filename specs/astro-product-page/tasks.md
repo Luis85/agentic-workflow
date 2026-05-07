@@ -624,10 +624,10 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-001
 - **Estimate:** S
 - **Definition of done:**
-  - [ ] Test (1) references `TEST-SITE-040`.
-  - [ ] Test (2) references `TEST-SITE-041`.
-  - [ ] Test (3) references `TEST-SITE-042`.
-  - [ ] All three fail before docs are updated.
+  - [x] Test (1) references `TEST-SITE-040`.
+  - [x] Test (2) references `TEST-SITE-041`.
+  - [x] Test (3) references `TEST-SITE-042`.
+  - [x] All three fail before docs are updated. (Note: Case 3 already passes because ADR-0037/0038/0039 were filed at the arc42 baseline stage; the lint test now locks the contract as a regression guard. Cases 1 and 2 red as expected.)
 
 ---
 
