@@ -4,7 +4,7 @@ title: "Migrate product page to Astro — automated, repo-driven content hub on 
 feature_slug: astro-product-page
 type: feature
 roadmap_status: planned
-stage: specification
+stage: tasks
 github_url: https://github.com/Luis85/agentic-workflow/issues/335
 labels: [enhancement]
 milestone: null
@@ -44,3 +44,4 @@ See full criteria in GitHub issue #335. Will be lifted into EARS form in `specs/
 |---|---|---|
 | 2026-05-07 | idea | Spec scaffolded by `/spec:start` (orchestrator); links to existing GH issue #335 |
 | 2026-05-07 | design | Stage 4 complete — Part A (UX), Part B (UI), Part C (architecture) all drafted and accepted. 3 ADRs filed (ADR-0037/0038/0039) at arc42 baseline; no new ADRs at design stage (12 §C.5 decisions are inline-reversible). Cross-cutting requirements coverage closes all 23 REQs and 10 NFRs. Stage advanced to specification. |
+| 2026-05-07 | specification | Stage 5 complete — `spec.md` accepted. 12 SPEC-SITE-NNN interface contracts (4 content collections + Zod schemas, 3 CLI scripts, 1 resolver function, 1 snapshot file shape, 1 Astro config, 1 token bridge, 1 pages.yml). 20 edge cases. 45 TEST-SITE-NNN scenarios. 13 acceptance gates. Zero unmapped REQs/NFRs. No new clarifications. Stage advanced to tasks. |

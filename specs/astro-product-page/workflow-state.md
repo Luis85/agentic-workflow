@@ -1,7 +1,7 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: specification
+current_stage: tasks
 status: active
 last_updated: 2026-05-07
 last_agent: architect
@@ -10,7 +10,7 @@ artifacts:
   research.md: complete
   requirements.md: complete
   design.md: complete
-  spec.md: pending
+  spec.md: complete
   tasks.md: pending
   implementation-log.md: pending
   test-plan.md: pending
@@ -31,7 +31,7 @@ artifacts:
 | 2. Research | `research.md` | pending |
 | 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | complete |
-| 5. Specification | `spec.md` | pending |
+| 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
@@ -173,6 +173,56 @@ _(none)_
                  with unexpected fields), and observability surface
                  (log line formats for snapshot.ts and the 7-day
                  staleness warning). Open clarifications: none new.
+
+2026-05-07 (architect): spec.md complete. 12 SPEC-SITE-NNN interface
+                 contracts (4 content collections + Zod schemas, 3 CLI
+                 scripts, 1 pure resolver function, 1 snapshot file
+                 shape, 1 Astro config, 1 token-bridge CSS, 1 pages.yml
+                 workflow). 20 edge cases (EC-001..020 — exceeds the
+                 12-case minimum). 45 TEST-SITE-NNN scenarios across
+                 unit / integration / build / E2E / lint / perf —
+                 every REQ-SITE-001..023 and every NFR-SITE-001..010
+                 maps to ≥ 1 test. 13 reviewer-runnable acceptance
+                 gates including the removability procedure for
+                 REQ-SITE-019. 2 state diagrams (snapshot CLI states,
+                 tracker resolver states). Observability log lines
+                 specified as stable grep-testable contracts.
+                 Module map: 50+ files / directories enumerated;
+                 4 ★-touchpoints outside `sites/` (snapshot.ts,
+                 check-product-page.ts, check-sites-tokens-mirror.ts,
+                 pages.yml); legacy `scripts/fix-sites-tokens.ts` and
+                 `fix:sites-tokens` npm script removed per D-03.
+                 Spec → REQ traceability + REQ → Spec inverse table:
+                 zero unmapped REQs / NFRs. Stage advanced to tasks.
+
+                 HAND-OFF TO PLANNER: The three riskiest tasks for
+                 decomposition (in priority order):
+                 (1) `scripts/snapshot.ts` — only network boundary;
+                     must never fail CI; mock Octokit per arc42 §9.2
+                     row 2; 5 stable stderr/stdout log lines that
+                     tests grep verbatim; atomic-write semantics.
+                 (2) `scripts/check-product-page.ts` rewrite — the
+                     verify-gate; sites/-absent skip path is the
+                     reversibility lever (REQ-SITE-019/020); 7-day
+                     staleness warning is non-blocking but exact line
+                     format must hold.
+                 (3) Brand-token bridge in `sites/src/styles/global.css`
+                     — Tailwind v4 `@theme inline` resolution can
+                     fail silently on token rename in
+                     `colors_and_type.css`; the
+                     check:sites-tokens-mirror rewrite is the only
+                     drift detector (REQ-SITE-008/015).
+                 Other planner notes: (a) FilterGroup is the only
+                 client:load island (≤ 5 KB minified, decision D-09);
+                 (b) custom feature-tracker loader has two non-obvious
+                 requirements — read workflowStates via loader context
+                 and surface lastSnapshotAt + snapshotState as a
+                 virtual export; (c) the legacy file layout
+                 (sites/index.html, sites/styles.css,
+                 sites/colors_and_type.css, scripts/fix-sites-tokens.ts)
+                 is removed in the same PR per CLAR-SITE-003; (d) doc
+                 edits ride with the same PR (REQ-SITE-016/017).
+                 No new clarifications surfaced.
 ```
 
 ## Open clarifications
