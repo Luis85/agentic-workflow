@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { tasksForChangedFiles, trackedDiffFilter } from "../../scripts/lib/changed-checks.js";
 
 function taskNames(files: string[]): string[] {
@@ -7,7 +6,7 @@ function taskNames(files: string[]): string[] {
 }
 
 test("changed script files select typecheck, tests, docs, and registry checks", () => {
-  assert.deepEqual(taskNames(["scripts/lib/runner.ts"]), [
+  expect(taskNames(["scripts/lib/runner.ts"])).toEqual([
     "typecheck:scripts",
     "test:scripts",
     "check:script-docs",
@@ -15,7 +14,7 @@ test("changed script files select typecheck, tests, docs, and registry checks", 
 });
 
 test("changed Markdown selects content checks", () => {
-  assert.deepEqual(taskNames(["docs/quality-framework.md"]), [
+  expect(taskNames(["docs/quality-framework.md"])).toEqual([
     "check:links",
     "check:frontmatter",
     "check:obsidian",
@@ -23,7 +22,7 @@ test("changed Markdown selects content checks", () => {
 });
 
 test("changed spec artifacts select spec and traceability checks", () => {
-  assert.deepEqual(taskNames(["specs/example/workflow-state.md"]), [
+  expect(taskNames(["specs/example/workflow-state.md"])).toEqual([
     "check:links",
     "check:frontmatter",
     "check:obsidian",
@@ -33,34 +32,34 @@ test("changed spec artifacts select spec and traceability checks", () => {
 });
 
 test("changed workflow files select workflow and registry checks", () => {
-  assert.deepEqual(taskNames([".github/workflows/verify.yml"]), [
+  expect(taskNames([".github/workflows/verify.yml"])).toEqual([
     "check:automation-registry",
     "check:workflow-docs",
   ]);
 });
 
 test("workflow contract files select workflow-docs checks", () => {
-  assert.deepEqual(taskNames([".codex/instructions.md"]), [
+  expect(taskNames([".codex/instructions.md"])).toEqual([
     "check:automation-registry",
     "check:links",
     "check:workflow-docs",
     "check:frontmatter",
     "check:obsidian",
   ]);
-  assert.equal(taskNames([".codex/workflows/pr-delivery.md"]).includes("check:workflow-docs"), true);
-  assert.equal(taskNames(["docs/branching.md"]).includes("check:workflow-docs"), true);
-  assert.equal(taskNames(["docs/verify-gate.md"]).includes("check:workflow-docs"), true);
-  assert.equal(taskNames([".github/PULL_REQUEST_TEMPLATE.md"]).includes("check:workflow-docs"), true);
+  expect(taskNames([".codex/workflows/pr-delivery.md"]).includes("check:workflow-docs")).toBe(true);
+  expect(taskNames(["docs/branching.md"]).includes("check:workflow-docs")).toBe(true);
+  expect(taskNames(["docs/verify-gate.md"]).includes("check:workflow-docs")).toBe(true);
+  expect(taskNames([".github/PULL_REQUEST_TEMPLATE.md"]).includes("check:workflow-docs")).toBe(true);
 });
 
 test("deleted files select the same checks as changed files", () => {
-  assert.match(trackedDiffFilter, /D/);
-  assert.equal(taskNames(["docs/adr/0001-record-architecture-decisions.md"]).includes("check:adr-index"), true);
-  assert.equal(taskNames([".github/workflows/verify.yml"]).includes("check:workflow-docs"), true);
+  expect(trackedDiffFilter).toMatch(/D/);
+  expect(taskNames(["docs/adr/0001-record-architecture-decisions.md"]).includes("check:adr-index")).toBe(true);
+  expect(taskNames([".github/workflows/verify.yml"]).includes("check:workflow-docs")).toBe(true);
 });
 
 test("changed agent artifacts select agent and automation checks", () => {
-  assert.deepEqual(taskNames([".claude/skills/verify/SKILL.md"]), [
+  expect(taskNames([".claude/skills/verify/SKILL.md"])).toEqual([
     "check:automation-registry",
     "check:agents",
     "check:links",

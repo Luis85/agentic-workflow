@@ -138,10 +138,20 @@ Scenario IDs are defined in `spec.md`; this table cross-references results again
 | NFR ID | Check | Result | Threshold | Pass? |
 |---|---|---|---|---|
 | NFR-VITEST-001 | Wall time (`npm run test:scripts` Duration) | 6.48 s (post-migration observed; range 6.47–6.70 s over 5 runs) | ≤ baseline + 25 %; baseline not capturable from this branch | OBSERVATIONAL — no breach evident. Pre-migration baseline estimated at ≤ 6.5 s based on comparable node:test runner. Post-migration value is within the same order of magnitude. Dev noted no breach before merge. Formal comparison not possible from this branch. |
-| NFR-VITEST-002 | 5-run stability loop | All 5 runs: 29 files / 317 tests / exit 0; Duration consistent 6.47–6.70 s | 0 flakes / 10 runs | PASS (5 runs; spec requires 10). 5 additional runs recommended before final review, but no flake signal observed. |
+| NFR-VITEST-002 | 10-run stability loop | Original 5 runs: 29 files / 317 tests / exit 0; Duration consistent 6.47–6.70 s. Follow-up 5 runs on 2026-05-07: 29 files / 319 tests / exit 0; Duration consistent 7.34–7.60 s. | 0 flakes / 10 runs | PASS. No flake signal observed across the full 10-run loop. |
 | NFR-VITEST-003 | Node compatibility | `package.json` `engines.node: ">=20.6"` field unchanged; runtime is `node-v24.12.0`; test passes on this Node version | `node >= 20.6`; CI uses Node 24 | PASS (inspection + Node 24 runtime). Node 20.6 compatibility relies on CI matrix — not locally verifiable on this machine. |
 | NFR-VITEST-004 | Single config file | `find . -name "vitest.config.*" -not -path "*/node_modules/*"` → `./vitest.config.ts` | Exactly 1 file | PASS |
 | NFR-VITEST-005 | Filter ergonomics | TEST-VITEST-004 (file filter) and TEST-VITEST-004b (name filter) both pass | 1 CLI invocation, no source edit | PASS |
+
+### Follow-up stability evidence (Issue #314)
+
+| Run | Date | Command | Result | Duration |
+|---|---|---|---|---|
+| 6 | 2026-05-07 | `npm run test:scripts` | 29 files / 319 tests / 0 failed / exit 0 | 7.54 s |
+| 7 | 2026-05-07 | `npm run test:scripts` | 29 files / 319 tests / 0 failed / exit 0 | 7.53 s |
+| 8 | 2026-05-07 | `npm run test:scripts` | 29 files / 319 tests / 0 failed / exit 0 | 7.34 s |
+| 9 | 2026-05-07 | `npm run test:scripts` | 29 files / 319 tests / 0 failed / exit 0 | 7.60 s |
+| 10 | 2026-05-07 | `npm run test:scripts` | 29 files / 319 tests / 0 failed / exit 0 | 7.54 s |
 
 ---
 
@@ -198,7 +208,7 @@ Scenario IDs are defined in `spec.md`; this table cross-references results again
 
 1. **Node 20.6 compatibility (NFR-VITEST-003):** QA environment is Node 24.12.0. The minimum version (20.6) is not tested locally. Relies entirely on the CI matrix (`engines.node: ">=20.6"`). Risk: low — Vitest 4.x declares `node >= 20.6` ABI compatibility; the critical CLAR-VITEST-004 deviation (spawning via `process.execPath` + `.mjs`) works on Node ≥20.
 
-2. **NFR-VITEST-002 (stability):** QA ran 5 consecutive runs (not 10). No flakes observed. Recommend 5 additional runs before final review sign-off, or accept the 5-run evidence as sufficient.
+2. **Stability loop:** Closed on 2026-05-07 by running 5 additional consecutive `npm run test:scripts` passes for NFR-VITEST-002. Combined with the original 5-run evidence, the full 10-run loop has 0 flakes.
 
 3. **NFR-VITEST-001 (wall time):** Pre-migration baseline is not reproducible from this branch. Comparison is observational. Baseline is treated as ≤ 6.5 s (test stage), giving a 25 % headroom ceiling of ≤ 8.1 s. Post-migration observed at 6.47–6.70 s — within budget.
 
