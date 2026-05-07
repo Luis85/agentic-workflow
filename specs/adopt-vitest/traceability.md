@@ -38,7 +38,7 @@ generated: 2026-05-06 17:30
 | NFR | Spec | Tasks | Code / Config | Tests | Status |
 |---|---|---|---|---|---|
 | NFR-VITEST-001 | SPEC-VITEST-005 (perf budget §) | T-VITEST-003, T-VITEST-007, T-VITEST-015 | `vitest.config.ts` (Vitest defaults; no perf override) | TEST-VITEST-NFR-001 | Satisfied (observational; see R-VITEST-003) |
-| NFR-VITEST-002 | SPEC-VITEST-005 (Vitest defaults; per-file isolation) | T-VITEST-007, T-VITEST-015 | `vitest.config.ts:22` (`isolate: true`) | TEST-VITEST-NFR-002 | Satisfied (5/5 stable; R-VITEST-001 — recommend 5 more) |
+| NFR-VITEST-002 | SPEC-VITEST-005 (Vitest defaults; per-file isolation) | T-VITEST-007, T-VITEST-015 | `vitest.config.ts:22` (`isolate: true`) | TEST-VITEST-NFR-002 | Satisfied (10/10 stable after issue #314 follow-up) |
 | NFR-VITEST-003 | SPEC-VITEST-007 (engines unchanged) | T-VITEST-001, T-VITEST-014 | `package.json` `engines.node` (unchanged) | TEST-VITEST-NFR-003, EC-VITEST-009 | Satisfied (inspection; CI matrix authoritative for Node 20.6 floor) |
 | NFR-VITEST-004 | SPEC-VITEST-005, D7 | T-VITEST-002 | `vitest.config.ts` (sole config file; verified via `find . -name "vitest.config.*" -not -path "*/node_modules/*"`) | TEST-VITEST-NFR-004 | Satisfied |
 | NFR-VITEST-005 | SPEC-VITEST-001 (forwarding table) | T-VITEST-004, T-VITEST-007 | `scripts/test-scripts.ts:42-43` | TEST-VITEST-NFR-005 (delegated to TEST-VITEST-004 / 004b) | Satisfied |

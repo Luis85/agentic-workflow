@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -33,7 +32,7 @@ test("guard: passes when cwd has no package.json", () => {
   const { cwd, cleanup } = mkCwd(null);
   try {
     const { status, stderr } = runGuard(cwd);
-    assert.equal(status, 0, `expected exit 0; stderr=${stderr}`);
+    expect(status, `expected exit 0; stderr=${stderr}`).toBe(0);
   } finally {
     cleanup();
   }
@@ -43,7 +42,7 @@ test("guard: passes when package.json#name is not the upstream package", () => {
   const { cwd, cleanup } = mkCwd({ name: "downstream-fork", version: "1.0.0" });
   try {
     const { status, stderr } = runGuard(cwd);
-    assert.equal(status, 0, `expected exit 0; stderr=${stderr}`);
+    expect(status, `expected exit 0; stderr=${stderr}`).toBe(0);
   } finally {
     cleanup();
   }
@@ -53,10 +52,10 @@ test("guard: fails when upstream package and no staging marker", () => {
   const { cwd, cleanup } = mkCwd({ name: PACKAGE_NAME, version: "0.5.0" });
   try {
     const { status, stderr } = runGuard(cwd);
-    assert.equal(status, 1, `expected exit 1; stderr=${stderr}`);
-    assert.match(stderr, /refusing to pack/i);
-    assert.match(stderr, /build:release-archive/);
-    assert.match(stderr, /\.release-staging/);
+    expect(status, `expected exit 1; stderr=${stderr}`).toBe(1);
+    expect(stderr).toMatch(/refusing to pack/i);
+    expect(stderr).toMatch(/build:release-archive/);
+    expect(stderr).toMatch(/\.release-staging/);
   } finally {
     cleanup();
   }
@@ -67,7 +66,7 @@ test("guard: passes when upstream package and marker present", () => {
   try {
     fs.writeFileSync(path.join(cwd, STAGING_MARKER_FILE), "marker", "utf8");
     const { status, stderr } = runGuard(cwd);
-    assert.equal(status, 0, `expected exit 0; stderr=${stderr}`);
+    expect(status, `expected exit 0; stderr=${stderr}`).toBe(0);
   } finally {
     cleanup();
   }
@@ -78,7 +77,7 @@ test("guard: passes when upstream package but malformed package.json", () => {
   try {
     fs.writeFileSync(path.join(cwd, "package.json"), "{not valid json", "utf8");
     const { status } = runGuard(cwd);
-    assert.equal(status, 0);
+    expect(status).toBe(0);
   } finally {
     cleanup();
   }
