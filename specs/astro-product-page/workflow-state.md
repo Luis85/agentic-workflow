@@ -655,6 +655,18 @@ _(none)_
                  3. Gate 10 — fork-PR build without GITHUB_TOKEN under 3 min.
                  4. Merge PR #337 into develop (authorisation required per Article IX).
                  Verification commands in release-notes.md §Deploy procedure.
+
+2026-05-07 (dev): CI failures + Codex P1/P2 fixed in fixup commits. FIX-CI-001
+                 (typecheck-sites-tests installs sites deps when missing),
+                 FIX-CI-002 (spell-check: `unparseable`→`unparsable` + `2a45afe`
+                 SHA allow-list), FIX-CI-003 (drop dangling `fix:sites-tokens`
+                 task entry → `npm run fix` exits 0), FIX-CI-004 (feature-tracker
+                 reads workflow-states from disk; new test locks Step-4
+                 enrichment), FIX-CI-005 (issue #335 `stage: done` → `stage:
+                 learning` to satisfy `StageEnum` — pre-existing data defect
+                 unmasked by FIX-CI-001). `npm run verify` exits 0; `npm run
+                 fix` exits 0. Five separate `fix(site): FIX-CI-NNN` commits
+                 (27f9615, 9e0f64e, f967a92, 29953f9, f24ed6f).
 ```
 
 ## Open clarifications

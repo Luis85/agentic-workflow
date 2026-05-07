@@ -407,6 +407,46 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 - **Deviation from spec:** None.
 - **Notes:** The verify gate is the integration test by virtue of being the verify gate — no separate vitest test file is needed since each verify subcheck is its own test surface. Pre-existing defects repaired in Batch L (automation-registry, typecheck:scripts, check:links, check:adr-index, check:script-docs, check:specs, check:traceability) made this gate green for the first time since Batch A; T-SITE-035 hardened the gate's removability behaviour for the qa stage.
 
+### 2026-05-07 — FIX-CI-001 — Install sites deps in typecheck-sites-tests
+- **Files changed:** scripts/typecheck-sites-tests.ts:1-78 (lazy `npm ci` in `sites/` when `sites/node_modules/` is missing).
+- **Commit:** 27f9615
+- **Spec reference:** REQ-SITE-010 (verify gate), REQ-SITE-019 / REQ-SITE-020 (removability skip-path preserved).
+- **Outcome:** done — CI Verify check passes typecheck:sites-tests. Local `npm run typecheck:sites-tests` exits 0.
+- **Deviation from spec:** None. The typecheck wrapper still skips when `sites/` is absent (REQ-SITE-020); the new branch only activates when `sites/` is present but its `node_modules/` is missing — the canonical CI scenario where `npm ci` only populates root deps.
+- **Notes:** Tests transitively import `sites/src/content/loaders/feature-tracker.ts`, whose declarations resolve `astro/loaders` and `zod` through `sites/node_modules/`. The cheapest fix is to install lazily in the wrapper; this is a no-op for developer workstations where the workspace is already populated.
+
+### 2026-05-07 — FIX-CI-002 — Resolve spell-check failures
+- **Files changed:** scripts/check-product-page.ts:81 (`unparseable` → `unparsable`); _typos.toml:11-15 (narrow allow-list for the literal commit SHA `2a45afe`).
+- **Commit:** 9e0f64e
+- **Spec reference:** Out-of-band CI hygiene; no spec impact.
+- **Outcome:** done — typo flagged on `check-product-page.ts:81` corrected; `2a45afe` cited in implementation-log.md:184 is allow-listed as the full SHA token. `afe` remains in the default lexicon (no blanket allow per the prompt's guidance).
+- **Deviation from spec:** None.
+- **Notes:** Used `[default.extend-identifiers]` rather than `extend-words` so the entry is matched as a whole identifier and cannot be reused to mask shorter prose typos.
+
+### 2026-05-07 — FIX-CI-003 — Remove dangling fix:sites-tokens task entry
+- **Files changed:** scripts/lib/tasks.ts:210-214 (delete the `fix:sites-tokens` entry from `fixTasks`).
+- **Commit:** f967a92
+- **Spec reference:** Implementation tail of T-SITE-034 (remove `scripts/fix-sites-tokens.ts` + the root npm script).
+- **Outcome:** done — `npm run fix` exits 0 (was failing with ERR_MODULE_NOT_FOUND).
+- **Deviation from spec:** None. T-SITE-034 deleted the script and the package.json wrapper but missed the runner-task definition; this is a follow-up cleanup of the same change.
+- **Notes:** Verified locally; `npm run fix` runs the four remaining fixers (`fix:obsidian`, `fix:adr-index`, `fix:commands`, `fix:script-docs`) cleanly. No new test surface needed: the runner contract is implicit in `fixTasks` and the runner aborts loudly on a missing script.
+
+### 2026-05-07 — FIX-CI-004 — Load workflow-states from disk in feature-tracker
+- **Files changed:** sites/src/content/loaders/feature-tracker.ts:1-191 (add `loadWorkflowStates` helper + `stripInlineComment` parser; replace `meta.get("workflowStates")` read with on-disk load; annotate Zod-issue map callback to satisfy `noImplicitAny`); tests/scripts/sites-feature-tracker-workflow-states.test.ts:1-150 (new — 4 assertions locking the helper + Step 4 cross-ref contract).
+- **Commit:** 29953f9
+- **Spec reference:** SPEC-SITE-004 §Behaviour Step 4 (workflow-states cross-ref); SPEC-SITE-003 (frontmatter parsing tolerates inline comments).
+- **Outcome:** done — `tests/scripts/sites-feature-tracker-workflow-states.test.ts` 4/4 green; existing `sites-feature-tracker.test.ts` 5/5 still green; `npm run typecheck:sites-tests` exits 0.
+- **Deviation from spec:** None semantically. The original SPEC-SITE-004 §Behaviour text mentions "loader meta store" as the producer/consumer channel; this commit replaces the meta-KV indirection with a direct disk read because Astro 6's `Loader` API does not expose sibling content collections to a consumer and the per-loader `meta` KV cannot be shared across loaders. The Step 4 contract (issues missing `stage` are enriched with `current_stage` from the matching workflow-state file) is preserved exactly; the source path is just disk rather than a non-existent in-memory channel. Resolves the dead-code path called out in Codex's P2 finding on PR #337.
+- **Notes:** The `workflowStates` content collection still loads via `workflow-states-loader.ts` — that loader is the canonical source for the page-rendered collection. `feature-tracker.ts` simply owns its own enrichment read so it does not depend on producer/consumer ordering. `loadWorkflowStates` mirrors the parsing rules of `workflow-states-loader.ts` (including `stripInlineComment` for the legacy `current_stage: idea  # explanation` form some workflow-state files still use).
+
+### 2026-05-07 — FIX-CI-005 — Restore valid stage enum on issue #335 frontmatter
+- **Files changed:** issues/335-astro-product-page.md:7 (`stage: done` → `stage: learning`).
+- **Commit:** f24ed6f
+- **Spec reference:** SPEC-SITE-004 (`IssueFrontmatterSchema.stage` ∈ `StageEnum`); SPEC-SITE-003 (`StageEnum` = idea | research | … | learning).
+- **Outcome:** done — eight `sites-*.test.ts` files transitively unblocked. `npm run verify` exits 0; `npm run sites:build` succeeds.
+- **Deviation from spec:** Surfaced after FIX-CI-001 unmasked the latent failure. The Stage 11 retrospective commit (7defc90) used `done` (a `StateStatusEnum` member) where the schema requires a `StageEnum` member. Restoring `learning` (Stage 11) is the schema-valid form and matches the analyst's original frontmatter; the descriptive history table in the issue body is unchanged. Logged here for transparency — fix is data-correction only, no spec or schema change.
+- **Notes:** Schema-valid stages are `idea | research | requirements | design | specification | tasks | implementation | testing | review | release | learning`. `done` is reserved for `WorkflowStateSchema.status`. The retrospective stage-11 row `| 2026-05-07 | done | …` in the issue body's history table is plain Markdown and was never schema-validated; only the YAML frontmatter `stage:` field is.
+
 ## Deviations summary
 
 > Any deviation from spec must be listed here, with link to ADR if material.
@@ -432,6 +472,9 @@ A running record of *what* was implemented, *why* a deviation was taken, and *wh
 | 2026-05-07 | T-SITE-034 | `tsconfig.scripts.json` `allowImportingTsExtensions: true` | Test files in Batch B/C/D use `.ts` import-extension shortcuts | — (canonical knob for `noEmit: true` projects; preserves all other strict checks) |
 | 2026-05-07 | T-SITE-035 | Removability uses `mv sites /tmp/...` (reversible) rather than `rm -rf sites/` (destructive) | Constitution Article IX (Reversibility) — destructive irreversible actions need explicit human authorisation | — (identical observability, reversible) |
 | 2026-05-07 | T-SITE-035 | Split tsconfig + skip-when-absent typecheck wrapper (gate-7 over-strict) | The spec's gate-7 wording assumes verify is sites-agnostic; in practice test-side coupling needs the split + wrapper | — (binding REQ-SITE-019/020 contract preserved; the additional infra is the upstream-blessed pattern for sites-coupled tests) |
+| 2026-05-07 | FIX-CI-001 | typecheck-sites-tests now lazily runs `npm ci` in `sites/` when `sites/node_modules/` is missing | CI's root `npm ci` does not populate the sites workspace; transitive imports of `astro/loaders` and `zod` fail to resolve | — (sites-absent skip-path preserved per REQ-SITE-020) |
+| 2026-05-07 | FIX-CI-004 | feature-tracker.ts reads `specs/<feature>/workflow-state.md` directly instead of `meta.get("workflowStates")` | Astro 6 Loader API does not expose sibling collections to a consumer; the per-loader meta KV is unshareable, so the original Step 4 cross-ref path was dead code | — (semantic Step-4 contract preserved; source switched from in-memory to on-disk) |
+| 2026-05-07 | FIX-CI-005 | issues/335-astro-product-page.md frontmatter `stage: done` → `stage: learning` | Retrospective commit (7defc90) used a `StateStatusEnum` member where `StageEnum` is required; eight sites-* tests blocked by the schema mismatch | — (data correction; schema and spec unchanged) |
 
 ## Quality gate
 
