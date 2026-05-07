@@ -1,17 +1,17 @@
 ---
 feature: astro-product-page
 area: SITE
-current_stage: tasks
+current_stage: implementation
 status: active
 last_updated: 2026-05-07
-last_agent: architect
+last_agent: planner
 artifacts:
   idea.md: complete
   research.md: complete
   requirements.md: complete
   design.md: complete
   spec.md: complete
-  tasks.md: pending
+  tasks.md: complete
   implementation-log.md: pending
   test-plan.md: pending
   test-report.md: pending
@@ -32,7 +32,7 @@ artifacts:
 | 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | complete |
-| 6. Tasks | `tasks.md` | pending |
+| 6. Tasks | `tasks.md` | complete |
 | 7. Implementation | `implementation-log.md` + code | pending |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
 | 9. Review | `review.md`, `traceability.md` | pending |
@@ -223,6 +223,26 @@ _(none)_
                  is removed in the same PR per CLAR-SITE-003; (d) doc
                  edits ride with the same PR (REQ-SITE-016/017).
                  No new clarifications surfaced.
+
+2026-05-07 (planner): tasks.md complete. 50 tasks (T-SITE-001..050)
+                 across 14 batches (A–N). TDD-ordered: every
+                 implementation task has a preceding test task.
+                 Three risk-flagged tasks: T-SITE-017 (brand-token
+                 bridge), T-SITE-028 (snapshot.ts — only network
+                 boundary), T-SITE-030 (check-product-page rewrite —
+                 verify-gate). Estimated ~39 half-days total.
+                 Owner breakdown: dev=16, qa=28, sre=1, human=2 tasks
+                 (not counting the final gate sweep T-SITE-050).
+                 All 45 TEST-SITE-NNN scenarios and all 23 REQs +
+                 10 NFRs covered. 13 acceptance gates represented in
+                 Batch M (T-SITE-035..050). Parallelism: Batches B,
+                 C, D, E, L can all start after T-SITE-001 completes.
+
+                 HAND-OFF TO DEV: Start with T-SITE-001 (scaffold
+                 `sites/` workspace). This is the tracer-bullet root
+                 — everything else depends on it. After T-SITE-001,
+                 qa writes T-SITE-002 (failing build test) before dev
+                 writes T-SITE-003 (stub layout + root scripts).
 ```
 
 ## Open clarifications
