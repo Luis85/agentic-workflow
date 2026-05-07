@@ -93,7 +93,7 @@ This ADR is the canonical source for track count and classification. Other docs 
 
 ### Neutral
 
-- Issue Breakdown remains proposed under ADR-0022 but is still counted because it has already shipped as a first-party opt-in track surface.
+- Issue Breakdown is accepted under ADR-0022 and counted because it has already shipped as a first-party opt-in track surface.
 - Quality Assurance remains a first-party track even though it was introduced through a methodology doc rather than a numbered ADR.
 
 ## Compliance
