@@ -3,9 +3,12 @@
  *
  * Two surfaces:
  *   1. `featureTrackerLoader(opts)` — returns the Astro `Loader` registered
- *      by `sites/src/content.config.ts`. Reads workflowStates from the
- *      loader meta store (set by `workflow-states-loader`) and emits one
- *      `ResolvedTrackerEntry` per `feature_slug`.
+ *      by `sites/src/content.config.ts`. Reads `specs/<feature>/workflow-state.md`
+ *      directly so the cross-ref fallback (Step 4 of SPEC-SITE-004 §Behaviour)
+ *      cannot depend on producer/consumer ordering across sibling collections.
+ *      Astro 6's `Loader` API does not expose sibling content collections to a
+ *      consumer, and the `meta` KV is per-loader, so the previous "read meta
+ *      written by `workflow-states-loader`" path was unreachable in practice.
  *   2. `resolveTrackerData(input)` — pure async function consumed by both
  *      the loader and unit tests. Handles the seven-step sequence in
  *      SPEC-SITE-004 §Behaviour without any Astro/loader-context coupling.
@@ -21,11 +24,13 @@
 import type { Loader, LoaderContext } from "astro/loaders";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import type { ZodIssue } from "zod";
 import {
   IssueFrontmatterSchema,
   StageEnum,
+  WorkflowStateSchema,
   type ResolvedTrackerEntry,
   type SnapshotIssue,
   type WorkflowState,
@@ -35,15 +40,18 @@ import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultIssuesDir = resolve(here, "../../../../issues");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
+const defaultSpecsDir = resolve(here, "../../../../specs");
 
 export interface FeatureTrackerOptions {
   issuesDir: string;
   snapshotPath: string;
+  specsDir: string;
 }
 
 const DEFAULTS: FeatureTrackerOptions = {
   issuesDir: defaultIssuesDir,
   snapshotPath: defaultSnapshotPath,
+  specsDir: defaultSpecsDir,
 };
 
 /** Result of `resolveTrackerData()` — the public seam consumed by tests. */
@@ -75,7 +83,23 @@ function defaultLog(message: string): void {
   process.stderr.write(message + "\n");
 }
 
-function parseFrontmatter(text: string): Record<string, unknown> | null {
+function stripInlineComment(value: string): string {
+  let quote: string | null = null;
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value[i];
+    const prev = value[i - 1];
+    if ((ch === '"' || ch === "'") && prev !== "\\") {
+      quote = quote === ch ? null : quote ?? ch;
+      continue;
+    }
+    if (ch === "#" && !quote && (i === 0 || /\s/.test(prev ?? ""))) {
+      return value.slice(0, i).trimEnd();
+    }
+  }
+  return value;
+}
+
+function parseFrontmatter(text: string, options: { stripInlineComments?: boolean } = {}): Record<string, unknown> | null {
   const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return null;
   const raw = match[1] ?? "";
@@ -85,10 +109,52 @@ function parseFrontmatter(text: string): Record<string, unknown> | null {
     const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
     if (!m) continue;
     const key = m[1] as string;
-    const value = (m[2] ?? "").trim();
+    let value = (m[2] ?? "").trim();
+    if (options.stripInlineComments) value = stripInlineComment(value).trim();
     data[key] = parseScalar(value);
   }
   return data;
+}
+
+/**
+ * Load `specs/<feature>/workflow-state.md` files from disk and validate each
+ * against `WorkflowStateSchema`. Soft-skip semantics (per SPEC-SITE-003): a
+ * malformed frontmatter or an out-of-enum `current_stage` is logged and that
+ * single entry is dropped; the rest still load.
+ *
+ * Exposed so unit tests can lock the cross-ref enrichment contract without
+ * Astro's loader pipeline. Used internally by `featureTrackerLoader.load()`.
+ */
+export async function loadWorkflowStates(
+  specsDir: string,
+  log: (message: string) => void = defaultLog,
+): Promise<WorkflowState[]> {
+  if (!existsSync(specsDir)) return [];
+  const dirents = await readdir(specsDir, { withFileTypes: true });
+  const states: WorkflowState[] = [];
+  for (const dirent of dirents) {
+    if (!dirent.isDirectory()) continue;
+    const file = resolve(specsDir, dirent.name, "workflow-state.md");
+    try {
+      await stat(file);
+    } catch {
+      continue;
+    }
+    const text = await readFile(file, "utf8");
+    const fm = parseFrontmatter(text, { stripInlineComments: true });
+    if (!fm) continue;
+    const parsed = WorkflowStateSchema.safeParse(fm);
+    if (!parsed.success) {
+      log(
+        `[astro-product-page] features: skipping workflow-state ${file}: ${parsed.error.issues
+          .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
+          .join("; ")}`,
+      );
+      continue;
+    }
+    states.push(parsed.data);
+  }
+  return states;
 }
 
 function parseScalar(value: string): unknown {
@@ -151,7 +217,7 @@ export async function resolveTrackerData(
       if (!parsed.success) {
         log(
           `[astro-product-page] features: skipping ${file}: ${parsed.error.issues
-            .map((i) => i.path.join(".") + ":" + i.message)
+            .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
             .join("; ")}`,
         );
         continue;
@@ -250,20 +316,16 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
       const { store, meta, logger } = context;
       store.clear();
 
-      // Read workflow-state entries previously stamped by
-      // workflowStatesLoader. The collection is loaded into Astro's
-      // content store, but the loader-context API doesn't expose
-      // sibling collections directly; we read from the meta KV instead
-      // (populated lazily via a JSON-stringified roundtrip).
-      const workflowStatesJson = meta.get("workflowStates");
-      let workflowStates: WorkflowState[] = [];
-      if (workflowStatesJson) {
-        try {
-          workflowStates = JSON.parse(workflowStatesJson) as WorkflowState[];
-        } catch {
-          /* tolerated: cross-ref fallback simply skipped */
-        }
-      }
+      // Read workflow-state entries directly from `specs/<feature>/workflow-state.md`.
+      // Astro 6's loader API does not expose sibling content collections to a
+      // consumer, and the per-loader `meta` KV cannot be shared across loaders,
+      // so we own the read. `workflow-states-loader` stays the source of truth
+      // for the `workflowStates` collection that the page renders; this read
+      // only feeds Step 4's stage-fallback enrichment.
+      const workflowStates = await loadWorkflowStates(
+        merged.specsDir,
+        (message) => logger.warn(message),
+      );
 
       const result = await resolveTrackerData({
         issuesDir: merged.issuesDir,
