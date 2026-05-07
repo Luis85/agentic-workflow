@@ -247,11 +247,11 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-011
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] Test file references `TEST-SITE-005` and `TEST-SITE-030`.
-  - [ ] Five test cases covering all five snapshot states enumerated above.
-  - [ ] Fixture `issues/*.md` files used (not real repo files) to avoid environment dependency.
-  - [ ] Test (5) confirms snapshot-only entries are excluded.
-  - [ ] All five fail before `feature-tracker.ts` is written.
+  - [x] Test file references `TEST-SITE-005` and `TEST-SITE-030`.
+  - [x] Five test cases covering all five snapshot states enumerated above.
+  - [x] Fixture `issues/*.md` files used (not real repo files) to avoid environment dependency.
+  - [x] Test (5) confirms snapshot-only entries are excluded.
+  - [x] All five fail before `feature-tracker.ts` is written.
 
 ---
 
