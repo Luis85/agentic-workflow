@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -20,7 +19,7 @@ test("roadmap state validation accepts ISO review dates and pending documents", 
     ".",
   );
 
-  assert.deepEqual(diagnostics, []);
+  expect(diagnostics).toEqual([]);
 });
 
 test("roadmap state validation rejects cadence text in next_review", () => {
@@ -31,7 +30,7 @@ test("roadmap state validation rejects cadence text in next_review", () => {
     ".",
   );
 
-  assert.equal(diagnostics.some((diagnostic) => diagnostic.code === "ROADMAP_STATE_DATE"), true);
+  expect(diagnostics.some((diagnostic) => diagnostic.code === "ROADMAP_STATE_DATE")).toBe(true);
 });
 
 test("roadmap state validation rejects blank scalar fields parsed as empty objects", () => {
@@ -42,13 +41,10 @@ test("roadmap state validation rejects blank scalar fields parsed as empty objec
     ".",
   );
 
-  assert.equal(
-    diagnostics.some(
+  expect(diagnostics.some(
       (diagnostic) =>
         diagnostic.code === "ROADMAP_STATE_KEY" && diagnostic.message === "missing frontmatter key: last_agent",
-    ),
-    true,
-  );
+    )).toBe(true);
 });
 
 test("roadmap state validation checks required document keys and statuses", () => {
@@ -65,8 +61,8 @@ test("roadmap state validation checks required document keys and statuses", () =
     ".",
   );
 
-  assert.equal(diagnostics.some((diagnostic) => diagnostic.code === "ROADMAP_STATE_DOCUMENT_STATUS"), true);
-  assert.equal(diagnostics.some((diagnostic) => diagnostic.message.includes("documents missing delivery_plan")), true);
+  expect(diagnostics.some((diagnostic) => diagnostic.code === "ROADMAP_STATE_DOCUMENT_STATUS")).toBe(true);
+  expect(diagnostics.some((diagnostic) => diagnostic.message.includes("documents missing delivery_plan"))).toBe(true);
 });
 
 test("roadmap evidence extracts linked artifact paths from strategy markdown", () => {
@@ -80,23 +76,23 @@ test("roadmap evidence extracts linked artifact paths from strategy markdown", (
 | traversal | \`specs/../../../../tmp/secret.md\` | unsafe |
 `);
 
-  assert.deepEqual(paths, ["projects/client/deliverables-map.md", "specs/auth/workflow-state.md"]);
+  expect(paths).toEqual(["projects/client/deliverables-map.md", "specs/auth/workflow-state.md"]);
 });
 
 test("roadmap evidence rejects path traversal before filesystem reads", () => {
   const artifact = summarizeEvidenceArtifact("specs/../../../../tmp/secret.md");
 
-  assert.equal(artifact.exists, false);
-  assert.equal(artifact.kind, "invalid-artifact");
-  assert.equal(artifact.summary, "Rejected unsafe linked artifact path.");
+  expect(artifact.exists).toBe(false);
+  expect(artifact.kind).toBe("invalid-artifact");
+  expect(artifact.summary).toBe("Rejected unsafe linked artifact path.");
 });
 
 test("roadmap evidence summarizes missing linked artifacts", () => {
   const artifact = summarizeEvidenceArtifact("specs/not-a-real-feature/workflow-state.md");
 
-  assert.equal(artifact.exists, false);
-  assert.equal(artifact.kind, "feature-state");
-  assert.equal(artifact.summary, "Missing linked artifact.");
+  expect(artifact.exists).toBe(false);
+  expect(artifact.kind).toBe("feature-state");
+  expect(artifact.summary).toBe("Missing linked artifact.");
 });
 
 test("roadmap evidence renderer includes warnings", () => {
@@ -117,8 +113,8 @@ test("roadmap evidence renderer includes warnings", () => {
     warnings: ["specs/missing/workflow-state.md is linked but missing"],
   });
 
-  assert.match(markdown, /Roadmap evidence - product/);
-  assert.match(markdown, /specs\/missing\/workflow-state\.md is linked but missing/);
+  expect(markdown).toMatch(/Roadmap evidence - product/);
+  expect(markdown).toMatch(/specs\/missing\/workflow-state\.md is linked but missing/);
 });
 
 test("roadmap digest generates an audience-specific draft from roadmap artifacts", () => {
@@ -186,14 +182,14 @@ test("roadmap digest generates an audience-specific draft from roadmap artifacts
     const report = collectRoadmapDigest(slug, "leadership");
     const markdown = renderRoadmapDigest(report);
 
-    assert.equal(report.audience, "leadership");
-    assert.equal(report.strategyMissing, false);
-    assert.equal(report.strategyPath, "roadmaps/test-digest-roadmap/roadmap-strategy.md");
-    assert.deepEqual(report.warnings, []);
-    assert.equal(report.emphasis.includes("trade-offs"), true);
-    assert.equal(report.sections.some((section) => section.title === "Now"), true);
-    assert.match(markdown, /Roadmap digest - test-digest-roadmap/);
-    assert.match(markdown, /Needs decisions, risk, and investment signal/);
+    expect(report.audience).toBe("leadership");
+    expect(report.strategyMissing).toBe(false);
+    expect(report.strategyPath).toBe("roadmaps/test-digest-roadmap/roadmap-strategy.md");
+    expect(report.warnings).toEqual([]);
+    expect(report.emphasis.includes("trade-offs")).toBe(true);
+    expect(report.sections.some((section) => section.title === "Now")).toBe(true);
+    expect(markdown).toMatch(/Roadmap digest - test-digest-roadmap/);
+    expect(markdown).toMatch(/Needs decisions, risk, and investment signal/);
   } finally {
     fs.rmSync(roadmapDir, { recursive: true, force: true });
   }
@@ -202,21 +198,18 @@ test("roadmap digest generates an audience-specific draft from roadmap artifacts
 test("roadmap digest rejects unsafe roadmap slugs before filesystem reads", () => {
   const report = collectRoadmapDigest("../test-digest-roadmap", "leadership");
 
-  assert.equal(report.strategyMissing, true);
-  assert.deepEqual(report.sources, []);
-  assert.deepEqual(report.sections, []);
-  assert.equal(
-    report.warnings.includes("Invalid roadmap slug. Use a kebab-case folder name without path separators."),
-    true,
-  );
+  expect(report.strategyMissing).toBe(true);
+  expect(report.sources).toEqual([]);
+  expect(report.sections).toEqual([]);
+  expect(report.warnings.includes("Invalid roadmap slug. Use a kebab-case folder name without path separators.")).toBe(true);
 });
 
 test("roadmap digest reports missing strategy through structured state", () => {
   const report = collectRoadmapDigest("missing-roadmap", "leadership");
 
-  assert.equal(report.strategyMissing, true);
-  assert.equal(report.strategyPath, "roadmaps/missing-roadmap/roadmap-strategy.md");
-  assert.equal(report.warnings.includes("roadmaps/missing-roadmap/roadmap-strategy.md is missing"), true);
+  expect(report.strategyMissing).toBe(true);
+  expect(report.strategyPath).toBe("roadmaps/missing-roadmap/roadmap-strategy.md");
+  expect(report.warnings.includes("roadmaps/missing-roadmap/roadmap-strategy.md is missing")).toBe(true);
 });
 
 function validState(): Record<string, unknown> {

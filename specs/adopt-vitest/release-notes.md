@@ -126,7 +126,7 @@ The review identified four low-severity findings. None blocked the release. Disp
 
 | Finding | Description | Disposition |
 |---|---|---|
-| R-VITEST-001 | NFR-VITEST-002 stability loop ran 5/10 runs (spec target is 10); all 5 green, no flakes observed | Accepted at 5-run evidence for this release. QA or the next contributor working in `tests/scripts/` is encouraged to run 5 more before the next significant test-layer change. No flake signal was seen. |
+| R-VITEST-001 | NFR-VITEST-002 stability loop initially ran 5/10 runs (spec target is 10); all 5 green, no flakes observed | Closed by issue #314 follow-up: 5 additional `npm run test:scripts` passes on 2026-05-07, completing the 10-run loop with 0 flakes. |
 | R-VITEST-002 | `quality:metrics` tool counts struck-through `## Blocks` entries as active blockers (false positive) | Specorator-improvement item. Issue #314 covers test-migration follow-ups (assert→expect, coverage, R-VITEST-001 completion) — a separate Specorator-improvement issue should be filed for this quality-metrics tooling gap. See `/spec:retro` action A8. Out of scope for `adopt-vitest`. |
 | R-VITEST-003 | Pre-migration wall-time baseline for NFR-VITEST-001 is unrecoverable from the branch; comparison is observational | Carried into `/spec:retro` (Stage 11) as a planner-template lesson: future runtime-swap migrations should capture a baseline commit before the implementation tasks land. |
 | R-VITEST-004 | `npm run fix:script-docs` regenerates both the per-script page and the index page; staging only the per-script file is an easy miss | Specorator-improvement item. Issue #314 covers test-migration follow-ups — a separate Specorator-improvement issue should be filed for this `fix:script-docs` staging gap. See `/spec:retro` action A2. Out of scope for `adopt-vitest`. |
@@ -135,10 +135,10 @@ The review identified four low-severity findings. None blocked the release. Disp
 
 ## Known limitations
 
-- **NFR-VITEST-002 stability:** 5 consecutive runs were observed (all green); the spec's target of 10 was not fully exercised. No flake was seen across QA and reviewer runs. The post-merge CI run in the `develop` branch is a further data point. If a flake surfaces in follow-on work, open a new issue — it is not expected to be a Vitest isolation issue given `isolate: true` and the suite's `try/finally` discipline.
+- **NFR-VITEST-002 stability:** 10 consecutive runs were observed across the original QA pass and issue #314 follow-up; all were green and no flake was seen. If a flake surfaces in later work, open a new issue — it is not expected to be a Vitest isolation issue given `isolate: true` and the suite's `try/finally` discipline.
 - **NFR-VITEST-001 wall-time comparison:** The pre-migration baseline is unrecoverable from the branch history. The observed post-migration time (6.47–6.70 s for the test stage; 19.4 s for the full `verify` gate) is consistent with expectations and shows no regression signal.
 - **Node 20.6 compatibility:** All runs were on Node 24.12.0. The Node 20.6 floor relies on Vitest 4.x's declared ABI compatibility and the CI matrix. The `CLAR-VITEST-004` wrapper deviation (using `process.execPath` + `.mjs` instead of the `.cmd` shim) is compatible with Node >= 20 and avoids the `EINVAL` shim restriction.
-- **`node:assert/strict` still in use:** Assertions are `assert.equal`, `assert.throws`, etc. Migrating to Vitest's `expect` API is captured as a follow-up (issue #314), not in scope for this release.
+- **Assertion API follow-up:** Issue #314 migrated script tests from `node:assert/strict` to Vitest's `expect` API after the framework migration landed.
 
 ---
 

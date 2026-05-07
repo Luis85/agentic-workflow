@@ -149,6 +149,16 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run test:scripts
+  - id: script:test-scripts-coverage
+    kind: check
+    command: npm run test:scripts:coverage
+    path: scripts/test-scripts.ts
+    purpose: Run repository script unit tests via Vitest with opt-in text and lcov coverage reporting.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run test:scripts:coverage
   - id: check:fast
     kind: check
     command: npm run check:fast

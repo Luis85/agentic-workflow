@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -57,29 +56,29 @@ Long built-up content listing every ADR by number.
 `;
 
 test("classifyFileForArchive: numbered ADR is skipped", () => {
-  assert.equal(classifyFileForArchive("docs/adr/0001-foo.md"), "skip");
-  assert.equal(classifyFileForArchive("docs/adr/0021-release-package-fresh-surface.md"), "skip");
+  expect(classifyFileForArchive("docs/adr/0001-foo.md")).toBe("skip");
+  expect(classifyFileForArchive("docs/adr/0021-release-package-fresh-surface.md")).toBe("skip");
 });
 
 test("classifyFileForArchive: ADR README ships and is stubified", () => {
-  assert.equal(classifyFileForArchive("docs/adr/README.md"), "stubify");
+  expect(classifyFileForArchive("docs/adr/README.md")).toBe("stubify");
 });
 
 test("classifyFileForArchive: docs markdown is stubified", () => {
-  assert.equal(classifyFileForArchive("docs/branching.md"), "stubify");
-  assert.equal(classifyFileForArchive("docs/glossary/agent.md"), "stubify");
-  assert.equal(classifyFileForArchive("docs/scripts/verify/README.md"), "stubify");
+  expect(classifyFileForArchive("docs/branching.md")).toBe("stubify");
+  expect(classifyFileForArchive("docs/glossary/agent.md")).toBe("stubify");
+  expect(classifyFileForArchive("docs/scripts/verify/README.md")).toBe("stubify");
 });
 
 test("classifyFileForArchive: stub template itself is copied as-is, not stubified", () => {
-  assert.equal(classifyFileForArchive("templates/release-package-stub.md"), "copy");
+  expect(classifyFileForArchive("templates/release-package-stub.md")).toBe("copy");
 });
 
 test("classifyFileForArchive: non-docs files are copied as-is", () => {
-  assert.equal(classifyFileForArchive("agents/operational/foo/PROMPT.md"), "copy");
-  assert.equal(classifyFileForArchive("CLAUDE.md"), "copy");
-  assert.equal(classifyFileForArchive("CHANGELOG.md"), "copy");
-  assert.equal(classifyFileForArchive("scripts/verify.ts"), "copy");
+  expect(classifyFileForArchive("agents/operational/foo/PROMPT.md")).toBe("copy");
+  expect(classifyFileForArchive("CLAUDE.md")).toBe("copy");
+  expect(classifyFileForArchive("CHANGELOG.md")).toBe("copy");
+  expect(classifyFileForArchive("scripts/verify.ts")).toBe("copy");
 });
 
 test("buildReleaseArchive mirrors non-docs files as-is", () => {
@@ -97,18 +96,9 @@ test("buildReleaseArchive mirrors non-docs files as-is", () => {
         files: ["templates/release-package-stub.md", "CHANGELOG.md", "scripts/verify.ts"],
       });
 
-      assert.equal(
-        fs.readFileSync(path.join(outDir, "CHANGELOG.md"), "utf8"),
-        "# Changelog\n\n## [Unreleased]\n",
-      );
-      assert.equal(
-        fs.readFileSync(path.join(outDir, "scripts/verify.ts"), "utf8"),
-        "console.log('ok');\n",
-      );
-      assert.equal(
-        fs.readFileSync(path.join(outDir, "templates/release-package-stub.md"), "utf8"),
-        STUB_TEMPLATE,
-      );
+      expect(fs.readFileSync(path.join(outDir, "CHANGELOG.md"), "utf8")).toBe("# Changelog\n\n## [Unreleased]\n");
+      expect(fs.readFileSync(path.join(outDir, "scripts/verify.ts"), "utf8")).toBe("console.log('ok');\n");
+      expect(fs.readFileSync(path.join(outDir, "templates/release-package-stub.md"), "utf8")).toBe(STUB_TEMPLATE);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -132,15 +122,15 @@ test("buildReleaseArchive stubifies docs markdown files", () => {
       });
 
       const stubified = fs.readFileSync(path.join(outDir, "docs/branching.md"), "utf8");
-      assert.match(stubified, /^title:/m);
-      assert.match(stubified, /^folder:/m);
-      assert.match(stubified, /^description:/m);
-      assert.match(stubified, /^entry_point:/m);
-      assert.match(stubified, /^# Branching model$/m);
-      assert.match(stubified, /^## The branches$/m);
-      assert.ok(stubified.includes("<!-- TODO:"), "stub must contain TODO marker");
+      expect(stubified).toMatch(/^title:/m);
+      expect(stubified).toMatch(/^folder:/m);
+      expect(stubified).toMatch(/^description:/m);
+      expect(stubified).toMatch(/^entry_point:/m);
+      expect(stubified).toMatch(/^# Branching model$/m);
+      expect(stubified).toMatch(/^## The branches$/m);
+      expect(stubified.includes("<!-- TODO:")).toBeTruthy();
       // Original built-up content stripped.
-      assert.doesNotMatch(stubified, /A small, opinionated model/);
+      expect(stubified).not.toMatch(/A small, opinionated model/);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -168,16 +158,9 @@ test("buildReleaseArchive skips numbered ADR files", () => {
         ],
       });
 
-      assert.equal(
-        fs.existsSync(path.join(outDir, "docs/adr/0001-record-adr.md")),
-        false,
-        "numbered ADR must not be staged",
-      );
-      assert.ok(
-        fs.existsSync(path.join(outDir, "docs/adr/README.md")),
-        "ADR README must be staged",
-      );
-      assert.ok(report.skipped.includes("docs/adr/0001-record-adr.md"));
+      expect(fs.existsSync(path.join(outDir, "docs/adr/0001-record-adr.md")), "numbered ADR must not be staged").toBe(false);
+      expect(fs.existsSync(path.join(outDir, "docs/adr/README.md"))).toBeTruthy();
+      expect(report.skipped.includes("docs/adr/0001-record-adr.md")).toBeTruthy();
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -223,11 +206,7 @@ test("buildReleaseArchive output passes Layer 2 fresh-surface check", () => {
       // Includes assertions 1 (no numbered ADRs), 2 (intake folders), and 3
       // (every shipping `docs/**/*.md` is in stub form). `deepEqual([], [])`
       // proves all three are clean for this fixture.
-      assert.deepEqual(
-        report.diagnostics,
-        [],
-        `expected zero Layer 2 diagnostics, got: ${JSON.stringify(report.diagnostics, null, 2)}`,
-      );
+      expect(report.diagnostics, `expected zero Layer 2 diagnostics, got: ${JSON.stringify(report.diagnostics, null, 2)}`).toEqual([]);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -249,7 +228,7 @@ test("buildReleaseArchive creates intermediate directories", () => {
         outDir,
         files: ["templates/release-package-stub.md", "agents/operational/review-bot/PROMPT.md"],
       });
-      assert.ok(fs.existsSync(path.join(outDir, "agents/operational/review-bot/PROMPT.md")));
+      expect(fs.existsSync(path.join(outDir, "agents/operational/review-bot/PROMPT.md"))).toBeTruthy();
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -280,7 +259,7 @@ test("buildReleaseArchive is idempotent across re-runs", () => {
       });
       const second = fs.readFileSync(path.join(outDir, "docs/branching.md"), "utf8");
 
-      assert.equal(first, second);
+      expect(first).toBe(second);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -308,11 +287,11 @@ test("buildReleaseArchive returns written and skipped lists", () => {
         ],
       });
 
-      assert.deepEqual(report.written.sort(), [
+      expect(report.written.sort()).toEqual([
         "docs/branching.md",
         "templates/release-package-stub.md",
       ]);
-      assert.deepEqual(report.skipped, ["docs/adr/0001-foo.md"]);
+      expect(report.skipped).toEqual(["docs/adr/0001-foo.md"]);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
@@ -327,15 +306,12 @@ test("buildReleaseArchive rejects an absolute or escaping file path", () => {
     write(repoRoot, "templates/release-package-stub.md", STUB_TEMPLATE);
     const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "out-"));
     try {
-      assert.throws(
-        () =>
+      expect(() =>
           buildReleaseArchive({
             repoRoot,
             outDir,
             files: ["../escape.md"],
-          }),
-        /escape|outside repo/i,
-      );
+          })).toThrow(/escape|outside repo/i);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }
