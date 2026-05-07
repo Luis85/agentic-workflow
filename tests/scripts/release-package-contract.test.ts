@@ -340,6 +340,27 @@ test("TEST-GRAPH-008: graph directory is excluded from package files", () => {
   assert.equal(includesGraphDirectory("/graph/graph.json"), true);
 });
 
+test("ISSUE-317: plugins directory is included in package files", () => {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"),
+  ) as { files?: string[] };
+  const includesPluginsDirectory = (entry: string) => {
+    const normalized = entry
+      .replace(/\\/g, "/")
+      .replace(/\/+$/, "")
+      .replace(/^(\.\/)+/, "")
+      .replace(/^\/+/, "");
+    return normalized === "plugins" || normalized.startsWith("plugins/");
+  };
+
+  assert.ok(Array.isArray(packageJson.files));
+  assert.equal(packageJson.files.some(includesPluginsDirectory), true);
+  assert.equal(includesPluginsDirectory("plugins"), true);
+  assert.equal(includesPluginsDirectory("plugins/"), true);
+  assert.equal(includesPluginsDirectory("./plugins/"), true);
+  assert.equal(includesPluginsDirectory("/plugins/design/schema.json"), true);
+});
+
 test("parseReleasePackageArgs falls back to RELEASE_PACKAGE_ARCHIVE env", () => {
   assert.deepEqual(
     parseReleasePackageArgs([], { RELEASE_PACKAGE_ARCHIVE: "/tmp/env-pkg" }),

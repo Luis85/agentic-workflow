@@ -71,6 +71,7 @@ Skills (`.claude/skills/`) = reusable how-tos any agent invokes. Conductor skill
 - **Claude Code.** Subagents, commands, skills, memory under `.claude/`; permissions in `.claude/settings.json`. `CLAUDE.md` imports this file plus constitution + memory index.
 - **Codex.** Primary context = this file. Codex specifics in [`.codex/`](.codex/README.md).
 - **Cursor / Aider.** Primary context = this file. `.cursor/rules/` optional.
+- **Plugins.** `plugins/` is the external capability contract layer adopted by [ADR-0036](docs/adr/0036-adopt-plugin-manifest-standard.md): 12 versioned plugin groups, each with `manifest.md` and `schema.json`, used by downstream MCP tooling and external agents. Keep manifests and schemas in sync when a capability surface changes.
 - **All tools.** Templates in `templates/` are framework-agnostic Markdown.
 
 ## When the harness gets in your way

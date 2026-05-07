@@ -44,14 +44,14 @@
   "mcp_tools": [
     {
       "name": "run_design_phase",
-      "description": "Execute a named Design Track phase for a given design slug.",
+      "description": "Execute a named Design Track phase or product page capability for a given design slug.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "frame", "sketch", "mock", "handoff"],
-            "description": "The design phase to execute."
+            "enum": ["start", "frame", "sketch", "mock", "handoff", "product:page"],
+            "description": "The design phase or product page capability to execute."
           },
           "design_slug": {
             "type": "string",
