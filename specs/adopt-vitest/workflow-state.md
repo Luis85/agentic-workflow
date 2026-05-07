@@ -1,10 +1,10 @@
 ---
 feature: adopt-vitest
 area: VITEST
-current_stage: release
-status: active
+current_stage: learning
+status: done
 last_updated: 2026-05-06
-last_agent: reviewer
+last_agent: retrospective
 issue: 295
 artifacts:
   idea.md: complete
@@ -18,8 +18,8 @@ artifacts:
   test-report.md: complete
   review.md: complete
   traceability.md: complete
-  release-notes.md: pending
-  retrospective.md: pending
+  release-notes.md: complete
+  retrospective.md: complete
 ---
 
 # Workflow state — adopt-vitest
@@ -39,8 +39,8 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
 | 7. Implementation | `implementation-log.md` + code | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | complete |
 | 9. Review | `review.md`, `traceability.md` | complete |
-| 10. Release | `release-notes.md` | pending |
-| 11. Learning | `retrospective.md` | pending |
+| 10. Release | `release-notes.md` | complete |
+| 11. Learning | `retrospective.md` | complete |
 
 ## Skips
 
@@ -323,4 +323,61 @@ Source: GitHub issue [#295](https://github.com/Luis85/agentic-workflow/issues/29
                           (c) file R-VITEST-002 + R-VITEST-004 as
                           separate Specorator-improvement issues — not
                           in scope for this release.
+```
+
+```
+2026-05-06 (release-manager): Stage 10 complete. release-notes.md
+                          (RELEASE-VITEST-001) authored.
+                          Verdict: Go. npm run verify exits 0 in 19.4 s;
+                          29 files / 317 tests / 0 failed / 0 skipped.
+                          All 4 reviewer conditions met:
+                          - R-VITEST-001: accepted at 5-run evidence;
+                            disclosed in Known Limitations.
+                          - R-VITEST-002 + R-VITEST-004: pending as
+                            separate Specorator-improvement issues;
+                            #314 covers only test-migration follow-ups.
+                          - R-VITEST-003: deferred to Stage 11 retro.
+                          Quality KPI: no saved baseline; npm run
+                          quality:metrics not run (template-internal
+                          release; no deploy, no version bump).
+                          Release readiness guide: not used (no
+                          multi-stakeholder approval, compliance, or
+                          operational risk beyond single-PR revert).
+                          No tag, no version bump, no publish. This is a
+                          template-internal change; PR #313 is the
+                          release artifact.
+                          Hand-off → retrospective: Stage 11
+                          (/spec:retro). Carry-forward: R-VITEST-003
+                          (baseline capture lesson for runtime-swap
+                          migrations); R-VITEST-001 5-run gap; general
+                          migration lessons from DEFECT-VITEST-001/002/003
+                          defect loop.
+```
+
+```
+2026-05-06 (retrospective): Stage 11 complete. retrospective.md
+                          (RETRO-VITEST-001) authored.
+                          Feature status: DONE. PR #313 merged; all
+                          10 REQs and 5 NFRs satisfied; verify gate green.
+                          8 actions surfaced (A1–A8):
+                          - A1–A2: Specorator-improvement issues to file
+                            (traceability validator + fix:script-docs
+                            staging guidance).
+                          - A3–A4: template amendments (test-plan-template,
+                            test-report-template, spec-template TEST-ID
+                            column guidance).
+                          - A5–A6: template/docs amendments (perf-NFR
+                            baseline-capture task; stability-loop run-count
+                            in DoD).
+                          - A7: release-notes.md R-VITEST-002/004
+                            attribution corrected in this commit.
+                          - A8: quality:metrics blocker counter should
+                            ignore struck-through Blocks entries.
+                          Carry-forwards: issue #314 (test-migration
+                          follow-ups); 7 Specorator-improvement issues
+                          pending (A1–A6 and A8 titles provided for human
+                          to file).
+                          No constitution violations. All Articles I–X pass.
+                          workflow-state.md: current_stage=learning,
+                          status=done, retrospective.md=complete.
 ```
