@@ -1,0 +1,115 @@
+---
+/**
+ * TrackerSection — the feature-tracker wrapper for `<section id="feature-tracker">`.
+ *
+ * Reads the `features` content collection (loaded by the hybrid resolver
+ * in `sites/src/content/loaders/feature-tracker.ts`), re-probes the
+ * snapshot via `resolveSnapshot()` to recover `lastSnapshotAt` and
+ * `snapshotState` (Astro 6's getCollection does not surface loader-meta
+ * to consumers — see implementation-log T-SITE-013 deviation note 1).
+ *
+ * Renders:
+ *   - Section eyebrow / heading / kicker (design.md Part B §B.4 microcopy).
+ *   - InlineBanner when `snapshotState ∈ {absent, invalid, present-stale}`.
+ *   - `LastUpdated` timestamp when a snapshot is present (any staleness).
+ *   - TrackerList with the resolved entries (sorted upstream by the loader).
+ *
+ * The filter island (`FilterGroup`) is wired in T-SITE-026.
+ */
+import { getCollection } from "astro:content";
+import { resolveSnapshot } from "../content/loaders/snapshot-resolver.ts";
+import { assertCollectionNonEmpty } from "../content/guards.ts";
+import { formatLastUpdated } from "./last-updated.ts";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import TrackerList from "./TrackerList.astro";
+import InlineBanner from "./InlineBanner.astro";
+import LastUpdated from "./LastUpdated.astro";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const snapshotPath = resolve(here, "../data/issues.json");
+
+const featureEntries = await getCollection("features");
+assertCollectionNonEmpty("features", featureEntries);
+
+// Loader emits one Astro entry per `feature_slug` — the data shape matches
+// `ResolvedTrackerEntry` from `sites/src/content/schemas.ts`.
+const entries = featureEntries.map((e) => e.data) as Array<{
+  issue_number: number;
+  title: string;
+  feature_slug: string;
+  type: string;
+  roadmap_status: string;
+  stage: string | null;
+  github_url: string;
+  labels: string[];
+}>;
+
+// Probe snapshot for banner / LastUpdated state. The loader did this once
+// already; re-probing here is cheap (single `fs.stat`/`readFile`) and
+// avoids needing a side-channel KV from the loader to the consumer.
+const snapshotState = await resolveSnapshot({ snapshotPath });
+const isAbsent = snapshotState.kind === "absent";
+const isInvalid = snapshotState.kind === "invalid";
+const isStale = snapshotState.kind === "present" && snapshotState.stale;
+const isFresh = snapshotState.kind === "present" && !snapshotState.stale;
+const lastSnapshotAt =
+  snapshotState.kind === "present" ? snapshotState.data.generated_at : null;
+
+// Banner copy from design.md Part B §B.4.
+const NO_SNAPSHOT_COPY =
+  "Tracker data comes from local repository files. GitHub issue metadata is unavailable — no API snapshot was generated for this build.";
+const STALE_COPY = lastSnapshotAt
+  ? `This tracker was last synced with GitHub on ${formatLastUpdated(lastSnapshotAt)}. Some issues may not reflect their current status.`
+  : "";
+---
+<div class="tracker" aria-labelledby="feature-tracker-heading">
+  <header class="tracker__header">
+    <p class="eyebrow">Tracker</p>
+    <h2 id="feature-tracker-heading" class="h2 specorator">What's being built.</h2>
+    <p class="tracker__kicker">
+      Features sourced from <code class="code-chip">issues/*.md</code> in the repository.
+    </p>
+    {(isFresh || isStale) && lastSnapshotAt ? (
+      <LastUpdated generatedAt={lastSnapshotAt} />
+    ) : null}
+  </header>
+
+  {isAbsent || isInvalid ? (
+    <InlineBanner
+      variant="no-snapshot"
+      ariaLabel="Tracker data sourced from local files"
+      message={NO_SNAPSHOT_COPY}
+    />
+  ) : null}
+
+  {isStale ? (
+    <InlineBanner
+      variant="stale"
+      ariaLabel="Tracker data may be outdated"
+      message={STALE_COPY}
+    />
+  ) : null}
+
+  <TrackerList entries={entries} />
+</div>
+
+<style>
+  .tracker {
+    display: grid;
+    gap: var(--gap-panel);
+    padding: var(--gutter-section) var(--gutter-page);
+    background: var(--paper);
+  }
+  .tracker__header {
+    display: grid;
+    gap: 8px;
+    max-width: 64ch;
+  }
+  .tracker__kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-lg);
+    line-height: var(--leading-snug);
+  }
+</style>

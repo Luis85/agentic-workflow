@@ -439,14 +439,14 @@ Tasks flagged **[RISK]** are the riskiest in the plan:
 - **Depends on:** T-SITE-022
 - **Estimate:** M
 - **Definition of done:**
-  - [ ] All five tracker components created.
-  - [ ] `index.astro` renders `<section id="feature-tracker">`.
-  - [ ] No-snapshot `InlineBanner` renders when `snapshotState ∈ {absent, invalid}`.
-  - [ ] Stale `InlineBanner` renders when `snapshotState = 'present-stale'`.
-  - [ ] `LastUpdated.astro` uses `Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })` (EC-019).
-  - [ ] TEST-SITE-004, TEST-SITE-005 pass.
-  - [ ] TEST-SITE-021 (`LastUpdated` timestamp matches snapshot `generated_at`) passes.
-  - [ ] TEST-SITE-024, TEST-SITE-038 still pass.
+  - [x] All five tracker components created.
+  - [x] `index.astro` renders `<section id="feature-tracker">`.
+  - [x] No-snapshot `InlineBanner` renders when `snapshotState ∈ {absent, invalid}`.
+  - [x] Stale `InlineBanner` renders when `snapshotState = 'present-stale'`.
+  - [x] `LastUpdated.astro` uses `Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })` (EC-019).
+  - [x] TEST-SITE-004, TEST-SITE-005 pass.
+  - [x] TEST-SITE-021 (`LastUpdated` timestamp matches snapshot `generated_at`) passes.
+  - [x] TEST-SITE-024, TEST-SITE-038 still pass.
 
 ---
 

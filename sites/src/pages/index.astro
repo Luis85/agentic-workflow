@@ -14,6 +14,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
 import TourSection from "../components/TourSection.astro";
 import InfoHubSection from "../components/InfoHubSection.astro";
+import TrackerSection from "../components/TrackerSection.astro";
 
 // Tagline & lead trace to memory/constitution.md (Article I) and
 // AGENTS.md §"Project" — "template for spec-driven, agentic software
@@ -58,6 +59,10 @@ const proof = [
 
   <section id="product-tour" aria-labelledby="product-tour-heading">
     <TourSection />
+  </section>
+
+  <section id="feature-tracker" aria-labelledby="feature-tracker-heading">
+    <TrackerSection />
   </section>
 
   <section id="info-hub" aria-labelledby="info-hub-heading">
