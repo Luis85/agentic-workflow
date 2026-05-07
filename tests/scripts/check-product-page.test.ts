@@ -76,6 +76,8 @@ jobs:
 `;
 
 const PAGES_YML_BAD_PATH = PAGES_YML_GOOD.replace("path: sites/dist", "path: sites");
+const PAGES_YML_PREFIX_PATH = PAGES_YML_GOOD.replace("path: sites/dist", "path: sites/distribution");
+const PAGES_YML_QUOTED_PATH = PAGES_YML_GOOD.replace("path: sites/dist", 'path: "sites/dist"');
 
 const GLOBAL_CSS = `@import "tailwindcss";\n@import "../../../.claude/skills/specorator-design/colors_and_type.css";\n`;
 
@@ -155,6 +157,22 @@ describe("TEST-SITE-014 / TEST-SITE-019 / TEST-SITE-033 — check:product-page e
       /\[check:product-page\] \.github\/workflows\/pages\.yml does not upload from sites\/dist/.test(result.stderr),
       `expected pages.yml error; got: ${result.stderr}`,
     );
+  });
+
+  test("Case 3b — pages.yml uploads from sites/distribution (prefix collision) -> exit 1", () => {
+    fs.writeFileSync(path.join(fixture.root, ".github/workflows/pages.yml"), PAGES_YML_PREFIX_PATH);
+    const result = runCheck(fixture.root);
+    assert.equal(result.status, 1, `expected exit 1; stderr=${result.stderr}`);
+    assert.ok(
+      /\[check:product-page\] \.github\/workflows\/pages\.yml does not upload from sites\/dist/.test(result.stderr),
+      `expected pages.yml error for prefix collision; got: ${result.stderr}`,
+    );
+  });
+
+  test("Case 3c — pages.yml uploads from quoted \"sites/dist\" -> exit 0 (defensive)", () => {
+    fs.writeFileSync(path.join(fixture.root, ".github/workflows/pages.yml"), PAGES_YML_QUOTED_PATH);
+    const result = runCheck(fixture.root);
+    assert.equal(result.status, 0, `expected exit 0 for quoted form; stderr=${result.stderr}`);
   });
 
   test("Case 4 — 8-day-old snapshot -> exit 0 with non-blocking warning (TEST-SITE-014, EC-003)", () => {

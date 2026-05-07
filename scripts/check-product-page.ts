@@ -60,12 +60,11 @@ function logErr(line: string): void {
 }
 
 function checkPagesUploadPath(yamlText: string): "ok" | "wrong-path" {
-  // Required: at least one `path: sites/dist` line.
-  if (!/path:\s*sites\/dist/.test(yamlText)) return "wrong-path";
-  // Reject any `path: sites` that is NOT followed by `/dist`.
-  const badPathPattern = /^\s*path:\s*sites\b(?!\/dist)/m;
-  if (badPathPattern.test(yamlText)) return "wrong-path";
-  return "ok";
+  // Match a `path:` value of exactly `sites/dist` (optionally quoted), anchored to the
+  // end of the YAML token so siblings like `sites`, `sites/distribution`, or
+  // `sites/dist-old` do not satisfy the contract.
+  const exactPathPattern = /^\s*path:\s*(?:"sites\/dist"|'sites\/dist'|sites\/dist)\s*(?:#.*)?$/m;
+  return exactPathPattern.test(yamlText) ? "ok" : "wrong-path";
 }
 
 interface SnapshotShape {
