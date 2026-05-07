@@ -7,7 +7,11 @@
  * imports failing.
  *
  * When `sites/` is present, runs `tsc --project tsconfig.sites-tests.json
- * --noEmit` and forwards the exit code.
+ * --noEmit` and forwards the exit code. The test sources transitively import
+ * modules from `sites/src/` (e.g. `feature-tracker.ts`) whose declarations
+ * resolve through `sites/node_modules/` — so we lazily install the sites
+ * workspace deps when they are missing (the canonical CI scenario where
+ * `npm ci` only populates the root `node_modules`).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -29,6 +33,33 @@ if (!fs.existsSync(tscEntry)) {
     `[${HEADING}] cannot find local tsc at ${tscEntry} — run \`npm ci\` first\n`,
   );
   process.exit(1);
+}
+
+// Sites workspace deps are required to resolve `astro/loaders` and `zod`
+// referenced transitively by `sites/src/content/loaders/feature-tracker.ts`
+// and friends. Install them once when missing — fast in CI thanks to the
+// hosted npm cache, and a no-op on the developer workstation where
+// `sites/node_modules/` already exists.
+const sitesNodeModules = path.join(sitesDir, "node_modules");
+if (!fs.existsSync(sitesNodeModules)) {
+  process.stdout.write(`[${HEADING}] sites/node_modules/ missing — running \`npm ci\` in sites/\n`);
+  const installResult = spawnSync(
+    process.platform === "win32" ? "npm.cmd" : "npm",
+    ["ci"],
+    {
+      cwd: sitesDir,
+      stdio: "inherit",
+      windowsHide: true,
+    },
+  );
+  if (installResult.error) {
+    process.stderr.write(`[${HEADING}] sites install failed: ${installResult.error.message}\n`);
+    process.exit(1);
+  }
+  if ((installResult.status ?? 1) !== 0) {
+    process.stderr.write(`[${HEADING}] \`npm ci\` in sites/ exited ${installResult.status}\n`);
+    process.exit(installResult.status ?? 1);
+  }
 }
 
 const result = spawnSync(
