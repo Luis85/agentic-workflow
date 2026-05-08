@@ -33,7 +33,7 @@ Learning-oriented. You follow them step by step; you reach a known end state.
 
 Task-oriented recipes — *how do I do X?* You arrive knowing the goal; you leave with the steps.
 
-Eighteen recipes are available. Four common starting points:
+Nineteen recipes are available. Four common starting points:
 
 - [How to fork and personalize the template](./how-to/fork-and-personalize.md) — first-clone setup.
 - [How to run the verify gate](./how-to/run-verify-gate.md) — `npm run verify` green before pushing.
@@ -65,8 +65,11 @@ Look-it-up, normative. Authoritative; not narrative.
 - [`release-package-contents.md`](./release-package-contents.md) — fresh-surface contract for what ships in the released template package.
 - [`cross-version-handoff.md`](./cross-version-handoff.md) — location, naming, and link rules for handoff contracts consumed by a later release cycle.
 - [`workflow-overview.md`](./workflow-overview.md) — one-page lifecycle cheat sheet.
+- [`specorator-product/site-vision.md`](./specorator-product/site-vision.md) — product-site vision for the repo-driven Astro website.
 - [`slash-commands.md`](./slash-commands.md) — generated Claude Code slash-command inventory.
 - [`cross-tool/`](./cross-tool/) — walkthroughs for Codex, Cursor, Aider, Copilot, and Gemini.
+- [`how-to/install-claude-plugin.md`](./how-to/install-claude-plugin.md) — install the reusable Specorator Claude Code plugin package.
+- [`specorator-plugin-experience-checklist.md`](./specorator-plugin-experience-checklist.md) — Obsidian-friendly working checklist for installing, initializing, and tuning the plugin in a downstream project.
 - [`onboarding/personas.md`](./onboarding/personas.md) — role-keyed first steps for product, engineering, team lead, solo builder, and non-Claude users.
 - [`onboarding/first-time-adopter-walkthrough-2026-05.md`](./onboarding/first-time-adopter-walkthrough-2026-05.md) — dated walkthrough evidence for the first-reader path and onboarding friction.
 - [`ears-notation.md`](./ears-notation.md) — the requirement-syntax catalogue.
@@ -119,7 +122,7 @@ Understanding-oriented. Background, rationale, and the *why* behind decisions.
 These directories are not user-facing reading material; they are listed here so the doc map is complete.
 
 - [`steering/`](./steering/) — scoped context loaded by stage agents (product, tech, ux, quality, operations). If you are *configuring* the agents for your own project, start with [`steering/README.md`](./steering/README.md). It is not part of the Diátaxis surface for human readers.
-- `archive/`, `daily-reviews/`, `postmortems/`, `issues/`, `plans/`, `superpowers/` — operational, historical, or contributor-internal collections. They will grow as the project adds methods, constraints, and frameworks; they are deliberately outside the Diátaxis quadrant map and the hub-drift check. The `docs-review-bot` keeps the rest of `docs/` in check.
+- `archive/`, `daily-reviews/`, `postmortems/`, `issues/`, `pull-requests/`, `plans/`, `superpowers/` — operational, historical, or contributor-internal collections. They will grow as the project adds methods, constraints, and frameworks; they are deliberately outside the Diátaxis quadrant map and the hub-drift check. The `docs-review-bot` keeps the rest of `docs/` in check.
 
 ---
 

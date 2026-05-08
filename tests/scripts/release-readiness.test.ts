@@ -86,6 +86,8 @@ on:
 permissions:
   contents: write
   packages: write
+  attestations: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -126,7 +128,17 @@ interface FixtureOverrides {
   changelog?: string | null;
   releaseYml?: string | null;
   releaseWorkflow?: string | null;
+  pluginManifest?: unknown;
 }
+
+const VALID_PLUGIN_MANIFEST = {
+  name: "specorator",
+  version: VERSION,
+  description: "Spec-driven agentic software development workflow for Claude Code.",
+  author: { name: "Luis Mendez" },
+  repository: "https://github.com/Luis85/agentic-workflow",
+  license: "MIT",
+};
 
 function createFixture(overrides: FixtureOverrides = {}): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "release-readiness-"));
@@ -145,6 +157,14 @@ function createFixture(overrides: FixtureOverrides = {}): string {
     fs.writeFileSync(
       path.join(dir, ".github", "workflows", "release.yml"),
       overrides.releaseWorkflow ?? VALID_RELEASE_WORKFLOW,
+    );
+  }
+  if (overrides.pluginManifest !== null) {
+    const pluginManifestDir = path.join(dir, "claude-plugin", "specorator", ".claude-plugin");
+    fs.mkdirSync(pluginManifestDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(pluginManifestDir, "plugin.json"),
+      JSON.stringify(overrides.pluginManifest ?? VALID_PLUGIN_MANIFEST, null, 2),
     );
   }
   return dir;
@@ -337,6 +357,35 @@ test("Scenario 4c — version mismatch fails Version code", () => {
   }
 });
 
+test("Scenario 4e — plugin manifest version drift fails PluginVersion code", () => {
+  const repoRoot = createFixture({
+    pluginManifest: { ...VALID_PLUGIN_MANIFEST, version: "0.4.9" },
+  });
+  try {
+    const report = run(repoRoot);
+    const d = report.diagnostics.find(
+      (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.PluginVersion,
+    );
+    expect(d).toBeTruthy();
+    expect(d!.message).toMatch(/run npm run build:claude-plugin/);
+  } finally {
+    cleanup(repoRoot);
+  }
+});
+
+test("Scenario 4f — missing plugin manifest fails PluginManifestMissing code", () => {
+  const repoRoot = createFixture({ pluginManifest: null });
+  try {
+    const report = run(repoRoot);
+    const d = report.diagnostics.find(
+      (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.PluginManifestMissing,
+    );
+    expect(d).toBeTruthy();
+  } finally {
+    cleanup(repoRoot);
+  }
+});
+
 test("Scenario 5 — unsafe workflow permissions fail with stable diagnostic", () => {
   const unsafeWorkflow = `
 name: Release
@@ -344,6 +393,7 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: write
+  attestations: write
   actions: write
   id-token: write
 jobs:
@@ -358,9 +408,8 @@ jobs:
     const perms = report.diagnostics.filter(
       (d) => d.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
     );
-    expect(perms.length >= 2).toBeTruthy();
+    expect(perms.length >= 1).toBeTruthy();
     expect(perms.some((d) => /actions/.test(d.message))).toBeTruthy();
-    expect(perms.some((d) => /id-token/.test(d.message))).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -401,12 +450,16 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: write
+  attestations: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
+      attestations: write
+      id-token: write
       actions: write
     steps:
       - run: echo release
@@ -433,6 +486,8 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: write
+  attestations: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest

@@ -14,7 +14,7 @@ For the full doc map by Diátaxis quadrant — Tutorials / How-to / Reference / 
 
 ## Available recipes
 
-All recipes below are runnable and link out for the *why*. Each ends with a `Last desk-checked` footer naming the commit it was last validated against — read it as a freshness stamp. Eighteen recipes in five intent groups:
+All recipes below are runnable and link out for the *why*. Each ends with a `Last desk-checked` footer naming the commit it was last validated against — read it as a freshness stamp. Nineteen recipes in five intent groups:
 
 **Onboarding and configuration**
 
@@ -44,6 +44,7 @@ All recipes below are runnable and link out for the *why*. Each ends with a `Las
 **Tooling and extensibility**
 
 - [How to switch from Claude Code to Codex / Cursor / Aider](./switch-ai-tool.md) — continue a feature in a different AI tool.
+- [How to install the Specorator Claude Code plugin](./install-claude-plugin.md) — make Specorator's reusable Claude layer available across folders.
 - [How to bootstrap a new operational bot](./bootstrap-operational-bot.md) — scheduled bot under `agents/operational/`.
 
 ## Operational runbooks

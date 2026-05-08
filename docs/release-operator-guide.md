@@ -96,12 +96,24 @@ Only after at least one fully green dry run, request a stable publish.
    - `npm pack` — candidate archive built and extracted.
    - Layer 2 readiness — fresh-surface contract ([ADR-0021](adr/0021-release-package-fresh-surface.md)).
    - Confirm gate — refuses to continue unless `confirm == version`.
+   - `actions/attest-build-provenance` — emits a GitHub artifact attestation for the workflow-built release tarball. This happens before the Release is created or the GitHub Packages publish step runs, and it does not change the npm registry path.
    - `gh release create vX.Y.Z --target main --verify-tag --generate-notes ${TARBALL}` — creates the GitHub Release with the candidate tarball attached **in one call** when no Release for the tag exists. When a Release already exists (the two-step CLAR-V05-003 path), the workflow runs `gh release edit … --draft=<bool> --prerelease=<bool>` to flip flags in place and uploads the asset only if it is not already attached, so a single Release per tag is preserved (#233 prevention B + C). The promote branch refuses to demote an already-published stable Release back to draft or prerelease — that flip would unpublish a consumer-visible release; cut a new `vX.Y.(Z+1)` instead.
    - `npm publish` — only when `publish_package: true`; idempotent (see §7.1).
 
 3. Verify on `https://github.com/Luis85/agentic-workflow/releases/tag/vX.Y.Z`:
    - Release notes body matches the dry-run preview.
    - Tarball asset is attached.
+   - Tarball provenance verifies with `gh attestation verify`:
+
+     ```bash
+     gh release download "vX.Y.Z" \
+       --repo Luis85/agentic-workflow \
+       --pattern "*.tgz" \
+       --dir /tmp/specorator-release
+     gh attestation verify /tmp/specorator-release/*.tgz \
+       --repo Luis85/agentic-workflow
+     ```
+
    - GitHub Packages page shows `@luis85/agentic-workflow@X.Y.Z` (only if `publish_package: true`).
 
 4. Smoke-test consumer install path against the published package. Per `package-contract.md` §7 — note that the `@luis85:registry=…` line on its own is not enough; npm needs the matching `_authToken` line on `npm.pkg.github.com/` even for public packages, otherwise `npm install` fails with `401 Unauthorized` against GitHub Packages and is easy to misread as a package bug:
@@ -122,6 +134,49 @@ Only after at least one fully green dry run, request a stable publish.
    ```
 
    Failure here is a release-quality bug, not a publish bug — capture it and decide whether to deprecate or supersede before announcing.
+
+## 5.1 Release provenance posture
+
+Release provenance now starts with a GitHub artifact attestation for the workflow-built GitHub Release tarball. A release is valid when the readiness gates pass, the GitHub Release tarball is attached, the tarball attestation verifies, and the GitHub Packages publish path succeeds when `publish_package: true`.
+
+Current surfaces are intentionally separate:
+
+| Surface | Current posture | Rationale |
+|---|---|---|
+| GitHub Release tarball | Required for non-dry-run releases. The workflow runs `actions/attest-build-provenance` against the packed `.tgz` after the fresh-surface check and confirm gate, before publication. | The tarball is workflow-built and attached as the consumer-visible GitHub Release asset, so GitHub artifact attestations let consumers verify where and how it was built with `gh attestation verify`. |
+| GitHub Packages npm package | Deferred. Publish continues to use `GITHUB_TOKEN` with `packages: write`. | GitHub Packages npm publishing is authenticated through `GITHUB_TOKEN` or a token. Do not conflate this with npmjs.com trusted publishing; this workflow publishes to `https://npm.pkg.github.com`, not `https://registry.npmjs.org`. |
+| npmjs.com trusted publishing | Out of scope until the package is published to npmjs.com. | npm trusted publishing uses OIDC and can generate npm provenance automatically for public packages, but it applies to the npm registry and a configured npm trusted publisher. It is not the current GitHub Packages publication path. |
+
+Do not add `npm publish --provenance` to the current GitHub Packages step. That flag is part of npm registry provenance, not GitHub Release tarball provenance, and it would make the workflow posture ambiguous without moving the package target to npmjs.com.
+
+Consumers and operators verify the tarball by downloading the `.tgz` release asset and checking its attestation against this repository:
+
+```bash
+gh release download "vX.Y.Z" \
+  --repo Luis85/agentic-workflow \
+  --pattern "*.tgz" \
+  --dir /tmp/specorator-release
+gh attestation verify /tmp/specorator-release/*.tgz \
+  --repo Luis85/agentic-workflow
+```
+
+npmjs.com trusted publishing should remain a separate packaging decision because it changes the registry and consumer install path.
+
+## 5.2 SBOM posture
+
+SBOM generation is **internal-only and deferred** for the next release line. A release does not need an SBOM file in the GitHub Release assets, the GitHub Packages tarball, or the fresh-surface starter package.
+
+Current target surface:
+
+| Surface | Current posture | Rationale |
+|---|---|---|
+| Release package / fresh-surface starter | Do not ship an SBOM. | The released package is a starter template, and `docs/release-package-contents.md` keeps consumer-facing releases free of accumulated maintainer state. Shipping an SBOM before the generated surface is precise would imply a consumer-facing dependency inventory that may not match a downstream adopter's first project. |
+| GitHub Release assets | Do not attach an SBOM yet. | A standalone SBOM asset should be paired with a repeatable generation command and, ideally, an SBOM attestation. That implementation is not part of the current release posture. |
+| Internal release review | Allowed, not required. | Maintainers may generate SBOM evidence while reviewing a release candidate, but missing SBOM evidence is not a release-blocking diagnostic today. |
+
+For a lightweight first pass, prefer built-in `npm sbom` because it is available with the npm CLI and can emit SPDX or CycloneDX from the current project. Use a richer CycloneDX npm generator only if the review needs fields or artifact-shape precision that `npm sbom` does not provide. In either case, record the source surface explicitly: package lock, installed tree, staged release archive, or extracted candidate.
+
+Generator adoption is tracked separately in [#390](https://github.com/Luis85/agentic-workflow/issues/390). Keep SBOM scope separate from release provenance: provenance answers where and how an artifact was built; an SBOM answers what components the chosen artifact surface contains. If SBOM attestations are later adopted, they should build on both #387 and #390 rather than changing this posture silently.
 
 ## 6. Rollback
 
@@ -384,7 +439,7 @@ The release-readiness scripts emit machine-stable codes. Treat them as the contr
 | `RELEASE_READINESS_PKG_FILES` | `package.json#files` is missing required entries. |
 | `RELEASE_READINESS_PACKAGE_JSON_MISSING` | `package.json` not found or unreadable. |
 | `RELEASE_READINESS_WORKFLOW_MISSING` | `.github/workflows/release.yml` not found. |
-| `RELEASE_READINESS_WORKFLOW_PERMISSIONS` | Top-level `permissions:` block ≠ `{ contents: write, packages: write }`. |
+| `RELEASE_READINESS_WORKFLOW_PERMISSIONS` | Top-level `permissions:` block ≠ `{ contents: write, packages: write, attestations: write, id-token: write }`. |
 | `RELEASE_READINESS_QUALITY` | A v0.4 quality signal is missing or not green and no waiver is recorded. |
 
 ### Layer 1 warnings (informational, do not fail the gate)
@@ -423,3 +478,8 @@ These are not readiness diagnostics but `gh` API errors a release operator may s
 - Package contract: [`specs/version-0-5-plan/package-contract.md`](../specs/version-0-5-plan/package-contract.md).
 - Stage 10 companion artifact (optional): [`docs/release-readiness-guide.md`](release-readiness-guide.md).
 - Requirements and spec: [`specs/version-0-5-plan/requirements.md`](../specs/version-0-5-plan/requirements.md), [`specs/version-0-5-plan/spec.md`](../specs/version-0-5-plan/spec.md). REQ-V05-008, REQ-V05-010, REQ-V05-011, NFR-V05-004, NFR-V05-005, SPEC-V05-006, SPEC-V05-008, SPEC-V05-009.
+- GitHub artifact attestations: <https://docs.github.com/en/actions/concepts/security/artifact-attestations> and <https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations>.
+- GitHub Packages npm publishing with GitHub Actions: <https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-nodejs-packages>.
+- npm provenance and trusted publishing: <https://docs.npmjs.com/generating-provenance-statements/> and <https://docs.npmjs.com/trusted-publishers/>.
+- npm SBOM command: <https://docs.npmjs.com/cli/v10/commands/npm-sbom/>.
+- CycloneDX SBOM guidance: <https://cyclonedx.org/guides/sbom/>.

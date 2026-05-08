@@ -62,8 +62,20 @@ function checkPagesUploadPath(yamlText: string): "ok" | "wrong-path" {
   // Scope this check to the Pages artifact upload step. Other workflow steps
   // may legitimately use `path: sites/...` for cache or diagnostic artifacts.
   const PATH_LINE = /^\s*path:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))\s*(?:#.*)?$/;
-  const USES_UPLOAD_PAGES_ARTIFACT = /^\s*(?:-\s*)?uses:\s*actions\/upload-pages-artifact@/;
-  const STEP_START = /^\s*-\s+(?:name|uses|run):\s*/;
+  // Accept all three YAML scalar forms for the action reference: unquoted,
+  // double-quoted, or single-quoted. The earlier unquoted-only pattern
+  // missed `uses: "actions/upload-pages-artifact@v3"`, so a correct
+  // `path: sites/dist` was misreported as missing (Codex P2 follow-up on
+  // PR #395).
+  const USES_UPLOAD_PAGES_ARTIFACT =
+    /^\s*(?:-\s*)?uses:\s*["']?actions\/upload-pages-artifact@/;
+  // Match any new YAML step: a list-item dash followed by a key (`name`,
+  // `uses`, `run`, `if`, `id`, `env`, `with`, `continue-on-error`, …).
+  // The earlier name|uses|run-only pattern leaked `inUploadStep` into the
+  // next step when that step started with `- if:` or `- id:`, causing a
+  // later unrelated `with.path` to be misread as the Pages upload path
+  // (Codex P2 on PR #395).
+  const STEP_START = /^\s*-\s+[A-Za-z][A-Za-z0-9_-]*:\s*/;
   let inUploadStep = false;
 
   for (const line of yamlText.split(/\r?\n/)) {

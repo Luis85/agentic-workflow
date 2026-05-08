@@ -1,0 +1,10 @@
+{
+  "name": "specorator",
+  "version": "0.6.1",
+  "description": "Spec-driven agentic software development workflow for Claude Code.",
+  "author": {
+    "name": "Luis Mendez"
+  },
+  "repository": "https://github.com/Luis85/agentic-workflow",
+  "license": "MIT"
+}

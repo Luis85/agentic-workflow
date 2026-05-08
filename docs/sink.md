@@ -38,6 +38,8 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │   └── <name>.md
 │   ├── glossary/                            # one file per term (per ADR-0010)
 │   │   └── <slug>.md                        # docs/glossary/<slug>.md, e.g. quality-gate.md
+│   ├── issues/<number>.md                   # scheduled export of GitHub issue body/comments/events/raw JSON
+│   ├── pull-requests/<number>.md            # scheduled export of PR body/comments/reviews/review comments/raw JSON
 │   ├── obsidian/                            # optional Obsidian vault UI layer
 │   │   ├── README.md                        # setup guide and manual acceptance checklist
 │   │   ├── bases/                           # committed .base query definitions
@@ -165,6 +167,15 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   └── <group-name>/                        # one folder per plugin group (mirrors ADR-0026 track taxonomy)
 │       ├── manifest.md                      # human-readable: name, version, capabilities, agents, skills, commands, mcp_tools
 │       └── schema.json                      # machine-readable: MCP tool schemas for Specorator MCP Server
+├── .claude-plugin/
+│   └── marketplace.json                      # Claude Code plugin marketplace entry for local/repo installs
+├── claude-plugin/
+│   └── specorator/                           # installable Claude Code plugin package
+│       ├── .claude-plugin/plugin.json        # Claude Code plugin manifest
+│       ├── README.md                         # package contract and install test guidance
+│       ├── agents/                           # generated from .claude/agents via npm run build:claude-plugin
+│       ├── skills/                           # generated from .claude/skills via npm run build:claude-plugin
+│       └── commands/                         # generated from .claude/commands via npm run build:claude-plugin
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
@@ -277,6 +288,10 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `plugins/README.md` | Human (template maintainer) | Updated when group taxonomy or manifest format changes; add new group row for each ADR-approved group |
 | `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
 | `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
+| `.claude-plugin/marketplace.json` | Template maintainer | Claude Code marketplace pointer for the installable Specorator plugin package |
+| `claude-plugin/specorator/.claude-plugin/plugin.json` | Template maintainer | Versioned Claude Code plugin manifest; update with package identity/version changes |
+| `claude-plugin/specorator/README.md` | Template maintainer | Versioned package contract and install-test guide |
+| `claude-plugin/specorator/agents/**`, `claude-plugin/specorator/skills/**`, `claude-plugin/specorator/commands/**` | `build:claude-plugin` | Generated copies of `.claude/agents`, `.claude/skills`, and `.claude/commands`; do not edit by hand |
 | `sites/src/**/*`, `sites/astro.config.ts`, `sites/public/**/*` | Lifecycle agents updating user-visible content (per ADR-0037) | Living public product page (Astro static site); rebuilt by `npm run sites:build`; updated alongside product positioning and user-visible changes. `sites/dist/` is build output (gitignored), `sites/src/data/` is snapshot output (gitignored, per ADR-0039) |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
@@ -415,6 +430,14 @@ A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle comm
 - **Two artifacts per group.** `manifest.md` (human-readable YAML frontmatter + prose) and `schema.json` (machine-readable MCP tool schemas). Both must stay in sync when a group's capability surface changes.
 - **MCP integration.** The Specorator MCP Server (issue #316) reads `plugins/*/schema.json` at startup to register capabilities as MCP tools. See `plugins/README.md` for the integration path.
 
+## Claude plugin package sub-tree
+
+`claude-plugin/specorator/` is the installable Claude Code plugin package. It is generated from the canonical `.claude/` implementation layer so users can install the reusable Specorator agents, skills, and slash commands without copying the whole template first.
+
+- **Source of truth stays `.claude/`.** Run `npm run build:claude-plugin` after changing `.claude/agents`, `.claude/skills`, or `.claude/commands`.
+- **Drift is checked for package work.** `npm run check:claude-plugin` validates the package manifest, marketplace entry, generated folders, and byte-for-byte sync with the source directories. It is intentionally standalone rather than part of the default `npm run verify` gate so downstream projects initialized without plugin packaging files can still pass their normal verification.
+- **Different from `plugins/`.** `plugins/` is the MCP-oriented capability contract layer; `claude-plugin/specorator/` is a concrete Claude Code installation package.
+
 ## Released package shape
 
 The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `scaffolding/`, `stock-taking/`, `sales/`, `issues/`) each ship **empty** in the released Specorator template package — only their top-level `README.md` ships, no per-feature / per-deal / per-engagement state. ADRs (`docs/adr/[0-9][0-9][0-9][0-9]-*.md`) do not ship. `docs/` pages ship as stubs. Source of truth: [ADR-0021](adr/0021-release-package-fresh-surface.md). Methodology: [`docs/release-package-contents.md`](release-package-contents.md).
@@ -436,6 +459,10 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 | `inputs/<file>` or `inputs/<folder>/` | Human (work-package contributor) | Append-on-drop, delete-on-consumption |
 | `issues/README.md` | Human (template maintainer) | Updated when schema or sync conventions change |
 | `issues/<number>-<slug>.md` | `/spec:start` (create); agents (stage/roadmap_status updates); `sync:issues` (GitHub pull) | Living — frontmatter updated as the feature progresses; body is append-oriented; files persist as historical record after shipping or cancellation |
+| `docs/issues/README.md` | Human (template maintainer) | Updated when generated issue archive conventions change |
+| `docs/issues/<number>.md` | `sync:github-archive` via `.github/workflows/sync-github-archive.yml` | Generated — do not edit by hand; refreshed from GitHub Issues API |
+| `docs/pull-requests/README.md` | Human (template maintainer) | Updated when generated PR archive conventions change |
+| `docs/pull-requests/<number>.md` | `sync:github-archive` via `.github/workflows/sync-github-archive.yml` | Generated — do not edit by hand; refreshed from GitHub Pull Requests API |
 
 ## Issues sub-tree
 

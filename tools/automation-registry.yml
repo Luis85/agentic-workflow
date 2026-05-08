@@ -10,6 +10,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run doctor
+  - id: script:init-project
+    kind: script
+    command: npm run init:project
+    path: scripts/init-project.ts
+    purpose: Create a safe Specorator project shell in a new or existing project directory without overwriting existing files.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run init:project -- --dry-run
   - id: script:self-check
     kind: script
     command: npm run self-check
@@ -120,6 +130,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run graph:update
+  - id: script:build-claude-plugin
+    kind: script
+    command: npm run build:claude-plugin
+    path: scripts/build-claude-plugin.ts
+    purpose: Refresh the installable Claude Code plugin package from canonical .claude assets.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run build:claude-plugin
   - id: script:typecheck-scripts
     kind: check
     command: npm run typecheck:scripts
@@ -309,6 +329,16 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run check:workflow-docs
+  - id: check:claude-plugin
+    kind: check
+    command: npm run check:claude-plugin
+    path: scripts/check-claude-plugin.ts
+    purpose: Validate the Claude Code plugin package manifest, marketplace entry, generated folders, and source sync.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:claude-plugin
   - id: check:frontmatter
     kind: check
     command: npm run check:frontmatter
@@ -429,6 +459,16 @@ entries:
     emits_json: true
     used_by: [human, agent]
     rerun_command: npm run sync:issues
+  - id: script:sync-github-archive
+    kind: script
+    command: npm run sync:github-archive
+    path: scripts/sync-github-archive.ts
+    purpose: Pull-only GitHub archive export — writes GitHub Issues and Pull Requests, comments, issue events, PR reviews, review comments, and raw JSON snapshots into github-archive/*.md files. Requires gh CLI authenticated. Does not push changes to GitHub.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: true
+    used_by: [human, agent, ci]
+    rerun_command: npm run sync:github-archive -- --dry-run
   - id: build:release-archive
     kind: script
     command: npm run build:release-archive
@@ -611,7 +651,7 @@ entries:
   - id: workflow:release
     kind: workflow
     path: .github/workflows/release.yml
-    purpose: Manual GitHub Release workflow — composes Layer 1 readiness, `npm pack`, Layer 2 fresh-surface readiness (ADR-0021 / SPEC-V05-010), `gh release create`, `npm publish` to GitHub Packages, and `gh release upload` for the v0.5 release pipeline (T-V05-006 + T-V05-007).
+    purpose: Manual GitHub Release workflow — composes Layer 1 readiness, `npm pack`, Layer 2 fresh-surface readiness (ADR-0021 / SPEC-V05-010), tarball provenance attestation, `gh release create`, `npm publish` to GitHub Packages, and `gh release upload` for the v0.5 release pipeline (T-V05-006 + T-V05-007).
     read_only: false
     safe_to_run_locally: false
     emits_json: false
@@ -672,6 +712,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow codeql.yml
+  - id: workflow:sync-github-archive
+    kind: workflow
+    path: .github/workflows/sync-github-archive.yml
+    purpose: Scheduled GitHub Issues and Pull Requests Markdown archive sync — updates automation/github-archive-sync, opens or updates a PR against develop, and requests auto-merge.
+    read_only: false
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow sync-github-archive.yml
   - id: skill:arc42-baseline
     kind: skill
     path: .claude/skills/arc42-baseline/SKILL.md
@@ -753,6 +802,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/grill/SKILL.md
+  - id: skill:improve-codebase-architecture
+    kind: skill
+    path: .claude/skills/improve-codebase-architecture/SKILL.md
+    purpose: Agent-facing architecture review skill for finding deepening opportunities, reducing coupling, and improving testability.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/improve-codebase-architecture/SKILL.md
   - id: skill:issue-breakdown
     kind: skill
     path: .claude/skills/issue-breakdown/SKILL.md

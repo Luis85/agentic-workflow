@@ -5,10 +5,11 @@ import { dirname, resolve } from 'node:path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
+const siteBase = process.env.GITHUB_PAGES_BASE || '/agentic-workflow/';
 
 export default defineConfig({
   site: 'https://luis85.github.io',
-  base: process.env.GITHUB_PAGES_BASE || '/agentic-workflow/',
+  base: siteBase,
   output: 'static',
   outDir: './dist',
   srcDir: './src',
@@ -16,6 +17,9 @@ export default defineConfig({
   integrations: [],
   vite: {
     plugins: [tailwindcss()],
+    define: {
+      'import.meta.env.PUBLIC_SITE_BASE': JSON.stringify(siteBase),
+    },
     resolve: {
       // Rolldown's native vite resolver requires `tsconfigPaths` to be present
       // as a boolean in resolveOptions (see binding-zH1vcmbM.d.mts:1851).
