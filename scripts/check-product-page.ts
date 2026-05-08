@@ -13,8 +13,7 @@
  *      Also assert the public-asset existence check delegated by T-SITE-039:
  *        - sites/public/assets/specorator-mark.svg
  *   3. Astro layout check — `pages.yml` must contain `path: sites/dist`
- *      under any `actions/upload-pages-artifact` step, and must NOT contain
- *      a `path: sites` line that does not continue with `/dist`.
+ *      under an `actions/upload-pages-artifact` step.
  *   4. Build-artefact check — when `CHECK_REQUIRE_BUILT=1`, additionally
  *      assert `sites/dist/index.html` exists and is non-empty.
  *   5. Snapshot-freshness warning (NFR-SITE-006) — if
@@ -60,27 +59,41 @@ function logErr(line: string): void {
 }
 
 function checkPagesUploadPath(yamlText: string): "ok" | "wrong-path" {
-  // Two-part contract: pages.yml must contain at least one `path: sites/dist`
-  // line AND must NOT contain any `path: sites...` line whose value is not
-  // exactly `sites/dist`. The earlier presence-only check let a mixed-path
-  // file pass when a legacy `path: sites` line still sat alongside the
-  // correct one — see Codex review on PR #337.
+  // Scope this check to the Pages artifact upload step. Other workflow steps
+  // may legitimately use `path: sites/...` for cache or diagnostic artifacts.
   const PATH_LINE = /^\s*path:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))\s*(?:#.*)?$/;
-  let foundExact = false;
+  // Accept all three YAML scalar forms for the action reference: unquoted,
+  // double-quoted, or single-quoted. The earlier unquoted-only pattern
+  // missed `uses: "actions/upload-pages-artifact@v3"`, so a correct
+  // `path: sites/dist` was misreported as missing (Codex P2 follow-up on
+  // PR #395).
+  const USES_UPLOAD_PAGES_ARTIFACT =
+    /^\s*(?:-\s*)?uses:\s*["']?actions\/upload-pages-artifact@/;
+  // Match any new YAML step: a list-item dash followed by a key (`name`,
+  // `uses`, `run`, `if`, `id`, `env`, `with`, `continue-on-error`, …).
+  // The earlier name|uses|run-only pattern leaked `inUploadStep` into the
+  // next step when that step started with `- if:` or `- id:`, causing a
+  // later unrelated `with.path` to be misread as the Pages upload path
+  // (Codex P2 on PR #395).
+  const STEP_START = /^\s*-\s+[A-Za-z][A-Za-z0-9_-]*:\s*/;
+  let inUploadStep = false;
+
   for (const line of yamlText.split(/\r?\n/)) {
+    if (STEP_START.test(line) && !USES_UPLOAD_PAGES_ARTIFACT.test(line)) {
+      inUploadStep = false;
+    }
+    if (USES_UPLOAD_PAGES_ARTIFACT.test(line)) {
+      inUploadStep = true;
+      continue;
+    }
+    if (!inUploadStep) continue;
+
     const match = line.match(PATH_LINE);
     if (!match) continue;
     const value = match[1] ?? match[2] ?? match[3] ?? "";
-    // Ignore `path:` keys whose value is unrelated to the Pages artifact
-    // root (e.g. checkout `path: src/foo`, cache-dependency-path).
-    if (!/^sites($|\/)/.test(value)) continue;
-    if (value === "sites/dist") {
-      foundExact = true;
-      continue;
-    }
-    return "wrong-path";
+    return value === "sites/dist" ? "ok" : "wrong-path";
   }
-  return foundExact ? "ok" : "wrong-path";
+  return "wrong-path";
 }
 
 interface SnapshotShape {

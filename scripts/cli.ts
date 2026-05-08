@@ -7,9 +7,18 @@ import { fileURLToPath } from "node:url";
 import { findRepoRoot } from "./lib/find-repo-root.js";
 import { checkTasks, fixTasks } from "./lib/tasks.js";
 
-const VERSION = "0.6.0";
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+const VERSION = ((): string => {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(PACKAGE_ROOT, "package.json"), "utf8")) as { version?: unknown };
+    if (typeof pkg.version === "string" && pkg.version.trim() !== "") return pkg.version;
+  } catch {
+    // Fall through to placeholder; readers know the package is malformed
+    // because every other CLI invocation will have already failed.
+  }
+  return "0.0.0";
+})();
 
 // Full command registry: tasks + top-level aggregate commands
 const COMMANDS: Record<string, { description: string; script?: string; aggregate?: string }> = {
@@ -115,7 +124,8 @@ function main(): void {
     process.exit(result.status ?? 1);
   }
 
-  // Script-backed commands: spawn tsx directly
+  // Script-backed commands: use this package's tsx dependency via Node's
+  // loader hook, so published CLI users do not need a global `tsx` binary.
   const meta = COMMANDS[subcommand]!;
   if (!meta.script) {
     console.error(`specorator: subcommand '${subcommand}' has no script entry`);
