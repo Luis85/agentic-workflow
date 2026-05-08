@@ -40,6 +40,8 @@ extend-exclude = [
   "package-lock.json",
   "*.svg",
   "docs/scripts/**",
+  "docs/issues/000*.md",
+  "docs/pull-requests/**",
   "graph/**",
   "github-archive/**",
 ]

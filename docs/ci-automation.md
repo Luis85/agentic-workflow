@@ -64,7 +64,7 @@ Planning work is not a separate PR type. A PR that adds or updates plans, specs,
 
 - `extend-ignore-re` skips ALL-CAPS hyphenated identifiers (trace IDs like `T-AUTH-014`, implementation-log keys like `IMPL-LOG-IST-001`) and ADR numbers.
 - `extend-words` allowlists project-specific terms (`Specorator`, `arc42`), domain abbreviations (`RTO`, `IST`, `ND`), tool names (`wrk`), and intentional non-words used in prose (`mis` in `mis-typed`, `criticals` in `no criticals`).
-- `extend-exclude` skips generated content (`docs/scripts/**`), lock files, SVGs, and example trees.
+- `extend-exclude` skips generated content (`docs/scripts/**`, generated GitHub archive records), lock files, SVGs, and example trees.
 
 The repo intentionally mixes British and American spellings across documents (e.g. `behaviour` in some ADRs, `synthesize` in others). Default typos behaviour is permissive on US/UK splits, so we do **not** lock a `locale`. If a project that adopts the template wants strict locale enforcement, add `[default] locale = "en-us"` (or `"en-gb"`) and run a one-shot rewrite.
 
