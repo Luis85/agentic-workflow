@@ -17,6 +17,7 @@ jobs:
     name: Deploy GitHub Pages
     permissions:
       contents: read
+      issues: read # Required by `npm run snapshot` to call the repo Issues API.
       pages: write # Required to publish the built Pages artifact.
       id-token: write # Required for GitHub Pages OIDC deployment authentication.
     environment:
