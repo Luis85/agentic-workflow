@@ -86,6 +86,8 @@ on:
 permissions:
   contents: write
   packages: write
+  attestations: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -344,6 +346,7 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: write
+  attestations: write
   actions: write
   id-token: write
 jobs:
@@ -358,9 +361,8 @@ jobs:
     const perms = report.diagnostics.filter(
       (d) => d.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
     );
-    expect(perms.length >= 2).toBeTruthy();
+    expect(perms.length >= 1).toBeTruthy();
     expect(perms.some((d) => /actions/.test(d.message))).toBeTruthy();
-    expect(perms.some((d) => /id-token/.test(d.message))).toBeTruthy();
   } finally {
     cleanup(repoRoot);
   }
@@ -401,12 +403,16 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: write
+  attestations: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
+      attestations: write
+      id-token: write
       actions: write
     steps:
       - run: echo release
@@ -433,6 +439,8 @@ on: workflow_dispatch
 permissions:
   contents: write
   packages: write
+  attestations: write
+  id-token: write
 jobs:
   release:
     runs-on: ubuntu-latest

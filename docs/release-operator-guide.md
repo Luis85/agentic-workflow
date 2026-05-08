@@ -96,12 +96,24 @@ Only after at least one fully green dry run, request a stable publish.
    - `npm pack` — candidate archive built and extracted.
    - Layer 2 readiness — fresh-surface contract ([ADR-0021](adr/0021-release-package-fresh-surface.md)).
    - Confirm gate — refuses to continue unless `confirm == version`.
+   - `actions/attest-build-provenance` — emits a GitHub artifact attestation for the workflow-built release tarball. This happens before the Release is created or the GitHub Packages publish step runs, and it does not change the npm registry path.
    - `gh release create vX.Y.Z --target main --verify-tag --generate-notes ${TARBALL}` — creates the GitHub Release with the candidate tarball attached **in one call** when no Release for the tag exists. When a Release already exists (the two-step CLAR-V05-003 path), the workflow runs `gh release edit … --draft=<bool> --prerelease=<bool>` to flip flags in place and uploads the asset only if it is not already attached, so a single Release per tag is preserved (#233 prevention B + C). The promote branch refuses to demote an already-published stable Release back to draft or prerelease — that flip would unpublish a consumer-visible release; cut a new `vX.Y.(Z+1)` instead.
    - `npm publish` — only when `publish_package: true`; idempotent (see §7.1).
 
 3. Verify on `https://github.com/Luis85/agentic-workflow/releases/tag/vX.Y.Z`:
    - Release notes body matches the dry-run preview.
    - Tarball asset is attached.
+   - Tarball provenance verifies with `gh attestation verify`:
+
+     ```bash
+     gh release download "vX.Y.Z" \
+       --repo Luis85/agentic-workflow \
+       --pattern "*.tgz" \
+       --dir /tmp/specorator-release
+     gh attestation verify /tmp/specorator-release/*.tgz \
+       --repo Luis85/agentic-workflow
+     ```
+
    - GitHub Packages page shows `@luis85/agentic-workflow@X.Y.Z` (only if `publish_package: true`).
 
 4. Smoke-test consumer install path against the published package. Per `package-contract.md` §7 — note that the `@luis85:registry=…` line on its own is not enough; npm needs the matching `_authToken` line on `npm.pkg.github.com/` even for public packages, otherwise `npm install` fails with `401 Unauthorized` against GitHub Packages and is easy to misread as a package bug:
@@ -125,19 +137,30 @@ Only after at least one fully green dry run, request a stable publish.
 
 ## 5.1 Release provenance posture
 
-Release provenance is **deferred and optional** for the next release line. A release is valid when the existing readiness gates pass, the GitHub Release tarball is attached, and the GitHub Packages publish path succeeds when `publish_package: true`.
+Release provenance now starts with a GitHub artifact attestation for the workflow-built GitHub Release tarball. A release is valid when the readiness gates pass, the GitHub Release tarball is attached, the tarball attestation verifies, and the GitHub Packages publish path succeeds when `publish_package: true`.
 
 Current surfaces are intentionally separate:
 
 | Surface | Current posture | Rationale |
 |---|---|---|
-| GitHub Release tarball | Deferred. No artifact attestation is required yet. | GitHub artifact attestations are the right future mechanism for the tarball because the tarball is a workflow-built artifact that consumers could verify with `gh attestation verify`. Adopting it requires a workflow change: add `id-token: write` and `attestations: write`, then run `actions/attest` against the packed tarball after the fresh-surface check. |
+| GitHub Release tarball | Required for non-dry-run releases. The workflow runs `actions/attest-build-provenance` against the packed `.tgz` after the fresh-surface check and confirm gate, before publication. | The tarball is workflow-built and attached as the consumer-visible GitHub Release asset, so GitHub artifact attestations let consumers verify where and how it was built with `gh attestation verify`. |
 | GitHub Packages npm package | Deferred. Publish continues to use `GITHUB_TOKEN` with `packages: write`. | GitHub Packages npm publishing is authenticated through `GITHUB_TOKEN` or a token. Do not conflate this with npmjs.com trusted publishing; this workflow publishes to `https://npm.pkg.github.com`, not `https://registry.npmjs.org`. |
 | npmjs.com trusted publishing | Out of scope until the package is published to npmjs.com. | npm trusted publishing uses OIDC and can generate npm provenance automatically for public packages, but it applies to the npm registry and a configured npm trusted publisher. It is not the current GitHub Packages publication path. |
 
 Do not add `npm publish --provenance` to the current GitHub Packages step. That flag is part of npm registry provenance, not GitHub Release tarball provenance, and it would make the workflow posture ambiguous without moving the package target to npmjs.com.
 
-When provenance is adopted, track it as its own implementation task. The smallest likely first slice is GitHub artifact attestation for the release tarball only, tracked in [#387](https://github.com/Luis85/agentic-workflow/issues/387). npmjs.com trusted publishing should remain a separate packaging decision because it changes the registry and consumer install path.
+Consumers and operators verify the tarball by downloading the `.tgz` release asset and checking its attestation against this repository:
+
+```bash
+gh release download "vX.Y.Z" \
+  --repo Luis85/agentic-workflow \
+  --pattern "*.tgz" \
+  --dir /tmp/specorator-release
+gh attestation verify /tmp/specorator-release/*.tgz \
+  --repo Luis85/agentic-workflow
+```
+
+npmjs.com trusted publishing should remain a separate packaging decision because it changes the registry and consumer install path.
 
 ## 5.2 SBOM posture
 
@@ -416,7 +439,7 @@ The release-readiness scripts emit machine-stable codes. Treat them as the contr
 | `RELEASE_READINESS_PKG_FILES` | `package.json#files` is missing required entries. |
 | `RELEASE_READINESS_PACKAGE_JSON_MISSING` | `package.json` not found or unreadable. |
 | `RELEASE_READINESS_WORKFLOW_MISSING` | `.github/workflows/release.yml` not found. |
-| `RELEASE_READINESS_WORKFLOW_PERMISSIONS` | Top-level `permissions:` block ≠ `{ contents: write, packages: write }`. |
+| `RELEASE_READINESS_WORKFLOW_PERMISSIONS` | Top-level `permissions:` block ≠ `{ contents: write, packages: write, attestations: write, id-token: write }`. |
 | `RELEASE_READINESS_QUALITY` | A v0.4 quality signal is missing or not green and no waiver is recorded. |
 
 ### Layer 1 warnings (informational, do not fail the gate)
