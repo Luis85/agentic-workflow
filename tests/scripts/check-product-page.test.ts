@@ -93,6 +93,11 @@ const PAGES_YML_UNRELATED_SITES_PATH = PAGES_YML_GOOD.replace(
 // `inUploadStep`, so a `path:` from the next step's `with:` block was
 // misread as the upload step's path. The fix broadens STEP_START to any
 // `- <key>:` list-item.
+const PAGES_YML_QUOTED_USES = PAGES_YML_GOOD.replace(
+  "      - uses: actions/upload-pages-artifact@v3",
+  '      - uses: "actions/upload-pages-artifact@v3"',
+);
+
 const PAGES_YML_LEAK_INTO_IF_STEP = PAGES_YML_GOOD.replace(
   `      - uses: actions/upload-pages-artifact@v3
         with:
@@ -207,6 +212,12 @@ describe("TEST-SITE-014 / TEST-SITE-019 / TEST-SITE-033 — check:product-page e
     fs.writeFileSync(path.join(fixture.root, ".github/workflows/pages.yml"), PAGES_YML_UNRELATED_SITES_PATH);
     const result = runCheck(fixture.root);
     assert.equal(result.status, 0, `expected exit 0 for unrelated sites path; stderr=${result.stderr}`);
+  });
+
+  test("Case 3f — quoted `uses: \"actions/upload-pages-artifact@v3\"` still recognised as upload step (Codex P2 #395)", () => {
+    fs.writeFileSync(path.join(fixture.root, ".github/workflows/pages.yml"), PAGES_YML_QUOTED_USES);
+    const result = runCheck(fixture.root);
+    assert.equal(result.status, 0, `expected exit 0 for quoted uses; stderr=${result.stderr}`);
   });
 
   test("Case 3e — unrelated path inside next step starting with `- if:` does not leak into upload-step scope (Codex P2 #395)", () => {

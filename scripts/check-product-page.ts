@@ -62,7 +62,13 @@ function checkPagesUploadPath(yamlText: string): "ok" | "wrong-path" {
   // Scope this check to the Pages artifact upload step. Other workflow steps
   // may legitimately use `path: sites/...` for cache or diagnostic artifacts.
   const PATH_LINE = /^\s*path:\s*(?:"([^"]*)"|'([^']*)'|([^\s#]+))\s*(?:#.*)?$/;
-  const USES_UPLOAD_PAGES_ARTIFACT = /^\s*(?:-\s*)?uses:\s*actions\/upload-pages-artifact@/;
+  // Accept all three YAML scalar forms for the action reference: unquoted,
+  // double-quoted, or single-quoted. The earlier unquoted-only pattern
+  // missed `uses: "actions/upload-pages-artifact@v3"`, so a correct
+  // `path: sites/dist` was misreported as missing (Codex P2 follow-up on
+  // PR #395).
+  const USES_UPLOAD_PAGES_ARTIFACT =
+    /^\s*(?:-\s*)?uses:\s*["']?actions\/upload-pages-artifact@/;
   // Match any new YAML step: a list-item dash followed by a key (`name`,
   // `uses`, `run`, `if`, `id`, `env`, `with`, `continue-on-error`, …).
   // The earlier name|uses|run-only pattern leaked `inUploadStep` into the
