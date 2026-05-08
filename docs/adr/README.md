@@ -25,7 +25,7 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0010](0010-shard-glossary-into-one-file-per-term.md) | Shard the glossary into one file per term under docs/glossary/ | Accepted |
 | [0011](0011-add-project-scaffolding-track.md) | Add a Project Scaffolding Track for source-led template adoption | Accepted |
 | [0012](0012-add-roadmap-management-track.md) | Add a Roadmap Management Track for product and project planning | Accepted |
-| [0013](0013-add-obsidian-as-ui-layer.md) | Add Obsidian as an opt-in UI layer | Proposed |
+| [0013](0013-add-obsidian-as-ui-layer.md) | Add Obsidian as an opt-in UI layer | Accepted |
 | [0014](0014-shard-log-shaped-artifacts-for-bases.md) | Shard log-shaped artifacts for Bases | Proposed |
 | [0015](0015-codify-codex-pr-review-loop.md) | Codify a bounded Codex review loop on every pull request | Accepted |
 | [0016](0016-design-system-as-skill.md) | Adopt the specorator-design skill as the canonical brand source | Accepted |
@@ -34,7 +34,7 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0019](0019-add-design-track.md) | Add a Design Track as an opt-in first-party workflow | Accepted |
 | [0020](0020-v05-release-branch-strategy.md) | Adopt Shape A with release/vX.Y.Z branches for v0.5 releases | Superseded |
 | [0021](0021-release-package-fresh-surface.md) | Ship the released template package as a fresh-surface starter | Accepted |
-| [0022](0022-add-issue-breakdown-track.md) | Adopt issue-breakdown track for parallelising post-tasks issue work | Proposed |
+| [0022](0022-add-issue-breakdown-track.md) | Adopt issue-breakdown track for parallelising post-tasks issue work | Accepted |
 | [0023](0023-adopt-zod-as-first-runtime-dependency.md) | Adopt zod as the first runtime dependency for script-layer validation | Accepted |
 | [0024](0024-lock-specorator-agentic-workflow-naming-contract.md) | Lock the Specorator and agentic-workflow naming contract | Accepted |
 | [0025](0025-adopt-doc-as-contract-review-protocol.md) | Adopt a doc-as-contract review protocol | Proposed |
@@ -47,12 +47,22 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0032](0032-design-handoff-to-spec-design-bridge.md) | Bridge Design Track handoff into /spec:design Stage 4 | Accepted |
 | [0033](0033-adopt-issue-first-interaction-model.md) | Adopt issue-first interaction model as recommended entry point for Standard-depth workflows | Accepted |
 | [0034](0034-expose-specorator-scripts-as-cli-binary.md) | Expose specorator scripts as a CLI binary via bin entry in the existing package | Accepted |
-| [0035](0035-add-issue-draft-track.md) | Add issue-draft track for early draft PR and living PRD from /spec:idea | Proposed |
+| [0035](0035-add-issue-draft-track.md) | Add issue-draft track for early draft PR and living PRD from /spec:idea | Accepted |
 | [0036](0036-adopt-plugin-manifest-standard.md) | Adopt plugin manifests as the Specorator capability contract | Accepted |
 | [0037](0037-adopt-astro-for-product-page.md) | Adopt Astro 6 with glob-loader + snapshot hybrid content sourcing for the product page | Accepted |
 | [0038](0038-adopt-tailwind-v4-with-vite-plugin.md) | Adopt Tailwind v4 with @tailwindcss/vite and bridge brand tokens via @theme inline | Accepted |
 | [0039](0039-adopt-hybrid-feature-tracker-data-source.md) | Adopt hybrid feature-tracker data source — issues/ folder primary, GitHub-API snapshot fallback | Accepted |
 <!-- END GENERATED: adr-index -->
+
+## Proposed ADR Dispositions
+
+These proposed ADRs were reviewed on 2026-05-07 and remain intentionally proposed until their acceptance condition is met.
+
+| ADR | Current disposition |
+|---|---|
+| [0014](0014-shard-log-shaped-artifacts-for-bases.md) | Deferred. No track has migrated a log-shaped register into one-file-per-entry shards yet; accept when the first per-track shard PR lands, or supersede if the Obsidian dashboard strategy changes. |
+| [0025](0025-adopt-doc-as-contract-review-protocol.md) | Deferred. The reviewer agent and `/spec:review` workflow do not yet contain the required doc-as-contract evidence protocol; accept only with the prompt/workflow implementation. |
+| [0030](0030-add-repo-adoption-track.md) | Deferred. Repo Adoption remains specified but not implemented as a first-party track; accepting it would supersede ADR-0026 and require updating the canonical track taxonomy and plugin groups. |
 
 ## Conventions
 
