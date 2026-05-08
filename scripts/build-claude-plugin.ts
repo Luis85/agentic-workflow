@@ -1,0 +1,151 @@
+import fs from "node:fs";
+import path from "node:path";
+import { failIfErrors, readText, relativeToRoot, repoRoot, toPosix, writeText } from "./lib/repo.js";
+
+type CopyPlan = {
+  source: string;
+  target: string;
+};
+
+const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
+const copyPlans: CopyPlan[] = [
+  { source: ".claude/agents", target: "claude-plugin/specorator/agents" },
+  { source: ".claude/skills", target: "claude-plugin/specorator/skills" },
+  { source: ".claude/commands", target: "claude-plugin/specorator/commands" },
+];
+
+const checkOnly = process.argv.includes("--check");
+
+if (!fs.existsSync(pluginRoot)) {
+  failIfErrors([`plugin root missing: ${toPosix(path.relative(repoRoot, pluginRoot))}`], "build:claude-plugin");
+}
+
+const errors: string[] = [];
+for (const plan of copyPlans) {
+  if (checkOnly) {
+    compareTrees(plan);
+  } else {
+    copyTree(plan);
+  }
+}
+
+if (checkOnly) {
+  failIfErrors(errors, "build:claude-plugin");
+  process.exit(0);
+}
+
+console.log("build:claude-plugin: copied canonical Claude assets into claude-plugin/specorator");
+
+function copyTree(plan: CopyPlan): void {
+  const sourceRoot = path.join(repoRoot, plan.source);
+  const targetRoot = path.join(repoRoot, plan.target);
+  fs.rmSync(targetRoot, { recursive: true, force: true });
+  fs.mkdirSync(targetRoot, { recursive: true });
+
+  for (const sourcePath of walkFiles(sourceRoot)) {
+    const rel = path.relative(sourceRoot, sourcePath);
+    const targetPath = path.join(targetRoot, rel);
+    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+    writeText(targetPath, pluginTextFor(sourcePath, targetPath));
+  }
+}
+
+function compareTrees(plan: CopyPlan): void {
+  const sourceRoot = path.join(repoRoot, plan.source);
+  const targetRoot = path.join(repoRoot, plan.target);
+  const sourceFiles = relativeFileSet(sourceRoot);
+  const targetFiles = relativeFileSet(targetRoot);
+  const allFiles = [...new Set([...sourceFiles, ...targetFiles])].sort();
+
+  for (const rel of allFiles) {
+    const sourcePath = path.join(sourceRoot, rel);
+    const targetPath = path.join(targetRoot, rel);
+    if (!sourceFiles.includes(rel)) {
+      errors.push(`${plan.target}/${toPosix(rel)} has no source file under ${plan.source}`);
+      continue;
+    }
+    if (!targetFiles.includes(rel)) {
+      errors.push(`${plan.target}/${toPosix(rel)} missing generated copy from ${plan.source}/${toPosix(rel)}`);
+      continue;
+    }
+    const sourceText = pluginTextFor(sourcePath, targetPath);
+    const targetText = readText(targetPath).replace(/\r\n/g, "\n");
+    if (sourceText !== targetText) {
+      errors.push(`${plan.target}/${toPosix(rel)} is out of date; run npm run build:claude-plugin`);
+    }
+  }
+}
+
+function pluginTextFor(sourcePath: string, targetPath: string): string {
+  const text = readText(sourcePath).replace(/\r\n/g, "\n");
+  if (!sourcePath.endsWith(".md")) return text;
+  return text.replace(/\]\(([^)]+)\)/g, (match: string, rawTarget: string) => {
+    const rewritten = rewriteMarkdownTarget(rawTarget, sourcePath, targetPath);
+    return rewritten ? `](${rewritten})` : match;
+  });
+}
+
+function rewriteMarkdownTarget(rawTarget: string, sourcePath: string, targetPath: string): string | null {
+  if (
+    rawTarget.startsWith("#") ||
+    rawTarget.startsWith("http://") ||
+    rawTarget.startsWith("https://") ||
+    rawTarget.startsWith("mailto:") ||
+    rawTarget.startsWith("app:") ||
+    rawTarget.startsWith("plugin:") ||
+    rawTarget.startsWith("/")
+  ) {
+    return null;
+  }
+
+  const [filePart, anchor = ""] = rawTarget.split("#", 2);
+  if (!filePart || filePart.startsWith("<")) return null;
+
+  const sourceTarget = path.resolve(path.dirname(sourcePath), filePart);
+  const mappedTarget = mapSourceTargetToPlugin(sourceTarget);
+  let rel = toPosix(path.relative(path.dirname(targetPath), mappedTarget));
+  if (!rel.startsWith(".")) rel = `./${rel}`;
+  if (filePart.endsWith("/") && !rel.endsWith("/")) rel = `${rel}/`;
+  return anchor ? `${rel}#${anchor}` : rel;
+}
+
+function mapSourceTargetToPlugin(sourceTarget: string): string {
+  const mappings = [
+    { source: path.join(repoRoot, ".claude", "agents"), target: path.join(pluginRoot, "agents") },
+    { source: path.join(repoRoot, ".claude", "skills"), target: path.join(pluginRoot, "skills") },
+    { source: path.join(repoRoot, ".claude", "commands"), target: path.join(pluginRoot, "commands") },
+  ];
+
+  for (const mapping of mappings) {
+    const relative = path.relative(mapping.source, sourceTarget);
+    if (!relative.startsWith("..") && !path.isAbsolute(relative)) {
+      return path.join(mapping.target, relative);
+    }
+  }
+
+  return sourceTarget;
+}
+
+function relativeFileSet(root: string): string[] {
+  if (!fs.existsSync(root)) return [];
+  return walkFiles(root).map((filePath) => path.relative(root, filePath));
+}
+
+function walkFiles(root: string): string[] {
+  const results: string[] = [];
+  if (!fs.existsSync(root)) return results;
+
+  function walk(current: string): void {
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const filePath = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        walk(filePath);
+        continue;
+      }
+      if (entry.isFile() && entry.name !== "README.md") results.push(filePath);
+    }
+  }
+
+  walk(root);
+  return results.sort((a, b) => relativeToRoot(a).localeCompare(relativeToRoot(b)));
+}

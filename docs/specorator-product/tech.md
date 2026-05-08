@@ -18,6 +18,7 @@ CLAUDE.md       - Claude Code entry point
 .codex/         - Codex-specific instructions and workflows
 .claude/        - Claude agents, commands, skills, memory, settings
 docs/           - methodology, steering, quality, release, and reference docs
+claude-plugin/  - generated installable Claude Code plugin package
 specs/          - per-feature workflow artifacts and state
 templates/      - blank artifacts for downstream use
 scripts/        - deterministic checks, fixers, reports, and helpers
@@ -67,6 +68,15 @@ specorator --cwd <path> verify  # explicit project root
 ```
 
 All `npm run <target>` aliases remain and produce identical output. The binary is a thin dispatcher — each subcommand delegates to the corresponding `scripts/<name>.ts` entry point. See ADR-0034 and `specs/extract-scripts-cli/` for the design and distribution model rationale.
+
+## Runtime And Plugin Boundaries
+
+- **Markdown workflow core:** `AGENTS.md`, `CLAUDE.md`, `memory/`, `docs/`, `templates/`, and `specs/` remain the durable project contract. A project can adopt this layer without any runtime, MCP server, or plugin.
+- **CLI runtime:** the `specorator` binary runs deterministic local scripts and the safe project initializer. It may create missing project-shell files, but it must not overwrite existing project files by default.
+- **Claude Code plugin:** `claude-plugin/specorator/` packages Claude agents, skills, and commands for installation across folders. It exposes the reusable Claude layer; durable project state still lives in the target repository after `specorator init` or `/specorator:init`.
+- **MCP capability broker:** future MCP work belongs to [#316](https://github.com/Luis85/agentic-workflow/issues/316). It should expose capabilities and safe script execution; it is not the workflow brain.
+- **Plugin architecture contract:** the external capability contract under `plugins/` follows [#317](https://github.com/Luis85/agentic-workflow/issues/317) and ADR-0036. It is distinct from the installable Claude Code plugin package.
+- **Obsidian plugin direction:** the future Obsidian plugin remains [#96](https://github.com/Luis85/agentic-workflow/issues/96). This PR only adds an Obsidian-friendly Markdown checklist, not an Obsidian runtime plugin.
 
 ## Dependency Policy
 

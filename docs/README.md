@@ -33,7 +33,7 @@ Learning-oriented. You follow them step by step; you reach a known end state.
 
 Task-oriented recipes — *how do I do X?* You arrive knowing the goal; you leave with the steps.
 
-Eighteen recipes are available. Four common starting points:
+Nineteen recipes are available. Four common starting points:
 
 - [How to fork and personalize the template](./how-to/fork-and-personalize.md) — first-clone setup.
 - [How to run the verify gate](./how-to/run-verify-gate.md) — `npm run verify` green before pushing.
@@ -68,6 +68,8 @@ Look-it-up, normative. Authoritative; not narrative.
 - [`specorator-product/site-vision.md`](./specorator-product/site-vision.md) — product-site vision for the repo-driven Astro website.
 - [`slash-commands.md`](./slash-commands.md) — generated Claude Code slash-command inventory.
 - [`cross-tool/`](./cross-tool/) — walkthroughs for Codex, Cursor, Aider, Copilot, and Gemini.
+- [`how-to/install-claude-plugin.md`](./how-to/install-claude-plugin.md) — install the reusable Specorator Claude Code plugin package.
+- [`specorator-plugin-experience-checklist.md`](./specorator-plugin-experience-checklist.md) — Obsidian-friendly working checklist for installing, initializing, and tuning the plugin in a downstream project.
 - [`onboarding/personas.md`](./onboarding/personas.md) — role-keyed first steps for product, engineering, team lead, solo builder, and non-Claude users.
 - [`onboarding/first-time-adopter-walkthrough-2026-05.md`](./onboarding/first-time-adopter-walkthrough-2026-05.md) — dated walkthrough evidence for the first-reader path and onboarding friction.
 - [`ears-notation.md`](./ears-notation.md) — the requirement-syntax catalogue.

@@ -10,6 +10,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run doctor
+  - id: script:init-project
+    kind: script
+    command: npm run init:project
+    path: scripts/init-project.ts
+    purpose: Create a safe Specorator project shell in a new or existing project directory without overwriting existing files.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run init:project -- --dry-run
   - id: script:self-check
     kind: script
     command: npm run self-check
@@ -120,6 +130,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run graph:update
+  - id: script:build-claude-plugin
+    kind: script
+    command: npm run build:claude-plugin
+    path: scripts/build-claude-plugin.ts
+    purpose: Refresh the installable Claude Code plugin package from canonical .claude assets.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run build:claude-plugin
   - id: script:typecheck-scripts
     kind: check
     command: npm run typecheck:scripts
@@ -309,6 +329,16 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run check:workflow-docs
+  - id: check:claude-plugin
+    kind: check
+    command: npm run check:claude-plugin
+    path: scripts/check-claude-plugin.ts
+    purpose: Validate the Claude Code plugin package manifest, marketplace entry, generated folders, and source sync.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:claude-plugin
   - id: check:frontmatter
     kind: check
     command: npm run check:frontmatter

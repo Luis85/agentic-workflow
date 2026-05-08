@@ -146,3 +146,25 @@ test("cli exits non-zero when invoked from a directory with no project root and 
     fs.rmSync(tmpRoot, { recursive: true, force: true });
   }
 });
+
+test(
+  "cli script subcommands run from package root while targeting the requested project root",
+  () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-script-cwd-"));
+    const subdir = path.join(repoRoot, "scripts", "lib");
+    try {
+      const outDir = path.join(tmpRoot, "script-docs");
+      const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", subdir, "fix:script-docs", "--out", outDir], {
+        encoding: "utf8",
+        cwd: subdir,
+        env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+      });
+
+      expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+      expect(fs.existsSync(path.join(outDir, "README.md"))).toBe(true);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  },
+  15_000,
+);

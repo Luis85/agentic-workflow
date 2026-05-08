@@ -52,6 +52,8 @@ Ignore until needed: `docs/superpowers/`, generated script reference under `docs
 
 Claude Code gets the native commands, agents, and skills. Other tools use the same files and stage order:
 
+- [Install the Specorator Claude Code plugin](docs/how-to/install-claude-plugin.md)
+- Use `specorator init` or `/specorator:init` after plugin installation to create a non-destructive project shell in a downstream repo.
 - [Codex](docs/cross-tool/codex.md)
 - [Cursor](docs/cross-tool/cursor.md)
 - [Aider](docs/cross-tool/aider.md)
