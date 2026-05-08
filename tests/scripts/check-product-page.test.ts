@@ -87,6 +87,26 @@ const PAGES_YML_UNRELATED_SITES_PATH = PAGES_YML_GOOD.replace(
       - uses: actions/upload-pages-artifact@v3`,
 );
 
+// Codex P2 on PR #395: when the upload step has no `path:` (misconfigured)
+// and the next step starts with `- if:` or `- id:` (not `- name:` /
+// `- uses:` / `- run:`), the old STEP_START regex did not reset
+// `inUploadStep`, so a `path:` from the next step's `with:` block was
+// misread as the upload step's path. The fix broadens STEP_START to any
+// `- <key>:` list-item.
+const PAGES_YML_LEAK_INTO_IF_STEP = PAGES_YML_GOOD.replace(
+  `      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sites/dist
+      - uses: actions/deploy-pages@v5`,
+  `      - uses: actions/upload-pages-artifact@v3
+      - if: \${{ always() }}
+        uses: actions/cache@v4
+        with:
+          path: sites/leak-bait
+          key: sites-cache
+      - uses: actions/deploy-pages@v5`,
+);
+
 const GLOBAL_CSS = `@import "tailwindcss";\n@import "../../../.claude/skills/specorator-design/colors_and_type.css";\n`;
 
 const ASTRO_CONFIG = `import { defineConfig } from 'astro/config';\nexport default defineConfig({});\n`;
@@ -187,6 +207,20 @@ describe("TEST-SITE-014 / TEST-SITE-019 / TEST-SITE-033 — check:product-page e
     fs.writeFileSync(path.join(fixture.root, ".github/workflows/pages.yml"), PAGES_YML_UNRELATED_SITES_PATH);
     const result = runCheck(fixture.root);
     assert.equal(result.status, 0, `expected exit 0 for unrelated sites path; stderr=${result.stderr}`);
+  });
+
+  test("Case 3e — unrelated path inside next step starting with `- if:` does not leak into upload-step scope (Codex P2 #395)", () => {
+    fs.writeFileSync(path.join(fixture.root, ".github/workflows/pages.yml"), PAGES_YML_LEAK_INTO_IF_STEP);
+    const result = runCheck(fixture.root);
+    assert.equal(
+      result.status,
+      1,
+      `expected exit 1 because the upload step has no path (the unrelated path: sites/leak-bait in the next step must NOT satisfy the upload-step check); stderr=${result.stderr}`,
+    );
+    assert.ok(
+      /\[check:product-page\] \.github\/workflows\/pages\.yml does not upload from sites\/dist/.test(result.stderr),
+      `expected upload-path error; got: ${result.stderr}`,
+    );
   });
 
   test("Case 4 — 8-day-old snapshot -> exit 0 with non-blocking warning (TEST-SITE-014, EC-003)", () => {
