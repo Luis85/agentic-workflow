@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import type { SpawnSyncOptions } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { npmInvocation } from "./lib/npm-invocation.js";
 
 const result = spawnNpm(["run", "docs:scripts"], {
   stdio: "inherit",
@@ -37,10 +38,8 @@ function printStagingHint(outputDir: string): void {
 }
 
 function spawnNpm(args: string[], options: SpawnSyncOptions) {
-  if (process.env.npm_execpath) {
-    return spawnSync(process.execPath, [process.env.npm_execpath, ...args], options);
-  }
-  return spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", args, options);
+  const invocation = npmInvocation(args);
+  return spawnSync(invocation.command, invocation.args, options);
 }
 
 function addReadmeFrontmatter(root: string): void {

@@ -54,6 +54,7 @@
 - [lib/github-project-setup](lib/github-project-setup/README.md)
 - [lib/issue-frontmatter](lib/issue-frontmatter/README.md)
 - [lib/markdown-links](lib/markdown-links/README.md)
+- [lib/npm-invocation](lib/npm-invocation/README.md)
 - [lib/obsidian](lib/obsidian/README.md)
 - [lib/obsidian-assets](lib/obsidian-assets/README.md)
 - [lib/public-surfaces](lib/public-surfaces/README.md)

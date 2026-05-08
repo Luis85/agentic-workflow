@@ -1,6 +1,7 @@
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import type { CheckResult, Diagnostic } from "./diagnostics.js";
 import { formatDiagnostic, formatGitHubAnnotation } from "./diagnostics.js";
+import { npmInvocation } from "./npm-invocation.js";
 
 export type NodeTask = {
   name: string;
@@ -191,10 +192,7 @@ function shellQuote(value: string): string {
 function commandInvocation(command: string | undefined, args: string[]): { command: string; args: string[] } {
   if (!command) throw new Error("Missing command");
   if (command === "node") return { command: process.execPath, args };
-  if (command === "npm" && process.env.npm_execpath) {
-    return { command: process.execPath, args: [process.env.npm_execpath, ...args] };
-  }
-  if (command === "npm" && process.platform === "win32") return { command: "npm.cmd", args };
+  if (command === "npm") return npmInvocation(args);
   return { command, args };
 }
 
