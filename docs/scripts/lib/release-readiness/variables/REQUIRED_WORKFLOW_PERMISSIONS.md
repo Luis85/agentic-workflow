@@ -11,9 +11,11 @@
 Least-privilege workflow permissions allowed on the manual release workflow
 per ADR-0020 / SPEC-V05-002 / NFR-V05-001.
 
-The set is exhaustive — any other key (for example `actions: write`,
-`id-token: write`, `pull-requests: write`) is a violation, and any value
-other than the one below for a permitted key is a violation. The check
-applies to both the workflow-level `permissions:` block and any
-`jobs.<job>.permissions` block so a compliant top-level cannot be widened
-by a job override (Codex round-3 P1 on PR #158).
+The set is exhaustive — any other key (for example `actions: write` or
+`pull-requests: write`) is a violation, and any value other than the one
+below for a permitted key is a violation. The check applies to both the
+workflow-level `permissions:` block and any `jobs.<job>.permissions` block
+so a compliant top-level cannot be widened by a job override (Codex round-3
+P1 on PR #158). `attestations: write` and `id-token: write` are required so
+the release workflow can emit build provenance for the packed release
+tarball (#387).

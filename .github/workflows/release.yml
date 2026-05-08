@@ -5,9 +5,10 @@ name: Release
 # Composes `npm run check:release-readiness` (Layer 1 — release metadata),
 # `npm pack` to materialise a candidate archive, `npm run
 # check:release-package-contents` (Layer 2 — fresh-surface contract per
-# ADR-0021 / SPEC-V05-010), `gh release create` for the canonical `vX.Y.Z`
-# tag on `main` per ADR-0020, `npm publish` to GitHub Packages, and
-# `gh release upload` to attach the package tarball as a release asset.
+# ADR-0021 / SPEC-V05-010), `actions/attest-build-provenance` for the
+# workflow-built tarball, `gh release create` for the canonical `vX.Y.Z` tag
+# on `main` per ADR-0020, `npm publish` to GitHub Packages, and `gh release
+# upload` to attach the package tarball as a release asset.
 #
 # Inputs and the confirm gate satisfy SPEC-V05-002 (explicit publish
 # authorisation), SPEC-V05-003 (GitHub Release publication), SPEC-V05-004
@@ -49,10 +50,14 @@ on:
 
 # Least-privilege workflow permissions per ADR-0020 / SPEC-V05-002 / NFR-V05-001.
 # `RELEASE_READINESS_WORKFLOW_PERMISSIONS` (PR #158, scripts/lib/release-readiness.ts)
-# enforces the top-level block as exactly { contents: write, packages: write };
+# enforces the top-level block as exactly { contents: write, packages: write,
+# attestations: write, id-token: write };
 # job-level overrides may only narrow, never widen. The single `release` job
 # below uses both: `contents: write` for `gh release create` + `gh release
-# upload`, and `packages: write` for `npm publish` to GitHub Packages.
+# upload`, `packages: write` for `npm publish` to GitHub Packages,
+# `attestations: write` to persist GitHub artifact attestations, and
+# `id-token: write` so the attestation action can mint the OIDC token that
+# signs the build provenance.
 #
 # zizmor's `excessive-permissions` and `undocumented-permissions` lints prefer
 # top-level `{}` with job-scoped writes. For a single-job workflow that uses
@@ -62,6 +67,8 @@ on:
 permissions: # zizmor: ignore[excessive-permissions,undocumented-permissions]
   contents: write # zizmor: ignore[excessive-permissions]
   packages: write # zizmor: ignore[excessive-permissions]
+  attestations: write # zizmor: ignore[excessive-permissions]
+  id-token: write # zizmor: ignore[excessive-permissions]
 
 concurrency:
   group: release-${{ inputs.version }}
@@ -172,6 +179,18 @@ jobs:
             echo "::error::confirm input does not match version — refusing to publish (SPEC-V05-002)" >&2
             exit 1
           fi
+
+      # Step 8b — generate GitHub artifact attestation for the workflow-built
+      # tarball after both readiness layers pass and after the explicit
+      # non-dry-run confirm gate, but before the Release is created or the
+      # package is published. This attests only the GitHub Release tarball
+      # asset; it does not change the GitHub Packages npm publish path and
+      # does not opt into npmjs.com trusted publishing (#387).
+      - name: Generate tarball provenance attestation
+        if: ${{ ! inputs.dry_run }}
+        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        with:
+          subject-path: ${{ steps.pack.outputs.tarball }}
 
       # Step 9a — non-dry-run: create the GitHub Release and attach the
       # candidate tarball in one call, OR promote-in-place if a Release for
