@@ -39,8 +39,25 @@ test("findRepoRoot finds .git sentinel walking up from a subdirectory", () => {
   }
 });
 
-test("findRepoRoot prefers the nearest sentinel, not the farthest", () => {
+test("findRepoRoot prefers a VCS root over a nested package root", () => {
   const outer = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-outer-"));
+  try {
+    fs.mkdirSync(path.join(outer, ".git"));
+    fs.writeFileSync(path.join(outer, "package.json"), JSON.stringify({ name: "outer" }));
+    const inner = path.join(outer, "packages", "cli");
+    fs.mkdirSync(inner, { recursive: true });
+    fs.writeFileSync(path.join(inner, "package.json"), JSON.stringify({ name: "inner" }));
+    const deep = path.join(inner, "src");
+    fs.mkdirSync(deep, { recursive: true });
+
+    expect(findRepoRoot(deep)).toBe(outer);
+  } finally {
+    fs.rmSync(outer, { recursive: true, force: true });
+  }
+});
+
+test("findRepoRoot falls back to the nearest package root when no VCS root exists", () => {
+  const outer = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-package-outer-"));
   try {
     fs.writeFileSync(path.join(outer, "package.json"), JSON.stringify({ name: "outer" }));
     const inner = path.join(outer, "packages", "cli");
