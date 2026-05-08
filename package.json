@@ -94,7 +94,7 @@
     "fix:obsidian": "tsx scripts/fix-obsidian.ts",
     "fix:adr-index": "tsx scripts/fix-adr-index.ts",
     "fix:commands": "tsx scripts/fix-command-docs.ts",
-    "fix:script-docs": "npm run docs:scripts",
+    "fix:script-docs": "npm run docs:scripts --",
     "graph": "tsx scripts/graphify-run.ts",
     "graph:update": "tsx scripts/graphify-run.ts --update",
     "sites:install": "npm --prefix sites install",
