@@ -4,7 +4,7 @@ title: "Define Astro product site vision for a repo-driven conversion website"
 feature_slug: astro-product-site-vision
 type: feature
 roadmap_status: planned
-stage: idea
+stage: requirements
 github_url: https://github.com/Luis85/agentic-workflow/issues/364
 labels: [enhancement]
 milestone: null
@@ -59,14 +59,22 @@ The exact route structure should be validated in discovery/design before impleme
 
 ## Acceptance criteria
 
-- [ ] A product-site vision artifact exists and describes audiences, conversion goals, content model, and success metrics.
-- [ ] The desired Astro information architecture is specified with route-level purpose and source-of-truth mapping.
-- [ ] Landing-page requirements include positioning, CTA strategy, trust/proof signals, and responsive UX expectations.
-- [ ] Manual and tutorial requirements define how existing `docs/` content becomes a navigable user experience without duplicating source material unnecessarily.
-- [ ] Roadmap requirements define how `issues/`, `specs/*/workflow-state.md`, and any `roadmaps/` artifacts are represented without creating conflicting state.
-- [ ] Offline/fork behavior is specified for every dynamic or GitHub-enriched section.
-- [ ] SEO, accessibility, page performance, and maintainability constraints are documented before implementation.
-- [ ] The work is split into implementation-sized follow-up issues or tasks before code changes begin.
+- [x] A product-site vision artifact exists and describes audiences, conversion goals, content model, and success metrics.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) sections "Audiences", "Conversion Goals", "Content Model", and "Success Metrics".
+- [x] The desired Astro information architecture is specified with route-level purpose and source-of-truth mapping.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) section "Desired Information Architecture".
+- [x] Landing-page requirements include positioning, CTA strategy, trust/proof signals, and responsive UX expectations.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) section "Landing Page Requirements".
+- [x] Manual and tutorial requirements define how existing `docs/` content becomes a navigable user experience without duplicating source material unnecessarily.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) section "Manual And Tutorial Requirements".
+- [x] Roadmap requirements define how `issues/`, `specs/*/workflow-state.md`, and any `roadmaps/` artifacts are represented without creating conflicting state.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) section "Roadmap Requirements".
+- [x] Offline/fork behavior is specified for every dynamic or GitHub-enriched section.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) sections "Desired Information Architecture" and "SEO, Accessibility, Performance, And Maintainability".
+- [x] SEO, accessibility, page performance, and maintainability constraints are documented before implementation.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) section "SEO, Accessibility, Performance, And Maintainability".
+- [x] The work is split into implementation-sized follow-up issues or tasks before code changes begin.
+  - Evidence: [`docs/specorator-product/site-vision.md`](../docs/specorator-product/site-vision.md) section "Follow-Up Work Breakdown".
 
 ## Links
 
@@ -78,3 +86,4 @@ The exact route structure should be validated in discovery/design before impleme
 | Date | Stage | Event |
 |---|---|---|
 | 2026-05-08 | idea | GitHub issue #364 created and mirrored locally for the Astro feature tracker. |
+| 2026-05-08 | requirements | Product-site vision artifact added at `docs/specorator-product/site-vision.md`; acceptance evidence recorded. |
