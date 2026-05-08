@@ -8,8 +8,9 @@
 
 > **findRepoRoot**(`startDir?`): `string`
 
-Walk up from `startDir` until a directory containing `package.json` or `.git`
-is found. Returns the absolute path to that directory.
+Walk up from `startDir` until a VCS root is found, falling back to the
+nearest `package.json` only when no `.git` sentinel exists above the start
+directory. Returns the absolute path to that directory.
 
 ## Parameters
 

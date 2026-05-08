@@ -115,7 +115,8 @@ function main(): void {
     process.exit(result.status ?? 1);
   }
 
-  // Script-backed commands: spawn tsx directly
+  // Script-backed commands: use this package's tsx dependency via Node's
+  // loader hook, so published CLI users do not need a global `tsx` binary.
   const meta = COMMANDS[subcommand]!;
   if (!meta.script) {
     console.error(`specorator: subcommand '${subcommand}' has no script entry`);
