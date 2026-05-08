@@ -82,3 +82,4 @@ Availability is checked with `graphify --help`, which is the supported CLI probe
 - Added `.graphifyignore` exclusions for generated script API docs, the synchronized GitHub archive, historical planning artifacts, examples, and tests after 0.7.10's richer Markdown extraction made the default corpus exceed Graphify's 5,000-node HTML visualization limit.
 - Regenerated committed graph artifacts from a clean graph state with `npm run graph` under `graphifyy` 0.7.10.
 - Regenerated artifact evidence after the final incremental smoke test and line-ending normalization: 4301 nodes, 4784 edges, 343 communities; combined `graph.html` + `graph.json` size 6,122,015 bytes.
+- Added `graph/**` to the typos exclude list because committed graph artifacts are generated data and may contain truncated code labels that spell checkers misread as source typos.
