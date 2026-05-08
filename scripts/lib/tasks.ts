@@ -78,11 +78,6 @@ export const checkTasks = [
     script: "scripts/check-workflow-docs.ts",
   },
   {
-    name: "check:claude-plugin",
-    label: "Claude plugin package",
-    command: ["npm", "run", "check:claude-plugin"],
-  },
-  {
     name: "check:product-page",
     label: "Product page",
     script: "scripts/check-product-page.ts",
@@ -162,7 +157,6 @@ export const contentCheckTasks = checkTasks.filter((task) =>
     "check:commands",
     "check:script-docs",
     "check:workflow-docs",
-    "check:claude-plugin",
     "check:product-page",
     "check:public-surfaces",
     "check:frontmatter",

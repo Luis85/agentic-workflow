@@ -435,7 +435,7 @@ A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle comm
 `claude-plugin/specorator/` is the installable Claude Code plugin package. It is generated from the canonical `.claude/` implementation layer so users can install the reusable Specorator agents, skills, and slash commands without copying the whole template first.
 
 - **Source of truth stays `.claude/`.** Run `npm run build:claude-plugin` after changing `.claude/agents`, `.claude/skills`, or `.claude/commands`.
-- **Drift is checked.** `npm run check:claude-plugin` validates the package manifest, marketplace entry, generated folders, and byte-for-byte sync with the source directories.
+- **Drift is checked for package work.** `npm run check:claude-plugin` validates the package manifest, marketplace entry, generated folders, and byte-for-byte sync with the source directories. It is intentionally standalone rather than part of the default `npm run verify` gate so downstream projects initialized without plugin packaging files can still pass their normal verification.
 - **Different from `plugins/`.** `plugins/` is the MCP-oriented capability contract layer; `claude-plugin/specorator/` is a concrete Claude Code installation package.
 
 ## Released package shape
