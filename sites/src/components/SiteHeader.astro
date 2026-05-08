@@ -1,0 +1,119 @@
+---
+/**
+ * SiteHeader — sticky top navigation per design.md Part B §B.2.
+ *
+ * Brand mark: `/assets/specorator-mark.svg` (copied from
+ * `.claude/skills/specorator-design/assets/`). The `aria-label` on the
+ * brand link mirrors the product name so it is announced consistently
+ * regardless of mark-asset availability (EC-015 mitigation).
+ */
+interface NavItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  productName: string;
+  /** Repo URL for the rightmost CTA (default: GitHub repo per ADR-0024). */
+  repoUrl?: string;
+  navItems?: NavItem[];
+}
+
+// Nav anchors are added by Batches E/F/G as their sections land. For
+// Batch D the header renders just the brand and the GitHub CTA — no
+// anchors that would 404 against the absent sections.
+const {
+  productName,
+  repoUrl = "https://github.com/Luis85/agentic-workflow",
+  navItems = [],
+} = Astro.props;
+
+// `import.meta.env.BASE_URL` ends with a slash and prefixes paths so the
+// mark resolves under both `/` (local) and `/agentic-workflow/` (Pages).
+const markHref = `${import.meta.env.BASE_URL}assets/specorator-mark.svg`.replace("//", "/");
+---
+<header class="site-header" role="banner">
+  <a class="site-header__brand" href={import.meta.env.BASE_URL} aria-label={`${productName} home`}>
+    <img class="site-header__mark" src={markHref} alt="" width="36" height="36" aria-hidden="true" />
+    <span class="site-header__title">{productName}</span>
+  </a>
+  {navItems.length > 0 && (
+    <nav class="site-header__nav" aria-label="Primary">
+      <ul class="site-header__list">
+        {navItems.map((item) => (
+          <li class="site-header__item">
+            <a class="site-header__link" href={item.href}>{item.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+  <a class="site-header__cta site-header__cta--end" href={repoUrl} rel="noopener">GitHub</a>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 12px var(--gutter-page);
+    background: var(--paper);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-weight: var(--fw-x);
+    font-size: var(--fs-body);
+    text-decoration: none;
+  }
+  .site-header__mark {
+    width: 36px;
+    height: 36px;
+    display: block;
+  }
+  .site-header__title { letter-spacing: -0.01em; }
+  .site-header__nav { margin-left: auto; }
+  /* CTA sits at the right edge — explicit when nav is absent (Batch D). */
+  .site-header__cta--end { margin-left: auto; }
+  .site-header__nav + .site-header__cta--end { margin-left: 0; }
+  .site-header__list {
+    list-style: none;
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+  }
+  .site-header__link {
+    color: var(--ink);
+    font-weight: var(--fw-semi);
+    font-size: var(--fs-body-sm);
+    text-decoration: none;
+  }
+  .site-header__link:hover,
+  .site-header__link:focus-visible {
+    color: var(--accent-strong);
+  }
+  .site-header__cta {
+    padding: 8px 14px;
+    border-radius: var(--r-md);
+    background: var(--ink);
+    color: var(--on-ink);
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-strong);
+    text-decoration: none;
+  }
+  .site-header__cta:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  @media (max-width: 720px) {
+    .site-header__nav { display: none; }
+  }
+</style>

@@ -160,15 +160,21 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │       ├── idea.md, research.md, …          # same artifact set as specs/<slug>/
 │       └── adr/                             # project-local ADRs for the example (NOT docs/adr/)
 │           └── NNNN-<slug>.md               # project-local sequence, e.g. ADR-CLI-0001
+├── plugins/                                 # capability contract layer — 12 plugin groups (per ADR-0036)
+│   ├── README.md                            # entry point: plugin registry, format, MCP integration path
+│   └── <group-name>/                        # one folder per plugin group (mirrors ADR-0026 track taxonomy)
+│       ├── manifest.md                      # human-readable: name, version, capabilities, agents, skills, commands, mcp_tools
+│       └── schema.json                      # machine-readable: MCP tool schemas for Specorator MCP Server
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
 │   ├── README.md                            # entry point: naming rules, schema, sync and drift-check commands
 │   └── <number>-<slug>.md                   # one file per issue; number = GitHub issue number (0 = placeholder)
-├── sites/                                   # public product page (directly openable static entrypoint)
-│   ├── index.html
-│   ├── styles.css                           # optional
-│   └── assets/                              # optional visuals and media
+├── sites/                                   # Astro static site (built into sites/dist/) deployed to GitHub Pages
+│   ├── astro.config.ts                      # Astro 6 config — base path, vite fs.allow, content roots (per ADR-0037)
+│   ├── src/                                 # Astro pages, layouts, components, content collections, scripts
+│   │   └── data/                            # gitignored — populated by `npm run snapshot` (ADR-0039)
+│   └── dist/                                # build output uploaded to Pages by .github/workflows/pages.yml
 └── .claude/
     ├── agents/                              # subagent definitions (specialists)
     ├── commands/                            # slash commands (entry points per stage)
@@ -257,13 +263,21 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `specs/<slug>/<artifact>.md` | The stage's owning agent (per `docs/specorator.md` §3) | Each stage writes once; later stages **never rewrite** upstream artifacts |
 | `specs/<slug>/release-readiness-guide.md` | `release-manager` (Stage 10, optional) | Lazy go/no-go packet; feeds `release-notes.md`, release authorization, quality review, and retrospective follow-up |
 | `specs/<slug>/issue-breakdown-log.md` | `issue-breakdown` agent | Append-only — dated entries, never rewritten |
+| `templates/issue-prd-template.md` | `issue-draft` conductor | Template (versioned; read-only after initial write) |
+| `templates/issue-draft-pr-body-template.md` | `issue-draft` conductor | Template (versioned; read-only after initial write) |
+| `specs/<slug>/workflow-state.md` `draft_pr` field | `issue-draft` agent | Write-once at `/issue:draft` time |
+| `specs/<slug>/workflow-state.md` `draft_pr_branch` field | `issue-draft` agent | Write-once at `/issue:draft` time |
+| `specs/<slug>/workflow-state.md` `issue_number` field | `issue-draft` agent | Write-once at `/issue:draft` time |
 | `portfolio/<slug>/portfolio-state.md` | `/portfolio:start`, then `/portfolio:*` commands on each cycle | Cycle state machine; portfolio-manager-owned |
 | `portfolio/<slug>/portfolio-definition.md` | `/portfolio:start` (created), Z cycle Z2 (status updates) | Ongoing; X and Y cycles read but do not rewrite |
 | `portfolio/<slug>/portfolio-roadmap.md` | X cycle (X2, X3) | Updated in place each X run; previous exec summaries appended |
 | `portfolio/<slug>/portfolio-progress.md` | Y cycle (Y4) | Replaced each Y run; history in git |
 | `portfolio/<slug>/portfolio-improvements.md` | Y cycle (Y3, Y4) | Replaced each Y run; history in git |
 | `portfolio/<slug>/portfolio-log.md` | Z cycle (Z3) | **Append-only** — never edit previous entries |
-| `sites/index.html`, `sites/**/*` | `product-page` skill / `product-page-designer` | Living public product page; updated with product positioning and user-visible changes |
+| `plugins/README.md` | Human (template maintainer) | Updated when group taxonomy or manifest format changes; add new group row for each ADR-approved group |
+| `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
+| `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
+| `sites/src/**/*`, `sites/astro.config.ts`, `sites/public/**/*` | Lifecycle agents updating user-visible content (per ADR-0037) | Living public product page (Astro static site); rebuilt by `npm run sites:build`; updated alongside product positioning and user-visible changes. `sites/dist/` is build output (gitignored), `sites/src/data/` is snapshot output (gitignored, per ADR-0039) |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
 | `.github/workflows/actionlint.yml` | Repo maintainers | Workflow YAML lint — see [`security-ci.md`](security-ci.md) |
@@ -392,6 +406,15 @@ When a team needs to manage **multiple parallel features** or operates as a **se
 
 A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle commands populate the five management documents. The portfolio track is **read-only on the `specs/` side** — it never modifies spec artifacts.
 
+## Plugin registry sub-tree
+
+`plugins/` is the **capability contract layer** — it exposes Specorator's skills, agents, and commands as 12 discoverable, versionable plugin groups. Adopted by [ADR-0036](adr/0036-adopt-plugin-manifest-standard.md).
+
+- **Permanent, ships populated.** Unlike the intake folders, `plugins/` ships fully populated in the release package. Every adopter receives the same 12 plugin groups and their manifests.
+- **Additive only.** Plugin manifests reference `.claude/` files by relative path; they never copy or replace them. The existing `.claude/` structure is unchanged.
+- **Two artifacts per group.** `manifest.md` (human-readable YAML frontmatter + prose) and `schema.json` (machine-readable MCP tool schemas). Both must stay in sync when a group's capability surface changes.
+- **MCP integration.** The Specorator MCP Server (issue #316) reads `plugins/*/schema.json` at startup to register capabilities as MCP tools. See `plugins/README.md` for the integration path.
+
 ## Released package shape
 
 The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `scaffolding/`, `stock-taking/`, `sales/`, `issues/`) each ship **empty** in the released Specorator template package — only their top-level `README.md` ships, no per-feature / per-deal / per-engagement state. ADRs (`docs/adr/[0-9][0-9][0-9][0-9]-*.md`) do not ship. `docs/` pages ship as stubs. Source of truth: [ADR-0021](adr/0021-release-package-fresh-surface.md). Methodology: [`docs/release-package-contents.md`](release-package-contents.md).
@@ -454,7 +477,7 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 These skills append to cross-workflow files:
 
 - `record-decision` → `docs/adr/NNNN-<slug>.md` (via `/adr:new`).
-- `product-page` → `sites/index.html`, supporting `sites/` assets, and optionally `.github/workflows/pages.yml`.
+- `product-page` → `sites/src/` (Astro pages, components, content collections), `sites/public/` assets, and optionally `.github/workflows/pages.yml`.
 - `domain-context` → `docs/CONTEXT.md` (or `CONTEXT-MAP.md` + `contexts/<name>.md`).
 - `new-glossary-entry` → `docs/glossary/<slug>.md` (via `/glossary:new`). Per [ADR-0010](adr/0010-shard-glossary-into-one-file-per-term.md), supersedes the deprecated `ubiquitous-language` → `docs/UBIQUITOUS_LANGUAGE.md` flow.
 - `quality-assurance` → `quality/<review>/quality-state.md`, `quality-plan.md`, `checklists/*.md`, `quality-review.md`, and `improvement-plan.md`.

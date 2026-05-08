@@ -3,10 +3,10 @@
 ## Stack
 
 - **Primary artifact format:** Markdown with YAML frontmatter where required.
-- **Runtime for checks:** Node.js 20+.
+- **Runtime for checks:** Node.js 20.6+.
 - **Language for automation:** TypeScript run through `tsx`.
 - **Package manager:** npm with `npm-shrinkwrap.json`.
-- **Public page:** static HTML/CSS/JS under `sites/`, deployed by GitHub Pages.
+- **Public page:** Astro static site under `sites/`, built into `sites/dist/` and deployed by GitHub Pages (per [ADR-0037](../adr/0037-adopt-astro-for-product-page.md)).
 - **CI/CD:** GitHub Actions for verify, security scans, typos, product-page checks, release/publish workflows, and PR title rules.
 - **Distribution:** GitHub source archive and GitHub Packages npm package, with package shape governed by release-package docs and checks.
 
@@ -22,7 +22,7 @@ specs/          - per-feature workflow artifacts and state
 templates/      - blank artifacts for downstream use
 scripts/        - deterministic checks, fixers, reports, and helpers
 tests/          - script and library tests
-sites/          - public product page
+sites/          - Astro static site (built into sites/dist/, deployed via GitHub Pages)
 ```
 
 ## Coding Conventions

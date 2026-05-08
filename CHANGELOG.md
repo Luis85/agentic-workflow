@@ -4,6 +4,82 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- `sites/astro.config.ts` falls back to `/agentic-workflow/` when `GITHUB_PAGES_BASE` is
+  empty, not just `null`/`undefined`. `actions/configure-pages` emits an empty `base_path`
+  for root-hosted Pages (`<owner>.github.io`), and `??` previously let that empty value
+  propagate as `base: ""`, breaking root-relative asset paths on forks and root deployments.
+- `scripts/test-scripts.ts` skips the sites-coupled exclude list when the caller passes
+  an explicit `*.test.{ts,tsx,js,jsx}` target. Previously, on fresh clones / CI shards
+  without `sites/node_modules`, the unconditional exclude filtered out explicit single-file
+  targets and Vitest exited non-zero with `No test files found`, breaking the documented
+  single-file invocation path.
+
+---
+
+## [v0.6.0] — 2026-05-08
+
+### Added
+- Astro 6 static site under `sites/` replacing the hand-maintained `sites/index.html`.
+  Builds to `sites/dist/`; deployed via the existing `pages.yml` workflow on push to `demo`.
+- Four repo-driven page sections: landing (static copy from repo docs), product tour
+  (derived from `docs/specorator.md`), feature tracker (sourced from `issues/*.md` with
+  optional GitHub API snapshot enrichment), and information hub (ADRs + glossary terms).
+- `scripts/snapshot.ts` — writes GitHub API data to `sites/src/data/`; exits 0 on every
+  degradation path (no token, rate limit, network failure); atomic-write semantics.
+- Brand-token bridge: Tailwind v4 `@theme inline` re-exports tokens from the canonical
+  `.claude/skills/specorator-design/colors_and_type.css`; zero hardcoded hex literals
+  enforced by CI.
+- `sites:install`, `sites:dev`, `sites:build`, `sites:preview`, `snapshot` npm scripts
+  added to root `package.json`.
+- ADR-0037 (Astro 6 + glob-loader + snapshot hybrid), ADR-0038 (Tailwind v4 `@theme inline`
+  token bridge), ADR-0039 (hybrid feature-tracker data source).
+
+### Changed
+- `check:product-page` rewritten to validate the Astro-era site structure (four required
+  artefacts + `pages.yml` upload path + 7-day snapshot staleness warning); skips when
+  `sites/` is absent. Upload-path check is now anchored and rejects mixed `path: sites`
+  alongside `path: sites/dist` (FIX-CI-007, FIX-CI-012).
+- `check:sites-tokens-mirror` rewritten to assert an import-reference check rather than a
+  byte-copy check; skips when `sites/` is absent.
+- `pages.yml` updated with gated snapshot step (fork-PR safe), `GITHUB_PAGES_BASE` derived
+  from `actions/configure-pages` so forks and renames deploy with their own base path
+  (FIX-CI-014), and `issues: read` permission added so the snapshot step can call the repo
+  Issues API (FIX-CI-016). Upload path changed to `sites/dist`.
+- `IssueFrontmatterSchema` mirrors the canonical `issues/` contract: `RoadmapStatusEnum`
+  accepts `in-review` and `cancelled`; `StageEnum` accepts terminal `done`; `issue_number`
+  and `github_url` are nullable for issues created before `gh issue create` runs
+  (FIX-CI-008). Tracker `STAGE_LANE` maps `done` to the ship lane (FIX-CI-015).
+- `featureTrackerLoader` keys the Astro DataStore by `issue_number` rather than
+  `feature_slug`, since `scripts/check-issues.ts` does not enforce slug uniqueness
+  (FIX-CI-010).
+- `adr-loader` reads the hyphenated `superseded-by` frontmatter key as authored in
+  `templates/adr-template.md` and every ADR file (FIX-CI-011).
+- Status pill on the landing page reads its version from the repo-root `package.json`
+  via Vite JSON inlining instead of a hardcoded literal (FIX-CI-013).
+- `scripts/test-scripts.ts` now also excludes sites-coupled tests when `sites/node_modules`
+  is missing on a fresh root-only `npm ci`; emits a stderr line so callers know to run
+  `npm --prefix sites ci` (FIX-CI-015).
+- `docs/sink.md` and `docs/specorator-product/tech.md` updated to document the Astro layout.
+
+### Removed
+- `sites/index.html`, `sites/styles.css`, `sites/colors_and_type.css`, `sites/assets/` —
+  hand-maintained flat-file page replaced by the Astro build.
+- `scripts/fix-sites-tokens.ts` and `fix:sites-tokens` npm script — superseded by the
+  import-reference mechanism.
+
+### Notes
+- **Breaking change:** `sites/index.html` no longer exists. Downstreams that reference this
+  file must switch to `sites/dist/index.html` (produced by `npm run sites:build`) or remove
+  `sites/` entirely (`npm run verify` passes without it).
+- The four acceptance gates (HTTP 200 at deployed URL, Lighthouse LCP, live axe-core,
+  fork-PR CI timing) verify post-deploy against the live `demo` deployment of v0.6.0.
+  See `specs/astro-product-page/release-notes.md` for the deploy procedure.
+
+---
+
 ## [v0.5.1] — 2026-05-02
 
 ### Notes

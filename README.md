@@ -1,12 +1,12 @@
 # Specorator — Agentic Development Workflow
 
-![Version](https://img.shields.io/badge/version-v0.5.1-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-v0.6.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
 [![Verify](https://github.com/Luis85/agentic-workflow/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/verify.yml) [![gitleaks](https://github.com/Luis85/agentic-workflow/actions/workflows/gitleaks.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/gitleaks.yml) [![typos](https://github.com/Luis85/agentic-workflow/actions/workflows/typos.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/typos.yml) [![zizmor](https://github.com/Luis85/agentic-workflow/actions/workflows/zizmor.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/zizmor.yml)
 
 **Build software the right way with AI.** Specorator is a spec-driven workflow template: humans decide what to build, specialist agents handle how, and every requirement, decision, task, test, and release note stays traceable.
 
-> **Status:** v0.5.1 — recovery release for v0.5 (republished GitHub Release page after the [Immutable Releases incident](https://github.com/Luis85/agentic-workflow/issues/233)). No behavioural changes versus v0.5.0; only version metadata, release notes, and version-mirror surfaces differ. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs.
+> **Status:** v0.6.0 — Astro 6 product page replaces the hand-maintained `sites/index.html`. Tracker is sourced from `issues/*.md` with optional GitHub API enrichment, info hub renders ADRs and glossary entries, and brand tokens flow through Tailwind v4 from the canonical `colors_and_type.css`. Pages base path is now derived from `actions/configure-pages` so forks deploy with the right URL prefix. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs.
 
 Product page: <https://luis85.github.io/agentic-workflow/>
 
@@ -37,6 +37,16 @@ Claude Code runs the conversational path, asks the stage-gate questions, and wri
 | Non-Claude user | Open the guide for your tool under `docs/cross-tool/`. | Manual stage execution using the same Markdown artifacts. |
 
 More persona detail: [`docs/onboarding/personas.md`](docs/onboarding/personas.md).
+
+## First-Reader Route
+
+If this is your first time here, read in this order:
+
+1. Finish this README through the Tool Guides table.
+2. Pick your role in [`docs/onboarding/personas.md`](docs/onboarding/personas.md).
+3. For setup, follow [`docs/how-to/fork-and-personalize.md`](docs/how-to/fork-and-personalize.md). For learning the lifecycle before setup, follow [`docs/tutorials/first-feature.md`](docs/tutorials/first-feature.md).
+
+Ignore until needed: `docs/superpowers/`, generated script reference under `docs/scripts/`, release operator docs, optional tracks that do not match your job, and ADRs that are not linked by your current page.
 
 ## Tool Guides
 
@@ -71,6 +81,7 @@ Claude Code gets the native commands, agents, and skills. Other tools use the sa
 | v0.5 | Done | [Release workflow, branching strategy, GitHub Releases and Packages](https://github.com/Luis85/agentic-workflow/issues/90) |
 | v0.5.1 | Done | [Recovery release for v0.5 — republished GitHub Release page after Immutable Releases incident](https://github.com/Luis85/agentic-workflow/issues/233) |
 | v0.5.2 | Planned | [Issue-breakdown track patch release](https://github.com/Luis85/agentic-workflow/issues/183) |
+| v0.6.0 | Done | Astro product page — `sites/index.html` replaced by Astro 6 build, repo-driven sections (landing / tour / tracker / info hub), brand-token bridge, and dynamic Pages base ([#335](https://github.com/Luis85/agentic-workflow/issues/335)) |
 | v0.6 | Active | [Cross-tool adapters, live proof, hooks, and security](https://github.com/Luis85/agentic-workflow/issues/91) |
 | v1.0 | Planned | [Release readiness checklist](https://github.com/Luis85/agentic-workflow/issues/92) |
 
