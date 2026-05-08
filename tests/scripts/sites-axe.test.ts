@@ -16,7 +16,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
 import { describe, test, beforeAll } from "vitest";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
@@ -24,6 +23,7 @@ import { JSDOM } from "jsdom";
 // globals first, then dynamically import axe inside the test body.
 import type AxeType from "axe-core";
 import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
+import { runAstroBuild } from "./helpers/astro-build.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -34,12 +34,7 @@ beforeAll(async () => {
   if (fs.existsSync(distIndex)) return;
   const lock = await acquireSiteBuildLock(sitesDir);
   try {
-    const result = spawnSync("npx", ["--no-install", "astro", "build"], {
-      cwd: sitesDir,
-      encoding: "utf8",
-      shell: process.platform === "win32",
-      env: { ...process.env, CI: "1" },
-    });
+    const result = runAstroBuild(sitesDir);
     if (result.status !== 0) {
       throw new Error(
         `astro build failed in TEST-SITE-038 setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
