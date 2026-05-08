@@ -8,6 +8,29 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ---
 
+## [v0.6.2] — 2026-05-09
+
+### Fixed
+- Layer 1 release readiness now resolves `main` via `refs/remotes/origin/main`
+  before falling back to bare `main`. The `release.yml` workflow checks out the
+  dispatched `v<version>` tag, so the runner has no `refs/heads/main` even with
+  `fetch-depth: 0`; v0.6.1's dry-run dispatch failed Layer 1 with
+  `RELEASE_READINESS_TAG_NOT_AT_MAIN: could not resolve refs/heads/main`. The
+  fallback ladder + new regression test cover the workflow-runner path.
+- `scripts/cli.ts` `VERSION` now derived from `package.json#version` so
+  `specorator --help` reflects the bumped version automatically (was
+  hardcoded `0.6.0` and drifted on every bump).
+- `scripts/check-product-page.ts` step-boundary regex broadened to match any
+  `- <key>:` list-item; `USES_UPLOAD_PAGES_ARTIFACT` accepts unquoted,
+  double-quoted, and single-quoted scalars. Earlier patterns leaked
+  `inUploadStep` into `- if:` / `- id:` steps and missed quoted `uses:` forms.
+- `scripts/init-project.ts` resolves `--target <relative>` against the
+  caller cwd (forwarded via `SPECORATOR_TARGET_ROOT`) instead of
+  `process.cwd()`, which is the package install dir under the CLI's
+  spawn shape. Relative targets now land in the user's project.
+
+---
+
 ## [v0.6.1] — 2026-05-08
 
 ### Added

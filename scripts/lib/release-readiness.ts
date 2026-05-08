@@ -517,12 +517,21 @@ function checkTagOnMainHistory(git: GitInterface, version: string): Diagnostic[]
       },
     ];
   }
-  const mainSha = git.resolveRef("refs/heads/main") ?? git.resolveRef("main");
+  // The release workflow checks out the dispatched ref (the `v<version>` tag),
+  // so `refs/heads/main` is absent from the runner's local branches even with
+  // `fetch-depth: 0`. Fall back to `refs/remotes/origin/main`, which the
+  // workflow checkout still populates. Bare `main` is a last resort for
+  // non-CI shells where `git config push.default` may resolve it locally.
+  const mainSha =
+    git.resolveRef("refs/heads/main") ??
+    git.resolveRef("refs/remotes/origin/main") ??
+    git.resolveRef("main");
   if (!mainSha) {
     return [
       {
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.TagNotAtMain,
-        message: "could not resolve `refs/heads/main`; tag readiness cannot be verified",
+        message:
+          "could not resolve `main` (tried `refs/heads/main`, `refs/remotes/origin/main`, `main`); tag readiness cannot be verified",
       },
     ];
   }
@@ -533,7 +542,10 @@ function checkTagOnMainHistory(git: GitInterface, version: string): Diagnostic[]
   // full reachability) keeps the rule "tag is on main proper" — a tag on
   // a feature-branch tip merged via a PR is reachable but lives on the
   // second-parent edge, which we still reject.
-  const chain = git.firstParentChain("refs/heads/main") ?? git.firstParentChain("main");
+  const chain =
+    git.firstParentChain("refs/heads/main") ??
+    git.firstParentChain("refs/remotes/origin/main") ??
+    git.firstParentChain("main");
   if (!chain) {
     return [
       {
