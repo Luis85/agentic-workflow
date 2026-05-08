@@ -32,7 +32,16 @@ inputs:
 | Git history | `<range>` | Commit cadence and branch hygiene | pending |
 | Pull requests | `<query>` | Review feedback and rework | pending |
 | CI | `<query>` | Verification failures and flaky checks | pending |
+| Issue mirror sync | `npm run sync:issues -- --dry-run --json` or `skipped: <reason>` | Advisory comparison between local `issues/` records and GitHub issue metadata | pending |
+| Issue mirror drift | `npm run check:issues` | Advisory local drift check for malformed issue records and specs without linked issues | pending |
 | Retrospectives | `specs/*/retrospective.md` | Prior learnings | pending |
+
+## Issue mirror evidence
+
+- Sync dry-run: `pending | passed | skipped: <reason> | failed: <summary>`
+- Drift check: `pending | passed | warnings: <summary> | failed: <summary>`
+- Local mirror limitations:
+- GitHub access limitations:
 
 ## Review questions
 
@@ -51,4 +60,5 @@ inputs:
 
 - [ ] Scope and exclusions are explicit.
 - [ ] Evidence sources are concrete and repeatable.
+- [ ] Issue mirror sync and drift evidence is planned or explicitly skipped with a reason.
 - [ ] First draft PR criteria are stated before findings are written.
