@@ -22,11 +22,10 @@
  */
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "vitest";
 import assert from "node:assert/strict";
-import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
+import { acquireSiteBuildLock, runAstroBuild } from "./helpers/sites-build-fixture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -48,16 +47,7 @@ describe("TEST-SITE-001 sites:build produces dist/index.html", () => {
     const lock = await acquireSiteBuildLock(sitesDir);
     let result;
     try {
-      result = spawnSync(
-        "npx",
-        ["--no-install", "astro", "build"],
-        {
-          cwd: sitesDir,
-          encoding: "utf8",
-          shell: process.platform === "win32",
-          env: { ...process.env, CI: "1" },
-        },
-      );
+      result = runAstroBuild(sitesDir);
     } finally {
       lock.release();
     }

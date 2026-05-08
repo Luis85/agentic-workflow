@@ -14,10 +14,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
 import { describe, test, beforeAll } from "vitest";
 import assert from "node:assert/strict";
-import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
+import { acquireSiteBuildLock, runAstroBuild } from "./helpers/sites-build-fixture.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -49,16 +48,7 @@ beforeAll(async () => {
   // `astro build` invocations clobber `.astro/content-assets.mjs.tmp` rename.
   const lock = await acquireSiteBuildLock(sitesDir);
   try {
-    const result = spawnSync(
-      "npx",
-      ["--no-install", "astro", "build"],
-      {
-        cwd: sitesDir,
-        encoding: "utf8",
-        shell: process.platform === "win32",
-        env: { ...process.env, CI: "1" },
-      },
-    );
+    const result = runAstroBuild(sitesDir);
     if (result.status !== 0) {
       throw new Error(
         `astro build failed in TEST-SITE-002 setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,

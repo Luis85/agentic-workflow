@@ -14,6 +14,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
 
 const STALE_LOCK_MS = 5 * 60 * 1000;
@@ -63,4 +64,14 @@ export async function acquireSiteBuildLock(sitesDir: string): Promise<BuildLock>
       await wait(POLL_MS);
     }
   }
+}
+
+export function runAstroBuild(sitesDir: string): SpawnSyncReturns<string> {
+  const astroCli = path.join(sitesDir, "node_modules", "astro", "bin", "astro.mjs");
+  return spawnSync(process.execPath, [astroCli, "build"], {
+    cwd: sitesDir,
+    encoding: "utf8",
+    windowsHide: true,
+    env: { ...process.env, CI: "1" },
+  });
 }
