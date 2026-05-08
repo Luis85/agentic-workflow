@@ -7,7 +7,7 @@ status: draft
 owner: dev
 tracking_issue: https://github.com/Luis85/agentic-workflow/issues/263
 created: 2026-05-03
-updated: 2026-05-05
+updated: 2026-05-08
 ---
 
 # Implementation Log — Graphify Knowledge Graph Integration
@@ -71,3 +71,14 @@ Availability is checked with `graphify --help`, which is the supported CLI probe
 - Regenerated committed graph artifacts with `npm run graph` under `graphifyy` 0.7.7.
 - Regenerated artifact evidence: 538 nodes, 1265 edges, 24 communities; combined `graph.html` + `graph.json` size 1,112,807 bytes.
 - `graph/cache/` and `graph/.graphify_root` remained untracked after regeneration.
+
+## 2026-05-08 — Graphify 0.7.10 Maintenance Update
+
+- Checked upstream release state: GitHub latest release is `v0.7.10` and PyPI latest package is `graphifyy` 0.7.10.
+- Upgraded the local verification binary from `graphifyy` 0.7.7 to 0.7.10.
+- Updated the locally installed Graphify assistant skills for Codex and Claude with `graphify install --platform codex` and `graphify install --platform claude`.
+- Confirmed `graphify update .` and `--force` remain the supported wrapper command shape under 0.7.10.
+- Updated `docs/how-to/use-graphify.md` to require 0.7.10 or newer, call out the relevant 0.7.8-0.7.10 extraction and security improvements, and document how to refresh local assistant skills without installing the stock project-level `graphify-out/` Codex hook.
+- Added `.graphifyignore` exclusions for generated script API docs, the synchronized GitHub archive, historical planning artifacts, examples, and tests after 0.7.10's richer Markdown extraction made the default corpus exceed Graphify's 5,000-node HTML visualization limit.
+- Regenerated committed graph artifacts from a clean graph state with `npm run graph` under `graphifyy` 0.7.10.
+- Regenerated artifact evidence after the final incremental smoke test and line-ending normalization: 4301 nodes, 4784 edges, 343 communities; combined `graph.html` + `graph.json` size 6,122,015 bytes.

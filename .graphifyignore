@@ -14,6 +14,21 @@ graphify-out/
 .issue-breakdown-staging/
 .claude/cache/
 
+# Generated references and synchronized archives are too noisy for the
+# committed contributor map, especially with graphify's Markdown extraction.
+docs/scripts/
+github-archive/
+
+# Keep the committed map focused on the live template surface. Detailed
+# lifecycle artifacts, test suites, and examples remain searchable in git.
+docs/superpowers/
+examples/
+quality/
+specs/
+!specs/graphify-integration/
+!specs/graphify-integration/**
+tests/
+
 # Local editor and vault state.
 .vscode/
 .idea/
