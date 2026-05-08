@@ -86,6 +86,7 @@
     "check:release-package-contents": "tsx scripts/check-release-package-contents.ts",
     "check:release-readiness": "tsx scripts/check-release-readiness.ts",
     "sync:issues": "tsx scripts/sync-issues.ts",
+    "sync:github-archive": "tsx scripts/sync-github-archive.ts",
     "build:release-archive": "tsx scripts/build-release-archive.ts",
     "prepack": "node scripts/release-prepack-guard.mjs",
     "docs:scripts": "typedoc --options typedoc.json",
