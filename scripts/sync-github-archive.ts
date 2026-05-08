@@ -2,8 +2,8 @@
  * Export GitHub Issues and Pull Requests to Markdown archive files.
  *
  * The archive is intentionally pull-only: GitHub remains the operational issue
- * tracker, while `github-archive/` becomes a periodically refreshed repository
- * snapshot for migration and offline recovery.
+ * tracker, while `docs/issues/` and `docs/pull-requests/` hold periodically
+ * refreshed repository snapshots for migration and offline recovery.
  *
  * Usage:
  *   npm run sync:github-archive
@@ -232,7 +232,7 @@ function ghPullRequestStatsByNumber(repo: string): Map<number, PullRequestStats>
 
 function archivePath(type: ArchivePayload["type"], number: number): string {
   const dir = type === "issue" ? "issues" : "pull-requests";
-  return path.join(repoRoot, "github-archive", dir, `${String(number).padStart(6, "0")}.md`);
+  return path.join(repoRoot, "docs", dir, `${String(number).padStart(6, "0")}.md`);
 }
 
 function renderArchive(payload: ArchivePayload): string {
