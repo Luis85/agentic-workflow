@@ -65,6 +65,7 @@ Look-it-up, normative. Authoritative; not narrative.
 - [`release-package-contents.md`](./release-package-contents.md) — fresh-surface contract for what ships in the released template package.
 - [`cross-version-handoff.md`](./cross-version-handoff.md) — location, naming, and link rules for handoff contracts consumed by a later release cycle.
 - [`workflow-overview.md`](./workflow-overview.md) — one-page lifecycle cheat sheet.
+- [`specorator-product/site-vision.md`](./specorator-product/site-vision.md) — product-site vision for the repo-driven Astro website.
 - [`slash-commands.md`](./slash-commands.md) — generated Claude Code slash-command inventory.
 - [`cross-tool/`](./cross-tool/) — walkthroughs for Codex, Cursor, Aider, Copilot, and Gemini.
 - [`onboarding/personas.md`](./onboarding/personas.md) — role-keyed first steps for product, engineering, team lead, solo builder, and non-Claude users.
