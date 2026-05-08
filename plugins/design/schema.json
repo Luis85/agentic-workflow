@@ -1,6 +1,6 @@
 {
   "name": "design",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Design Track — brand-aware surface creation producing UX flows, UI components, design tokens, and a handoff artifact for /spec:design.",
   "capabilities": [
     "design:start",

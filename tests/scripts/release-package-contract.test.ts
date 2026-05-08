@@ -345,12 +345,13 @@ test("ISSUE-317: plugins directory is included in package files", () => {
     return normalized === "plugins" || normalized.startsWith("plugins/");
   };
 
-  assert.ok(Array.isArray(packageJson.files));
-  assert.equal(packageJson.files.some(includesPluginsDirectory), true);
-  assert.equal(includesPluginsDirectory("plugins"), true);
-  assert.equal(includesPluginsDirectory("plugins/"), true);
-  assert.equal(includesPluginsDirectory("./plugins/"), true);
-  assert.equal(includesPluginsDirectory("/plugins/design/schema.json"), true);
+  const files = packageJson.files ?? [];
+  expect(Array.isArray(packageJson.files)).toBeTruthy();
+  expect(files.some(includesPluginsDirectory)).toBe(true);
+  expect(includesPluginsDirectory("plugins")).toBe(true);
+  expect(includesPluginsDirectory("plugins/")).toBe(true);
+  expect(includesPluginsDirectory("./plugins/")).toBe(true);
+  expect(includesPluginsDirectory("/plugins/design/schema.json")).toBe(true);
 });
 
 test("parseReleasePackageArgs falls back to RELEASE_PACKAGE_ARCHIVE env", () => {
