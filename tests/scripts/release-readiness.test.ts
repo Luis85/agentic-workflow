@@ -727,6 +727,40 @@ test("tag readiness: unresolvable first-parent chain fails TagNotAtMain", () => 
   }
 });
 
+test("tag readiness: workflow runner with no local main but origin/main present passes — release.yml dispatch path", () => {
+  // The release workflow checks out the dispatched ref (v<version>), so the
+  // runner has `refs/remotes/origin/main` but no `refs/heads/main`. Earlier
+  // implementation only consulted `refs/heads/main` / `main` and emitted
+  // TAG_NOT_AT_MAIN with "could not resolve refs/heads/main" on every
+  // dispatch — surfaced by the v0.6.1 dry-run.
+  const repoRoot = createFixture();
+  const TAG = "a".repeat(40);
+  try {
+    const report = checkReleaseReadiness({
+      version: VERSION,
+      repoRoot,
+      git: {
+        resolveRef(ref) {
+          if (ref === `v${VERSION}`) return TAG;
+          if (ref === "refs/remotes/origin/main") return TAG;
+          return null; // refs/heads/main and bare `main` absent on workflow runner
+        },
+        firstParentChain(ref) {
+          if (ref === "refs/remotes/origin/main") return [TAG];
+          return null;
+        },
+      },
+      qualitySignals: GREEN_QUALITY,
+    });
+    const d = report.diagnostics.find(
+      (x) => x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.TagNotAtMain,
+    );
+    expect(d, "TagNotAtMain must not fire when origin/main resolves").toBe(undefined);
+  } finally {
+    cleanup(repoRoot);
+  }
+});
+
 test("checkRepoImmutableSetting: setting enabled -> emits ImmutableRepo (#233 prevention E)", () => {
   const github: GitHubInterface = { immutableReleasesSetting: () => "enabled" };
   const warnings = checkRepoImmutableSetting(github);
