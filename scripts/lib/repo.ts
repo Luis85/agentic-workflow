@@ -45,6 +45,7 @@ const ignoredDirs = new Set([
   "build",
   "target",
   "coverage",
+  "github-archive",
 ]);
 
 /**
