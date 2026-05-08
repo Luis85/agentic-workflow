@@ -170,6 +170,10 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
 │   ├── README.md                            # entry point: naming rules, schema, sync and drift-check commands
 │   └── <number>-<slug>.md                   # one file per issue; number = GitHub issue number (0 = placeholder)
+├── github-archive/                          # generated Markdown archive of GitHub Issues and PRs
+│   ├── README.md                            # entry point: generated-file contract and workflow link
+│   ├── issues/<number>.md                   # scheduled export of GitHub issue body/comments/events/raw JSON
+│   └── pull-requests/<number>.md            # scheduled export of PR body/comments/reviews/review comments/raw JSON
 ├── sites/                                   # Astro static site (built into sites/dist/) deployed to GitHub Pages
 │   ├── astro.config.ts                      # Astro 6 config — base path, vite fs.allow, content roots (per ADR-0037)
 │   ├── src/                                 # Astro pages, layouts, components, content collections, scripts
@@ -436,6 +440,9 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 | `inputs/<file>` or `inputs/<folder>/` | Human (work-package contributor) | Append-on-drop, delete-on-consumption |
 | `issues/README.md` | Human (template maintainer) | Updated when schema or sync conventions change |
 | `issues/<number>-<slug>.md` | `/spec:start` (create); agents (stage/roadmap_status updates); `sync:issues` (GitHub pull) | Living — frontmatter updated as the feature progresses; body is append-oriented; files persist as historical record after shipping or cancellation |
+| `github-archive/README.md` | Human (template maintainer) | Updated when generated archive conventions change |
+| `github-archive/issues/<number>.md` | `sync:github-archive` via `.github/workflows/sync-github-archive.yml` | Generated — do not edit by hand; refreshed from GitHub Issues API |
+| `github-archive/pull-requests/<number>.md` | `sync:github-archive` via `.github/workflows/sync-github-archive.yml` | Generated — do not edit by hand; refreshed from GitHub Pull Requests API |
 
 ## Issues sub-tree
 
