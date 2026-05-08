@@ -1,6 +1,6 @@
 ---
 name: design
-version: 1.0.0
+version: 1.0.1
 description: Design Track — brand-aware surface creation producing UX flows, UI components, design tokens, and a handoff artifact for /spec:design.
 capabilities:
   - design:start
@@ -33,7 +33,7 @@ quality_gates:
   - product page updated in the same PR as user-visible changes
 mcp_tools:
   - name: run_design_phase
-    description: Execute a named Design Track phase for a given design slug.
+    description: Execute a named Design Track phase or product page capability for a given design slug.
     inputs:
       - phase
       - design_slug
