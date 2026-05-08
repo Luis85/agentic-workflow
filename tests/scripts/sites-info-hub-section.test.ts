@@ -74,9 +74,8 @@ describe("TEST-SITE-007 empty-collection guard fires for adrs", () => {
     let captured = "";
     const originalWrite = process.stderr.write.bind(process.stderr);
     (process.stderr as unknown as { write: typeof process.stderr.write }).write =
-      ((chunk: string | Uint8Array, ...rest: unknown[]): boolean => {
+      ((chunk: string | Uint8Array): boolean => {
         captured += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString();
-        void rest;
         return true;
       }) as typeof process.stderr.write;
 
