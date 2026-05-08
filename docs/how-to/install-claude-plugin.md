@@ -63,9 +63,12 @@ specorator init --target ./path/to/project
 
 The initializer is safe for established projects by default. Existing files and directories are skipped, not overwritten, and the run writes `.specorator/install-report-*.md` with created and skipped paths.
 
+It also creates `docs/specorator-plugin-experience-checklist.md` when that file is missing. Open the project root as an Obsidian vault and use that checklist to track install, initialization, steering, and daily-use setup.
+
 ## Related
 
 - Reference — [`claude-plugin/specorator/README.md`](../../claude-plugin/specorator/README.md) — plugin package contract.
+- Checklist — [`specorator-plugin-experience-checklist.md`](../specorator-plugin-experience-checklist.md) — Obsidian-friendly adoption checklist copied into initialized projects.
 - Reference — [`plugins/README.md`](../../plugins/README.md) — Specorator's MCP-oriented capability contract layer.
 - How-to — [`migrate-to-specorator.md`](./migrate-to-specorator.md) — overlay workflow files on a brownfield project.
 

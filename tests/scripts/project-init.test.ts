@@ -20,6 +20,7 @@ test("initProject creates a durable shell in an empty directory", () => {
     expect(fs.existsSync(path.join(target, "CLAUDE.md"))).toBe(true);
     expect(fs.existsSync(path.join(target, "memory", "constitution.md"))).toBe(true);
     expect(fs.existsSync(path.join(target, "docs", "specorator.md"))).toBe(true);
+    expect(fs.existsSync(path.join(target, "docs", "specorator-plugin-experience-checklist.md"))).toBe(true);
     expect(fs.existsSync(path.join(target, "templates", "workflow-state-template.md"))).toBe(true);
     expect(fs.existsSync(path.join(target, "specs"))).toBe(true);
     expect(report.created).toContain("AGENTS.md");
@@ -35,13 +36,22 @@ test("initProject skips existing files without changing them", () => {
     fs.writeFileSync(path.join(target, "AGENTS.md"), "# Existing agent policy\n", "utf8");
     fs.mkdirSync(path.join(target, "docs"), { recursive: true });
     fs.writeFileSync(path.join(target, "docs", "specorator.md"), "# Existing docs\n", "utf8");
+    fs.writeFileSync(
+      path.join(target, "docs", "specorator-plugin-experience-checklist.md"),
+      "# Existing checklist\n",
+      "utf8",
+    );
 
     const report = initProject({ packageRoot: repoRoot, targetRoot: target });
 
     expect(fs.readFileSync(path.join(target, "AGENTS.md"), "utf8")).toBe("# Existing agent policy\n");
     expect(fs.readFileSync(path.join(target, "docs", "specorator.md"), "utf8")).toBe("# Existing docs\n");
+    expect(fs.readFileSync(path.join(target, "docs", "specorator-plugin-experience-checklist.md"), "utf8")).toBe(
+      "# Existing checklist\n",
+    );
     expect(report.skipped).toContain("AGENTS.md");
     expect(report.skipped).toContain("docs/specorator.md");
+    expect(report.skipped).toContain("docs/specorator-plugin-experience-checklist.md");
   } finally {
     fs.rmSync(target, { recursive: true, force: true });
   }

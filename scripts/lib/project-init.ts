@@ -38,6 +38,10 @@ const COPY_FILES: readonly CopyEntry[] = [
   { source: "docs/verify-gate.md", target: "docs/verify-gate.md" },
   { source: "docs/inputs-ingestion.md", target: "docs/inputs-ingestion.md" },
   { source: "docs/sink.md", target: "docs/sink.md" },
+  {
+    source: "docs/specorator-plugin-experience-checklist.md",
+    target: "docs/specorator-plugin-experience-checklist.md",
+  },
 ];
 
 const COPY_DIRS: readonly CopyEntry[] = [
