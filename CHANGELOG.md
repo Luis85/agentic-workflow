@@ -4,7 +4,11 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ---
 
-## [Unreleased] — astro-product-page (PR #337)
+## [Unreleased]
+
+---
+
+## [v0.6.0] — 2026-05-08
 
 ### Added
 - Astro 6 static site under `sites/` replacing the hand-maintained `sites/index.html`.
@@ -25,11 +29,28 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 ### Changed
 - `check:product-page` rewritten to validate the Astro-era site structure (four required
   artefacts + `pages.yml` upload path + 7-day snapshot staleness warning); skips when
-  `sites/` is absent.
+  `sites/` is absent. Upload-path check is now anchored and rejects mixed `path: sites`
+  alongside `path: sites/dist` (FIX-CI-007, FIX-CI-012).
 - `check:sites-tokens-mirror` rewritten to assert an import-reference check rather than a
   byte-copy check; skips when `sites/` is absent.
-- `pages.yml` updated with gated snapshot step (fork-PR safe), `GITHUB_PAGES_BASE` set to
-  `/agentic-workflow/`, and upload path changed to `sites/dist`.
+- `pages.yml` updated with gated snapshot step (fork-PR safe), `GITHUB_PAGES_BASE` derived
+  from `actions/configure-pages` so forks and renames deploy with their own base path
+  (FIX-CI-014), and `issues: read` permission added so the snapshot step can call the repo
+  Issues API (FIX-CI-016). Upload path changed to `sites/dist`.
+- `IssueFrontmatterSchema` mirrors the canonical `issues/` contract: `RoadmapStatusEnum`
+  accepts `in-review` and `cancelled`; `StageEnum` accepts terminal `done`; `issue_number`
+  and `github_url` are nullable for issues created before `gh issue create` runs
+  (FIX-CI-008). Tracker `STAGE_LANE` maps `done` to the ship lane (FIX-CI-015).
+- `featureTrackerLoader` keys the Astro DataStore by `issue_number` rather than
+  `feature_slug`, since `scripts/check-issues.ts` does not enforce slug uniqueness
+  (FIX-CI-010).
+- `adr-loader` reads the hyphenated `superseded-by` frontmatter key as authored in
+  `templates/adr-template.md` and every ADR file (FIX-CI-011).
+- Status pill on the landing page reads its version from the repo-root `package.json`
+  via Vite JSON inlining instead of a hardcoded literal (FIX-CI-013).
+- `scripts/test-scripts.ts` now also excludes sites-coupled tests when `sites/node_modules`
+  is missing on a fresh root-only `npm ci`; emits a stderr line so callers know to run
+  `npm --prefix sites ci` (FIX-CI-015).
 - `docs/sink.md` and `docs/specorator-product/tech.md` updated to document the Astro layout.
 
 ### Removed
@@ -42,9 +63,9 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 - **Breaking change:** `sites/index.html` no longer exists. Downstreams that reference this
   file must switch to `sites/dist/index.html` (produced by `npm run sites:build`) or remove
   `sites/` entirely (`npm run verify` passes without it).
-- Four acceptance gates (HTTP 200 at deployed URL, Lighthouse LCP, live axe-core, fork-PR
-  CI timing) are deferred to post-deploy verification on `demo`. See
-  `specs/astro-product-page/release-notes.md` for the deploy procedure.
+- The four acceptance gates (HTTP 200 at deployed URL, Lighthouse LCP, live axe-core,
+  fork-PR CI timing) verify post-deploy against the live `demo` deployment of v0.6.0.
+  See `specs/astro-product-page/release-notes.md` for the deploy procedure.
 
 ---
 

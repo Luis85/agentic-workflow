@@ -4,7 +4,7 @@ import path from "node:path";
 import { findRepoRoot } from "./lib/find-repo-root.js";
 import { checkTasks, fixTasks } from "./lib/tasks.js";
 
-const VERSION = "0.5.1";
+const VERSION = "0.6.0";
 
 // Full command registry: tasks + top-level aggregate commands
 const COMMANDS: Record<string, { description: string; script?: string; aggregate?: string }> = {

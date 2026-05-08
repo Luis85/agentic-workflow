@@ -1,8 +1,8 @@
 # Specorator — Quality-Driven, Agentic Development Workflow
 
-**Version:** 0.5.1 · **Status:** Release infrastructure in review · **Purpose:** Spec-driven, agentic workflow template
+**Version:** 0.6.0 · **Status:** Astro product page live · **Purpose:** Spec-driven, agentic workflow template
 
-v0.5.1 is the recovery release for v0.5 — republishes the GitHub Release page after the Immutable Releases incident on the v0.5.0 publish dispatch ([#233](https://github.com/Luis85/agentic-workflow/issues/233)). v0.5.0 added the release workflow, GitHub Release and Package distribution path, and fresh-surface package contract on top of the lifecycle, skills, automation, and quality-gate foundation; v0.5.1 carries no behavioural changes — only version metadata and the documentation surfaces that mirror the version differ.
+v0.6.0 replaces the hand-maintained `sites/index.html` with an Astro 6 static site under `sites/`. Four repo-driven sections — landing, product tour, feature tracker, and info hub — render directly from `issues/*.md`, `docs/adr/`, `docs/glossary/`, and `docs/specorator.md`, with optional GitHub API enrichment via `scripts/snapshot.ts`. Brand tokens flow through Tailwind v4 from the canonical `colors_and_type.css` (zero hardcoded hex literals enforced by CI). The Pages workflow now derives its base path from `actions/configure-pages`, so forks deploy with the correct URL prefix without manual config. v0.5.0 introduced the release workflow, GitHub Release / Package distribution, and fresh-surface package contract on top of the lifecycle, skills, automation, and quality-gate foundation; v0.5.1 was the recovery release for the [Immutable Releases incident](https://github.com/Luis85/agentic-workflow/issues/233) and carried no behavioural changes.
 
 A solution-agnostic, **spec-driven** workflow for building software with humans and AI agents. Treats specifications as the source of truth and code as their artifact. Covers the full SDLC: Product → UX → UI → Engineering → Testing → Quality → Delivery → Operations.
 
