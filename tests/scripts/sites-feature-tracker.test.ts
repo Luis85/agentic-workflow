@@ -93,6 +93,7 @@ describe("TEST-SITE-005 resolveTrackerData — no snapshot fallback", () => {
       issuesDir,
       snapshotPath,
       workflowStates: [],
+      log: () => undefined,
     });
     assert.equal(result.snapshotState, "absent");
     assert.equal(result.lastSnapshotAt, null);
@@ -110,6 +111,7 @@ describe("Case 2 — invalid snapshot", () => {
       issuesDir,
       snapshotPath,
       workflowStates: [],
+      log: () => undefined,
     });
     assert.equal(result.snapshotState, "invalid");
     assert.equal(result.entries.length, 2);
