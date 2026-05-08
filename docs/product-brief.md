@@ -1,13 +1,13 @@
 ---
 title: "Specorator — Product Brief"
 description: "Baseline product reference for stakeholders, shareholders, and adopters."
-version: "0.5.1"
-updated: "2026-05-03"
+version: "0.6.0"
+updated: "2026-05-08"
 ---
 
 # Specorator — Product Brief
 
-**v0.5.1 · open-source · MIT license**
+**v0.6.0 · open-source · MIT license**
 
 ---
 
@@ -80,6 +80,7 @@ Active development is on **v0.6**, targeting cross-tool adapters, a live proof, 
 | Version | Status | Focus |
 |---|---|---|
 | v0.5.1 | Done | Recovery release — republished GitHub Release page |
+| v0.6.0 | Done | Astro product page replaces flat `sites/index.html`; repo-driven landing, tour, tracker, info hub; dynamic Pages base path |
 | v0.6 | Active | Cross-tool adapters, live proof, hooks, security |
 | v1.0 | Planned | Release readiness checklist and v1.0 taxonomy lock |
 
