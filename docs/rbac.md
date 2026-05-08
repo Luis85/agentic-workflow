@@ -134,7 +134,7 @@ Default Specorator surfaces require **no custom secrets**. Tokens used are `secr
 | Name | Type | Used by | Notes |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | secret | `issue-breakdown-bot.yml` decompose job, any locally wired Claude Code action | Only required when `ISSUE_BREAKDOWN_BOT_ENABLED=true`. |
-| `SYNC_BOT_TOKEN` | secret | `sync-github-archive.yml` | Optional. Fine-grained token for archive PR creation / auto-merge when required checks must be triggered by a non-`GITHUB_TOKEN` actor. Falls back to `GITHUB_TOKEN`. |
+| `SYNC_BOT_TOKEN` | environment secret (`github-archive-sync`) | `sync-github-archive.yml` | Optional. Fine-grained token for archive PR creation / auto-merge when required checks must be triggered by a non-`GITHUB_TOKEN` actor. Falls back to `GITHUB_TOKEN`. |
 | `ISSUE_BREAKDOWN_BOT_ENABLED` | repository variable | `issue-breakdown-bot.yml` job-level `if:` | Boolean gate; default off ships the placeholder job only. |
 | `RELEASE_CI_STATUS`, `RELEASE_VALIDATION_STATUS`, `RELEASE_QUALITY_WAIVER` | repository variables | `release.yml` Layer 1 readiness | Adopter-controlled release-readiness signals; see [`docs/release-readiness-guide.md`](release-readiness-guide.md). |
 | `GH_TOKEN` (per-bot env) | secret or repo-level | Operational bots when run outside Actions | See [§ Operational bots](#operational-bots) for the auth contract. |

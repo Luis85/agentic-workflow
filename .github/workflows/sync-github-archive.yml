@@ -10,10 +10,7 @@ on:
         required: false
         default: 'false'
 
-permissions:
-  contents: write
-  issues: read
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: sync-github-archive
@@ -23,6 +20,11 @@ jobs:
   sync:
     name: Export issues and pull requests
     runs-on: ubuntu-latest
+    environment: github-archive-sync
+    permissions:
+      contents: write # Required to push the generated archive branch.
+      issues: read # Required to export private-repo issue metadata and comments.
+      pull-requests: write # Required to open/update the generated archive PR and request auto-merge.
     env:
       ARCHIVE_BRANCH: automation/github-archive-sync
       BASE_BRANCH: develop

@@ -154,13 +154,15 @@ function ghJson<T>(args: string[]): T {
 }
 
 function ghPaginated<T>(repo: string, endpoint: string): T[] {
-  return ghJson<T[]>([
+  const pages = ghJson<T[][]>([
     "api",
     "--paginate",
+    "--slurp",
     "--header",
     "Accept: application/vnd.github+json",
     `/repos/${repo}${endpoint}`,
   ]);
+  return pages.flat();
 }
 
 function githubRepository(): string {
