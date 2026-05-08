@@ -25,8 +25,8 @@ The workflow is evidence-first: review artifacts and history, capture learnings,
 
 0. **Intake gate.** List `inputs/` non-recursively before scoping. Surface relevant items to the user; never auto-extract archives. Cite consumed paths in `review-plan.md`.
 1. **Start.** Create the review state file from `templates/project-review-state-template.md`; record scope, repo, integration branch, and review period.
-2. **Plan.** Create `review-plan.md`; name artifact paths, git ranges, GitHub queries, CI evidence, review questions, exclusions, and first-PR selection criteria.
-3. **Inspect.** Create `history-review.md`; summarize git, PR, issue, CI, workflow-state, and artifact signals. Link every claim to a source.
+2. **Plan.** Create `review-plan.md`; name artifact paths, git ranges, GitHub queries, CI evidence, local issue mirror evidence when relevant, review questions, exclusions, and first-PR selection criteria.
+3. **Inspect.** Create `history-review.md`; summarize git, PR, issue, CI, workflow-state, local issue mirror, and artifact signals. Link every claim to a source.
 4. **Synthesize.** Create `findings.md`; distinguish strengths, friction, risks, root-cause hypotheses, and open questions.
 5. **Propose.** Create `improvement-proposals.md`; rank proposals and pick one first draft PR candidate.
 6. **Handoff.** Open a tracking issue when GitHub access is available, create a worktree for the first proposal, implement or scaffold it, verify, commit, push, and open a draft PR. Update `project-review-state.md` with issue URL, PR URL, branch, commit SHA, verification, and remaining risks.
@@ -34,6 +34,8 @@ The workflow is evidence-first: review artifacts and history, capture learnings,
 ## Evidence rules
 
 - Prefer primary repo evidence: committed artifacts, commit SHAs, PRs, issues, CI runs, release tags, and command summaries.
+- Treat `npm run check:issues` and `npm run sync:issues -- --dry-run --json` as advisory issue mirror evidence unless the reviewed project explicitly makes those checks required gates.
+- Report missing `gh` access, skipped sync, stale local records, and missing issue files as review limitations or risks instead of silently filling gaps.
 - Label inferences explicitly.
 - Keep unknowns visible in the relevant artifact.
 - Do not use raw log dumps; summarize and cite.
