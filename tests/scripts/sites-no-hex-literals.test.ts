@@ -47,6 +47,37 @@ function listFiles(dir: string): string[] {
   return out;
 }
 
+function preserveNewlines(text: string): string {
+  return [...text].map((char) => (char === "\n" || char === "\r" ? char : "")).join("");
+}
+
+function stripDelimitedComments(text: string, open: string, close: string): string {
+  let out = "";
+  let index = 0;
+
+  while (index < text.length) {
+    const start = text.indexOf(open, index);
+    if (start === -1) {
+      out += text.slice(index);
+      break;
+    }
+
+    out += text.slice(index, start);
+    const contentStart = start + open.length;
+    const end = text.indexOf(close, contentStart);
+    if (end === -1) {
+      out += preserveNewlines(text.slice(start));
+      break;
+    }
+
+    const contentEnd = end + close.length;
+    out += preserveNewlines(text.slice(start, contentEnd));
+    index = contentEnd;
+  }
+
+  return out;
+}
+
 /**
  * Strip comments where hex literals are tolerated:
  *   - CSS / JS block comments `/* … *​/`
@@ -55,15 +86,41 @@ function listFiles(dir: string): string[] {
  * Astro frontmatter (between `---` fences) is treated as JS/TS for stripping.
  */
 function stripComments(text: string): string {
-  let out = text;
-  // Block comments (CSS, JS, TS).
-  out = out.replace(/\/\*[\s\S]*?\*\//g, "");
-  // HTML / Astro template comments.
-  out = out.replace(/<!--[\s\S]*?-->/g, "");
+  let out = stripDelimitedComments(text, "/*", "*/");
+  out = stripDelimitedComments(out, "<!--", "-->");
   // Line comments (JS / TS in Astro frontmatter or .ts files).
-  out = out.replace(/^\s*\/\/.*$/gm, "");
+  out = out.replace(/^[^\S\r\n]*\/\/.*$/gm, "");
   return out;
 }
+
+describe("stripComments", () => {
+  test("removes CSS block, HTML, and line comments while preserving line numbers", () => {
+    const input = [
+      "before #123456",
+      "/* tolerated #abcdef",
+      "   comment */",
+      "<!-- tolerated #aaaaaa -->",
+      "  // tolerated #bbbbbb",
+      "after #654321",
+    ].join("\n");
+
+    const stripped = stripComments(input);
+
+    assert.equal(stripped.split("\n").length, input.split("\n").length);
+    assert.ok(stripped.includes("before #123456"));
+    assert.ok(stripped.includes("after #654321"));
+    assert.equal(stripped.includes("#abcdef"), false);
+    assert.equal(stripped.includes("#aaaaaa"), false);
+    assert.equal(stripped.includes("#bbbbbb"), false);
+  });
+
+  test("strips malformed nested HTML comments through the first closing delimiter", () => {
+    const stripped = stripComments("before <!-- tolerated <!-- #abcdef --> after #123456");
+
+    assert.equal(stripped.includes("#abcdef"), false);
+    assert.ok(stripped.includes("after #123456"));
+  });
+});
 
 describe("TEST-SITE-024 no hex literals in sites/src/", () => {
   test("no .astro/.css/.ts file under sites/src declares a hex colour at a value site", () => {
