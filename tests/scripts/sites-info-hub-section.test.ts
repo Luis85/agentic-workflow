@@ -15,10 +15,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
 import { describe, test, beforeAll } from "vitest";
 import assert from "node:assert/strict";
 import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
+import { runAstroBuild } from "./helpers/astro-build.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -28,16 +28,7 @@ const distIndex = path.join(sitesDir, "dist", "index.html");
 beforeAll(async () => {
   const lock = await acquireSiteBuildLock(sitesDir);
   try {
-    const result = spawnSync(
-      "npx",
-      ["--no-install", "astro", "build"],
-      {
-        cwd: sitesDir,
-        encoding: "utf8",
-        shell: process.platform === "win32",
-        env: { ...process.env, CI: "1" },
-      },
-    );
+    const result = runAstroBuild(sitesDir);
     if (result.status !== 0) {
       throw new Error(
         `astro build failed in info-hub setup\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`,
@@ -83,9 +74,9 @@ describe("TEST-SITE-007 empty-collection guard fires for adrs", () => {
     let captured = "";
     const originalWrite = process.stderr.write.bind(process.stderr);
     (process.stderr as unknown as { write: typeof process.stderr.write }).write =
-      ((chunk: string | Uint8Array, ...rest: unknown[]): boolean => {
+      ((chunk: string | Uint8Array): boolean => {
         captured += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString();
-        return originalWrite(chunk as string, ...(rest as []));
+        return true;
       }) as typeof process.stderr.write;
 
     try {
