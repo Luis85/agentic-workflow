@@ -1,7 +1,7 @@
 ---
 id: ADR-0035
 title: Add issue-draft track for early draft PR and living PRD from /spec:idea
-status: proposed
+status: accepted
 date: 2026-05-04
 deciders:
   - Luis Mendez
@@ -18,7 +18,7 @@ tags: [workflow, github, issue-lifecycle]
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 
