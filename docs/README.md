@@ -68,6 +68,7 @@ Look-it-up, normative. Authoritative; not narrative.
 - [`slash-commands.md`](./slash-commands.md) — generated Claude Code slash-command inventory.
 - [`cross-tool/`](./cross-tool/) — walkthroughs for Codex, Cursor, Aider, Copilot, and Gemini.
 - [`onboarding/personas.md`](./onboarding/personas.md) — role-keyed first steps for product, engineering, team lead, solo builder, and non-Claude users.
+- [`onboarding/first-time-adopter-walkthrough-2026-05.md`](./onboarding/first-time-adopter-walkthrough-2026-05.md) — dated walkthrough evidence for the first-reader path and onboarding friction.
 - [`ears-notation.md`](./ears-notation.md) — the requirement-syntax catalogue.
 - [`traceability.md`](./traceability.md) — the ID scheme and the requirement → spec → task → code → test chain.
 - [`obsidian-metadata.md`](./obsidian-metadata.md) — frontmatter compatibility rules for Obsidian source mode, Obsidian Properties UI, and repository checks.

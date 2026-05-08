@@ -1,6 +1,6 @@
 {
   "name": "@luis85/agentic-workflow",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Specorator — template for spec-driven, agentic software development. The workflow is the deliverable.",
   "keywords": [
     "agents",
@@ -19,6 +19,9 @@
   "author": "Luis Mendez",
   "repository": "https://github.com/Luis85/agentic-workflow",
   "type": "module",
+  "bin": {
+    "specorator": "./scripts/specorator-bin.mjs"
+  },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com",
     "access": "public"
@@ -31,6 +34,7 @@
     "docs/",
     "examples/",
     "memory/",
+    "plugins/",
     "scripts/",
     "sites/",
     "templates/",
@@ -52,13 +56,16 @@
     "roadmap:digest": "tsx scripts/roadmap-digest.ts",
     "roadmap:evidence": "tsx scripts/roadmap-evidence.ts",
     "typecheck:scripts": "tsc --project tsconfig.scripts.json --noEmit",
+    "typecheck:sites-tests": "tsx scripts/typecheck-sites-tests.ts",
     "test": "npm run test:scripts --",
     "test:scripts": "tsx scripts/test-scripts.ts",
+    "test:scripts:coverage": "npm run test:scripts -- --coverage",
     "check:fast": "tsx scripts/check-fast.ts",
     "check:content": "tsx scripts/check-content.ts",
     "check:workflow": "tsx scripts/check-workflow.ts",
     "check:automation-registry": "tsx scripts/check-automation-registry.ts",
     "check:agents": "tsx scripts/check-agents.ts",
+    "check:cli-contract": "tsx scripts/check-cli-contract.ts",
     "check:links": "tsx scripts/check-markdown-links.ts",
     "check:adr-index": "tsx scripts/check-adr-index.ts",
     "check:commands": "tsx scripts/check-command-docs.ts",
@@ -87,19 +94,31 @@
     "fix:adr-index": "tsx scripts/fix-adr-index.ts",
     "fix:commands": "tsx scripts/fix-command-docs.ts",
     "fix:script-docs": "tsx scripts/fix-script-docs.ts",
-    "fix:sites-tokens": "tsx scripts/fix-sites-tokens.ts",
     "graph": "tsx scripts/graphify-run.ts",
-    "graph:update": "tsx scripts/graphify-run.ts --update"
+    "graph:update": "tsx scripts/graphify-run.ts --update",
+    "sites:install": "npm --prefix sites install",
+    "sites:dev": "npm --prefix sites run dev",
+    "sites:build": "npm --prefix sites run build",
+    "sites:preview": "npm --prefix sites run preview",
+    "snapshot": "tsx scripts/snapshot.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "@octokit/rest": "^21.1.1",
+    "tsx": "^4.20.6"
   },
   "devDependencies": {
+    "@types/jsdom": "^28.0.1",
     "@types/node": "^25.5.0",
-    "tsx": "^4.20.6",
+    "@vitest/coverage-v8": "^4.1.5",
+    "axe-core": "^4.11.4",
+    "jsdom": "^29.1.1",
     "typedoc": "^0.28.19",
     "typedoc-plugin-markdown": "^4.11.0",
     "typescript": "^6.0.2",
+    "vitest": "^4.1.5",
     "yaml": "^2.8.3"
   }
 }

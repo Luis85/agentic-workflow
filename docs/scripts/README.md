@@ -194,10 +194,21 @@ npm run typecheck:scripts
 Run the script unit tests:
 
 ```bash
+# Full suite (verify-gate equivalent):
 npm run test:scripts
+
+# Single file:
+npm run test:scripts -- tests/scripts/<file>.test.ts
+
+# Filter by test-name substring or regex:
+npm run test:scripts -- -t "<pattern>"
+
+# Opt-in text + lcov coverage report:
+npm run test:scripts:coverage
 ```
 
-The test runner discovers `tests/scripts/**/*.test.ts` automatically, so new script tests do not need a package script edit.
+`scripts/test-scripts.ts` is a thin forwarder to Vitest's CLI: it spawns `vitest run` with any extra arguments forwarded verbatim. The test runner discovers `tests/scripts/**/*.test.ts` automatically via `vitest.config.ts`, so new script tests do not need a package script edit.
+Coverage is available through `npm run test:scripts:coverage`; it writes text output to the terminal and lcov data under `coverage/`. Coverage is opt-in and does not run in `verify`.
 
 ## Machine-readable diagnostics
 
@@ -222,6 +233,7 @@ In GitHub Actions, `verify` requests JSON diagnostics from supported check scrip
 | `npm run automation:registry:discover` | Emit candidate registry entries for newly discovered automation surfaces. |
 | `npm run check:automation-registry` | Validate `tools/automation-registry.yml` against package scripts, workflows, skills, and operational agents. |
 | `npm run check:agents` | Validate lifecycle agents, skills, and operational agents as product artifacts. |
+| `npm run check:cli-contract` | Validate the specorator CLI contract: bin entry, script existence, tsx in dependencies, registered scripts on disk, SPECORATOR_ROOT injection. |
 | `npm run check:links` | Validate local Markdown links and anchors. |
 | `npm run check:adr-index` | Confirm `docs/adr/README.md` matches the ADR files. |
 | `npm run check:commands` | Confirm generated slash-command inventories are current. |
@@ -252,6 +264,8 @@ The generated files live in `docs/scripts/` and are checked in. Use the repair c
 ```bash
 npm run fix:script-docs
 ```
+
+`fix:script-docs` regenerates the top-level `docs/scripts/README.md` index AND every per-script `docs/scripts/<name>/README.md`. They drift together, so always stage at the folder level — `git add docs/scripts/` — never per-file. Staging only one page leaves the other out of sync and `check:script-docs` fails at the verify gate. The fixer prints an explicit staging hint after each run, and the check repeats it on failure.
 
 ## Generated Repairs
 

@@ -1,12 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { validateAgentArtifacts } from "../../scripts/lib/agent-artifacts.js";
 
 test("repository agent artifacts satisfy the automation contract", () => {
-  assert.deepEqual(validateAgentArtifacts(), []);
+  expect(validateAgentArtifacts()).toEqual([]);
 });
 
 test("agent artifact validation reports missing required sections", () => {
@@ -38,10 +37,10 @@ test("agent artifact validation reports missing required sections", () => {
 
     const errors = validateAgentArtifacts(root);
     const codes = errors.filter((error) => typeof error !== "string").map((error) => error.code);
-    assert.equal(codes.includes("AGENT_SECTION"), true);
-    assert.equal(codes.includes("SKILL_DISCOVERY"), true);
-    assert.equal(codes.includes("OP_AGENT_SECTION"), true);
-    assert.equal(codes.includes("OP_AGENT_README_FRONTMATTER"), true);
+    expect(codes.includes("AGENT_SECTION")).toBe(true);
+    expect(codes.includes("SKILL_DISCOVERY")).toBe(true);
+    expect(codes.includes("OP_AGENT_SECTION")).toBe(true);
+    expect(codes.includes("OP_AGENT_README_FRONTMATTER")).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -68,8 +67,8 @@ test("agent artifact validation reports missing path and command references", ()
 
     const errors = validateAgentArtifacts(root);
     const codes = errors.filter((error) => typeof error !== "string").map((error) => error.code);
-    assert.equal(codes.includes("AGENT_PATH"), true);
-    assert.equal(codes.includes("AGENT_COMMAND"), true);
+    expect(codes.includes("AGENT_PATH")).toBe(true);
+    expect(codes.includes("AGENT_COMMAND")).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -97,7 +96,7 @@ test("agent artifact validation ignores examples and placeholders", () => {
       "utf8",
     );
 
-    assert.deepEqual(validateAgentArtifacts(root), []);
+    expect(validateAgentArtifacts(root)).toEqual([]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -124,9 +123,9 @@ test("agent artifact validation checks workflow-root and uppercase file paths", 
 
     const errors = validateAgentArtifacts(root);
     const messages = errors.filter((error) => typeof error !== "string").map((error) => error.message);
-    assert.equal(messages.some((message) => message.includes("specs/missing/workflow-state.md")), true);
-    assert.equal(messages.some((message) => message.includes("roadmaps/missing/roadmap-state.md")), true);
-    assert.equal(messages.some((message) => message.includes("docs/MISSING.md")), true);
+    expect(messages.some((message) => message.includes("specs/missing/workflow-state.md"))).toBe(true);
+    expect(messages.some((message) => message.includes("roadmaps/missing/roadmap-state.md"))).toBe(true);
+    expect(messages.some((message) => message.includes("docs/MISSING.md"))).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -151,7 +150,7 @@ test("agent artifact validation ignores lazy roots and optional legacy reference
       "utf8",
     );
 
-    assert.deepEqual(validateAgentArtifacts(root), []);
+    expect(validateAgentArtifacts(root)).toEqual([]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -178,7 +177,7 @@ test("agent artifact validation accepts existing paths with Markdown suffixes", 
       "utf8",
     );
 
-    assert.deepEqual(validateAgentArtifacts(root), []);
+    expect(validateAgentArtifacts(root)).toEqual([]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -206,7 +205,7 @@ test("agent artifact validation ignores tilde fenced examples", () => {
       "utf8",
     );
 
-    assert.deepEqual(validateAgentArtifacts(root), []);
+    expect(validateAgentArtifacts(root)).toEqual([]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

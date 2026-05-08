@@ -129,11 +129,21 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run typecheck:scripts
+  - id: script:typecheck-sites-tests
+    kind: check
+    command: npm run typecheck:sites-tests
+    path: scripts/typecheck-sites-tests.ts
+    purpose: Typecheck the sites-coupled test files; skips when sites/ is absent so the verify gate stays green during a removability dry-run (REQ-SITE-019, REQ-SITE-020).
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run typecheck:sites-tests
   - id: script:test
     kind: check
     command: npm run test
     path: scripts/test-scripts.ts
-    purpose: Standard npm test idiom alias delegating to test:scripts.
+    purpose: Standard npm test idiom alias delegating to test:scripts (Vitest-backed).
     read_only: true
     safe_to_run_locally: true
     emits_json: false
@@ -143,12 +153,22 @@ entries:
     kind: check
     command: npm run test:scripts
     path: scripts/test-scripts.ts
-    purpose: Run repository script unit tests.
+    purpose: Run repository script unit tests via Vitest (file-path or -t name filter forwarded).
     read_only: true
     safe_to_run_locally: true
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run test:scripts
+  - id: script:test-scripts-coverage
+    kind: check
+    command: npm run test:scripts:coverage
+    path: scripts/test-scripts.ts
+    purpose: Run repository script unit tests via Vitest with opt-in text and lcov coverage reporting.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run test:scripts:coverage
   - id: check:fast
     kind: check
     command: npm run check:fast
@@ -199,6 +219,16 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run check:agents
+  - id: check:cli-contract
+    kind: check
+    command: npm run check:cli-contract
+    path: scripts/check-cli-contract.ts
+    purpose: Validate the specorator CLI contract — bin entry points to specorator-bin.mjs, scripts exist, tsx in dependencies, registered scripts on disk, SPECORATOR_ROOT injection.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: true
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:cli-contract
   - id: check:links
     kind: check
     command: npm run check:links
@@ -478,16 +508,52 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run fix:script-docs
-  - id: fix:sites-tokens
-    kind: fix
-    command: npm run fix:sites-tokens
-    path: scripts/fix-sites-tokens.ts
-    purpose: Mirror .claude/skills/specorator-design/colors_and_type.css into sites/colors_and_type.css so GitHub Pages can serve the tokens.
+  - id: sites:install
+    kind: script
+    command: npm run sites:install
+    purpose: Install npm dependencies for the Astro site under sites/ (root proxy for `npm --prefix sites install`).
     read_only: false
     safe_to_run_locally: true
     emits_json: false
     used_by: [human, agent]
-    rerun_command: npm run fix:sites-tokens
+    rerun_command: npm run sites:install
+  - id: sites:dev
+    kind: script
+    command: npm run sites:dev
+    purpose: Run the Astro dev server with hot-reload watching docs/adr/, docs/glossary/, and issues/ for the local product page.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run sites:dev
+  - id: sites:build
+    kind: script
+    command: npm run sites:build
+    purpose: Build the Astro static site into sites/dist/ for GitHub Pages deployment.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run sites:build
+  - id: sites:preview
+    kind: script
+    command: npm run sites:preview
+    purpose: Serve the built sites/dist/ output locally for pre-deploy verification.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run sites:preview
+  - id: script:snapshot
+    kind: script
+    command: npm run snapshot
+    path: scripts/snapshot.ts
+    purpose: Fetch open and closed GitHub issues into sites/src/data/issues.json for the feature tracker. Never fails CI; degradation paths exit 0 with stable stderr lines.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run snapshot
   - id: workflow:actionlint
     kind: workflow
     path: .github/workflows/actionlint.yml
@@ -696,6 +762,24 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/issue-breakdown/SKILL.md
+  - id: skill:issue-draft
+    kind: skill
+    path: .claude/skills/issue-draft/SKILL.md
+    purpose: Agent-facing reusable workflow skill.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/issue-draft/SKILL.md
+  - id: skill:issue-pr-sync
+    kind: skill
+    path: .claude/skills/issue-pr-sync/SKILL.md
+    purpose: Agent-facing reusable workflow skill.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/issue-pr-sync/SKILL.md
   - id: skill:new-adr
     kind: skill
     path: .claude/skills/new-adr/SKILL.md

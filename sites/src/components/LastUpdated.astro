@@ -1,0 +1,44 @@
+---
+/**
+ * LastUpdated — "Last updated: <date>" timestamp rendered near the tracker
+ * section header (per REQ-SITE-021 / design.md Part B §B.2).
+ *
+ * Uses `Intl.DateTimeFormat('en-US', { dateStyle: 'medium' })` per EC-019
+ * so output is locale-invariant — the deployed page renders the same
+ * timestamp regardless of the build runner's `LANG` / system locale.
+ *
+ * The `formatLastUpdated` helper is exported separately (via the sibling
+ * `last-updated.ts` module) so unit tests can lock the locale-formatting
+ * contract without spinning up an Astro build.
+ */
+import { formatLastUpdated } from "./last-updated.ts";
+
+interface Props {
+  /** ISO-8601 timestamp (e.g. `2026-05-07T12:34:56.000Z`). */
+  generatedAt: string;
+  /** Optional label override. Defaults to "Last updated: ". */
+  label?: string;
+}
+
+const { generatedAt, label = "Last updated:" } = Astro.props;
+const formatted = formatLastUpdated(generatedAt);
+---
+<p class="last-updated" data-last-updated={generatedAt}>
+  <span class="last-updated__label">{label}</span>
+  <time class="last-updated__time" datetime={generatedAt}>{formatted}</time>
+</p>
+
+<style>
+  .last-updated {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-regular);
+  }
+  .last-updated__label {
+    margin-right: 6px;
+  }
+  .last-updated__time {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

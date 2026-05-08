@@ -1,0 +1,83 @@
+---
+/**
+ * FilterGroup — toggle-button group above the tracker list (resolves
+ * OQ-DESIGN-001 per design.md Part B §B.2/§B.3).
+ *
+ * Renders one `FilterChip` per distinct `roadmap_status` present in the
+ * supplied entries — only values that actually appear are surfaced so the
+ * UI never offers a filter that yields zero results immediately.
+ *
+ * The script tag is bundled by Astro's <script> handler (a static `client:load`
+ * island would require a framework adapter). Astro hoists, bundles, minifies,
+ * and emits the script once per page; the bundle budget is checked by
+ * T-SITE-026 DoD (≤ 5 KB minified per design.md §C.5 D-09).
+ */
+import FilterChip from "./FilterChip.astro";
+import ClearFilterButton from "./ClearFilterButton.astro";
+
+interface TrackerEntry {
+  roadmap_status: string;
+}
+
+interface Props {
+  entries: TrackerEntry[];
+}
+
+const { entries } = Astro.props;
+
+// Mirror feature-tracker.ts ROADMAP_PRIORITY so chips render in the same
+// priority order as the rows themselves.
+const PRIORITY: Record<string, number> = {
+  "in-progress": 0,
+  "in-review": 1,
+  planned: 2,
+  proposed: 3,
+  shipped: 4,
+  cancelled: 5,
+  parked: 6,
+};
+
+const distinctStatuses = Array.from(
+  new Set(entries.map((e) => e.roadmap_status)),
+).sort((a, b) => (PRIORITY[a] ?? 99) - (PRIORITY[b] ?? 99));
+
+const labelFor = (s: string): string =>
+  s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+---
+<div class="filter-group" role="group" aria-label="Filter features by roadmap status">
+  <p class="filter-group__label" id="filter-group-label">Filter by status</p>
+  <div class="filter-group__chips" aria-labelledby="filter-group-label">
+    {distinctStatuses.map((status) => (
+      <FilterChip filterKey="roadmap-status" value={status} label={labelFor(status)} />
+    ))}
+    <ClearFilterButton />
+  </div>
+</div>
+
+<script>
+  // Importing the module is enough — `filter.ts` self-attaches on
+  // DOMContentLoaded (or immediately if the document is already ready).
+  // Astro hoists this <script> into a single bundled, minified module per
+  // page (no `is:inline` so it's processed by the build pipeline and
+  // dedup'd if multiple FilterGroups render).
+  import "../scripts/filter.ts";
+</script>
+
+<style>
+  .filter-group {
+    display: grid;
+    gap: 10px;
+  }
+  .filter-group__label {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-medium);
+  }
+  .filter-group__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+</style>

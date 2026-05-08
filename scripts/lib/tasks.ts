@@ -24,6 +24,11 @@ export const checkTasks = [
     command: ["npm", "run", "typecheck:scripts"],
   },
   {
+    name: "typecheck:sites-tests",
+    label: "Sites-coupled test types",
+    command: ["npm", "run", "typecheck:sites-tests"],
+  },
+  {
     name: "test:scripts",
     label: "Script unit tests",
     command: ["npm", "run", "test:scripts"],
@@ -38,6 +43,12 @@ export const checkTasks = [
     name: "check:agents",
     label: "Agent artifacts",
     script: "scripts/check-agents.ts",
+    jsonDiagnostics: true,
+  },
+  {
+    name: "check:cli-contract",
+    label: "CLI contract integrity",
+    script: "scripts/check-cli-contract.ts",
     jsonDiagnostics: true,
   },
   {
@@ -129,7 +140,9 @@ export const checkTasks = [
  * @type {NodeTask[]}
  */
 export const fastCheckTasks = checkTasks.filter((task) =>
-  ["typecheck:scripts", "test:scripts", "check:automation-registry", "check:agents"].includes(task.name),
+  ["typecheck:scripts", "test:scripts", "check:automation-registry", "check:agents", "check:cli-contract"].includes(
+    task.name,
+  ),
 );
 
 /**
@@ -193,10 +206,5 @@ export const fixTasks = [
     name: "fix:script-docs",
     label: "Generated script docs",
     script: "scripts/fix-script-docs.ts",
-  },
-  {
-    name: "fix:sites-tokens",
-    label: "Sites tokens mirror",
-    script: "scripts/fix-sites-tokens.ts",
   },
 ];

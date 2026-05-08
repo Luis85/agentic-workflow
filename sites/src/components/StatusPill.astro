@@ -1,0 +1,19 @@
+---
+/**
+ * StatusPill — generic semantic status pill (per design.md Part B §B.2).
+ *
+ * Brand-token bridge: `var(--soft-green)` background + `var(--accent-strong)`
+ * text + a 6 px dot in `var(--accent)` per the canonical `.status-pill`
+ * declaration in `.claude/skills/specorator-design/colors_and_type.css`.
+ *
+ * No hex literals — every visual property resolves through `var(--…)`.
+ */
+interface Props {
+  label: string;
+  /** Optional override; defaults to `polite` so screen readers announce on update. */
+  ariaLive?: "polite" | "assertive" | "off";
+}
+
+const { label, ariaLive = "polite" } = Astro.props;
+---
+<span class="status-pill" aria-live={ariaLive}>{label}</span>

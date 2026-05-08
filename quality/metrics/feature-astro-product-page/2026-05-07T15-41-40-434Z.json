@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-05-07T15:41:40.434Z",
+  "root": "D:\\Projects\\agentic-workflow\\.worktrees\\astro-product-page",
+  "scope": "feature:astro-product-page",
+  "summary": {
+    "workflowCount": 1,
+    "markdownFiles": 1014,
+    "docsWithFrontmatter": 177,
+    "qualityReviews": 1,
+    "checklistItems": 0,
+    "checklistGaps": 0,
+    "overallScore": 94.7,
+    "maturity": {
+      "level": 3,
+      "name": "Traceable",
+      "summary": "Requirements have expected downstream links for the current stages.",
+      "evidence": [
+        "1 workflow state file(s) found.",
+        "Required Markdown frontmatter is complete.",
+        "Average stage score is 94.7%.",
+        "Average stage-aware requirement chain coverage is 88.9%."
+      ],
+      "gaps": [
+        "No completed workflow has complete downstream test evidence yet."
+      ],
+      "nextStep": "Drive completed workflows through testing and review evidence."
+    }
+  },
+  "workflows": [
+    {
+      "feature": "astro-product-page",
+      "area": "SITE",
+      "path": "specs/astro-product-page/workflow-state.md",
+      "status": "active",
+      "currentStage": "learning",
+      "stageScore": 94.7,
+      "artifactCompletion": 92.3,
+      "artifactPresence": 92.3,
+      "expectedArtifactCompletion": 92.3,
+      "expectedArtifactPresence": 92.3,
+      "frontmatterCoverage": 100,
+      "requirementCoverage": 88.9,
+      "stageTraceabilityCoverage": 88.9,
+      "testCoverage": 100,
+      "testCoverageExpected": true,
+      "earsCoverage": 100,
+      "earsExpected": true,
+      "openClarifications": 0,
+      "blockers": 0,
+      "counts": {
+        "artifactsExpected": 13,
+        "artifactsExpectedForStage": 13,
+        "artifactsComplete": 12,
+        "artifactsCompleteForStage": 12,
+        "artifactsPresent": 12,
+        "artifactsPresentForStage": 12,
+        "artifactsWithFrontmatter": 12,
+        "requirements": 33,
+        "requirementsWithSpec": 22,
+        "requirementsWithTasks": 33,
+        "requirementsWithTests": 33,
+        "tests": 45
+      }
+    }
+  ],
+  "signals": {
+    "missingFrontmatter": [],
+    "activeBlockers": [],
+    "openClarifications": []
+  }
+}
