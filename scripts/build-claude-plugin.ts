@@ -8,6 +8,7 @@ type CopyPlan = {
 };
 
 const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
+const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
 const copyPlans: CopyPlan[] = [
   { source: ".claude/agents", target: "claude-plugin/specorator/agents" },
   { source: ".claude/skills", target: "claude-plugin/specorator/skills" },
@@ -30,11 +31,53 @@ for (const plan of copyPlans) {
 }
 
 if (checkOnly) {
+  compareManifest();
+} else {
+  writeManifest();
+}
+
+if (checkOnly) {
   failIfErrors(errors, "build:claude-plugin");
   process.exit(0);
 }
 
 console.log("build:claude-plugin: copied canonical Claude assets into claude-plugin/specorator");
+
+function buildExpectedManifest(): string {
+  const pkgPath = path.join(repoRoot, "package.json");
+  const pkg = JSON.parse(readText(pkgPath)) as { version?: unknown };
+  if (typeof pkg.version !== "string" || pkg.version.trim() === "") {
+    failIfErrors([`package.json#version missing or empty (${toPosix(path.relative(repoRoot, pkgPath))})`], "build:claude-plugin");
+  }
+  const manifest = {
+    name: "specorator",
+    version: pkg.version as string,
+    description: "Spec-driven agentic software development workflow for Claude Code.",
+    author: { name: "Luis Mendez" },
+    repository: "https://github.com/Luis85/agentic-workflow",
+    license: "MIT",
+  };
+  return `${JSON.stringify(manifest, null, 2)}\n`;
+}
+
+function writeManifest(): void {
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  writeText(manifestPath, buildExpectedManifest());
+}
+
+function compareManifest(): void {
+  const expected = buildExpectedManifest();
+  if (!fs.existsSync(manifestPath)) {
+    errors.push(`claude-plugin/specorator/.claude-plugin/plugin.json missing; run npm run build:claude-plugin`);
+    return;
+  }
+  const actual = readText(manifestPath).replace(/\r\n/g, "\n");
+  if (actual !== expected) {
+    errors.push(
+      `claude-plugin/specorator/.claude-plugin/plugin.json is out of date (version drift or shape change); run npm run build:claude-plugin`,
+    );
+  }
+}
 
 function copyTree(plan: CopyPlan): void {
   const sourceRoot = path.join(repoRoot, plan.source);

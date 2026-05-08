@@ -41,6 +41,14 @@ downstream T-V05-006 can rely on a single stable namespace per assertion.
 
 > `readonly` **PkgRepository**: `"RELEASE_READINESS_PKG_REPOSITORY"` = `"RELEASE_READINESS_PKG_REPOSITORY"`
 
+### PluginManifestMissing
+
+> `readonly` **PluginManifestMissing**: `"RELEASE_READINESS_PLUGIN_MANIFEST_MISSING"` = `"RELEASE_READINESS_PLUGIN_MANIFEST_MISSING"`
+
+### PluginVersion
+
+> `readonly` **PluginVersion**: `"RELEASE_READINESS_PLUGIN_VERSION_MISMATCH"` = `"RELEASE_READINESS_PLUGIN_VERSION_MISMATCH"`
+
 ### Quality
 
 > `readonly` **Quality**: `"RELEASE_READINESS_QUALITY"` = `"RELEASE_READINESS_QUALITY"`

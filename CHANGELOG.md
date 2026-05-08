@@ -6,6 +6,21 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+---
+
+## [v0.6.1] — 2026-05-08
+
+### Added
+- `build:claude-plugin` now emits `claude-plugin/specorator/.claude-plugin/plugin.json`
+  with `version` derived from `package.json#version`. The plugin manifest is no longer
+  hand-edited; bumping the package version is the single trigger.
+- `check:claude-plugin` is now part of `npm run verify` (and `contentCheckTasks`), so
+  manifest drift or missing generated trees fail the local gate before push.
+- Layer 1 release readiness asserts that `claude-plugin/specorator/.claude-plugin/plugin.json#version`
+  equals the release version. New diagnostic codes
+  `RELEASE_READINESS_PLUGIN_VERSION_MISMATCH` and `RELEASE_READINESS_PLUGIN_MANIFEST_MISSING`
+  block dispatch when the plugin package has not been rebuilt for the release.
+
 ### Fixed
 - `sites/astro.config.ts` falls back to `/agentic-workflow/` when `GITHUB_PAGES_BASE` is
   empty, not just `null`/`undefined`. `actions/configure-pages` emits an empty `base_path`

@@ -30,6 +30,8 @@ export const RELEASE_READINESS_DIAGNOSTIC_CODES = {
   WorkflowMissing: "RELEASE_READINESS_WORKFLOW_MISSING",
   WorkflowPermissions: "RELEASE_READINESS_WORKFLOW_PERMISSIONS",
   Quality: "RELEASE_READINESS_QUALITY",
+  PluginVersion: "RELEASE_READINESS_PLUGIN_VERSION_MISMATCH",
+  PluginManifestMissing: "RELEASE_READINESS_PLUGIN_MANIFEST_MISSING",
 } as const;
 
 /**
@@ -392,6 +394,7 @@ export function checkReleaseReadiness(opts: ReleaseReadinessOptions): ReleaseRea
   const pkg = readPackageJson(opts.repoRoot, packageJsonPath);
 
   diagnostics.push(...checkVersionAlignment(pkg, opts.version, packageJsonPath));
+  diagnostics.push(...checkPluginManifest(opts.repoRoot, opts.version));
   if (opts.git) diagnostics.push(...checkTagOnMainHistory(opts.git, opts.version));
   diagnostics.push(...checkChangelog(opts.repoRoot, changelogPath, opts.version));
   diagnostics.push(...checkReleaseNotesConfig(opts.repoRoot, releaseNotesPath));
@@ -461,6 +464,42 @@ function checkVersionAlignment(
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.Version,
         path: packageJsonPath,
         message: `\`package.json#version\` is \`${String(actual)}\` but release version is \`${version}\` — must equal the tag without a leading \`v\` (package-contract.md §5)`,
+      },
+    ];
+  }
+  return [];
+}
+
+function checkPluginManifest(repoRoot: string, version: string): Diagnostic[] {
+  const relPath = "claude-plugin/specorator/.claude-plugin/plugin.json";
+  const full = path.join(repoRoot, relPath);
+  if (!fs.existsSync(full)) {
+    return [
+      {
+        code: RELEASE_READINESS_DIAGNOSTIC_CODES.PluginManifestMissing,
+        path: relPath,
+        message: `\`${relPath}\` does not exist; run npm run build:claude-plugin`,
+      },
+    ];
+  }
+  let parsed: { version?: unknown };
+  try {
+    parsed = JSON.parse(fs.readFileSync(full, "utf8"));
+  } catch (err) {
+    return [
+      {
+        code: RELEASE_READINESS_DIAGNOSTIC_CODES.PluginManifestMissing,
+        path: relPath,
+        message: `failed to parse \`${relPath}\`: ${(err as Error).message}`,
+      },
+    ];
+  }
+  if (parsed.version !== version) {
+    return [
+      {
+        code: RELEASE_READINESS_DIAGNOSTIC_CODES.PluginVersion,
+        path: relPath,
+        message: `\`${relPath}\` version is \`${String(parsed.version)}\` but release version is \`${version}\` — run npm run build:claude-plugin to refresh the manifest`,
       },
     ];
   }

@@ -11,6 +11,7 @@ const checkScript = path.join(repoRoot, "scripts", "check-claude-plugin.ts");
 test("build:claude-plugin copies canonical Claude assets into plugin package", () => {
   const root = makeFixtureRoot();
   try {
+    write(root, "package.json", JSON.stringify({ name: "fixture", version: "9.9.9" }));
     write(root, ".claude/agents/dev.md", "# Dev\n\nSee [constitution](../../memory/constitution.md).\n");
     write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
     write(root, ".claude/commands/spec/start.md", "# Start\n");
@@ -24,6 +25,9 @@ test("build:claude-plugin copies canonical Claude assets into plugin package", (
     );
     expect(read(root, "claude-plugin/specorator/skills/verify/SKILL.md")).toBe("# Verify\n");
     expect(read(root, "claude-plugin/specorator/commands/spec/start.md")).toBe("# Start\n");
+    const manifest = JSON.parse(read(root, "claude-plugin/specorator/.claude-plugin/plugin.json"));
+    expect(manifest.version).toBe("9.9.9");
+    expect(manifest.name).toBe("specorator");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -32,6 +36,7 @@ test("build:claude-plugin copies canonical Claude assets into plugin package", (
 test("build:claude-plugin --check reports generated package drift", () => {
   const root = makeFixtureRoot();
   try {
+    write(root, "package.json", JSON.stringify({ name: "fixture", version: "9.9.9" }));
     write(root, ".claude/agents/dev.md", "# Dev\n");
     write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
     write(root, ".claude/commands/spec/start.md", "# Start\n");
@@ -44,6 +49,27 @@ test("build:claude-plugin --check reports generated package drift", () => {
     const result = runScript(buildScript, root, ["--check"]);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("is out of date");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("build:claude-plugin --check reports plugin manifest drift when version is stale", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, "package.json", JSON.stringify({ name: "fixture", version: "9.9.9" }));
+    write(root, ".claude/agents/dev.md", "# Dev\n");
+    write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
+    write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
+    write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
+
+    expect(runScript(buildScript, root).status).toBe(0);
+    write(root, "package.json", JSON.stringify({ name: "fixture", version: "9.9.10" }));
+
+    const result = runScript(buildScript, root, ["--check"]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("plugin.json is out of date");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
