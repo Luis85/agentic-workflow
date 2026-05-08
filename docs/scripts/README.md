@@ -259,13 +259,13 @@ Generate Markdown script docs:
 npm run docs:scripts
 ```
 
-The generated files live in `docs/scripts/` and are checked in. Use the repair command when script comments or exported helpers change:
+The generated files live in `docs/scripts/` and are checked in. `docs:scripts` runs TypeDoc and reapplies the repository README frontmatter required by the docs checks. The repair command is an alias for the same generator when script comments or exported helpers change:
 
 ```bash
 npm run fix:script-docs
 ```
 
-`fix:script-docs` regenerates the top-level `docs/scripts/README.md` index AND every per-script `docs/scripts/<name>/README.md`. They drift together, so always stage at the folder level — `git add docs/scripts/` — never per-file. Staging only one page leaves the other out of sync and `check:script-docs` fails at the verify gate. The fixer prints an explicit staging hint after each run, and the check repeats it on failure.
+`docs:scripts` and `fix:script-docs` regenerate the top-level `docs/scripts/README.md` index AND every per-script `docs/scripts/<name>/README.md`. They drift together, so always stage at the folder level — `git add docs/scripts/` — never per-file. Staging only one page leaves the other out of sync and `check:script-docs` fails at the verify gate. The generator prints an explicit staging hint after each run, and the check repeats it on failure.
 
 ## Generated Repairs
 

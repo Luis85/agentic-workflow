@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process";
 import type { SpawnSyncOptions } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { npmInvocation } from "./lib/npm-invocation.js";
 
-const result = spawnNpm(["run", "docs:scripts"], {
+const typedocArgs = ["--options", "typedoc.json", ...process.argv.slice(2)];
+const result = spawnTypedoc(typedocArgs, {
   stdio: "inherit",
   windowsHide: true,
 });
@@ -20,7 +20,7 @@ if (result.signal) {
 }
 
 if (result.status === 0) {
-  const outputDir = path.resolve("docs/scripts");
+  const outputDir = outputDirFromArgs(typedocArgs);
   addReadmeFrontmatter(outputDir);
   printStagingHint(outputDir);
 }
@@ -37,9 +37,18 @@ function printStagingHint(outputDir: string): void {
   console.log("  (folder-level — the top-level index AND per-script pages regenerate together; staging only one will fail check:script-docs).");
 }
 
-function spawnNpm(args: string[], options: SpawnSyncOptions) {
-  const invocation = npmInvocation(args);
-  return spawnSync(invocation.command, invocation.args, options);
+function spawnTypedoc(args: string[], options: SpawnSyncOptions) {
+  return spawnSync(process.execPath, [path.resolve("node_modules/typedoc/bin/typedoc"), ...args], options);
+}
+
+function outputDirFromArgs(args: string[]): string {
+  const outIndex = args.findIndex((arg) => arg === "--out");
+  if (outIndex !== -1 && args[outIndex + 1]) return path.resolve(args[outIndex + 1]);
+
+  const outEquals = args.find((arg) => arg.startsWith("--out="));
+  if (outEquals) return path.resolve(outEquals.slice("--out=".length));
+
+  return path.resolve("docs/scripts");
 }
 
 function addReadmeFrontmatter(root: string): void {
