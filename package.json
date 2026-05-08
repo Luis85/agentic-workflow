@@ -48,6 +48,7 @@
   ],
   "scripts": {
     "doctor": "tsx scripts/doctor.ts",
+    "init:project": "tsx scripts/init-project.ts",
     "self-check": "tsx scripts/self-check.ts",
     "verify": "tsx scripts/verify.ts",
     "verify:json": "tsx scripts/verify-json.ts",

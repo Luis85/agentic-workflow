@@ -74,9 +74,11 @@ export const REQUIRED_WORKFLOW_PERMISSIONS: Readonly<Record<string, string>> = {
  */
 export const EXPECTED_PACKAGE_FILES: readonly string[] = [
   ".claude/",
+  ".claude-plugin/",
   ".codex/",
   ".github/",
   "agents/",
+  "claude-plugin/",
   "docs/",
   "examples/",
   "memory/",

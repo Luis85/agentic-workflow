@@ -45,4 +45,11 @@ Or add the repository marketplace in Claude Code and install `specorator` from i
 /reload-plugins
 ```
 
-Installing the plugin makes the reusable Claude layer available. It does not scaffold a project by itself; a future `specorator init` / `/specorator:init` slice will copy or merge durable workflow files such as `AGENTS.md`, `memory/`, `templates/`, and starter folders into a downstream project.
+Installing the plugin makes the reusable Claude layer available. To create durable project files in the folder opened in Claude Code, run:
+
+```text
+/specorator:init --dry-run
+/specorator:init
+```
+
+The initializer is non-destructive by default. Existing files are skipped and listed in `.specorator/install-report-*.md` so established projects can merge Specorator guidance intentionally.

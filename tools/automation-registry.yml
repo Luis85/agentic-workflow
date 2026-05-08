@@ -10,6 +10,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run doctor
+  - id: script:init-project
+    kind: script
+    command: npm run init:project
+    path: scripts/init-project.ts
+    purpose: Create a safe Specorator project shell in a new or existing project directory without overwriting existing files.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run init:project -- --dry-run
   - id: script:self-check
     kind: script
     command: npm run self-check

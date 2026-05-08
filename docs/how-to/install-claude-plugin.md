@@ -45,9 +45,23 @@ The Claude Code session starts with the Specorator plugin loaded.
 
 ## Plugin vs project files
 
-The plugin makes Specorator's reusable Claude layer available. It does not automatically copy project-local workflow files into the folder you opened.
+The plugin makes Specorator's reusable Claude layer available. It does not automatically copy project-local workflow files into the folder you opened during installation.
 
-Use the future `specorator init` / `/specorator:init` path to seed a project with durable files such as `AGENTS.md`, `CLAUDE.md`, `memory/`, `templates/`, `specs/`, and `inputs/`.
+After installing the plugin, seed a project shell from the folder opened in Claude Code:
+
+```text
+/specorator:init --dry-run
+/specorator:init
+```
+
+Or from a terminal:
+
+```bash
+specorator init --target ./path/to/project --dry-run
+specorator init --target ./path/to/project
+```
+
+The initializer is safe for established projects by default. Existing files and directories are skipped, not overwritten, and the run writes `.specorator/install-report-*.md` with created and skipped paths.
 
 ## Related
 
