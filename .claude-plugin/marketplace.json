@@ -1,0 +1,13 @@
+{
+  "name": "specorator-marketplace",
+  "owner": {
+    "name": "Luis Mendez"
+  },
+  "plugins": [
+    {
+      "name": "specorator",
+      "source": "./claude-plugin/specorator",
+      "description": "Spec-driven agentic software development workflow for Claude Code."
+    }
+  ]
+}

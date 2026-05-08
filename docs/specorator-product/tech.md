@@ -18,6 +18,7 @@ CLAUDE.md       - Claude Code entry point
 .codex/         - Codex-specific instructions and workflows
 .claude/        - Claude agents, commands, skills, memory, settings
 docs/           - methodology, steering, quality, release, and reference docs
+claude-plugin/  - generated installable Claude Code plugin package
 specs/          - per-feature workflow artifacts and state
 templates/      - blank artifacts for downstream use
 scripts/        - deterministic checks, fixers, reports, and helpers

@@ -1,0 +1,59 @@
+# How to install the Specorator Claude Code plugin
+
+**Goal:** make Specorator's Claude agents, skills, and slash commands available from any folder you open in Claude Code.
+
+**When to use:** you want the reusable agentic layer globally, without cloning this template into every project first.
+
+**Prerequisites:**
+
+- Claude Code installed and authenticated.
+- A local checkout of this repository.
+- Node and npm installed.
+
+## Steps
+
+1. Clone or update this repository.
+2. Build the plugin package:
+
+   ```bash
+   npm run build:claude-plugin
+   npm run check:claude-plugin
+   ```
+
+3. In Claude Code, add the marketplace:
+
+   ```text
+   /plugin marketplace add ./path/to/agentic-workflow
+   ```
+
+4. Install the plugin:
+
+   ```text
+   /plugin install specorator@specorator-marketplace
+   /reload-plugins
+   ```
+
+## Verify
+
+From the repository root:
+
+```bash
+claude --plugin-dir ./claude-plugin/specorator
+```
+
+The Claude Code session starts with the Specorator plugin loaded.
+
+## Plugin vs project files
+
+The plugin makes Specorator's reusable Claude layer available. It does not automatically copy project-local workflow files into the folder you opened.
+
+Use the future `specorator init` / `/specorator:init` path to seed a project with durable files such as `AGENTS.md`, `CLAUDE.md`, `memory/`, `templates/`, `specs/`, and `inputs/`.
+
+## Related
+
+- Reference — [`claude-plugin/specorator/README.md`](../../claude-plugin/specorator/README.md) — plugin package contract.
+- Reference — [`plugins/README.md`](../../plugins/README.md) — Specorator's MCP-oriented capability contract layer.
+- How-to — [`migrate-to-specorator.md`](./migrate-to-specorator.md) — overlay workflow files on a brownfield project.
+
+---
+*Last desk-checked 2026-05-08 against commit `f576f37`.*

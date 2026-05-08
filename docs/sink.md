@@ -167,6 +167,15 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   └── <group-name>/                        # one folder per plugin group (mirrors ADR-0026 track taxonomy)
 │       ├── manifest.md                      # human-readable: name, version, capabilities, agents, skills, commands, mcp_tools
 │       └── schema.json                      # machine-readable: MCP tool schemas for Specorator MCP Server
+├── .claude-plugin/
+│   └── marketplace.json                      # Claude Code plugin marketplace entry for local/repo installs
+├── claude-plugin/
+│   └── specorator/                           # installable Claude Code plugin package
+│       ├── .claude-plugin/plugin.json        # Claude Code plugin manifest
+│       ├── README.md                         # package contract and install test guidance
+│       ├── agents/                           # generated from .claude/agents via npm run build:claude-plugin
+│       ├── skills/                           # generated from .claude/skills via npm run build:claude-plugin
+│       └── commands/                         # generated from .claude/commands via npm run build:claude-plugin
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
@@ -279,6 +288,10 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `plugins/README.md` | Human (template maintainer) | Updated when group taxonomy or manifest format changes; add new group row for each ADR-approved group |
 | `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
 | `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
+| `.claude-plugin/marketplace.json` | Template maintainer | Claude Code marketplace pointer for the installable Specorator plugin package |
+| `claude-plugin/specorator/.claude-plugin/plugin.json` | Template maintainer | Versioned Claude Code plugin manifest; update with package identity/version changes |
+| `claude-plugin/specorator/README.md` | Template maintainer | Versioned package contract and install-test guide |
+| `claude-plugin/specorator/agents/**`, `claude-plugin/specorator/skills/**`, `claude-plugin/specorator/commands/**` | `build:claude-plugin` | Generated copies of `.claude/agents`, `.claude/skills`, and `.claude/commands`; do not edit by hand |
 | `sites/src/**/*`, `sites/astro.config.ts`, `sites/public/**/*` | Lifecycle agents updating user-visible content (per ADR-0037) | Living public product page (Astro static site); rebuilt by `npm run sites:build`; updated alongside product positioning and user-visible changes. `sites/dist/` is build output (gitignored), `sites/src/data/` is snapshot output (gitignored, per ADR-0039) |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
@@ -416,6 +429,14 @@ A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle comm
 - **Additive only.** Plugin manifests reference `.claude/` files by relative path; they never copy or replace them. The existing `.claude/` structure is unchanged.
 - **Two artifacts per group.** `manifest.md` (human-readable YAML frontmatter + prose) and `schema.json` (machine-readable MCP tool schemas). Both must stay in sync when a group's capability surface changes.
 - **MCP integration.** The Specorator MCP Server (issue #316) reads `plugins/*/schema.json` at startup to register capabilities as MCP tools. See `plugins/README.md` for the integration path.
+
+## Claude plugin package sub-tree
+
+`claude-plugin/specorator/` is the installable Claude Code plugin package. It is generated from the canonical `.claude/` implementation layer so users can install the reusable Specorator agents, skills, and slash commands without copying the whole template first.
+
+- **Source of truth stays `.claude/`.** Run `npm run build:claude-plugin` after changing `.claude/agents`, `.claude/skills`, or `.claude/commands`.
+- **Drift is checked.** `npm run check:claude-plugin` validates the package manifest, marketplace entry, generated folders, and byte-for-byte sync with the source directories.
+- **Different from `plugins/`.** `plugins/` is the MCP-oriented capability contract layer; `claude-plugin/specorator/` is a concrete Claude Code installation package.
 
 ## Released package shape
 

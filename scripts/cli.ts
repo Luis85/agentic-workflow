@@ -14,6 +14,8 @@ const COMMANDS: Record<string, { description: string; script?: string; aggregate
   "check:workflow": { description: "Domain checks: specs, roadmaps, traceability, agents" },
   "self-check": { description: "Quality self-review of the template", script: "scripts/self-check.ts" },
   doctor: { description: "Diagnose common repository setup issues", script: "scripts/doctor.ts" },
+  "build:claude-plugin": { description: "Refresh the installable Claude Code plugin package", script: "scripts/build-claude-plugin.ts" },
+  "check:claude-plugin": { description: "Verify the Claude Code plugin package is valid and in sync" },
   "quality:metrics": { description: "Emit deterministic quality KPIs", script: "scripts/quality-metrics.ts" },
   "roadmap:digest": { description: "Produce a roadmap digest report", script: "scripts/roadmap-digest.ts" },
   "roadmap:evidence": { description: "Produce roadmap evidence links", script: "scripts/roadmap-evidence.ts" },
@@ -90,6 +92,7 @@ function main(): void {
     "check:fast": "check:fast",
     "check:content": "check:content",
     "check:workflow": "check:workflow",
+    "check:claude-plugin": "check:claude-plugin",
     fix: "fix",
   };
 

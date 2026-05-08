@@ -1,0 +1,129 @@
+import fs from "node:fs";
+import path from "node:path";
+import { failIfErrors, parseSimpleYaml, readText, repoRoot } from "./lib/repo.js";
+
+type PluginManifest = {
+  name?: unknown;
+  version?: unknown;
+  description?: unknown;
+  repository?: unknown;
+  license?: unknown;
+};
+
+type Marketplace = {
+  name?: unknown;
+  plugins?: unknown;
+};
+
+const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
+const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
+const marketplacePath = path.join(repoRoot, ".claude-plugin", "marketplace.json");
+const errors: string[] = [];
+
+checkPluginManifest();
+checkMarketplace();
+checkPluginReadme();
+checkGeneratedDirectories();
+
+failIfErrors(errors, "check:claude-plugin");
+
+function checkPluginManifest(): void {
+  const manifest = readJson<PluginManifest>(manifestPath, "plugin manifest");
+  if (!manifest) return;
+
+  requireString(manifest.name, "claude-plugin/specorator/.claude-plugin/plugin.json name");
+  requireString(manifest.version, "claude-plugin/specorator/.claude-plugin/plugin.json version");
+  requireString(manifest.description, "claude-plugin/specorator/.claude-plugin/plugin.json description");
+  requireString(manifest.repository, "claude-plugin/specorator/.claude-plugin/plugin.json repository");
+  requireString(manifest.license, "claude-plugin/specorator/.claude-plugin/plugin.json license");
+
+  if (manifest.name !== "specorator") {
+    errors.push("claude-plugin/specorator/.claude-plugin/plugin.json name must be specorator");
+  }
+}
+
+function checkMarketplace(): void {
+  const marketplace = readJson<Marketplace>(marketplacePath, "Claude plugin marketplace");
+  if (!marketplace) return;
+  if (!Array.isArray(marketplace.plugins)) {
+    errors.push(".claude-plugin/marketplace.json plugins must be an array");
+    return;
+  }
+
+  const specorator = marketplace.plugins.find((plugin) => {
+    if (!plugin || typeof plugin !== "object") return false;
+    return (plugin as Record<string, unknown>)["name"] === "specorator";
+  }) as Record<string, unknown> | undefined;
+
+  if (!specorator) {
+    errors.push(".claude-plugin/marketplace.json must include a specorator plugin entry");
+    return;
+  }
+
+  if (specorator["source"] !== "./claude-plugin/specorator") {
+    errors.push(".claude-plugin/marketplace.json specorator source must be ./claude-plugin/specorator");
+  }
+}
+
+function checkPluginReadme(): void {
+  const readmePath = path.join(pluginRoot, "README.md");
+  if (!fs.existsSync(readmePath)) {
+    errors.push("claude-plugin/specorator/README.md missing");
+    return;
+  }
+
+  const text = readText(readmePath);
+  if (!text.startsWith("---\n")) {
+    errors.push("claude-plugin/specorator/README.md missing folder frontmatter");
+    return;
+  }
+
+  const end = text.indexOf("\n---\n", 4);
+  if (end === -1) {
+    errors.push("claude-plugin/specorator/README.md has unterminated frontmatter");
+    return;
+  }
+
+  const frontmatter = parseSimpleYaml(text.slice(4, end));
+  for (const key of ["title", "folder", "description", "entry_point"]) {
+    if (!(key in frontmatter)) errors.push(`claude-plugin/specorator/README.md missing frontmatter key: ${key}`);
+  }
+}
+
+function checkGeneratedDirectories(): void {
+  for (const rel of ["agents", "skills", "commands"]) {
+    const dir = path.join(pluginRoot, rel);
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
+      errors.push(`claude-plugin/specorator/${rel}/ missing; run npm run build:claude-plugin`);
+      continue;
+    }
+    if (countFiles(dir) === 0) errors.push(`claude-plugin/specorator/${rel}/ is empty`);
+  }
+}
+
+function readJson<T>(filePath: string, label: string): T | null {
+  if (!fs.existsSync(filePath)) {
+    errors.push(`${label} missing: ${path.relative(repoRoot, filePath)}`);
+    return null;
+  }
+
+  try {
+    return JSON.parse(readText(filePath)) as T;
+  } catch (err) {
+    errors.push(`${label} is invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
+    return null;
+  }
+}
+
+function requireString(value: unknown, label: string): void {
+  if (typeof value !== "string" || value.trim() === "") errors.push(`${label} must be a non-empty string`);
+}
+
+function countFiles(root: string): number {
+  let count = 0;
+  for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+    if (entry.isFile()) count += 1;
+    if (entry.isDirectory()) count += countFiles(path.join(root, entry.name));
+  }
+  return count;
+}

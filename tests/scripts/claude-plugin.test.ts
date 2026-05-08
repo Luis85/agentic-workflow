@@ -1,0 +1,112 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { test, expect } from "vitest";
+
+const repoRoot = process.cwd();
+const buildScript = path.join(repoRoot, "scripts", "build-claude-plugin.ts");
+const checkScript = path.join(repoRoot, "scripts", "check-claude-plugin.ts");
+
+test("build:claude-plugin copies canonical Claude assets into plugin package", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, ".claude/agents/dev.md", "# Dev\n\nSee [constitution](../../memory/constitution.md).\n");
+    write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
+    write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
+    write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
+
+    const result = runScript(buildScript, root);
+    expect(result.status).toBe(0);
+    expect(read(root, "claude-plugin/specorator/agents/dev.md")).toBe(
+      "# Dev\n\nSee [constitution](../../../memory/constitution.md).\n",
+    );
+    expect(read(root, "claude-plugin/specorator/skills/verify/SKILL.md")).toBe("# Verify\n");
+    expect(read(root, "claude-plugin/specorator/commands/spec/start.md")).toBe("# Start\n");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("build:claude-plugin --check reports generated package drift", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, ".claude/agents/dev.md", "# Dev\n");
+    write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
+    write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
+    write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
+
+    expect(runScript(buildScript, root).status).toBe(0);
+    write(root, "claude-plugin/specorator/agents/dev.md", "# Drift\n");
+
+    const result = runScript(buildScript, root, ["--check"]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("is out of date");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("check:claude-plugin validates manifest, marketplace, and generated directories", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(
+      root,
+      ".claude-plugin/marketplace.json",
+      JSON.stringify({
+        name: "specorator-marketplace",
+        plugins: [{ name: "specorator", source: "./claude-plugin/specorator" }],
+      }),
+    );
+    write(
+      root,
+      "claude-plugin/specorator/.claude-plugin/plugin.json",
+      JSON.stringify({
+        name: "specorator",
+        version: "0.6.0",
+        description: "Spec-driven workflow.",
+        repository: "https://github.com/Luis85/agentic-workflow",
+        license: "MIT",
+      }),
+    );
+    write(
+      root,
+      "claude-plugin/specorator/README.md",
+      ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
+    );
+    write(root, "claude-plugin/specorator/agents/dev.md", "# Dev\n");
+    write(root, "claude-plugin/specorator/skills/verify/SKILL.md", "# Verify\n");
+    write(root, "claude-plugin/specorator/commands/spec/start.md", "# Start\n");
+
+    const result = runScript(checkScript, root);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("check:claude-plugin: ok");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+function makeFixtureRoot(): string {
+  return fs.mkdtempSync(path.join(os.tmpdir(), "claude-plugin-fixture-"));
+}
+
+function write(root: string, rel: string, text: string): void {
+  const filePath = path.join(root, rel);
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  fs.writeFileSync(filePath, text, "utf8");
+}
+
+function read(root: string, rel: string): string {
+  return fs.readFileSync(path.join(root, rel), "utf8");
+}
+
+function runScript(script: string, root: string, args: string[] = []) {
+  return spawnSync(process.execPath, ["--import", "tsx", script, ...args], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    env: { ...process.env, SPECORATOR_ROOT: root },
+    windowsHide: true,
+  });
+}
