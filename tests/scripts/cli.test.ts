@@ -144,6 +144,16 @@ test("cli --cwd flag overrides working directory for root discovery", () => {
   }
 });
 
+test("script-backed CLI subcommands run without a global tsx binary on PATH", () => {
+  const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "check:cli-contract"], {
+    encoding: "utf8",
+    cwd: repoRoot,
+    env: { ...process.env, SPECORATOR_ROOT: repoRoot, PATH: "" },
+  });
+
+  expect(result.status, `Expected exit 0 without PATH tsx:\n${result.stderr}`).toBe(0);
+});
+
 test("cli exits non-zero when invoked from a directory with no project root and no --cwd", () => {
   // Create an isolated temp dir with no package.json or .git anywhere in its ancestry
   // (hard to guarantee in all environments, so we check the stderr message instead)
