@@ -69,4 +69,30 @@ describe("TEST-SITE-002 landing section in built HTML", () => {
       "expected an <h1> containing \"Specorator\" inside <section id=\"landing\">",
     );
   });
+
+  test("dist/index.html references product-page image assets through the configured base path", () => {
+    assert.equal(fs.existsSync(distIndex), true, "expected dist/index.html to exist");
+    const html = fs.readFileSync(distIndex, "utf8");
+
+    assert.match(
+      html,
+      /href=["']\/agentic-workflow\/assets\/favicon\.svg["']/,
+      "expected explicit SVG favicon under the GitHub Pages base path",
+    );
+    assert.match(
+      html,
+      /href=["']\/agentic-workflow\/favicon\.ico["']/,
+      "expected legacy favicon fallback under the GitHub Pages base path",
+    );
+    assert.match(
+      html,
+      /src=["']\/agentic-workflow\/assets\/specorator-mark\.svg["']/,
+      "expected header mark under the GitHub Pages base path",
+    );
+    assert.match(
+      html,
+      /src=["']\/agentic-workflow\/assets\/specorator-workflow\.svg["']/,
+      "expected hero workflow visual under the GitHub Pages base path",
+    );
+  });
 });

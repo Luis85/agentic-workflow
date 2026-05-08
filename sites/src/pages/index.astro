@@ -28,13 +28,18 @@ const versionLabel = `v${(rootPkg as { version: string }).version}`;
 const productName = "Specorator";
 const tagline = "SPEC-DRIVEN, AGENTIC DEVELOPMENT";
 const lead =
-  "Template for spec-driven, agentic software development. The workflow itself is the deliverable — eleven stages, role-scoped agents, traceable artifacts.";
+  "A repository-native operating system for building with AI agents: specs first, role-scoped handoffs, quality gates, and traceable Markdown artifacts from idea to release.";
 
 // CTA links to the canonical workflow guide (docs/specorator.md is the
 // authoritative methodology source per AGENTS.md §"Read these first").
 const cta = {
   label: "Read the workflow",
   href: "https://github.com/Luis85/agentic-workflow/blob/main/docs/specorator.md",
+};
+
+const secondaryCta = {
+  label: "Start from README",
+  href: "https://github.com/Luis85/agentic-workflow#readme",
 };
 
 const status = { label: `${versionLabel} · Active` };
@@ -49,6 +54,15 @@ const proof = [
   { value: "10", label: "Constitution articles" },
   { value: "14", label: "Agent tracks" },
 ];
+
+const pageBase = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const assetHref = (path: string) => `${pageBase}${path.replace(/^\/+/, "")}`;
+const workflowVisual = {
+  src: assetHref("assets/specorator-workflow.svg"),
+  alt: "Specorator workflow map showing discovery, lifecycle stages, quality gates, traceability, and PR discipline.",
+};
 ---
 <BaseLayout title="Specorator — spec-driven, agentic software development">
   <section id="landing" aria-labelledby="landing-heading">
@@ -58,8 +72,10 @@ const proof = [
       tagline={tagline}
       lead={lead}
       cta={cta}
+      secondaryCta={secondaryCta}
       status={status}
       proof={proof}
+      visual={workflowVisual}
     />
   </section>
 

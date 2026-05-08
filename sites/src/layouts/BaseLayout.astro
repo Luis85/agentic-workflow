@@ -27,6 +27,14 @@ const {
   description = "Spec-driven, agentic software development.",
   productName = "Specorator",
 } = Astro.props;
+
+const pageBase = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const assetHref = (path: string) => `${pageBase}${path.replace(/^\/+/, "")}`;
+const faviconHref = assetHref("assets/favicon.svg");
+const legacyFaviconHref = assetHref("favicon.ico");
+const canonicalHref = Astro.url.toString();
 ---
 <!doctype html>
 <html lang="en">
@@ -35,6 +43,14 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="icon" sizes="64x64" href={legacyFaviconHref} />
+    <link rel="shortcut icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="canonical" href={canonicalHref} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalHref} />
   </head>
   <body>
     <SkipLink />
