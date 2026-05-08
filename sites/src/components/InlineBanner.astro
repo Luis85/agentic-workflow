@@ -1,0 +1,50 @@
+---
+/**
+ * InlineBanner — `role="note"` banner for stale / no-snapshot tracker
+ * states (per design.md Part B §B.2).
+ *
+ * Variants drive background colour:
+ *   - `no-snapshot` — `--soft-blue` background, no-snapshot copy.
+ *   - `stale`       — `--soft-yellow` background, stale-snapshot copy.
+ *
+ * Copy is supplied by the caller (`TrackerSection`) so the literal strings
+ * trace to design.md Part B §B.4 microcopy block.
+ */
+type Variant = "no-snapshot" | "stale";
+
+interface Props {
+  variant: Variant;
+  ariaLabel: string;
+  message: string;
+}
+
+const { variant, ariaLabel, message } = Astro.props;
+---
+<div
+  class:list={["inline-banner", `inline-banner--${variant}`]}
+  role="note"
+  aria-label={ariaLabel}
+>
+  <p class="inline-banner__text">{message}</p>
+</div>
+
+<style>
+  .inline-banner {
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    color: var(--ink);
+  }
+  .inline-banner--no-snapshot {
+    background: var(--soft-blue);
+  }
+  .inline-banner--stale {
+    background: var(--soft-yellow);
+  }
+  .inline-banner__text {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body-sm);
+    line-height: var(--leading-snug);
+  }
+</style>

@@ -31,12 +31,21 @@ export function publicSurfaceDiagnostics(root = repoRoot): Diagnostic[] {
   const readmePath = path.join(root, "README.md");
   const specoratorPath = path.join(root, "docs", "specorator.md");
   const changelogPath = path.join(root, "CHANGELOG.md");
-  const sitePath = path.join(root, "sites", "index.html");
+  // Per ADR-0037 the product page moved from a hand-edited sites/index.html
+  // (static content drift-prone) to sites/src/pages/index.astro (data-driven
+  // via Astro content collections; integrity now enforced by Zod schemas at
+  // build time). The roster/version drift checks below only apply to the
+  // legacy static file. When sites/index.html no longer exists, those
+  // assertions are skipped — the Astro page sources its content from
+  // collections that already validate against the same source data.
+  const legacySitePath = path.join(root, "sites", "index.html");
+  const sitePath = legacySitePath;
 
   const readme = readIfExists(readmePath);
   const specorator = readIfExists(specoratorPath);
   const changelog = readIfExists(changelogPath);
   const site = readIfExists(sitePath);
+  const sitePresent = fs.existsSync(sitePath);
 
   requireIncludes(
     diagnostics,
@@ -74,40 +83,42 @@ export function publicSurfaceDiagnostics(root = repoRoot): Diagnostic[] {
     );
   }
 
-  requireIncludes(
-    diagnostics,
-    sitePath,
-    site,
-    `v${inventory.version}`,
-    PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteVersion,
-    `sites/index.html must show package version v${inventory.version}`,
-  );
-  requireIncludes(
-    diagnostics,
-    sitePath,
-    site,
-    `${inventory.agents.length} agents`,
-    PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteAgents,
-    `sites/index.html must show current agent count: ${inventory.agents.length} agents`,
-  );
-  requireIncludes(
-    diagnostics,
-    sitePath,
-    site,
-    `${inventory.skills.length} skills`,
-    PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteSkills,
-    `sites/index.html must show current skill count: ${inventory.skills.length} skills`,
-  );
-
-  for (const agent of inventory.agents) {
+  if (sitePresent) {
     requireIncludes(
       diagnostics,
       sitePath,
       site,
-      `<code>${agent}</code>`,
-      PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteAgents,
-      `sites/index.html roster must list agent: ${agent}`,
+      `v${inventory.version}`,
+      PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteVersion,
+      `sites/index.html must show package version v${inventory.version}`,
     );
+    requireIncludes(
+      diagnostics,
+      sitePath,
+      site,
+      `${inventory.agents.length} agents`,
+      PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteAgents,
+      `sites/index.html must show current agent count: ${inventory.agents.length} agents`,
+    );
+    requireIncludes(
+      diagnostics,
+      sitePath,
+      site,
+      `${inventory.skills.length} skills`,
+      PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteSkills,
+      `sites/index.html must show current skill count: ${inventory.skills.length} skills`,
+    );
+
+    for (const agent of inventory.agents) {
+      requireIncludes(
+        diagnostics,
+        sitePath,
+        site,
+        `<code>${agent}</code>`,
+        PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteAgents,
+        `sites/index.html roster must list agent: ${agent}`,
+      );
+    }
   }
 
   return diagnostics;

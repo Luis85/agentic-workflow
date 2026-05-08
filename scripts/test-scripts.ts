@@ -29,6 +29,7 @@
  *
  * @module test-scripts
  */
+import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,8 +40,48 @@ function resolveVitestEntry(): string {
   return path.join(root, "node_modules", "vitest", "vitest.mjs");
 }
 
+function repoRootFromHere(): string {
+  return path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+}
+
 const vitestEntry = resolveVitestEntry();
-const args = [vitestEntry, "run", ...process.argv.slice(2)];
+const repoRoot = repoRootFromHere();
+
+// Removability lever (REQ-SITE-019, REQ-SITE-020): when `sites/` is absent
+// (an adopter reverted the Astro migration), exclude the sites-coupled test
+// files from the run so vitest does not fail on imports that resolve into
+// the deleted workspace. The check scripts themselves (check:product-page,
+// check:sites-tokens-mirror) honour the same skip path; this aligns the
+// test runner with that contract.
+//
+// Also exclude on a fresh clone where `sites/` exists but
+// `sites/node_modules/` is missing — root-only `npm ci` does not install
+// the workspace, and vitest fails during import/transform of
+// `sites/src/...` modules before the suite runs. `typecheck-sites-tests`
+// installs deps on demand for the same reason; the runner short-circuits
+// instead, since `npm run test:scripts` should not silently install.
+const sitesDir = path.join(repoRoot, "sites");
+const sitesAbsent = !fs.existsSync(sitesDir);
+const sitesNodeModulesMissing =
+  !sitesAbsent && !fs.existsSync(path.join(sitesDir, "node_modules"));
+const skipSitesTests = sitesAbsent || sitesNodeModulesMissing;
+if (sitesNodeModulesMissing) {
+  process.stderr.write(
+    "[test-scripts] sites/node_modules missing — excluding sites-coupled tests. Run `npm --prefix sites ci` to enable them.\n",
+  );
+}
+const sitesExcludeArgs = skipSitesTests
+  ? [
+      "--exclude",
+      "tests/scripts/sites-*.test.ts",
+      "--exclude",
+      "tests/scripts/check-sites-tokens-mirror.test.ts",
+      "--exclude",
+      "tests/scripts/check-product-page.test.ts",
+    ]
+  : [];
+
+const args = [vitestEntry, "run", ...sitesExcludeArgs, ...process.argv.slice(2)];
 
 const result = spawnSync(process.execPath, args, {
   stdio: "inherit",

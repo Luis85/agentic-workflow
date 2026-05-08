@@ -1,0 +1,96 @@
+---
+/**
+ * HeroSection — two-column hero per design.md Part B §B.2.
+ *
+ * Renders the product name, value proposition, primary CTA, and a secondary
+ * StatusPill. Copy is supplied by the caller (`index.astro`) so the words
+ * trace back to a repository artifact (`AGENTS.md`, `memory/constitution.md`,
+ * `docs/specorator.md`) — no marketing copy is maintained here.
+ *
+ * Visual styling references brand tokens only:
+ *   - h1 uses the `h1.specorator` semantic class declared in
+ *     `.claude/skills/specorator-design/colors_and_type.css`.
+ *   - lead copy uses `.lead` (var(--fs-lead) + var(--muted)).
+ *   - the CTA renders with `var(--ink)` background / `var(--highlighter)`
+ *     foreground per Part B §B.7's primary-CTA pattern.
+ */
+import StatusPill from "./StatusPill.astro";
+import ProofGrid from "./ProofGrid.astro";
+
+interface ProofItem {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  productName: string;
+  tagline: string;
+  lead: string;
+  cta: { label: string; href: string };
+  status: { label: string };
+  proof: ProofItem[];
+}
+
+const { productName, tagline, lead, cta, status, proof } = Astro.props;
+---
+<div class="hero">
+  <div class="hero__copy">
+    <p class="eyebrow">{tagline}</p>
+    <h1 class="h1 specorator">{productName}</h1>
+    <p class="lead">{lead}</p>
+    <div class="hero__actions">
+      <a class="hero__cta" href={cta.href}>{cta.label}</a>
+      <StatusPill label={status.label} />
+    </div>
+  </div>
+  <div class="hero__proof">
+    <ProofGrid items={proof} />
+  </div>
+</div>
+
+<style>
+  .hero {
+    display: grid;
+    gap: var(--gap-panel);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    padding: var(--gutter-section) var(--gutter-page);
+  }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+  }
+  .hero__copy { display: grid; gap: 16px; }
+  .hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .hero__cta {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 22px;
+    border-radius: var(--r-md);
+    background: var(--ink);
+    color: var(--highlighter);
+    font-family: var(--font-sans);
+    font-weight: var(--fw-strong);
+    font-size: var(--fs-body);
+    text-decoration: none;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .hero__cta:hover { transform: translateY(-1px); }
+  .hero__cta:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .hero__proof {
+    align-self: stretch;
+    display: grid;
+    align-content: center;
+    padding: var(--gap-panel);
+    background: var(--surface-2);
+    border-radius: var(--r-lg);
+  }
+</style>

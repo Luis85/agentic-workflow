@@ -170,10 +170,11 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
 │   ├── README.md                            # entry point: naming rules, schema, sync and drift-check commands
 │   └── <number>-<slug>.md                   # one file per issue; number = GitHub issue number (0 = placeholder)
-├── sites/                                   # public product page (directly openable static entrypoint)
-│   ├── index.html
-│   ├── styles.css                           # optional
-│   └── assets/                              # optional visuals and media
+├── sites/                                   # Astro static site (built into sites/dist/) deployed to GitHub Pages
+│   ├── astro.config.ts                      # Astro 6 config — base path, vite fs.allow, content roots (per ADR-0037)
+│   ├── src/                                 # Astro pages, layouts, components, content collections, scripts
+│   │   └── data/                            # gitignored — populated by `npm run snapshot` (ADR-0039)
+│   └── dist/                                # build output uploaded to Pages by .github/workflows/pages.yml
 └── .claude/
     ├── agents/                              # subagent definitions (specialists)
     ├── commands/                            # slash commands (entry points per stage)
@@ -276,7 +277,7 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `plugins/README.md` | Human (template maintainer) | Updated when group taxonomy or manifest format changes; add new group row for each ADR-approved group |
 | `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
 | `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
-| `sites/index.html`, `sites/**/*` | `product-page` skill / `product-page-designer` | Living public product page; updated with product positioning and user-visible changes |
+| `sites/src/**/*`, `sites/astro.config.ts`, `sites/public/**/*` | Lifecycle agents updating user-visible content (per ADR-0037) | Living public product page (Astro static site); rebuilt by `npm run sites:build`; updated alongside product positioning and user-visible changes. `sites/dist/` is build output (gitignored), `sites/src/data/` is snapshot output (gitignored, per ADR-0039) |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
 | `.github/workflows/actionlint.yml` | Repo maintainers | Workflow YAML lint — see [`security-ci.md`](security-ci.md) |
@@ -476,7 +477,7 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 These skills append to cross-workflow files:
 
 - `record-decision` → `docs/adr/NNNN-<slug>.md` (via `/adr:new`).
-- `product-page` → `sites/index.html`, supporting `sites/` assets, and optionally `.github/workflows/pages.yml`.
+- `product-page` → `sites/src/` (Astro pages, components, content collections), `sites/public/` assets, and optionally `.github/workflows/pages.yml`.
 - `domain-context` → `docs/CONTEXT.md` (or `CONTEXT-MAP.md` + `contexts/<name>.md`).
 - `new-glossary-entry` → `docs/glossary/<slug>.md` (via `/glossary:new`). Per [ADR-0010](adr/0010-shard-glossary-into-one-file-per-term.md), supersedes the deprecated `ubiquitous-language` → `docs/UBIQUITOUS_LANGUAGE.md` flow.
 - `quality-assurance` → `quality/<review>/quality-state.md`, `quality-plan.md`, `checklists/*.md`, `quality-review.md`, and `improvement-plan.md`.

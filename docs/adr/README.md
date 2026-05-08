@@ -30,7 +30,7 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0015](0015-codify-codex-pr-review-loop.md) | Codify a bounded Codex review loop on every pull request | Accepted |
 | [0016](0016-design-system-as-skill.md) | Adopt the specorator-design skill as the canonical brand source | Accepted |
 | [0017](0017-adopt-inputs-folder-as-canonical-ingestion-zone.md) | Adopt `inputs/` as the canonical ingestion folder for new work packages | Accepted |
-| [0018](0018-sites-consumes-tokens.md) | Flip sites/styles.css to consume design-system tokens | Accepted |
+| [0018](0018-sites-consumes-tokens.md) | Flip sites/styles.css to consume design-system tokens | Superseded |
 | [0019](0019-add-design-track.md) | Add a Design Track as an opt-in first-party workflow | Accepted |
 | [0020](0020-v05-release-branch-strategy.md) | Adopt Shape A with release/vX.Y.Z branches for v0.5 releases | Superseded |
 | [0021](0021-release-package-fresh-surface.md) | Ship the released template package as a fresh-surface starter | Accepted |
@@ -49,6 +49,9 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0034](0034-expose-specorator-scripts-as-cli-binary.md) | Expose specorator scripts as a CLI binary via bin entry in the existing package | Accepted |
 | [0035](0035-add-issue-draft-track.md) | Add issue-draft track for early draft PR and living PRD from /spec:idea | Accepted |
 | [0036](0036-adopt-plugin-manifest-standard.md) | Adopt plugin manifests as the Specorator capability contract | Accepted |
+| [0037](0037-adopt-astro-for-product-page.md) | Adopt Astro 6 with glob-loader + snapshot hybrid content sourcing for the product page | Accepted |
+| [0038](0038-adopt-tailwind-v4-with-vite-plugin.md) | Adopt Tailwind v4 with @tailwindcss/vite and bridge brand tokens via @theme inline | Accepted |
+| [0039](0039-adopt-hybrid-feature-tracker-data-source.md) | Adopt hybrid feature-tracker data source — issues/ folder primary, GitHub-API snapshot fallback | Accepted |
 <!-- END GENERATED: adr-index -->
 
 ## Proposed ADR Dispositions

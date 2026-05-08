@@ -8,6 +8,12 @@ extend-ignore-re = [
   "ADR-\\d{4}",
 ]
 
+[default.extend-identifiers]
+# Specific git commit SHAs cited in implementation logs that `typos` misreads
+# as English suffixes (e.g. `2a45afe` -> `afe`). Add the full SHA, not the
+# misread suffix, so the allow-list stays narrow.
+"2a45afe" = "2a45afe"
+
 [default.extend-words]
 # Project-specific terms — keep verbatim
 specorator = "specorator"
