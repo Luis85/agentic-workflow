@@ -27,11 +27,13 @@ interface Props {
   tagline: string;
   lead: string;
   cta: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
   status: { label: string };
   proof: ProofItem[];
+  visual: { src: string; alt: string };
 }
 
-const { productName, tagline, lead, cta, status, proof } = Astro.props;
+const { productName, tagline, lead, cta, secondaryCta, status, proof, visual } = Astro.props;
 ---
 <div class="hero">
   <div class="hero__copy">
@@ -40,10 +42,14 @@ const { productName, tagline, lead, cta, status, proof } = Astro.props;
     <p class="lead">{lead}</p>
     <div class="hero__actions">
       <a class="hero__cta" href={cta.href}>{cta.label}</a>
+      {secondaryCta ? (
+        <a class="hero__secondary-cta" href={secondaryCta.href}>{secondaryCta.label}</a>
+      ) : null}
       <StatusPill label={status.label} />
     </div>
   </div>
   <div class="hero__proof">
+    <img class="hero__visual" src={visual.src} alt={visual.alt} width="1040" height="720" loading="eager" decoding="async" />
     <ProofGrid items={proof} />
   </div>
 </div>
@@ -67,6 +73,18 @@ const { productName, tagline, lead, cta, status, proof } = Astro.props;
     flex-wrap: wrap;
     margin-top: 8px;
   }
+  .hero__secondary-cta {
+    color: var(--accent-strong);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-strong);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .hero__secondary-cta:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
   .hero__cta {
     display: inline-flex;
     align-items: center;
@@ -88,9 +106,18 @@ const { productName, tagline, lead, cta, status, proof } = Astro.props;
   .hero__proof {
     align-self: stretch;
     display: grid;
-    align-content: center;
+    gap: 18px;
+    align-content: start;
     padding: var(--gap-panel);
     background: var(--surface-2);
     border-radius: var(--r-lg);
+  }
+  .hero__visual {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-md);
+    background: var(--paper);
   }
 </style>

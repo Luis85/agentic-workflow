@@ -23,6 +23,26 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
 const sitesDir = path.join(repoRoot, "sites");
 const distIndex = path.join(sitesDir, "dist", "index.html");
+const siteBaseHelper = path.join(sitesDir, "src", "lib", "site-base.ts");
+const baseLayout = path.join(sitesDir, "src", "layouts", "BaseLayout.astro");
+const siteHeader = path.join(sitesDir, "src", "components", "SiteHeader.astro");
+const configuredSiteBase = process.env.GITHUB_PAGES_BASE || "/agentic-workflow/";
+const expectedSiteBase = configuredSiteBase.endsWith("/")
+  ? configuredSiteBase
+  : `${configuredSiteBase}/`;
+
+function expectHtmlAttribute(html: string, attribute: "href" | "src", pathFromBase: string): void {
+  const expectedValue = `${expectedSiteBase}${pathFromBase.replace(/^\/+/, "")}`;
+  assert.match(
+    html,
+    new RegExp(`${attribute}=["']${escapeRegExp(expectedValue)}["']`),
+    `expected ${attribute}="${expectedValue}" in dist/index.html`,
+  );
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 beforeAll(async () => {
   // Serialise with sites-build / sites-axe via filesystem mutex — parallel
@@ -67,6 +87,33 @@ describe("TEST-SITE-002 landing section in built HTML", () => {
       inside,
       /<h1[^>]*>[\s\S]*Specorator[\s\S]*<\/h1>/,
       "expected an <h1> containing \"Specorator\" inside <section id=\"landing\">",
+    );
+  });
+
+  test("dist/index.html references product-page image assets through the configured base path", () => {
+    assert.equal(fs.existsSync(distIndex), true, "expected dist/index.html to exist");
+    const html = fs.readFileSync(distIndex, "utf8");
+
+    expectHtmlAttribute(html, "href", "assets/favicon.svg");
+    expectHtmlAttribute(html, "href", "favicon.ico");
+    expectHtmlAttribute(html, "src", "assets/specorator-mark.svg");
+    expectHtmlAttribute(html, "src", "assets/specorator-workflow.svg");
+  });
+
+  test("asset helpers use the configured site base rather than the current route path", () => {
+    const helper = fs.readFileSync(siteBaseHelper, "utf8");
+    const layout = fs.readFileSync(baseLayout, "utf8");
+    const header = fs.readFileSync(siteHeader, "utf8");
+
+    assert.match(
+      helper,
+      /PUBLIC_SITE_BASE/,
+      "expected shared helper to derive URLs from the configured site base",
+    );
+    assert.doesNotMatch(
+      `${layout}\n${header}`,
+      /Astro\.url\.pathname/,
+      "layout and header assets must not derive their base from the current page path",
     );
   });
 });
