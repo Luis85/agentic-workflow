@@ -162,6 +162,22 @@ gh attestation verify /tmp/specorator-release/*.tgz \
 
 npmjs.com trusted publishing should remain a separate packaging decision because it changes the registry and consumer install path.
 
+## 5.2 SBOM posture
+
+SBOM generation is **internal-only and deferred** for the next release line. A release does not need an SBOM file in the GitHub Release assets, the GitHub Packages tarball, or the fresh-surface starter package.
+
+Current target surface:
+
+| Surface | Current posture | Rationale |
+|---|---|---|
+| Release package / fresh-surface starter | Do not ship an SBOM. | The released package is a starter template, and `docs/release-package-contents.md` keeps consumer-facing releases free of accumulated maintainer state. Shipping an SBOM before the generated surface is precise would imply a consumer-facing dependency inventory that may not match a downstream adopter's first project. |
+| GitHub Release assets | Do not attach an SBOM yet. | A standalone SBOM asset should be paired with a repeatable generation command and, ideally, an SBOM attestation. That implementation is not part of the current release posture. |
+| Internal release review | Allowed, not required. | Maintainers may generate SBOM evidence while reviewing a release candidate, but missing SBOM evidence is not a release-blocking diagnostic today. |
+
+For a lightweight first pass, prefer built-in `npm sbom` because it is available with the npm CLI and can emit SPDX or CycloneDX from the current project. Use a richer CycloneDX npm generator only if the review needs fields or artifact-shape precision that `npm sbom` does not provide. In either case, record the source surface explicitly: package lock, installed tree, staged release archive, or extracted candidate.
+
+Generator adoption is tracked separately in [#390](https://github.com/Luis85/agentic-workflow/issues/390). Keep SBOM scope separate from release provenance: provenance answers where and how an artifact was built; an SBOM answers what components the chosen artifact surface contains. If SBOM attestations are later adopted, they should build on both #387 and #390 rather than changing this posture silently.
+
 ## 6. Rollback
 
 Tag creation, GitHub Release publication, and GitHub Packages publication are **all irreversible** under the rules in [Article IX](../memory/constitution.md) of the constitution. Rollback is therefore *forward-only*: you supersede, you do not undo.
@@ -465,3 +481,5 @@ These are not readiness diagnostics but `gh` API errors a release operator may s
 - GitHub artifact attestations: <https://docs.github.com/en/actions/concepts/security/artifact-attestations> and <https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations>.
 - GitHub Packages npm publishing with GitHub Actions: <https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-nodejs-packages>.
 - npm provenance and trusted publishing: <https://docs.npmjs.com/generating-provenance-statements/> and <https://docs.npmjs.com/trusted-publishers/>.
+- npm SBOM command: <https://docs.npmjs.com/cli/v10/commands/npm-sbom/>.
+- CycloneDX SBOM guidance: <https://cyclonedx.org/guides/sbom/>.
