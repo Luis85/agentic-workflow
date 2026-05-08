@@ -332,6 +332,28 @@ test("TEST-GRAPH-008: graph directory is excluded from package files", () => {
   expect(includesGraphDirectory("/graph/graph.json")).toBe(true);
 });
 
+test("ISSUE-317: plugins directory is included in package files", () => {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"),
+  ) as { files?: string[] };
+  const includesPluginsDirectory = (entry: string) => {
+    const normalized = entry
+      .replace(/\\/g, "/")
+      .replace(/\/+$/, "")
+      .replace(/^(\.\/)+/, "")
+      .replace(/^\/+/, "");
+    return normalized === "plugins" || normalized.startsWith("plugins/");
+  };
+
+  const files = packageJson.files ?? [];
+  expect(Array.isArray(packageJson.files)).toBeTruthy();
+  expect(files.some(includesPluginsDirectory)).toBe(true);
+  expect(includesPluginsDirectory("plugins")).toBe(true);
+  expect(includesPluginsDirectory("plugins/")).toBe(true);
+  expect(includesPluginsDirectory("./plugins/")).toBe(true);
+  expect(includesPluginsDirectory("/plugins/design/schema.json")).toBe(true);
+});
+
 test("parseReleasePackageArgs falls back to RELEASE_PACKAGE_ARCHIVE env", () => {
   expect(parseReleasePackageArgs([], { RELEASE_PACKAGE_ARCHIVE: "/tmp/env-pkg" })).toEqual({ archive: "/tmp/env-pkg", archiveSource: "env" });
 });
