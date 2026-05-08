@@ -11,6 +11,11 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
   empty, not just `null`/`undefined`. `actions/configure-pages` emits an empty `base_path`
   for root-hosted Pages (`<owner>.github.io`), and `??` previously let that empty value
   propagate as `base: ""`, breaking root-relative asset paths on forks and root deployments.
+- `scripts/test-scripts.ts` skips the sites-coupled exclude list when the caller passes
+  an explicit `*.test.{ts,tsx,js,jsx}` target. Previously, on fresh clones / CI shards
+  without `sites/node_modules`, the unconditional exclude filtered out explicit single-file
+  targets and Vitest exited non-zero with `No test files found`, breaking the documented
+  single-file invocation path.
 
 ---
 

@@ -65,12 +65,25 @@ const sitesAbsent = !fs.existsSync(sitesDir);
 const sitesNodeModulesMissing =
   !sitesAbsent && !fs.existsSync(path.join(sitesDir, "node_modules"));
 const skipSitesTests = sitesAbsent || sitesNodeModulesMissing;
-if (sitesNodeModulesMissing) {
+
+const userArgs = process.argv.slice(2);
+
+// Auto-exclude only on implicit suite runs. When the caller passes an explicit
+// test-file target (e.g. `npm run test:scripts -- tests/scripts/foo.test.ts`),
+// applying the exclude list would filter their target out and Vitest would
+// exit non-zero with `No test files found`. Detect explicit targets by any
+// argv entry whose path ends in `.test.{ts,tsx,js,jsx}`. `-t "<pattern>"`
+// pattern values are unaffected: a test-name pattern does not end in a test
+// extension.
+const TEST_FILE_RE = /\.test\.[tj]sx?$/i;
+const hasExplicitTestFile = userArgs.some((arg) => TEST_FILE_RE.test(arg));
+
+if (sitesNodeModulesMissing && !hasExplicitTestFile) {
   process.stderr.write(
     "[test-scripts] sites/node_modules missing — excluding sites-coupled tests. Run `npm --prefix sites ci` to enable them.\n",
   );
 }
-const sitesExcludeArgs = skipSitesTests
+const sitesExcludeArgs = skipSitesTests && !hasExplicitTestFile
   ? [
       "--exclude",
       "tests/scripts/sites-*.test.ts",
@@ -81,7 +94,7 @@ const sitesExcludeArgs = skipSitesTests
     ]
   : [];
 
-const args = [vitestEntry, "run", ...sitesExcludeArgs, ...process.argv.slice(2)];
+const args = [vitestEntry, "run", ...sitesExcludeArgs, ...userArgs];
 
 const result = spawnSync(process.execPath, args, {
   stdio: "inherit",
