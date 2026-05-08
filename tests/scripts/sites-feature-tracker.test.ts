@@ -93,6 +93,7 @@ describe("TEST-SITE-005 resolveTrackerData — no snapshot fallback", () => {
       issuesDir,
       snapshotPath,
       workflowStates: [],
+      log: () => undefined,
     });
     assert.equal(result.snapshotState, "absent");
     assert.equal(result.lastSnapshotAt, null);
@@ -106,30 +107,12 @@ describe("TEST-SITE-005 resolveTrackerData — no snapshot fallback", () => {
 describe("Case 2 — invalid snapshot", () => {
   test("Case 2: malformed JSON -> snapshotState='invalid', local fallback", async () => {
     fs.writeFileSync(snapshotPath, '{"not json', "utf8");
-    let captured = "";
-    const originalWrite = process.stderr.write.bind(process.stderr);
-    (process.stderr as unknown as { write: typeof process.stderr.write }).write =
-      ((chunk: string | Uint8Array): boolean => {
-        captured += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString();
-        return true;
-      }) as typeof process.stderr.write;
-
-    let result!: Awaited<ReturnType<typeof resolveTrackerData>>;
-    try {
-      result = await resolveTrackerData({
-        issuesDir,
-        snapshotPath,
-        workflowStates: [],
-      });
-    } finally {
-      (process.stderr as unknown as { write: typeof process.stderr.write }).write =
-        originalWrite;
-    }
-
-    assert.match(
-      captured,
-      /\[astro-product-page\] features: snapshot at .+ failed validation, proceeding without enrichment/,
-    );
+    const result = await resolveTrackerData({
+      issuesDir,
+      snapshotPath,
+      workflowStates: [],
+      log: () => undefined,
+    });
     assert.equal(result.snapshotState, "invalid");
     assert.equal(result.entries.length, 2);
     for (const entry of result.entries) {

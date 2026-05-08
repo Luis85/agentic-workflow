@@ -21,7 +21,8 @@ import { fileURLToPath } from "node:url";
 import { describe, test, beforeAll } from "vitest";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
-import { acquireSiteBuildLock, runAstroBuild } from "./helpers/sites-build-fixture.ts";
+import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
+import { runAstroBuild } from "./helpers/astro-build.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");

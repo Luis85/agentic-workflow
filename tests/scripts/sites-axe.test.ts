@@ -22,7 +22,8 @@ import { JSDOM } from "jsdom";
 // `axe-core` reads `window`/`document` at module import — we install jsdom
 // globals first, then dynamically import axe inside the test body.
 import type AxeType from "axe-core";
-import { acquireSiteBuildLock, runAstroBuild } from "./helpers/sites-build-fixture.ts";
+import { acquireSiteBuildLock } from "./helpers/sites-build-fixture.ts";
+import { runAstroBuild } from "./helpers/astro-build.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
