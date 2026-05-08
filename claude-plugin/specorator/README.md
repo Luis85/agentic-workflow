@@ -21,13 +21,15 @@ to refresh this package from:
 - `.claude/skills/`
 - `.claude/commands/`
 
+The build step also rewrites `.claude-plugin/plugin.json`. The `version` field is derived from the repository's `package.json#version`; do not edit `plugin.json` by hand.
+
 Run:
 
 ```bash
 npm run check:claude-plugin
 ```
 
-to verify that the package manifest, marketplace entry, and generated Claude assets are present and in sync.
+to verify that the package manifest, marketplace entry, and generated Claude assets are present and in sync. This check is part of `npm run verify`, so drift fails the local gate before push.
 
 ## Local install test
 
