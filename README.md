@@ -38,6 +38,16 @@ Claude Code runs the conversational path, asks the stage-gate questions, and wri
 
 More persona detail: [`docs/onboarding/personas.md`](docs/onboarding/personas.md).
 
+## First-Reader Route
+
+If this is your first time here, read in this order:
+
+1. Finish this README through the Tool Guides table.
+2. Pick your role in [`docs/onboarding/personas.md`](docs/onboarding/personas.md).
+3. For setup, follow [`docs/how-to/fork-and-personalize.md`](docs/how-to/fork-and-personalize.md). For learning the lifecycle before setup, follow [`docs/tutorials/first-feature.md`](docs/tutorials/first-feature.md).
+
+Ignore until needed: `docs/superpowers/`, generated script reference under `docs/scripts/`, release operator docs, optional tracks that do not match your job, and ADRs that are not linked by your current page.
+
 ## Tool Guides
 
 Claude Code gets the native commands, agents, and skills. Other tools use the same files and stage order:

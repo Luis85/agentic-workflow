@@ -10,8 +10,10 @@ import { defineConfig } from "vitest/config";
  * - `test.isolate` is `true` (Vitest default; stated explicitly per D5) to keep
  *   per-file worker isolation. This protects monkey-patches in `runner.test.ts`
  *   from leaking across files.
+ * - `test.coverage` is configured for the opt-in coverage command only. Coverage
+ *   is not part of `npm run verify`.
  *
- * Forbidden fields (reporters, coverage, watch, setupFiles, testTimeout,
+ * Forbidden fields (reporters, watch, setupFiles, testTimeout,
  * poolOptions, concurrent, alias) are deliberately omitted.
  */
 export default defineConfig({
@@ -20,5 +22,9 @@ export default defineConfig({
     environment: "node",
     globals: false,
     isolate: true,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+    },
   },
 });

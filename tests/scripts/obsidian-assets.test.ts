@@ -1,5 +1,4 @@
-import { test } from "vitest";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -31,14 +30,11 @@ test("obsidian asset diagnostics accept clean tracked paths and valid assets", (
     );
     fs.writeFileSync(canvasPath, JSON.stringify({ nodes: [], edges: [] }), "utf8");
 
-    assert.deepEqual(
-      obsidianAssetDiagnostics({
+    expect(obsidianAssetDiagnostics({
         trackedPaths: ["docs/obsidian/bases/specs.base"],
         baseFiles: [basePath],
         canvasFiles: [canvasPath],
-      }),
-      [],
-    );
+      })).toEqual([]);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -51,8 +47,8 @@ test("obsidian asset diagnostics reject tracked vault state", () => {
     "docs/obsidian/bases/specs.base",
   ]);
 
-  assert.equal(diagnostics.length, 2);
-  assert.equal(diagnostics.every((diagnostic) => diagnostic.code === "OBS_ASSET_TRACKED_STATE"), true);
+  expect(diagnostics.length).toBe(2);
+  expect(diagnostics.every((diagnostic) => diagnostic.code === "OBS_ASSET_TRACKED_STATE")).toBe(true);
 });
 
 test("obsidian base diagnostics reject malformed YAML", () => {
@@ -63,8 +59,8 @@ test("obsidian base diagnostics reject malformed YAML", () => {
 
     const diagnostics = obsidianBaseDiagnosticsForFile(basePath);
 
-    assert.equal(diagnostics.length > 0, true);
-    assert.equal(diagnostics[0].code, "OBS_ASSET_BASE_YAML");
+    expect(diagnostics.length > 0).toBe(true);
+    expect(diagnostics[0].code).toBe("OBS_ASSET_BASE_YAML");
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
@@ -78,8 +74,8 @@ test("obsidian canvas diagnostics reject malformed JSON and missing shape", () =
     fs.writeFileSync(malformedPath, "{", "utf8");
     fs.writeFileSync(shapePath, JSON.stringify({ nodes: [] }), "utf8");
 
-    assert.equal(obsidianCanvasDiagnosticsForFile(malformedPath)[0].code, "OBS_ASSET_CANVAS_JSON");
-    assert.equal(obsidianCanvasDiagnosticsForFile(shapePath)[0].code, "OBS_ASSET_CANVAS_SHAPE");
+    expect(obsidianCanvasDiagnosticsForFile(malformedPath)[0].code).toBe("OBS_ASSET_CANVAS_JSON");
+    expect(obsidianCanvasDiagnosticsForFile(shapePath)[0].code).toBe("OBS_ASSET_CANVAS_SHAPE");
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
