@@ -26,6 +26,23 @@ const distIndex = path.join(sitesDir, "dist", "index.html");
 const siteBaseHelper = path.join(sitesDir, "src", "lib", "site-base.ts");
 const baseLayout = path.join(sitesDir, "src", "layouts", "BaseLayout.astro");
 const siteHeader = path.join(sitesDir, "src", "components", "SiteHeader.astro");
+const configuredSiteBase = process.env.GITHUB_PAGES_BASE || "/agentic-workflow/";
+const expectedSiteBase = configuredSiteBase.endsWith("/")
+  ? configuredSiteBase
+  : `${configuredSiteBase}/`;
+
+function expectHtmlAttribute(html: string, attribute: "href" | "src", pathFromBase: string): void {
+  const expectedValue = `${expectedSiteBase}${pathFromBase.replace(/^\/+/, "")}`;
+  assert.match(
+    html,
+    new RegExp(`${attribute}=["']${escapeRegExp(expectedValue)}["']`),
+    `expected ${attribute}="${expectedValue}" in dist/index.html`,
+  );
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 beforeAll(async () => {
   // Serialise with sites-build / sites-axe via filesystem mutex — parallel
@@ -77,26 +94,10 @@ describe("TEST-SITE-002 landing section in built HTML", () => {
     assert.equal(fs.existsSync(distIndex), true, "expected dist/index.html to exist");
     const html = fs.readFileSync(distIndex, "utf8");
 
-    assert.match(
-      html,
-      /href=["']\/agentic-workflow\/assets\/favicon\.svg["']/,
-      "expected explicit SVG favicon under the GitHub Pages base path",
-    );
-    assert.match(
-      html,
-      /href=["']\/agentic-workflow\/favicon\.ico["']/,
-      "expected legacy favicon fallback under the GitHub Pages base path",
-    );
-    assert.match(
-      html,
-      /src=["']\/agentic-workflow\/assets\/specorator-mark\.svg["']/,
-      "expected header mark under the GitHub Pages base path",
-    );
-    assert.match(
-      html,
-      /src=["']\/agentic-workflow\/assets\/specorator-workflow\.svg["']/,
-      "expected hero workflow visual under the GitHub Pages base path",
-    );
+    expectHtmlAttribute(html, "href", "assets/favicon.svg");
+    expectHtmlAttribute(html, "href", "favicon.ico");
+    expectHtmlAttribute(html, "src", "assets/specorator-mark.svg");
+    expectHtmlAttribute(html, "src", "assets/specorator-workflow.svg");
   });
 
   test("asset helpers use the configured site base rather than the current route path", () => {
