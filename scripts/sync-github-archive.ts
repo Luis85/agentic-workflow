@@ -78,6 +78,13 @@ type GitHubPullRequest = {
   closed_at?: string | null;
 };
 
+type PullRequestStats = {
+  commits: number;
+  changed_files: number;
+  additions: number;
+  deletions: number;
+};
+
 type Comment = {
   id: number;
   html_url?: string | null;
@@ -169,6 +176,58 @@ function githubRepository(): string {
   const fromEnv = process.env["GITHUB_REPOSITORY"];
   if (fromEnv) return fromEnv;
   return ghJson<{ nameWithOwner: string }>(["repo", "view", "--json", "nameWithOwner"]).nameWithOwner;
+}
+
+function ghPullRequestStatsByNumber(repo: string): Map<number, PullRequestStats> {
+  const [owner, name] = repo.split("/");
+  const stats = new Map<number, PullRequestStats>();
+  let cursor: string | null = null;
+
+  do {
+    const args = [
+      "api",
+      "graphql",
+      "-F",
+      `owner=${owner}`,
+      "-F",
+      `name=${name}`,
+      "-f",
+      "query=query($owner: String!, $name: String!, $cursor: String) { repository(owner: $owner, name: $name) { pullRequests(first: 100, after: $cursor, orderBy: { field: CREATED_AT, direction: ASC }, states: [OPEN, CLOSED, MERGED]) { pageInfo { hasNextPage endCursor } nodes { number additions deletions changedFiles commits { totalCount } } } } }",
+    ];
+    if (cursor) args.push("-F", `cursor=${cursor}`);
+
+    const response = ghJson<{
+      data?: {
+        repository?: {
+          pullRequests?: {
+            pageInfo?: { hasNextPage?: boolean; endCursor?: string | null };
+            nodes?: Array<{
+              number: number;
+              additions: number;
+              deletions: number;
+              changedFiles: number;
+              commits: { totalCount: number };
+            } | null>;
+          };
+        };
+      };
+    }>(args);
+
+    const pullRequests = response.data?.repository?.pullRequests;
+    for (const pull of pullRequests?.nodes ?? []) {
+      if (!pull) continue;
+      stats.set(pull.number, {
+        commits: pull.commits.totalCount,
+        changed_files: pull.changedFiles,
+        additions: pull.additions,
+        deletions: pull.deletions,
+      });
+    }
+
+    cursor = pullRequests?.pageInfo?.hasNextPage ? pullRequests.pageInfo.endCursor ?? null : null;
+  } while (cursor);
+
+  return stats;
 }
 
 function archivePath(type: ArchivePayload["type"], number: number): string {
@@ -386,7 +445,9 @@ try {
   const repo = githubRepository();
   const issueLike = ghPaginated<GitHubIssue>(repo, "/issues?state=all&per_page=100&sort=created&direction=asc");
   const issues = issueLike.filter((issue) => !issue.pull_request);
-  const pulls = ghPaginated<GitHubPullRequest>(repo, "/pulls?state=all&per_page=100&sort=created&direction=asc");
+  const pullStatsByNumber = ghPullRequestStatsByNumber(repo);
+  const pulls = ghPaginated<GitHubPullRequest>(repo, "/pulls?state=all&per_page=100&sort=created&direction=asc")
+    .map((pull) => ({ ...pull, ...pullStatsByNumber.get(pull.number) }));
   const commentsByNumber = groupByIssueNumber(
     ghPaginated<Comment>(repo, "/issues/comments?per_page=100&sort=created&direction=asc"),
   );
