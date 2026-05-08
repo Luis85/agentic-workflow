@@ -74,6 +74,26 @@ test("cli init works from a directory without package.json or git", () => {
   }
 });
 
+test("cli init resolves --target relative paths against caller cwd, not package root (Codex P1 #396)", () => {
+  // The CLI spawns subcommands with cwd=PACKAGE_ROOT, so a relative `--target`
+  // path must resolve against the caller's invocation dir (forwarded via
+  // SPECORATOR_TARGET_ROOT), not process.cwd().
+  const callerCwd = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-relative-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "init", "--target", "demo"], {
+      encoding: "utf8",
+      cwd: callerCwd,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    // Created under callerCwd/demo, NOT inside the package install dir
+    expect(fs.existsSync(path.join(callerCwd, "demo", "AGENTS.md"))).toBe(true);
+  } finally {
+    fs.rmSync(callerCwd, { recursive: true, force: true });
+  }
+});
+
 test("cli init dry-run writes the advertised report without creating the project shell", () => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-dry-run-"));
   try {

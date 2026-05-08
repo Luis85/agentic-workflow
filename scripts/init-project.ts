@@ -7,8 +7,16 @@ type ParsedArgs = {
 };
 
 function parseArgs(argv: readonly string[]): ParsedArgs {
+  // Caller context for relative `--target` resolution. The `specorator` CLI
+  // sets `SPECORATOR_TARGET_ROOT` to the user's invocation cwd before
+  // spawning subcommands with `cwd=PACKAGE_ROOT`, so `process.cwd()` here
+  // is the install directory, not the user's project. Falling back to
+  // `process.cwd()` only happens when the script runs outside the CLI
+  // (direct `tsx scripts/init-project.ts` from a dev shell). (Codex P1 #396.)
+  const callerCwd =
+    process.env.SPECORATOR_TARGET_ROOT ?? process.env.SPECORATOR_ROOT ?? process.cwd();
   const parsed: ParsedArgs = {
-    targetRoot: process.env.SPECORATOR_TARGET_ROOT ?? process.env.SPECORATOR_ROOT ?? process.cwd(),
+    targetRoot: callerCwd,
     dryRun: false,
   };
 
@@ -38,7 +46,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     throw new Error(`unknown argument: ${arg}`);
   }
 
-  parsed.targetRoot = path.resolve(parsed.targetRoot);
+  parsed.targetRoot = path.resolve(callerCwd, parsed.targetRoot);
   return parsed;
 }
 
