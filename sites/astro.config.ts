@@ -8,7 +8,7 @@ const repoRoot = resolve(__dirname, '..');
 
 export default defineConfig({
   site: 'https://luis85.github.io',
-  base: process.env.GITHUB_PAGES_BASE ?? '/agentic-workflow/',
+  base: process.env.GITHUB_PAGES_BASE || '/agentic-workflow/',
   output: 'static',
   outDir: './dist',
   srcDir: './src',

@@ -6,6 +6,12 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Fixed
+- `sites/astro.config.ts` falls back to `/agentic-workflow/` when `GITHUB_PAGES_BASE` is
+  empty, not just `null`/`undefined`. `actions/configure-pages` emits an empty `base_path`
+  for root-hosted Pages (`<owner>.github.io`), and `??` previously let that empty value
+  propagate as `base: ""`, breaking root-relative asset paths on forks and root deployments.
+
 ---
 
 ## [v0.6.0] — 2026-05-08
