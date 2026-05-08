@@ -16,6 +16,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { npmInvocation } from "./lib/npm-invocation.js";
 import { repoRoot } from "./lib/repo.js";
 
 const sitesDir = path.join(repoRoot, "sites");
@@ -43,15 +44,12 @@ if (!fs.existsSync(tscEntry)) {
 const sitesNodeModules = path.join(sitesDir, "node_modules");
 if (!fs.existsSync(sitesNodeModules)) {
   process.stdout.write(`[${HEADING}] sites/node_modules/ missing — running \`npm ci\` in sites/\n`);
-  const installResult = spawnSync(
-    process.platform === "win32" ? "npm.cmd" : "npm",
-    ["ci"],
-    {
-      cwd: sitesDir,
-      stdio: "inherit",
-      windowsHide: true,
-    },
-  );
+  const installInvocation = npmInvocation(["ci"]);
+  const installResult = spawnSync(installInvocation.command, installInvocation.args, {
+    cwd: sitesDir,
+    stdio: "inherit",
+    windowsHide: true,
+  });
   if (installResult.error) {
     process.stderr.write(`[${HEADING}] sites install failed: ${installResult.error.message}\n`);
     process.exit(1);

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { SpawnSyncOptions, spawnSync } from "node:child_process";
+import { npmInvocation } from "./lib/npm-invocation.js";
 import { failIfErrors, readText, repoRoot, toPosix } from "./lib/repo.js";
 
 type MarkdownRecord = {
@@ -107,10 +108,8 @@ function walkMarkdownFiles(root: string): string[] {
 }
 
 function spawnNpm(args: string[], options: SpawnSyncOptions) {
-  if (process.env.npm_execpath) {
-    return spawnSync(process.execPath, [process.env.npm_execpath, ...args], options);
-  }
-  return spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", args, options);
+  const invocation = npmInvocation(args);
+  return spawnSync(invocation.command, invocation.args, options);
 }
 
 function addReadmeFrontmatter(root: string): void {
