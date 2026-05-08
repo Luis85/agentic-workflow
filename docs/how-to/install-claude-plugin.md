@@ -33,6 +33,12 @@
    /reload-plugins
    ```
 
+5. From the project folder opened in Claude Code, start the guided first-run experience:
+
+   ```text
+   /specorator:welcome
+   ```
+
 ## Verify
 
 From the repository root:
@@ -45,9 +51,15 @@ The Claude Code session starts with the Specorator plugin loaded.
 
 ## Plugin vs project files
 
-The plugin makes Specorator's reusable Claude layer available. It does not automatically copy project-local workflow files into the folder you opened during installation.
+The plugin makes Specorator's reusable Claude layer available. It does not automatically copy project-local workflow files into the folder you opened during installation, and Claude Code does not currently expose a documented plugin post-install hook for running project setup automatically.
 
-After installing the plugin, seed a project shell from the folder opened in Claude Code:
+After installing the plugin, run the welcome command first:
+
+```text
+/specorator:welcome
+```
+
+It runs the initializer in dry-run mode, summarizes the install report, and recommends the next command. When the dry-run looks correct, seed a project shell from the folder opened in Claude Code:
 
 ```text
 /specorator:init --dry-run

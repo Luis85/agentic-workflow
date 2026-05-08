@@ -43,9 +43,12 @@ Or add the repository marketplace in Claude Code and install `specorator` from i
 /plugin marketplace add ./path/to/agentic-workflow
 /plugin install specorator@specorator-marketplace
 /reload-plugins
+/specorator:welcome
 ```
 
-Installing the plugin makes the reusable Claude layer available. To create durable project files in the folder opened in Claude Code, run:
+Installing the plugin makes the reusable Claude layer available. Claude Code does not currently expose a documented plugin post-install hook for running project setup automatically, so `/specorator:welcome` is the first-run guide. It dry-runs initialization, summarizes the report, and recommends the next workflow entry point.
+
+To create durable project files in the folder opened in Claude Code, run:
 
 ```text
 /specorator:init --dry-run

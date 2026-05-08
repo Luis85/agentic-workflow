@@ -20,10 +20,12 @@ Use this as a working report after installing the Specorator Claude Code plugin 
 - [ ] Install `specorator@specorator-marketplace`.
 - [ ] Reload Claude Code plugins.
 - [ ] Confirm `/specorator:init` appears in Claude Code.
+- [ ] Run `/specorator:welcome` from the project folder.
 
 ## Project Shell
 
-- [ ] Run `/specorator:init --dry-run` in the project folder.
+- [ ] Review the `/specorator:welcome` dry-run summary.
+- [ ] Run `/specorator:init --dry-run` manually if you need another preview.
 - [ ] Review the generated `.specorator/install-report-*.md`.
 - [ ] Confirm skipped paths are expected for this project.
 - [ ] Run `/specorator:init` only after the dry-run looks correct.

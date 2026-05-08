@@ -71,7 +71,7 @@ Claude Code users can invoke these commands directly. Non-Claude users should tr
 
 # Specorator Improvements:
 /specorator:add-script    /specorator:add-tooling   /specorator:add-workflow
-/specorator:init          /specorator:update
+/specorator:init          /specorator:update        /specorator:welcome
 
 # Stock-taking Track:
 /stock-taking:audit       /stock-taking:handoff     /stock-taking:scope
