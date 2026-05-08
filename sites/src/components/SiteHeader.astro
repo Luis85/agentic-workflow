@@ -7,6 +7,8 @@
  * brand link mirrors the product name so it is announced consistently
  * regardless of mark-asset availability (EC-015 mitigation).
  */
+import { siteAssetHref, siteBase } from "../lib/site-base.ts";
+
 interface NavItem {
   label: string;
   href: string;
@@ -28,16 +30,11 @@ const {
   navItems = [],
 } = Astro.props;
 
-// Astro.url includes the configured Pages base in static builds, so the mark
-// resolves under both `/` (local/root) and `/agentic-workflow/` (Pages).
-const pageBase = Astro.url.pathname.endsWith("/")
-  ? Astro.url.pathname
-  : `${Astro.url.pathname}/`;
-const assetHref = (path: string) => `${pageBase}${path.replace(/^\/+/, "")}`;
-const markHref = assetHref("assets/specorator-mark.svg");
+// `siteBase` is the configured Astro base, not the current page path.
+const markHref = siteAssetHref("assets/specorator-mark.svg");
 ---
 <header class="site-header" role="banner">
-  <a class="site-header__brand" href={pageBase} aria-label={`${productName} home`}>
+  <a class="site-header__brand" href={siteBase} aria-label={`${productName} home`}>
     <img class="site-header__mark" src={markHref} alt="" width="36" height="36" aria-hidden="true" />
     <span class="site-header__title">{productName}</span>
   </a>

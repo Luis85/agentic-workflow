@@ -23,6 +23,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
 const sitesDir = path.join(repoRoot, "sites");
 const distIndex = path.join(sitesDir, "dist", "index.html");
+const siteBaseHelper = path.join(sitesDir, "src", "lib", "site-base.ts");
+const baseLayout = path.join(sitesDir, "src", "layouts", "BaseLayout.astro");
+const siteHeader = path.join(sitesDir, "src", "components", "SiteHeader.astro");
 
 beforeAll(async () => {
   // Serialise with sites-build / sites-axe via filesystem mutex — parallel
@@ -93,6 +96,23 @@ describe("TEST-SITE-002 landing section in built HTML", () => {
       html,
       /src=["']\/agentic-workflow\/assets\/specorator-workflow\.svg["']/,
       "expected hero workflow visual under the GitHub Pages base path",
+    );
+  });
+
+  test("asset helpers use the configured site base rather than the current route path", () => {
+    const helper = fs.readFileSync(siteBaseHelper, "utf8");
+    const layout = fs.readFileSync(baseLayout, "utf8");
+    const header = fs.readFileSync(siteHeader, "utf8");
+
+    assert.match(
+      helper,
+      /PUBLIC_SITE_BASE/,
+      "expected shared helper to derive URLs from the configured site base",
+    );
+    assert.doesNotMatch(
+      `${layout}\n${header}`,
+      /Astro\.url\.pathname/,
+      "layout and header assets must not derive their base from the current page path",
     );
   });
 });
