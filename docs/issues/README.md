@@ -17,7 +17,7 @@ This folder holds contributor-facing issue notes and generated GitHub Issue arch
 docs/issues/000123.md
 ```
 
-Generated records are pull-only. Do not edit `000*.md` files by hand; the scheduled `.github/workflows/sync-github-archive.yml` workflow refreshes them from the GitHub API.
+Generated records are pull-only. Do not edit six-digit numbered files by hand; the scheduled `.github/workflows/sync-github-archive.yml` workflow refreshes them from the GitHub API.
 
 ## Contributor Notes
 
