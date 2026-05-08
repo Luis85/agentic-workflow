@@ -1,4 +1,6 @@
-# Caveman Skills
+# Third-Party Skills
+
+## Caveman Skills
 
 These skills are vendored from [juliusbrussee/caveman](https://github.com/juliusbrussee/caveman),
 copyright (c) 2026 Julius Brussee, licensed under the MIT License.
@@ -32,3 +34,13 @@ repo if you want auto-activation on every session start.
 
 MIT. Full license text:
 <https://github.com/juliusbrussee/caveman/blob/main/LICENSE>
+
+## Improve Codebase Architecture
+
+The `improve-codebase-architecture/` skill is adapted from
+[mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture),
+copyright (c) 2026 Matt Pocock, licensed under the MIT License.
+
+The vendored copy is adapted to Specorator's glossary, ADR, and cross-tool workflow conventions.
+Full upstream license text:
+<https://github.com/mattpocock/skills/blob/main/LICENSE>

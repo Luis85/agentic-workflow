@@ -772,6 +772,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/grill/SKILL.md
+  - id: skill:improve-codebase-architecture
+    kind: skill
+    path: .claude/skills/improve-codebase-architecture/SKILL.md
+    purpose: Agent-facing architecture review skill for finding deepening opportunities, reducing coupling, and improving testability.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/improve-codebase-architecture/SKILL.md
   - id: skill:issue-breakdown
     kind: skill
     path: .claude/skills/issue-breakdown/SKILL.md

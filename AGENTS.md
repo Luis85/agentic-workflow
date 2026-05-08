@@ -66,6 +66,8 @@ Track taxonomy frozen in [`ADR-0026`](docs/adr/0026-freeze-v1-workflow-track-tax
 
 Skills (`.claude/skills/`) = reusable how-tos any agent invokes. Conductor skills are the conversational entry points — see [`.claude/skills/README.md`](.claude/skills/README.md).
 
+Architecture refactor trigger: when the user asks to improve architecture, reduce coupling, refactor shallow modules, or make code more testable / AI-navigable, read [`.claude/skills/improve-codebase-architecture/SKILL.md`](.claude/skills/improve-codebase-architecture/SKILL.md) before proposing edits.
+
 ## Tool-specific notes
 
 - **Claude Code.** Subagents, commands, skills, memory under `.claude/`; permissions in `.claude/settings.json`. `CLAUDE.md` imports this file plus constitution + memory index.
