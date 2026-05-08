@@ -45,8 +45,12 @@ const ignoredDirs = new Set([
   "build",
   "target",
   "coverage",
-  "github-archive",
 ]);
+
+function isIgnoredGeneratedFile(filePath: string): boolean {
+  const relative = relativeToRoot(filePath);
+  return /^docs\/issues\/\d{6}\.md$/.test(relative) || /^docs\/pull-requests\/\d{6}\.md$/.test(relative);
+}
 
 /**
  * Parsed frontmatter from a Markdown document.
@@ -124,7 +128,7 @@ export function walkFiles(startDir: string, predicate: (filePath: string) => boo
         if (!ignoredDirs.has(entry.name)) walk(full);
         continue;
       }
-      if (entry.isFile() && predicate(full)) results.push(full);
+      if (entry.isFile() && !isIgnoredGeneratedFile(full) && predicate(full)) results.push(full);
     }
   }
 

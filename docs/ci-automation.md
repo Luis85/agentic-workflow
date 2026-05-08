@@ -15,7 +15,7 @@ Companion to [`verify-gate.md`](verify-gate.md) and [`security-ci.md`](security-
 | **typos** | [`.github/workflows/typos.yml`](../.github/workflows/typos.yml) | PR + push to `main` | Spell-check across the repo. Allowlist in [`_typos.toml`](../_typos.toml). |
 | **dependabot** | [`.github/dependabot.yml`](../.github/dependabot.yml) | Weekly (Monday 06:00 UTC) | Opens PRs for new versions of pinned GitHub Actions and npm dev-dependencies. Groups patches and minors to keep PR volume low. |
 | **dependency-review** | [`.github/workflows/dependency-review.yml`](../.github/workflows/dependency-review.yml) | PRs touching dependency or workflow files | Blocks PRs that introduce high/critical vulnerable npm packages or GitHub Actions dependencies. See [`security-ci.md`](security-ci.md#dependency-review-policy). |
-| **sync-github-archive** | [`.github/workflows/sync-github-archive.yml`](../.github/workflows/sync-github-archive.yml) | Daily schedule + manual dispatch | Exports GitHub Issues and Pull Requests into `github-archive/` Markdown files, opens or updates an archive PR against `develop`, and requests auto-merge. |
+| **sync-github-archive** | [`.github/workflows/sync-github-archive.yml`](../.github/workflows/sync-github-archive.yml) | Daily schedule + manual dispatch | Exports GitHub Issues and Pull Requests into `docs/issues/` and `docs/pull-requests/` Markdown files, opens or updates an archive PR against `develop`, and requests auto-merge. |
 
 ## Why these automation gates
 
@@ -96,7 +96,7 @@ The cooldown defends against the "compromised release window" supply-chain attac
 
 ## GitHub archive sync
 
-`npm run sync:github-archive` writes generated records under `github-archive/issues/` and `github-archive/pull-requests/`. Files use stable zero-padded issue / PR numbers (`000123.md`) rather than titles so renames do not leave stale duplicates. Each file has frontmatter for queryable metadata and Markdown sections for the GitHub body, conversation comments, issue events, PR reviews, review comments, and the raw API payload.
+`npm run sync:github-archive` writes generated issue records under `docs/issues/` and generated PR records under `docs/pull-requests/`. Files use stable zero-padded issue / PR numbers (`000123.md`) rather than titles so renames do not leave stale duplicates. Each file has frontmatter for queryable metadata and Markdown sections for the GitHub body, conversation comments, issue events, PR reviews, review comments, and the raw API payload.
 
 The scheduled workflow never pushes directly to `develop`. It prepares or updates the `automation/github-archive-sync` branch, commits generated archive changes, opens or updates a PR, and requests `gh pr merge --auto --squash --delete-branch`. The job runs in the `github-archive-sync` environment so repositories can protect the optional token separately from general CI. If the repository requires checks triggered by a non-`GITHUB_TOKEN` actor, add a fine-grained `SYNC_BOT_TOKEN` secret with `Contents: write`, `Pull requests: write`, `Issues: read`, and repository metadata read access; otherwise the fallback `GITHUB_TOKEN` can leave the PR open for manual merge.
 

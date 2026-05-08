@@ -77,14 +77,14 @@ jobs:
         if: github.event.inputs.dry_run != 'true'
         run: |
           set -euo pipefail
-          if [ -z "$(git status --porcelain -- github-archive)" ]; then
+          if [ -z "$(git status --porcelain -- docs/issues docs/pull-requests)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add github-archive
+          git add docs/issues docs/pull-requests
           git commit -m "chore(github-archive): sync issues and pull requests"
           git push -u origin "${ARCHIVE_BRANCH}"
           echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -95,7 +95,7 @@ jobs:
           PR_TITLE: "chore(github-archive): sync issues and pull requests"
           PR_BODY: |
             ## Summary
-            - refreshes the Markdown archive under `github-archive/`
+            - refreshes the Markdown archive under `docs/issues/` and `docs/pull-requests/`
             - captures GitHub Issues, Pull Requests, comments, issue events, reviews, and review comments
 
             ## Verification

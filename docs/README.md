@@ -120,7 +120,7 @@ Understanding-oriented. Background, rationale, and the *why* behind decisions.
 These directories are not user-facing reading material; they are listed here so the doc map is complete.
 
 - [`steering/`](./steering/) — scoped context loaded by stage agents (product, tech, ux, quality, operations). If you are *configuring* the agents for your own project, start with [`steering/README.md`](./steering/README.md). It is not part of the Diátaxis surface for human readers.
-- `archive/`, `daily-reviews/`, `postmortems/`, `issues/`, `plans/`, `superpowers/` — operational, historical, or contributor-internal collections. They will grow as the project adds methods, constraints, and frameworks; they are deliberately outside the Diátaxis quadrant map and the hub-drift check. The `docs-review-bot` keeps the rest of `docs/` in check.
+- `archive/`, `daily-reviews/`, `postmortems/`, `issues/`, `pull-requests/`, `plans/`, `superpowers/` — operational, historical, or contributor-internal collections. They will grow as the project adds methods, constraints, and frameworks; they are deliberately outside the Diátaxis quadrant map and the hub-drift check. The `docs-review-bot` keeps the rest of `docs/` in check.
 
 ---
 

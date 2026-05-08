@@ -99,7 +99,7 @@ Workflows declare least-privilege `permissions:` blocks. Current state (cross-re
 | [`pages.yml`](../.github/workflows/pages.yml) | push to `main`, manual | top-level `{}`; deploy job `contents: read` + `pages: write` + `id-token: write` | OIDC for Pages deployment. |
 | [`release.yml`](../.github/workflows/release.yml) | manual `workflow_dispatch` | `contents: write` + `packages: write` | GitHub Release + npm publish; pinned by `RELEASE_READINESS_WORKFLOW_PERMISSIONS` in `scripts/lib/release-readiness.ts` (T-V05-007). |
 | [`issue-breakdown-bot.yml`](../.github/workflows/issue-breakdown-bot.yml) | issue label `breakdown-me` | top-level `contents: read`; placeholder job `issues: write`; decompose job `contents: write` + `issues: write` + `pull-requests: write` | Decompose job gated by `vars.ISSUE_BREAKDOWN_BOT_ENABLED == 'true'`. |
-| [`sync-github-archive.yml`](../.github/workflows/sync-github-archive.yml) | daily schedule + manual dispatch | `contents: write` + `issues: read` + `pull-requests: write` | Exports GitHub Issues / PRs to `github-archive/`, pushes `automation/github-archive-sync`, opens or updates a PR, and requests auto-merge. |
+| [`sync-github-archive.yml`](../.github/workflows/sync-github-archive.yml) | daily schedule + manual dispatch | `contents: write` + `issues: read` + `pull-requests: write` | Exports GitHub Issues / PRs to `docs/issues/` and `docs/pull-requests/`, pushes `automation/github-archive-sync`, opens or updates a PR, and requests auto-merge. |
 
 The release workflow's permission shape is **self-validated** at runtime by `npm run check:release-readiness` against the constant in `scripts/lib/release-readiness.ts`. Adopters changing the release flow must update both.
 
