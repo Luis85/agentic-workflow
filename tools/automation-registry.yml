@@ -429,6 +429,16 @@ entries:
     emits_json: true
     used_by: [human, agent]
     rerun_command: npm run sync:issues
+  - id: script:sync-github-archive
+    kind: script
+    command: npm run sync:github-archive
+    path: scripts/sync-github-archive.ts
+    purpose: Pull-only GitHub archive export — writes GitHub Issues and Pull Requests, comments, issue events, PR reviews, review comments, and raw JSON snapshots into github-archive/*.md files. Requires gh CLI authenticated. Does not push changes to GitHub.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: true
+    used_by: [human, agent, ci]
+    rerun_command: npm run sync:github-archive -- --dry-run
   - id: build:release-archive
     kind: script
     command: npm run build:release-archive
@@ -672,6 +682,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow codeql.yml
+  - id: workflow:sync-github-archive
+    kind: workflow
+    path: .github/workflows/sync-github-archive.yml
+    purpose: Scheduled GitHub Issues and Pull Requests Markdown archive sync — updates automation/github-archive-sync, opens or updates a PR against develop, and requests auto-merge.
+    read_only: false
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow sync-github-archive.yml
   - id: skill:arc42-baseline
     kind: skill
     path: .claude/skills/arc42-baseline/SKILL.md

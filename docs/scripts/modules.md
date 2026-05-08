@@ -77,6 +77,7 @@
 - [roadmap-evidence](roadmap-evidence/README.md)
 - [self-check](self-check/README.md)
 - [snapshot](snapshot/README.md)
+- [sync-github-archive](sync-github-archive/README.md)
 - [sync-issues](sync-issues/README.md)
 - [test-scripts](test-scripts/README.md)
 - [typecheck-sites-tests](typecheck-sites-tests/README.md)
