@@ -126,7 +126,7 @@ function main(): void {
   const tsx = resolveTsxArgs();
   const result = spawnSync(tsx.cmd, [...tsx.leading, scriptPath, ...rest], {
     stdio: "inherit",
-    cwd: targetStart,
+    cwd: PACKAGE_ROOT,
     env,
     windowsHide: true,
   });

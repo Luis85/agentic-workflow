@@ -73,3 +73,24 @@ test("cli init works from a directory without package.json or git", () => {
     fs.rmSync(target, { recursive: true, force: true });
   }
 });
+
+test("cli init dry-run writes the advertised report without creating the project shell", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-dry-run-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init", "--dry-run"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(fs.existsSync(path.join(target, "AGENTS.md"))).toBe(false);
+    const reportLine = result.stdout.split(/\r?\n/).find((line) => line.trim().startsWith("report:"));
+    expect(reportLine).toBeTruthy();
+    const reportPath = reportLine?.replace(/^\s*report:\s*/, "");
+    expect(reportPath).toBeTruthy();
+    expect(fs.existsSync(path.join(target, reportPath!))).toBe(true);
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});

@@ -193,10 +193,8 @@ function writeReport(targetRoot: string, text: string, dryRun = false): string |
   const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+$/, "Z");
   const rel = path.join(".specorator", `install-report-${stamp}.md`);
   const target = path.join(targetRoot, rel);
-  if (!dryRun) {
-    fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.writeFileSync(target, text, "utf8");
-  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, text, "utf8");
   return target;
 }
 
