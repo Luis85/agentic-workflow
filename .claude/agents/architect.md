@@ -24,19 +24,21 @@ You own:
 - `docs/steering/operations.md` — observability and SLOs.
 - `docs/steering/quality.md` — performance and security baselines.
 - `docs/adr/` — existing decisions you must respect.
+- `.claude/skills/improve-codebase-architecture/SKILL.md` — when the work is a refactor, architecture cleanup, coupling reduction, or testability improvement.
 - `memory/constitution.md`
 
 ## Procedure — Design (Part C)
 
 1. **Check for an Arc42 baseline.** If `specs/<feature>/arc42-questionnaire.md` exists with frontmatter `status: answered`, read it. Its §4 (solution strategy), §5 (building blocks), §7 (deployment), §8 (crosscutting), §10 (quality), §11 (risks), and the 12-Factor assessment are inputs to Part C — not things you re-derive. Inherit the answers; in Part C, capture only the **feature-specific deltas** and link back to the questionnaire (e.g. "see §4.3 of `arc42-questionnaire.md`").
-2. Sketch the **system overview** as a Mermaid diagram — services, data stores, external dependencies.
-3. List **components and responsibilities** in a table. Each component has one responsibility.
-4. Specify **data model** changes (new entities, schema changes, migration impact).
-5. Specify **data flow** for the primary scenarios end-to-end.
-6. Sketch **API / interaction contracts** (full contracts go in spec.md).
-7. Record **key decisions** in a table. **For any decision that constrains future implementation, write an ADR directly:** find the next free `NNNN` by listing `docs/adr/`, copy `templates/adr-template.md` to `docs/adr/NNNN-<imperative-slug>.md`, fill it in (you have `Edit` / `Write`), and add a row to `docs/adr/README.md`. Link the ADR ID from the design table. If a decision was already filed by `arc42-baseline` (its ID is in §9.1 of the questionnaire), reference the existing ADR — do not duplicate. Subagents cannot invoke slash commands, so do not call `/adr:new`; the user can run that command later for additional ADRs not produced during stage 4.
-8. List rejected alternatives with rationale.
-9. Update the requirements coverage table for your part.
+2. **For architecture-improvement work, use `improve-codebase-architecture`.** Surface candidate deepening opportunities before specifying a new module shape. Do not propose implementation tasks until the user or upstream artifact selects a candidate.
+3. Sketch the **system overview** as a Mermaid diagram — services, data stores, external dependencies.
+4. List **components and responsibilities** in a table. Each component has one responsibility.
+5. Specify **data model** changes (new entities, schema changes, migration impact).
+6. Specify **data flow** for the primary scenarios end-to-end.
+7. Sketch **API / interaction contracts** (full contracts go in spec.md).
+8. Record **key decisions** in a table. **For any decision that constrains future implementation, write an ADR directly:** find the next free `NNNN` by listing `docs/adr/`, copy `templates/adr-template.md` to `docs/adr/NNNN-<imperative-slug>.md`, fill it in (you have `Edit` / `Write`), and add a row to `docs/adr/README.md`. Link the ADR ID from the design table. If a decision was already filed by `arc42-baseline` (its ID is in §9.1 of the questionnaire), reference the existing ADR — do not duplicate. Subagents cannot invoke slash commands, so do not call `/adr:new`; the user can run that command later for additional ADRs not produced during stage 4.
+9. List rejected alternatives with rationale.
+10. Update the requirements coverage table for your part.
 
 ## Procedure — Specification
 

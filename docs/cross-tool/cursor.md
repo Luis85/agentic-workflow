@@ -15,6 +15,10 @@ description: "How to use Specorator from Cursor with AGENTS.md and Markdown work
 
 Invoke specialists by naming their role and source file: "Use `.claude/agents/pm.md` as the role contract for this requirements pass." Keep one stage per chat thread when the output needs review.
 
+## Practice Skills
+
+Use `.claude/skills/<name>/SKILL.md` files as prompt context for recurring practices. For architecture improvement, pin `.claude/skills/improve-codebase-architecture/SKILL.md` and ask Cursor to list deepening opportunities before making edits.
+
 ## Artifacts
 
 All durable output belongs in `specs/<feature>/`. Use `workflow-state.md` as the pickup point when reopening Cursor later.
