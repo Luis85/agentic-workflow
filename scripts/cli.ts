@@ -5,6 +5,7 @@ import { findRepoRoot } from "./lib/find-repo-root.js";
 import { checkTasks, fixTasks } from "./lib/tasks.js";
 
 const VERSION = "0.6.0";
+const tsxLoaderUrl = import.meta.resolve("tsx");
 
 // Full command registry: tasks + top-level aggregate commands
 const COMMANDS: Record<string, { description: string; script?: string; aggregate?: string }> = {
@@ -104,7 +105,8 @@ function main(): void {
     process.exit(result.status ?? 1);
   }
 
-  // Script-backed commands: spawn tsx directly
+  // Script-backed commands: use this package's tsx dependency via Node's
+  // loader hook, so published CLI users do not need a global `tsx` binary.
   const meta = COMMANDS[subcommand]!;
   if (!meta.script) {
     console.error(`specorator: subcommand '${subcommand}' has no script entry`);
@@ -112,7 +114,7 @@ function main(): void {
   }
 
   const scriptPath = path.join(repoRoot, meta.script);
-  const result = spawnSync("tsx", [scriptPath, ...rest], {
+  const result = spawnSync(process.execPath, ["--import", tsxLoaderUrl, scriptPath, ...rest], {
     stdio: "inherit",
     cwd: repoRoot,
     env,
