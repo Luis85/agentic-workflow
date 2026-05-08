@@ -1,0 +1,71 @@
+---
+/**
+ * AdrItem — single ADR row inside `AdrList`.
+ *
+ * Renders the canonical id chip (`ADR-NNNN`), the title link (outbound to
+ * the GitHub file view per design.md Part A §Outbound links), and a status
+ * keyword. The status keyword reuses `StatusPill` for visual consistency
+ * with the tracker's status pills.
+ *
+ * Brand-token-only styling: `--ink`, `--accent-strong`, `--line`, `--muted`,
+ * `--font-mono` for the id chip.
+ */
+import StatusPill from "./StatusPill.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  status: string;
+  /** Outbound URL — defaults to the canonical GitHub file view. */
+  url: string;
+}
+
+const { id, title, status, url } = Astro.props;
+const statusLabel = status.replace(/^\w/, (c) => c.toUpperCase());
+---
+<li class="adr-item">
+  <span class="adr-item__id" data-adr-id={id}>{id}</span>
+  <a class="adr-item__title" href={url} rel="noopener">{title}</a>
+  <span class="adr-item__status" data-status={status}>
+    <StatusPill label={statusLabel} />
+  </span>
+</li>
+
+<style>
+  .adr-item {
+    list-style: none;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .adr-item:last-child {
+    border-bottom: 0;
+  }
+  .adr-item__id {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body-sm);
+    font-weight: var(--fw-bold);
+    color: var(--accent-strong);
+    background: var(--soft-green);
+    padding: 2px 7px;
+    border-radius: var(--r-sm);
+  }
+  .adr-item__title {
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+  }
+  .adr-item__title:hover,
+  .adr-item__title:focus-visible {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+  .adr-item__title:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>

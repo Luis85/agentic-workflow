@@ -25,7 +25,7 @@ Repo = **template for spec-driven, agentic software development**. Defines workf
 - **EARS for requirements.** Functional requirements use EARS notation — map 1:1 to tests. See [`docs/ears-notation.md`](docs/ears-notation.md).
 - **ADRs for irreversible decisions.** Architecturally load-bearing → ADR in `docs/adr/`. Use `templates/adr-template.md`. ADR bodies are immutable; supersede to change.
 - **Update workflow state.** Hand off a stage → update `specs/<feature>/workflow-state.md`.
-- **Keep a product page alive.** Public page at `sites/index.html`; prefer GitHub Pages. Update in the same PR as user-visible changes.
+- **Keep a product page alive.** Public page at `sites/src/pages/index.astro` (Astro static site, built into `sites/dist/`); prefer GitHub Pages. Update in the same PR as user-visible changes.
 - **Consult `inputs/` at intake.** Every conductor's scope phase lists `inputs/` and asks the user which items are relevant. Never auto-extract zips or archives — extraction is always a confirmed step. See [`docs/inputs-ingestion.md`](docs/inputs-ingestion.md) and [ADR-0017](docs/adr/0017-adopt-inputs-folder-as-canonical-ingestion-zone.md).
 - **Escalate ambiguity.** No guessing. Ask the human or open a `clarifications` block.
 - **Template-self changes use `/specorator:update` first.** Keywords: new track, skill, workflow, update template.

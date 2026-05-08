@@ -1,0 +1,12 @@
+# Astro build output
+dist/
+
+# Workspace dependencies
+node_modules/
+
+# Build-time-only data (snapshot JSON regenerated each CI run)
+src/data/*
+!src/data/.gitkeep
+
+# Astro cache
+.astro/

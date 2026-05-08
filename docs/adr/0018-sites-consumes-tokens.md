@@ -1,7 +1,7 @@
 ---
 id: ADR-0018
 title: Flip sites/styles.css to consume design-system tokens
-status: accepted
+status: superseded
 date: 2026-05-01
 deciders:
   - human
@@ -11,7 +11,7 @@ consulted:
 informed:
   - all stage agents
 supersedes: []
-superseded-by: []
+superseded-by: ADR-0038
 tags: [design-system, brand, sites, tokens, refactor]
 ---
 
@@ -19,7 +19,7 @@ tags: [design-system, brand, sites, tokens, refactor]
 
 ## Status
 
-Accepted
+Superseded by [ADR-0038](0038-adopt-tailwind-v4-with-vite-plugin.md). The byte-mirror mechanism described below was replaced when the product page migrated to Astro 6 + Tailwind v4 (per [ADR-0037](0037-adopt-astro-for-product-page.md)). The new bridge uses an `@import` reference from `sites/src/styles/global.css` to the canonical `colors_and_type.css`, eliminating the duplicate file at `sites/styles.css` (which has been deleted). The token-consumption invariants and verify-gate intent of this ADR are preserved by ADR-0038 + the rewritten `check:sites-tokens-mirror` script (per SPEC-SITE-007).
 
 ## Context
 
@@ -100,7 +100,7 @@ We choose Option A. Option B is rejected because it permanently defers the value
 
 - [`ADR-0016`](0016-design-system-as-skill.md) — adopting the skill as the canonical brand source.
 - [`.claude/skills/specorator-design/colors_and_type.css`](../../.claude/skills/specorator-design/colors_and_type.css)
-- [`sites/styles.css`](../../sites/styles.css)
+- ~~`sites/styles.css`~~ (deleted by ADR-0038 — replaced by `sites/src/styles/global.css`)
 - [`docs/integration-plan-design-system.md`](../integration-plan-design-system.md)
 - Constitution Article IV (Quality Gates), Article IX (Reversibility).
 

@@ -1,0 +1,90 @@
+---
+/**
+ * StagePill — single lane-coloured pill for the product tour.
+ *
+ * Lane colours resolve through the brand-token bridge in `global.css`:
+ *   - define lane (analyst → architect): `--lane-define-soft` bg, `--lane-define-text` text.
+ *   - build lane  (planner  → qa):       `--lane-build-soft`  bg, `--lane-build-text`  text.
+ *   - ship lane   (review   → retro):    `--lane-ship-soft`   bg, `--lane-ship-text`   text.
+ *
+ * Lane assignment is computed from the stage number per `AGENTS.md`
+ * §"Agent classes" Lifecycle row + `docs/specorator.md` §3 stage table.
+ */
+type Lane = "define" | "build" | "ship";
+
+interface Props {
+  /** Stage number (1..11). */
+  number: number;
+  /** Stage display name. */
+  name: string;
+  /** Stage owner (agent role). */
+  owner: string;
+  /** Lane key drives colour token selection. */
+  lane: Lane;
+}
+
+const { number, name, owner, lane } = Astro.props;
+---
+<li
+  class:list={["stage-pill", `stage-pill--${lane}`]}
+  data-lane={lane}
+  data-stage-number={number}
+>
+  <span class="stage-pill__number">{number}</span>
+  <span class="stage-pill__name">{name}</span>
+  <span class="stage-pill__owner">{owner}</span>
+</li>
+
+<style>
+  .stage-pill {
+    list-style: none;
+    display: inline-grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    row-gap: 2px;
+    align-items: baseline;
+    padding: 10px 14px;
+    border-radius: var(--r-md);
+    min-width: 168px;
+    font-family: var(--font-sans);
+  }
+  .stage-pill__number {
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-pill);
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: var(--fw-x);
+    font-size: var(--fs-meta);
+  }
+  .stage-pill__name {
+    font-weight: var(--fw-strong);
+    font-size: var(--fs-body-sm);
+    letter-spacing: -0.005em;
+  }
+  .stage-pill__owner {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    letter-spacing: var(--tracking-lane);
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .stage-pill--define {
+    background: var(--lane-define-soft);
+    color: var(--lane-define-text);
+  }
+  .stage-pill--build {
+    background: var(--lane-build-soft);
+    color: var(--lane-build-text);
+  }
+  .stage-pill--ship {
+    background: var(--lane-ship-soft);
+    color: var(--lane-ship-text);
+  }
+</style>

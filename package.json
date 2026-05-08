@@ -55,6 +55,7 @@
     "roadmap:digest": "tsx scripts/roadmap-digest.ts",
     "roadmap:evidence": "tsx scripts/roadmap-evidence.ts",
     "typecheck:scripts": "tsc --project tsconfig.scripts.json --noEmit",
+    "typecheck:sites-tests": "tsx scripts/typecheck-sites-tests.ts",
     "test": "npm run test:scripts --",
     "test:scripts": "tsx scripts/test-scripts.ts",
     "test:scripts:coverage": "npm run test:scripts -- --coverage",
@@ -92,19 +93,27 @@
     "fix:adr-index": "tsx scripts/fix-adr-index.ts",
     "fix:commands": "tsx scripts/fix-command-docs.ts",
     "fix:script-docs": "tsx scripts/fix-script-docs.ts",
-    "fix:sites-tokens": "tsx scripts/fix-sites-tokens.ts",
     "graph": "tsx scripts/graphify-run.ts",
-    "graph:update": "tsx scripts/graphify-run.ts --update"
+    "graph:update": "tsx scripts/graphify-run.ts --update",
+    "sites:install": "npm --prefix sites install",
+    "sites:dev": "npm --prefix sites run dev",
+    "sites:build": "npm --prefix sites run build",
+    "sites:preview": "npm --prefix sites run preview",
+    "snapshot": "tsx scripts/snapshot.ts"
   },
   "engines": {
     "node": ">=20.6"
   },
   "dependencies": {
+    "@octokit/rest": "^21.1.1",
     "tsx": "^4.20.6"
   },
   "devDependencies": {
+    "@types/jsdom": "^28.0.1",
     "@types/node": "^25.5.0",
     "@vitest/coverage-v8": "^4.1.5",
+    "axe-core": "^4.11.4",
+    "jsdom": "^29.1.1",
     "typedoc": "^0.28.19",
     "typedoc-plugin-markdown": "^4.11.0",
     "typescript": "^6.0.2",

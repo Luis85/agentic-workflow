@@ -24,6 +24,11 @@ export const checkTasks = [
     command: ["npm", "run", "typecheck:scripts"],
   },
   {
+    name: "typecheck:sites-tests",
+    label: "Sites-coupled test types",
+    command: ["npm", "run", "typecheck:sites-tests"],
+  },
+  {
     name: "test:scripts",
     label: "Script unit tests",
     command: ["npm", "run", "test:scripts"],
@@ -201,10 +206,5 @@ export const fixTasks = [
     name: "fix:script-docs",
     label: "Generated script docs",
     script: "scripts/fix-script-docs.ts",
-  },
-  {
-    name: "fix:sites-tokens",
-    label: "Sites tokens mirror",
-    script: "scripts/fix-sites-tokens.ts",
   },
 ];
