@@ -100,8 +100,8 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
     records.push({ path: repoRelative(root, readmePath), text: readme });
 
     // Enforce all 8 required sections from agents/operational/README.md.
-    // "Dry" matches both "Dry-run mode" (ASCII hyphen) and "Dry‑run mode" (non-breaking hyphen).
-    for (const heading of ["## Role", "## Scope", "## Process", "## Hard rules", "## Output", "## Idempotency", "## Failure handling", "## Dry"]) {
+    // normalizeHyphens converts non-breaking hyphens so "## Dry-run mode" matches both hyphen variants.
+    for (const heading of ["## Role", "## Scope", "## Process", "## Hard rules", "## Output", "## Idempotency", "## Failure handling", "## Dry-run mode"]) {
       if (!normalizeHyphens(prompt).includes(normalizeHyphens(heading))) {
         errors.push({ path: repoRelative(root, promptPath), code: "OP_AGENT_SECTION", message: `PROMPT.md is missing ${heading} section` });
       }
@@ -118,6 +118,12 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
           message: `PROMPT.md heading "${headingSlug}" does not match directory "${entry.name}"`,
         });
       }
+    } else {
+      errors.push({
+        path: repoRelative(root, promptPath),
+        code: "OP_AGENT_NAME",
+        message: `PROMPT.md is missing an H1 heading (cannot verify name matches directory "${entry.name}")`,
+      });
     }
 
     // Operator README must cross-reference PROMPT.md.

@@ -31,7 +31,7 @@ test("every operational bot PROMPT.md documents a dry-run section", () => {
 test("every operational bot dry-run section names the DRY_RUN environment variable", () => {
   for (const bot of botNames()) {
     const prompt = readPrompt(bot);
-    const dryRunSectionMatch = prompt.match(/^##\s+Dry[‑-]run[\s\S]*?(?=^##\s|\Z)/m);
+    const dryRunSectionMatch = prompt.match(/^##\s+Dry[‑-]run[\s\S]*?(?=^##\s|(?![\s\S]))/m);
     expect(dryRunSectionMatch, `${bot}/PROMPT.md dry-run section not found`).not.toBeNull();
     const sectionText = dryRunSectionMatch![0];
     expect(sectionText, `${bot}/PROMPT.md dry-run section must mention DRY_RUN env var`).toContain("DRY_RUN");
