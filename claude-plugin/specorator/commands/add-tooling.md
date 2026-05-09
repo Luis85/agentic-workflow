@@ -15,7 +15,7 @@ Add developer tooling, CI, operational automation, dependencies, or generated ch
 
 ## Procedure
 
-Invoke the [`specorator-improvement`](../../skills/specorator-improvement/SKILL.md) skill with mode `tooling`.
+Invoke the [`specorator-improvement`](../skills/specorator-improvement/SKILL.md) skill with mode `tooling`.
 
 The skill must:
 

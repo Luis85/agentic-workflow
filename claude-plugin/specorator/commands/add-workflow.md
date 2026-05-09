@@ -15,7 +15,7 @@ Add or change a workflow, track, command sequence, lifecycle branch, or agent ha
 
 ## Procedure
 
-Invoke the [`specorator-improvement`](../../skills/specorator-improvement/SKILL.md) skill with mode `workflow`.
+Invoke the [`specorator-improvement`](../skills/specorator-improvement/SKILL.md) skill with mode `workflow`.
 
 The skill must:
 
