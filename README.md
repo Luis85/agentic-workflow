@@ -12,19 +12,36 @@ Product page: <https://luis85.github.io/agentic-workflow/>
 
 ## Get Started In 5 Minutes
 
+Two one-line installs — npm CLI plus Claude Code plugin. No `.npmrc` configuration, no PAT.
+
+In your shell:
+
 ```bash
-git clone https://github.com/Luis85/agentic-workflow.git my-project
-cd my-project
-npm install
-npm run verify
-claude
+npm install -g specorator
 ```
+
+In Claude Code:
+
+```text
+/plugin marketplace add Luis85/agentic-workflow
+/plugin install specorator@specorator-marketplace
+/reload-plugins
+/specorator:welcome
+/specorator:init
+```
+
+The npm CLI provides `specorator init` (project file seeding); the plugin provides the Claude agents, skills, and slash commands. `/specorator:welcome` runs the initializer in dry-run mode and recommends the next command. `/specorator:init` is non-destructive: existing files are skipped, and a report lands at `.specorator/install-report-*.md`.
 
 Then say:
 
 > let's start a feature: user login with email and password
 
 Claude Code runs the conversational path, asks the stage-gate questions, and writes artifacts under `specs/<feature>/`.
+
+### Other tools or hacking on the template
+
+- **Codex, Cursor, Aider, Copilot, Gemini** — those tools cannot load Claude Code plugins. Use the [tool guides](#tool-guides), which assume a cloned template.
+- **Improving Specorator itself** — clone the repository, run `npm install`, and use the local install path documented in [`docs/how-to/install-claude-plugin.md`](docs/how-to/install-claude-plugin.md#option-b--install-from-a-local-clone-contributors).
 
 ## Pick Your Entry Point
 
