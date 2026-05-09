@@ -120,6 +120,26 @@ test("cli --help exits 0 and lists verify subcommand", () => {
   expect(result.stdout.includes("fix")).toBeTruthy();
 });
 
+test("cli --version exits 0 and prints version", () => {
+  const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--version"], {
+    encoding: "utf8",
+    cwd: repoRoot,
+    env: { ...process.env, SPECORATOR_ROOT: repoRoot },
+  });
+  expect(result.status, `Expected exit 0, got ${result.status}\n${result.stderr}`).toBe(0);
+  expect(result.stdout.trim(), "Expected version on stdout").toMatch(/^specorator v\d+\.\d+\.\d+/);
+});
+
+test("cli -v exits 0 and prints version", () => {
+  const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "-v"], {
+    encoding: "utf8",
+    cwd: repoRoot,
+    env: { ...process.env, SPECORATOR_ROOT: repoRoot },
+  });
+  expect(result.status, `Expected exit 0, got ${result.status}\n${result.stderr}`).toBe(0);
+  expect(result.stdout.trim(), "Expected version on stdout").toMatch(/^specorator v\d+\.\d+\.\d+/);
+});
+
 test("cli exits non-zero for unknown subcommand", () => {
   const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "definitely-not-a-subcommand"], {
     encoding: "utf8",

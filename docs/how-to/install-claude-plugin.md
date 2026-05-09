@@ -16,10 +16,10 @@ The `specorator` CLI provides `specorator init` (project file seeding), which `/
 
 ```bash
 npm install -g specorator
-specorator
+specorator --version
 ```
 
-`specorator` with no arguments prints the `specorator v<version>` banner plus the subcommand list and exits 0 — a quick check that the CLI is on PATH. (A dedicated `--version` flag lands in v0.7.1; until then the banner is the version source.)
+`specorator --version` prints the installed version (e.g. `specorator v0.7.1`) and exits 0 — a quick, `set -e`-safe check that the CLI is on PATH.
 
 No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../adr/0040-migrate-npm-publication-to-npmjs-com.md).
 
@@ -81,10 +81,10 @@ Use this path when iterating on the plugin source itself or working on a Specora
 From a shell, confirm the CLI is on PATH:
 
 ```bash
-specorator
+specorator --version
 ```
 
-The banner on line 1 (`specorator v<version> — Specorator workflow CLI`) is the version source until v0.7.1 ships a dedicated `--version` flag.
+Prints `specorator v<version>` and exits 0.
 
 From a Claude Code session with the plugin installed, list the marketplace and confirm Specorator commands resolve:
 
