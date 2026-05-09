@@ -10,7 +10,7 @@
 
 ## Goal
 
-Map common users to the smallest useful Specorator surface. Profiles are short maps to existing surfaces — no duplicate manuals.
+Profiles route each persona to the right product layer and the smallest concrete starting path. Layer 0 (Markdown) is available to all; Layer 1 (CLI) and Layer 2 (plugin) add runtime and orchestration convenience. Profiles are short maps to existing surfaces — no duplicate manuals.
 
 ## Spec references
 
@@ -33,21 +33,23 @@ Map common users to the smallest useful Specorator surface. Profiles are short m
 
 ## Profiles (per design.md)
 
-| Profile | Minimal path |
-|---|---|
-| Solo builder | README, tutorial, `orchestrate`, local verify, one feature |
-| Product team | Discovery, requirements, design, roadmap, review gates |
-| Agency / client delivery | Sales, project manager track, lifecycle, QA review, release notes |
-| Enterprise governance | Quality metrics, agentic security, hooks, ADRs, CI, release workflow |
-| Brownfield migration | Project scaffolding, stock-taking, discovery, first tracer-bullet feature |
+| Profile | Layer | Minimal path |
+|---|---|---|
+| Solo builder | Layer 1+2 (Claude Code) or Layer 0 (other tools) | Layer 2: install plugin + `specorator init`, run `orchestrate` for one feature. Layer 0: clone, AGENTS.md, orchestrate manually. |
+| Product team | Layer 1+2 | Plugin install → Discovery → requirements → design → roadmap → review gates |
+| Agency / client delivery | Layer 1+2 | Plugin install → Sales → project manager track → lifecycle → QA review → release notes |
+| Enterprise governance | Layer 0+1 or Layer 1+2 | Quality metrics, agentic security, hooks, ADRs, CI, release workflow |
+| Brownfield migration | Layer 0 or Layer 1+2 | Project scaffolding → stock-taking → discovery → first tracer-bullet feature |
 
 ## Implementation outline
 
 1. Create `docs/adoption-profiles/` (with README.md frontmatter `entry_point: true`).
 2. One file per profile: `solo-builder.md`, `product-team.md`, `agency-delivery.md`, `enterprise-governance.md`, `brownfield-migration.md`.
-3. Each profile = persona summary + minimal path + links to existing docs (no duplicated content).
+3. Each profile includes: persona summary, recommended layer, install instructions for that layer, and links to existing docs (no duplicated content).
 4. Add link from root `README.md` to the adoption-profiles index.
 5. Verify each link resolves (`npm run check:links`).
+
+> **Product ladder reference:** Each profile doc should link to the Product Ladder table in [`docs/specorator-product/product.md`](../../docs/specorator-product/product.md) or reference it inline, so readers can navigate to full layer details without the profile duplicating that content.
 
 ## Files of interest
 
