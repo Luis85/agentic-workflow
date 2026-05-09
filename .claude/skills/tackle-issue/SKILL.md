@@ -140,15 +140,19 @@ The `AskUserQuestion` options for Case D:
 
 ## Step 6 — Confirm integration branch and worktree details
 
+**Skip this step entirely if the chosen path is `question`.** No worktree is needed — go directly to Step 8.
+
 Before creating anything, surface to the user:
 
 - **Worktree path:** `.worktrees/issue-<N>-<slug>`
-- **Branch name:** `<prefix>/issue-<N>-<slug>` (prefix = `fix` for bugs/security, `feat` for features/enhancements, `docs` for docs, `chore` for chores/questions)
+- **Branch name:** `<prefix>/issue-<N>-<slug>` (prefix = `fix` for bugs/security, `feat` for features/enhancements, `docs` for docs, `chore` for chores)
 - **Integration branch:** resolved with `git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'` — this strips the remote prefix to get the bare branch name (e.g. `develop`). Typically `develop` for Shape B, `main` for Shape A.
 
 Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the information is available before the user gate.
 
 ## Step 7 — Set up worktree
+
+**Skip this step entirely if the chosen path is `question`.** Go directly to Step 8.
 
 After user confirms:
 
