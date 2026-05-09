@@ -2,31 +2,52 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Restructure README and install docs so `/plugin marketplace add Luis85/agentic-workflow` is the canonical Specorator install for Claude Code, with `git clone` demoted to a contributor / non-Claude-tool path.
+**Goal:** Restructure README and install docs so the canonical Specorator install on Claude Code is `npm install -g specorator` (CLI from npmjs.com) plus `/plugin marketplace add Luis85/agentic-workflow` (Claude plugin from GitHub). `git clone` is demoted to a contributor / non-Claude-tool path.
 
 **Architecture:** Two-PR rollout. PR 1 (this plan) covers the canonical install path: `README.md`, `docs/how-to/install-claude-plugin.md`, `claude-plugin/specorator/README.md`. PR 2 (separate plan after PR 1 merges and the new install path is verified) sweeps onboarding, tutorials, and cross-tool framing.
 
-**Tech Stack:** Markdown, `npm run verify` (markdownlint, spell check, link check), Claude Code plugin marketplace (`/plugin marketplace add`).
+**Tech Stack:** Markdown, `npm run verify` (markdownlint, spell check, link check), npmjs.com (`npm install -g specorator`), Claude Code plugin marketplace (`/plugin marketplace add`).
 
 **Spec:** [`docs/superpowers/specs/2026-05-09-plugin-first-install-design.md`](../specs/2026-05-09-plugin-first-install-design.md)
 
-**Branch:** `docs/plugin-first-install` (off `develop`). Design doc already committed at `66a236a`.
+**Branch:** `docs/plugin-first-install` (off `develop`). Design doc + plan already committed.
+
+**Hard upstream blocker:** ADR-0040 npm publish migration (v0.7.0) — `specorator` must exist on npmjs.com before this PR ships. See [`2026-05-09-npm-publish-migration-design.md`](../specs/2026-05-09-npm-publish-migration-design.md). Edits in Tasks 2–4 are pre-staged on this branch as commits but not pushed; resume by rebasing on develop after v0.7.0 publishes successfully.
 
 ---
 
 ## Hard pre-flight gate (Task 1)
 
-The spec's pre-flight risk gate must pass before any of the documentation edits land. If GitHub-direct install does not work end-to-end against `Luis85/agentic-workflow`, abort PR 1 and either (a) drop back to local-clone-primary in the design before continuing, or (b) fix the plugin distribution path first. Do not write docs that claim a path that does not work.
+The spec's pre-flight risk gate must pass before any of the documentation edits ship. If GitHub-direct plugin install fails or `specorator` is not yet on npmjs.com, abort PR 1 and fix the upstream cause. Do not write docs that claim a path that does not work.
+
+The plugin half of the smoke test was confirmed working on 2026-05-09 against `Luis85/agentic-workflow`. The CLI half waits on the v0.7.0 publish.
 
 ---
 
-### Task 1: Pre-flight smoke test — GitHub-direct plugin install
+### Task 1: Pre-flight smoke test — CLI install + GitHub-direct plugin install
 
-**Owner:** human (interactive Claude Code session). Cannot be automated; requires a clean Claude Code state.
+**Owner:** human (interactive shell + Claude Code session). Cannot be automated.
 
 **Files:** none.
 
-- [ ] **Step 1: Open a fresh Claude Code session in any folder that has no Specorator marketplace registered**
+- [ ] **Step 1: Confirm v0.7.0 npm publish migration shipped**
+
+  ```bash
+  npm view specorator version --registry https://registry.npmjs.org
+  ```
+
+  Expected: `0.7.0` (or later). If E404, the upstream migration has not finished — block until it does.
+
+- [ ] **Step 2: Install the CLI from npmjs.com**
+
+  ```bash
+  npm install -g specorator
+  specorator --version
+  ```
+
+  Expected: prints the version. No `.npmrc` configuration, no PAT.
+
+- [ ] **Step 3: Open a fresh Claude Code session in any folder that has no Specorator marketplace registered**
 
   If unsure, list registered marketplaces first:
 
@@ -40,15 +61,15 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   /plugin marketplace remove specorator-marketplace
   ```
 
-- [ ] **Step 2: Add the marketplace from GitHub**
+- [ ] **Step 4: Add the marketplace from GitHub**
 
   ```text
   /plugin marketplace add Luis85/agentic-workflow
   ```
 
-  Expected: marketplace registered, manifest pulled from `main` branch.
+  Expected: marketplace registered, manifest pulled from `main` branch. (Already verified working 2026-05-09.)
 
-- [ ] **Step 3: Install the plugin**
+- [ ] **Step 5: Install the plugin**
 
   ```text
   /plugin install specorator@specorator-marketplace
@@ -57,18 +78,21 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
 
   Expected: plugin loads. The Specorator agents (`analyst`, `pm`, `architect`, `dev`, `qa`, `reviewer`, etc.) and skills (`orchestrate`, `spec:start`, etc.) are visible.
 
-- [ ] **Step 4: Run the welcome command**
+- [ ] **Step 6: Run the welcome + init dry-run**
 
   ```text
   /specorator:welcome
+  /specorator:init --dry-run
   ```
 
-  Expected: welcome guide renders, recommends `/specorator:init --dry-run`.
+  Expected: welcome guide renders; init dry-run completes (CLI from Step 2 is on PATH so the shell-out succeeds).
 
-- [ ] **Step 5: Decision gate**
+- [ ] **Step 7: Decision gate**
 
-  - **If steps 2–4 succeed:** proceed to Task 2.
-  - **If any step fails:** stop. Capture the exact error, file an issue, and update the design doc to drop GitHub-direct as the primary path. Do not proceed with the README rewrite — the canonical install path must be demonstrably working before it is documented as canonical.
+  - **All steps green:** proceed to Task 2.
+  - **Step 1 / Step 2 fail (CLI not on npmjs.com or not installable):** stop. Block on the v0.7.0 npm publish migration. Do not proceed.
+  - **Step 4 / Step 5 fail (plugin install errors):** stop. Capture the exact error, file an issue, and update the design doc to drop GitHub-direct as the primary path.
+  - **Step 6 fails with `specorator: command not found`:** Step 2 silently failed or PATH is wrong. Re-verify `which specorator` and the npm global bin location.
 
 ---
 
@@ -99,14 +123,22 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   Claude Code runs the conversational path, asks the stage-gate questions, and writes artifacts under `specs/<feature>/`.
   ```
 
-- [ ] **Step 2: Replace the Get Started block with the plugin install flow**
+- [ ] **Step 2: Replace the Get Started block with the two-step install flow**
 
   Edit `README.md` to replace the entire `## Get Started In 5 Minutes` section with:
 
   ```markdown
   ## Get Started In 5 Minutes
 
-  Install Specorator as a Claude Code plugin — no clone required:
+  Two one-line installs — npm CLI plus Claude Code plugin. No `.npmrc` configuration, no PAT.
+
+  In your shell:
+
+  ```bash
+  npm install -g specorator
+  ```
+
+  In Claude Code:
 
   ```text
   /plugin marketplace add Luis85/agentic-workflow
@@ -116,7 +148,7 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   /specorator:init
   ```
 
-  `/specorator:welcome` runs the initializer in dry-run mode and recommends the next command. `/specorator:init` is non-destructive: existing files are skipped, and a report lands at `.specorator/install-report-*.md`.
+  The npm CLI provides `specorator init` (project file seeding); the plugin provides the Claude agents, skills, and slash commands. `/specorator:welcome` runs the initializer in dry-run mode and recommends the next command. `/specorator:init` is non-destructive: existing files are skipped, and a report lands at `.specorator/install-report-*.md`.
 
   Then say:
 
@@ -130,13 +162,17 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   - **Improving Specorator itself** — clone the repository, run `npm install`, and use the local install path documented in [`docs/how-to/install-claude-plugin.md`](docs/how-to/install-claude-plugin.md#install-from-a-local-clone-contributors).
   ```
 
-- [ ] **Step 3: Update the status block on line 9**
+- [ ] **Step 3: Update the status block on line 9 and the version badge on line 3**
 
-  Replace the line starting `> **Status:** v0.6.2 — Patch release fixing...` so the install posture is explicit. Append one sentence to the existing status note:
+  Bump the version badge in line 3 from `v0.6.2` to `v0.7.0` (or whatever current shipped version is — read `package.json#version` first).
+
+  Replace the line starting `> **Status:**` with the post-migration posture:
 
   ```markdown
-  > **Status:** v0.6.2 — Patch release fixing the Layer 1 readiness `refs/heads/main` lookup that broke `release.yml` dispatch on the workflow runner (now resolves `refs/remotes/origin/main`). Also covers CLI version drift and a couple of YAML-scope fixes in `check:product-page`. v0.6.1 shipped Specorator as a Claude Code plugin (`claude-plugin/specorator/`) with auto-derived plugin manifest version and verify/release-readiness gates. v0.6.0 introduced the Astro 6 product page (still active). Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs. **Install path:** plugin-first via `/plugin marketplace add Luis85/agentic-workflow` is the canonical Claude Code install; clone-the-template remains supported for contributors and non-Claude tools.
+  > **Status:** v0.7.0 — npm publication migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com as `specorator` (unscoped, public, no auth). Plugin-first install is now the canonical Claude Code path: `npm install -g specorator` + `/plugin marketplace add Luis85/agentic-workflow`. Trusted publishing via OIDC emits a provenance statement on every release. v0.6.2 patched the Layer 1 readiness `refs/heads/main` lookup. v0.6.1 shipped Specorator as a Claude Code plugin. v0.6.0 introduced the Astro 6 product page. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs and use the cloned template.
   ```
+
+  Note: the v0.7.0 npm publish migration PR may have already updated this status block. If so, this task only needs to add the install-path framing if it is missing. Read the file first.
 
 - [ ] **Step 4: Run `npm run verify`**
 
@@ -174,12 +210,26 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   ```markdown
   **Prerequisites:**
 
-  - Claude Code installed and authenticated.
-  - For the contributor install path only: a local checkout of this repository plus Node and npm.
+  - Node and npm installed (for the `specorator` CLI).
+  - Claude Code installed and authenticated (for the plugin).
+  - For the contributor install path only: a local checkout of this repository.
 
-  ## Install from GitHub (recommended)
+  ## Step 1 — Install the npm CLI
 
-  This is the canonical Specorator install for Claude Code. No clone required.
+  The `specorator` CLI provides `specorator init` (project file seeding), which `/specorator:init` shells out to. Install once globally:
+
+  ```bash
+  npm install -g specorator
+  specorator --version
+  ```
+
+  No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../adr/0040-migrate-npm-publication-to-npmjs-com.md).
+
+  ## Step 2 — Install the Claude Code plugin
+
+  ### Option A — Install from GitHub (recommended)
+
+  This is the canonical Specorator plugin install. No clone required.
 
   1. In Claude Code, add the marketplace:
 
@@ -202,7 +252,7 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
      /specorator:welcome
      ```
 
-  ## Install from a local clone (contributors)
+  ### Option B — Install from a local clone (contributors)
 
   Use this path when iterating on the plugin source itself or working on a Specorator template improvement.
 
@@ -230,12 +280,21 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
 
   ## Verify
 
+  From a shell, confirm the CLI is on PATH:
+
+  ```bash
+  specorator --version
+  ```
+
   From a Claude Code session with the plugin installed, list the marketplace and confirm Specorator commands resolve:
 
   ```text
   /plugin marketplace list
   /specorator:welcome
+  /specorator:init --dry-run
   ```
+
+  `/specorator:init --dry-run` exercises the CLI shell-out without modifying the project — a green run confirms both halves of the install.
 
   Contributors with a local checkout can additionally smoke-test the plugin directly without going through marketplace install:
 
@@ -293,7 +352,11 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   ```markdown
   ## Install paths
 
-  The canonical install path is GitHub-direct from Claude Code:
+  The canonical install is two one-line commands — npm CLI plus Claude Code plugin:
+
+  ```bash
+  npm install -g specorator
+  ```
 
   ```text
   /plugin marketplace add Luis85/agentic-workflow
@@ -301,6 +364,8 @@ The spec's pre-flight risk gate must pass before any of the documentation edits 
   /reload-plugins
   /specorator:welcome
   ```
+
+  The CLI is on npmjs.com (public, no auth, no `.npmrc` config) per [ADR-0040](../../docs/adr/0040-migrate-npm-publication-to-npmjs-com.md). The plugin marketplace pulls from the GitHub repository directly.
 
   Contributors iterating on the plugin source can install from a local checkout instead. Add the repository as a local marketplace:
 
