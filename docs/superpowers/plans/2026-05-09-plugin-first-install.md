@@ -105,7 +105,7 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
 
   Confirm the lines to be replaced still match what the design assumes. The current Get Started block is:
 
-  ```markdown
+  ````markdown
   ## Get Started In 5 Minutes
 
   ```bash
@@ -121,13 +121,13 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   > let's start a feature: user login with email and password
 
   Claude Code runs the conversational path, asks the stage-gate questions, and writes artifacts under `specs/<feature>/`.
-  ```
+  ````
 
 - [ ] **Step 2: Replace the Get Started block with the two-step install flow**
 
   Edit `README.md` to replace the entire `## Get Started In 5 Minutes` section with:
 
-  ```markdown
+  ````markdown
   ## Get Started In 5 Minutes
 
   Two one-line installs — npm CLI plus Claude Code plugin. No `.npmrc` configuration, no PAT.
@@ -159,8 +159,8 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   ### Other tools or hacking on the template
 
   - **Codex, Cursor, Aider, Copilot, Gemini** — those tools cannot load Claude Code plugins. Use the [tool guides](#tool-guides), which assume a cloned template.
-  - **Improving Specorator itself** — clone the repository, run `npm install`, and use the local install path documented in [`docs/how-to/install-claude-plugin.md`](docs/how-to/install-claude-plugin.md#install-from-a-local-clone-contributors).
-  ```
+  - **Improving Specorator itself** — clone the repository, run `npm install`, and use the local install path documented in [`docs/how-to/install-claude-plugin.md`](docs/how-to/install-claude-plugin.md#option-b--install-from-a-local-clone-contributors).
+  ````
 
 - [ ] **Step 3: Update the status block on line 9 and the version badge on line 3**
 
@@ -223,7 +223,7 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   specorator --version
   ```
 
-  No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../adr/0040-migrate-npm-publication-to-npmjs-com.md).
+  No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../../adr/0040-migrate-npm-publication-to-npmjs-com.md).
 
   ## Step 2 — Install the Claude Code plugin
 
@@ -365,7 +365,7 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   /specorator:welcome
   ```
 
-  The CLI is on npmjs.com (public, no auth, no `.npmrc` config) per [ADR-0040](../../docs/adr/0040-migrate-npm-publication-to-npmjs-com.md). The plugin marketplace pulls from the GitHub repository directly.
+  The CLI is on npmjs.com (public, no auth, no `.npmrc` config) per [ADR-0040](../../adr/0040-migrate-npm-publication-to-npmjs-com.md). The plugin marketplace pulls from the GitHub repository directly.
 
   Contributors iterating on the plugin source can install from a local checkout instead. Add the repository as a local marketplace:
 
