@@ -66,6 +66,8 @@ export const RoadmapStatusEnum = z.enum([
   "parked",
 ]);
 
+export const ManualStatusEnum = z.enum(["draft", "active", "archived"]);
+
 // ─────────────────────────── ADR ───────────────────────────
 
 /**
@@ -232,3 +234,27 @@ export interface ResolvedTrackerEntry {
 
 export type Adr = z.infer<typeof AdrSchema>;
 export type TrackerEntry = ResolvedTrackerEntry;
+
+// ─────────────────────────── User manuals ───────────────────────────
+
+/**
+ * Product-page user manual schema.
+ *
+ * Reads flat frontmatter from `docs/user-manuals/*.md` so manuals remain
+ * Obsidian Properties-compatible while still powering Astro cards.
+ */
+export const UserManualSchema = z.object({
+  title: z.string().min(1).max(160),
+  folder: z.literal("docs/user-manuals"),
+  description: z.string().min(1).max(220),
+  manual_type: z.literal("user-manual"),
+  audience: z.string().min(1).max(80),
+  status: ManualStatusEnum,
+  product: z.string().min(1).max(80),
+  content_surface: z.literal("obsidian-and-astro"),
+  last_reviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  slug: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+  source_path: z.string().regex(/^docs\/user-manuals\/[a-z0-9][a-z0-9-]*\.md$/),
+});
+
+export type UserManual = z.infer<typeof UserManualSchema>;
