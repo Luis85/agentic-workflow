@@ -17,7 +17,12 @@ value other than the one below for a permitted key is a violation. The
 check applies to both the workflow-level `permissions:` block and any
 `jobs.<job>.permissions` block so a compliant top-level cannot be widened
 by a job override (Codex round-3 P1 on PR #158). `attestations: write` and
-`id-token: write` are required so the release workflow can emit build
-provenance for the packed release tarball (#387) and authenticate npmjs.com
-trusted publishing via OIDC (ADR-0040). `packages: write` is no longer
-required because GitHub Packages publication has been removed (ADR-0040).
+`id-token: write` are required so the release workflow can sign and persist
+a build-provenance attestation for the packed GitHub Release tarball asset
+(#387). The same `id-token: write` permission also unlocks npmjs.com Trusted
+Publishing (ADR-0040) when that path is enabled; ADR-0041 currently defers
+Trusted Publishing in favour of an `NPM_TOKEN`-authenticated `npm publish`
+(tracked in #411), but the GitHub Release tarball still gets a sigstore
+attestation, so `id-token: write` stays required. `packages: write` is no
+longer required because GitHub Packages publication has been removed
+(ADR-0040).
