@@ -207,7 +207,7 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
 
   Edit the file to replace from the `**Prerequisites:**` line through the end of the `## Verify` section with:
 
-  ```markdown
+  ````markdown
   **Prerequisites:**
 
   - Node and npm installed (for the `specorator` CLI).
@@ -225,7 +225,7 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
 
   `specorator` with no arguments prints the `specorator v<version>` banner plus the subcommand list and exits 0 — a quick check that the CLI is on PATH. (A dedicated `--version` flag lands in v0.7.1; until then the banner is the version source.)
 
-  No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../../adr/0040-migrate-npm-publication-to-npmjs-com.md).
+  No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../adr/0040-migrate-npm-publication-to-npmjs-com.md).
 
   ## Step 2 — Install the Claude Code plugin
 
@@ -307,7 +307,7 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   ```
 
   The Claude Code session starts with the Specorator plugin loaded.
-  ```
+  ````
 
 - [ ] **Step 3: Leave the `## Plugin vs project files` and `## Related` sections unchanged**
 
