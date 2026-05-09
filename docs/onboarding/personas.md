@@ -5,7 +5,7 @@ description: "Role-based first steps for adopting Specorator."
 ---
 # Persona Onboarding
 
-Each persona maps to one or more layers of the [product ladder](../specorator-product/product.md#product-ladder). You can adopt Specorator at any layer — later layers add convenience without requiring earlier ones to be complete.
+Each persona maps to one or more layers of the [product ladder](../specorator-product/product.md#product-ladder). Later layers add convenience but may depend on earlier ones — check the ladder's entry requirements before skipping a layer.
 
 ## Product Manager Or Designer
 
