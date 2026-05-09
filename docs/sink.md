@@ -22,6 +22,7 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   ├── traceability.md                      # ID scheme REQ → SPEC → T → code → TEST
 │   ├── ears-notation.md                     # EARS reference
 │   ├── sink.md                              # this file
+│   ├── automation-contract.md               # single entry point for automation contract (humans + agents)
 │   ├── inputs-ingestion.md                  # cross-track contract for inputs/ ingestion folder (per ADR-0017)
 │   ├── user-manuals/                        # end-user manuals with Obsidian-safe metadata and Astro product-page cards
 │   │   ├── README.md                        # manual index and metadata contract
@@ -179,6 +180,8 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │       ├── agents/                           # generated from .claude/agents via npm run build:claude-plugin
 │       ├── skills/                           # generated from .claude/skills via npm run build:claude-plugin
 │       └── commands/                         # generated from .claude/commands via npm run build:claude-plugin
+├── tools/
+│   └── automation-registry.yml              # machine-readable catalogue of all automation surfaces (scripts, checks, CI, skills, operational agents)
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
@@ -306,6 +309,8 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `.github/workflows/typos.yml` | Repo maintainers | Spell check — see [`ci-automation.md`](ci-automation.md) |
 | `.github/dependabot.yml` | Repo maintainers | Auto-bump pinned action SHAs and npm devDeps — see [`ci-automation.md`](ci-automation.md) |
 | `_typos.toml` | Repo maintainers | Spell-check allowlist + ignore-regex patterns |
+| `docs/automation-contract.md` | Repo maintainers | Single entry point for the automation contract — cross-references `tools/automation-registry.yml`, `verify-gate.md`, `ci-automation.md`, and `agents/operational/README.md`. Updated in the same PR as any change to those pages that alters what to run, when, or why. |
+| `tools/automation-registry.yml` | Repo maintainers + `npm run automation:registry:discover` | Machine-readable catalogue of every automation surface. Validated by `npm run check:automation-registry`. Updated whenever a new script, check, fixer, workflow, skill, or operational agent is added. |
 | `specs/<slug>/arc42-questionnaire.md` | `arc42-baseline` skill | Created lazily on opt-in; canonical input to `design.md` Part C |
 | `specs/<slug>/design-alt-*.md`, `design-comparison.md` | `design-twice` skill | Created lazily on opt-in |
 | `.claude/skills/<name>/SKILL.md` | Skill author | Versioned in repo |
