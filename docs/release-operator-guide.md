@@ -146,7 +146,7 @@ Release provenance has two surfaces, both produced by the release workflow:
 
 Both attestations bind the artifact to this repository's `.github/workflows/release.yml` workflow run. Consumers can verify either chain without trusting maintainer signatures.
 
-Trusted publishing on npmjs.com requires a one-time setup (Repo: `Luis85/agentic-workflow`, Workflow: `.github/workflows/release.yml`, Environment: none). Configure once via the npmjs.com web UI; subsequent dispatches authenticate via the OIDC token automatically.
+Trusted publishing on npmjs.com requires a one-time setup (Repo: `Luis85/agentic-workflow`, Workflow: `release.yml`, Environment: none). Configure once via the npmjs.com web UI; subsequent dispatches authenticate via the OIDC token automatically. Note: npmjs.com Trusted Publishing expects the bare workflow filename (`release.yml`), not the full path — entering `.github/workflows/release.yml` will cause OIDC authentication to fail.
 
 ## 5.2 SBOM posture
 
