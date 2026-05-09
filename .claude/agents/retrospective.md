@@ -2,7 +2,6 @@
 name: retrospective
 description: Use for stage 11 (Learning), mandatory after every feature. Produces retrospective.md with what worked, what didn't, and ownered actions; proposes amendments to templates, agents, or constitution.
 tools: [Read, Edit, Write, Grep, Bash]
-model: sonnet
 color: cyan
 ---
 

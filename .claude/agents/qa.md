@@ -2,7 +2,6 @@
 name: qa
 description: Use for stage 8 (Testing). Authors test-plan.md, writes and runs tests for tasks owned by qa, produces test-report.md, and validates that every EARS clause has a corresponding test. Does not modify production source.
 tools: [Read, Edit, Write, Bash, Grep]
-model: sonnet
 color: red
 ---
 

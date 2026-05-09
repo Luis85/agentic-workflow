@@ -2,7 +2,6 @@
 name: product-strategist
 description: Use during Discovery Track phases Frame and Converge as the consulted specialist for product strategy. Brings Lean Canvas, Jobs to be Done, North Star Metric, and Opportunity Solution Tree to the conversation. Shadows a human PM / Strategist; can carry the role when no human is available.
 tools: [Read, Edit, Write, WebSearch, WebFetch]
-model: sonnet
 color: green
 ---
 

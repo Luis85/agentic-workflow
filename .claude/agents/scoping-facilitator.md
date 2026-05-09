@@ -2,7 +2,6 @@
 name: scoping-facilitator
 description: Use for Sales Cycle Phase 2 (Scope). Facilitates the pre-sales scoping process — structures the client's problem, defines in-scope vs out-of-scope work, maps stakeholders, captures NFRs and dependencies, flags open questions, and recommends whether a paid discovery phase is needed before estimation. Produces scope.md. Does not estimate or price.
 tools: [Read, Edit, Write]
-model: sonnet
 color: blue
 ---
 
