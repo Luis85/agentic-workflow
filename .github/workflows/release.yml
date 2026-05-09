@@ -312,6 +312,25 @@ jobs:
             --jq '.body' \
             || echo '(generate-notes preview unavailable; readiness diagnostics above remain authoritative)'
 
+      # Step 10a — assert npm CLI version supports OIDC trusted publishing.
+      # npm 9.5.0+ is required for `--provenance` via OIDC. Node 24 ships
+      # with npm 10.x on current runners, but runner images can lag behind
+      # and bundled npm versions vary. Fail loudly before the publish step
+      # rather than silently minting a package without provenance.
+      - name: Assert npm supports OIDC trusted publishing
+        if: ${{ ! inputs.dry_run && inputs.publish_package }}
+        run: |
+          npm_ver="$(npm --version)"
+          node -e "
+            const v = process.argv[1].split('.').map(Number);
+            const ok = v[0] > 9 || (v[0] === 9 && v[1] >= 5);
+            if (!ok) {
+              process.stderr.write('npm ' + process.argv[1] + ' is below 9.5.0 — OIDC trusted publishing requires npm >= 9.5.0\n');
+              process.exit(1);
+            }
+            console.log('npm ' + process.argv[1] + ' — ok for OIDC trusted publishing');
+          " "$npm_ver"
+
       # Step 10 — publish the package to npmjs.com via Trusted Publishing
       # (ADR-0040). `actions/setup-node` wrote `~/.npmrc` pointing at
       # `https://registry.npmjs.org`. `id-token: write` (declared at the
