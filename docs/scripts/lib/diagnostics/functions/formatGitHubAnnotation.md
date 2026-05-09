@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/diagnostics](../README.md) / formatGitHubAnnotation
+[specorator](../../../modules.md) / [lib/diagnostics](../README.md) / formatGitHubAnnotation
 
 # Function: formatGitHubAnnotation()
 

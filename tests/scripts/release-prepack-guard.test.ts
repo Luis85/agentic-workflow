@@ -9,7 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const GUARD_SCRIPT = path.resolve(__dirname, "../../scripts/release-prepack-guard.mjs");
 const STAGING_MARKER_FILE = ".release-staging-marker";
-const PACKAGE_NAME = "@luis85/agentic-workflow";
+const PACKAGE_NAME = "specorator";
 
 function mkCwd(pkg: Record<string, unknown> | null): { cwd: string; cleanup: () => void } {
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "prepack-guard-"));

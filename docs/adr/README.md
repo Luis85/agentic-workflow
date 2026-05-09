@@ -52,6 +52,7 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0037](0037-adopt-astro-for-product-page.md) | Adopt Astro 6 with glob-loader + snapshot hybrid content sourcing for the product page | Accepted |
 | [0038](0038-adopt-tailwind-v4-with-vite-plugin.md) | Adopt Tailwind v4 with @tailwindcss/vite and bridge brand tokens via @theme inline | Accepted |
 | [0039](0039-adopt-hybrid-feature-tracker-data-source.md) | Adopt hybrid feature-tracker data source — issues/ folder primary, GitHub-API snapshot fallback | Accepted |
+| [0040](0040-migrate-npm-publication-to-npmjs-com.md) | Migrate npm publication from GitHub Packages to npmjs.com | Accepted |
 <!-- END GENERATED: adr-index -->
 
 ## Proposed ADR Dispositions

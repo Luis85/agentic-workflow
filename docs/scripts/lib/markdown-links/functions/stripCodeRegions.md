@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/markdown-links](../README.md) / stripCodeRegions
+[specorator](../../../modules.md) / [lib/markdown-links](../README.md) / stripCodeRegions
 
 # Function: stripCodeRegions()
 

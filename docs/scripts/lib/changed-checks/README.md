@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/changed-checks"
 description: "Entry point for generated API reference for the lib/changed-checks script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/changed-checks
+[specorator](../../modules.md) / lib/changed-checks
 
 # lib/changed-checks
 

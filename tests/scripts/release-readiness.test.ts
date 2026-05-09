@@ -85,7 +85,6 @@ on:
         required: true
 permissions:
   contents: write
-  packages: write
   attestations: write
   id-token: write
 jobs:
@@ -285,7 +284,7 @@ test("Scenario 4 — package metadata drift fails per drifting field", () => {
     packageJson: {
       name: "@someone-else/agentic-workflow",
       version: VERSION,
-      publishConfig: { registry: "https://registry.npmjs.org" },
+      publishConfig: { registry: "https://npm.pkg.github.com" },
       repository: "https://github.com/someone-else/agentic-workflow",
       files: [...EXPECTED_PACKAGE_FILES],
     },
@@ -440,11 +439,11 @@ jobs:
   }
 });
 
-test("Scenario 5d — job-level permissions widen scope fails (Codex round-3 P1)", () => {
-  // GitHub Actions applies job-level permissions after workflow-level, so a
-  // compliant top-level can be widened by a job override. Layer 1 must scan
-  // `jobs.<job>.permissions` to catch this.
-  const widenedJob = `
+test("Scenario 5f — `packages: write` is no longer permitted (ADR-0040)", () => {
+  // After migrating to npmjs.com trusted publishing, `packages: write` is not
+  // needed. Any workflow that still declares it must fail readiness.
+  const repoRoot = createFixture({
+    releaseWorkflow: `
 name: Release
 on: workflow_dispatch
 permissions:
@@ -455,9 +454,39 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    steps:
+      - run: echo release
+`,
+  });
+  try {
+    const report = run(repoRoot);
+    const d = report.diagnostics.find(
+      (x) =>
+        x.code === RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions &&
+        /packages/.test(x.message),
+    );
+    expect(d).toBeTruthy();
+  } finally {
+    cleanup(repoRoot);
+  }
+});
+
+test("Scenario 5d — job-level permissions widen scope fails (Codex round-3 P1)", () => {
+  // GitHub Actions applies job-level permissions after workflow-level, so a
+  // compliant top-level can be widened by a job override. Layer 1 must scan
+  // `jobs.<job>.permissions` to catch this.
+  const widenedJob = `
+name: Release
+on: workflow_dispatch
+permissions:
+  contents: write
+  attestations: write
+  id-token: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
     permissions:
       contents: write
-      packages: write
       attestations: write
       id-token: write
       actions: write
@@ -485,7 +514,6 @@ name: Release
 on: workflow_dispatch
 permissions:
   contents: write
-  packages: write
   attestations: write
   id-token: write
 jobs:
