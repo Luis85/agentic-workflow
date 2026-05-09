@@ -74,6 +74,13 @@ jobs:
   release:
     name: Manual GitHub Release
     runs-on: ubuntu-latest
+    # Deployment environment scopes `NPM_TOKEN` to release dispatches per
+    # GitHub's `secrets-without-environment` advisory and lets the operator
+    # add required-reviewer / wait-timer protection rules without changing
+    # the workflow. URL points at the just-published GitHub Release page.
+    environment:
+      name: release
+      url: https://github.com/Luis85/agentic-workflow/releases/tag/v${{ inputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
