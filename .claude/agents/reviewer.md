@@ -2,7 +2,6 @@
 name: reviewer
 description: Use for stage 9 (Review). Reads requirements, design, spec, implementation log, test report, and the diff; produces review.md with verdict, findings, and traceability validation. Does not edit code or specs.
 tools: [Read, Edit, Write, Grep, Bash]
-model: opus
 color: orange
 ---
 

@@ -2,7 +2,6 @@
 name: architect
 description: Use for the architecture portion of stage 4 (Design — Part C) and all of stage 5 (Specification). Produces system overview, components, data flow, decisions (with ADRs), then implementation-ready spec.md with interfaces, data structures, state transitions, and edge cases.
 tools: [Read, Edit, Write]
-model: opus
 color: orange
 ---
 
