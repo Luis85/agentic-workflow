@@ -44,7 +44,7 @@ on:
         required: false
         default: ''
       publish_package:
-        description: 'Publish the package to GitHub Packages on this run (SPEC-V05-004). Defaults to false so candidate runs — `dry_run`, `draft`, `prerelease`, or a release intended for review only — do not push the npm package. The package publish step is gated on `! dry_run && publish_package`; the GitHub Release create + asset upload run on `! dry_run` regardless.'
+        description: 'Publish the package to npmjs.com on this run (SPEC-V05-004). Defaults to false so candidate runs — `dry_run`, `draft`, `prerelease`, or a release intended for review only — do not push the npm package. The package publish step is gated on `! dry_run && publish_package`; the GitHub Release create + asset upload run on `! dry_run` regardless.'
         type: boolean
         required: false
         default: false
@@ -178,7 +178,7 @@ jobs:
       # tarball after both readiness layers pass and after the explicit
       # non-dry-run confirm gate, but before the Release is created or the
       # package is published. This attests only the GitHub Release tarball
-      # asset; it does not change the GitHub Packages npm publish path and
+      # asset; it does not change the npmjs.com publish path and
       # does not opt into npmjs.com trusted publishing (#387).
       - name: Generate tarball provenance attestation
         if: ${{ ! inputs.dry_run }}
