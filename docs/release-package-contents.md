@@ -7,7 +7,7 @@ entry_point: false
 
 # Release package contents
 
-The released Specorator template package — whether distributed as a GitHub Release source archive, a GitHub Package, or any future packaging target — ships as a **fresh-surface starter**. This page is the canonical, template-wide reference for the rule. It applies to **every release**, not only v0.5.
+The released Specorator template package — whether distributed as a GitHub Release source archive, an npm package on npmjs.com, or any future packaging target — ships as a **fresh-surface starter**. This page is the canonical, template-wide reference for the rule. It applies to **every release**, not only v0.5.
 
 Source of truth: [ADR-0021 — Ship the released template package as a fresh-surface starter](adr/0021-release-package-fresh-surface.md).
 
