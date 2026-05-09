@@ -15,7 +15,7 @@ This page is the single entry point for Specorator's automation contract: the ag
 | --- | --- | --- |
 | **Local verify gate** | `npm run verify` and its tiered sub-commands (`check:fast`, `check:content`, `check:workflow`, `verify:json`, `verify:changed`). Run before every push or PR. | [`docs/verify-gate.md`](verify-gate.md) |
 | **CI workflows** | GitHub Actions that enforce PR-title convention, spell-check, dependency review, and archive sync. | [`docs/ci-automation.md`](ci-automation.md) |
-| **Operational agents** | Scheduled routines that run against the live repo and produce issues or PRs (`review-bot`, `docs-review-bot`, `plan-recon-bot`, `dep-triage-bot`, `actions-bump-bot`). | [`agents/operational/README.md`](../agents/operational/README.md) |
+| **Operational agents** | Scheduled routines that run against the live repo and produce issues or PRs (`review-bot`, `docs-review-bot`, `plan-recon-bot`, `dep-triage-bot`, `actions-bump-bot`, `issue-breakdown-bot`). | [`agents/operational/README.md`](../agents/operational/README.md) |
 | **Automation registry** | Machine-readable YAML catalogue of every entry above. The authoritative source agents and CI tooling query. | [`tools/automation-registry.yml`](../tools/automation-registry.yml) |
 
 ## Machine-readable source of truth
@@ -32,7 +32,7 @@ tools/automation-registry.yml
   └── kind: operational-agent (6 entries) — agents/operational/ routines
 ```
 
-Each entry records: `id`, `kind`, `command`, `path`, `purpose`, `used_by`, `safe_to_run_locally`, `emits_json`, and `rerun_command`. An agent that receives a failing check code can look up the canonical `rerun_command` and `purpose` without reading multiple docs pages.
+Each entry records: `id`, `kind`, `command`, `path` (optional — some entries have only a `command`), `purpose`, `used_by`, `safe_to_run_locally`, `emits_json`, and `rerun_command`. An agent that receives a failing check code can look up the canonical `rerun_command` and `purpose` without reading multiple docs pages.
 
 ### Querying the registry
 
