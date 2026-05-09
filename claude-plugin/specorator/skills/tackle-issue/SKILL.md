@@ -95,7 +95,23 @@ Propose: "Continue spec workflow — set up worktree and run `/spec:implement` f
 
 ### Case B — Spec exists, tasks complete, workflow continuing
 Read `workflow-state.md` `current_stage`. The spec exists but implementation or a later stage is incomplete.
-Propose: "Resume spec at stage `<current_stage>` — set up worktree and run `/spec:<stage>`."
+Map `current_stage` to the command using this table (stage values do not match command names 1:1):
+
+| `current_stage` | Command to dispatch |
+|---|---|
+| `idea` | `/spec:idea` |
+| `research` | `/spec:research` |
+| `requirements` | `/spec:requirements` |
+| `design` | `/spec:design` |
+| `specification` | `/spec:specify` |
+| `tasks` | `/spec:tasks` |
+| `implementation` | `/spec:implement` |
+| `testing` | `/spec:test` |
+| `review` | `/spec:review` |
+| `release` | `/spec:release` |
+| `learning` | `/spec:retro` |
+
+Propose: "Resume spec at stage `<current_stage>` — set up worktree and run `<mapped-command>`."
 
 ### Case C — Body has open checkboxes, no linked spec
 Display the open checkboxes.
@@ -181,9 +197,22 @@ Fix any failures before proceeding. Do not push with failing verify.
 
 ## Step 10 — Commit and open PR
 
+Map triage type to a CI-allowed Conventional Commits type before writing the commit message or PR title. The PR-title gate (`feat|fix|chore|docs|refactor|perf|test|build|ci|revert`) rejects raw triage labels:
+
+| Triage type | CC type |
+|---|---|
+| `bug` | `fix` |
+| `feature` / `enhancement` | `feat` |
+| `docs` | `docs` |
+| `chore` | `chore` |
+| `security` | `fix` |
+| `performance` | `perf` |
+| `question` | — (no PR; comment only — see Step 8) |
+| `unclear` | `chore` (or `fix`/`feat` after clarification) |
+
 Stage and commit with a message that references the issue:
 ```
-<type>(#<N>): <concise imperative subject>
+<cc-type>(#<N>): <concise imperative subject>
 
 Closes #<N>
 ```
@@ -196,13 +225,13 @@ git push -u origin <prefix>/issue-<N>-<slug>
 Open the PR:
 ```bash
 gh pr create \
-  --title "<type>(#<N>): <subject>" \
+  --title "<cc-type>(#<N>): <subject>" \
   --body "$(cat <<'EOF'
 ## Summary
 <1-3 bullet points describing what changed>
 
 ## Triage
-- **Type:** <type>
+- **Type:** <triage-type>
 - **Priority:** <priority>
 
 Closes #<N>
