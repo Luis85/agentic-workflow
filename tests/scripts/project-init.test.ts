@@ -112,6 +112,27 @@ test("cli doctor reports project anchor failure in a directory without .git or p
   }
 });
 
+test("cli doctor resolves ancestor .git when run from a subfolder (Codex P2 regression)", () => {
+  const ancestor = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-doctor-ancestor-git-"));
+  try {
+    spawnSync("git", ["init"], { cwd: ancestor, encoding: "utf8" });
+    const subdir = path.join(ancestor, "subdir");
+    fs.mkdirSync(subdir);
+
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", subdir, "doctor"], {
+      encoding: "utf8",
+      cwd: subdir,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    const output = result.stdout + result.stderr;
+    // projectAnchorCheck should pass — the early-exit line must not appear
+    expect(output).not.toContain("project anchor missing — fix above before running other checks");
+  } finally {
+    fs.rmSync(ancestor, { recursive: true, force: true });
+  }
+});
+
 test("cli init warns about missing git repo when no .git exists", () => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-no-git-"));
   try {

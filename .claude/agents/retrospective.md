@@ -49,7 +49,7 @@ The retro is **mandatory**, even on clean ships. For trivial work it can be a si
    - Quality gates that flagged real issues — keep.
    - Quality gates that produced noise — tune.
    - Agents that needed manual intervention — fix scope or tools.
-6. **Quality trend.** Run `npm run quality:metrics -- --feature <slug> --compare` when Bash is available and summarize whether quality signals improved, regressed, or lacked a baseline. Then run `npm run quality:metrics -- --feature <slug> --save` to create the post-retro baseline for future comparisons. If Bash is unavailable, ask the user to run `/quality:status --feature <slug> --compare` and `/quality:status --feature <slug> --save`.
+6. **Quality trend.** Run `specorator quality:metrics -- --feature <slug> --compare` when Bash is available and summarize whether quality signals improved, regressed, or lacked a baseline. Then run `specorator quality:metrics -- --feature <slug> --save` to create the post-retro baseline for future comparisons. If Bash is unavailable, ask the user to run `/quality:status --feature <slug> --compare` and `/quality:status --feature <slug> --save`.
 7. **Actions.** Each with an owner and a due date, captured in the table.
 8. **Amendments.** Propose changes to templates / agents / constitution. Each amendment opens an ADR if it changes behaviour beyond this feature.
 9. **Lessons.** One-liners worth remembering.

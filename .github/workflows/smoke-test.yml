@@ -64,7 +64,7 @@ jobs:
         run: |
           out=$(specorator --version)
           echo "version: $out"
-          echo "$out" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+'
+          echo "$out" | grep -E '^specorator v[0-9]+\.[0-9]+\.[0-9]+'
 
       - name: specorator (no args — help banner, exit 0)
         run: specorator
