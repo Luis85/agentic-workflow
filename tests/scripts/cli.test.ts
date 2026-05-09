@@ -140,6 +140,16 @@ test("cli -v exits 0 and prints version", () => {
   expect(result.stdout.trim(), "Expected version on stdout").toMatch(/^specorator v\d+\.\d+\.\d+/);
 });
 
+test("cli -V exits 0 and prints version", () => {
+  const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "-V"], {
+    encoding: "utf8",
+    cwd: repoRoot,
+    env: { ...process.env, SPECORATOR_ROOT: repoRoot },
+  });
+  expect(result.status, `Expected exit 0, got ${result.status}\n${result.stderr}`).toBe(0);
+  expect(result.stdout.trim(), "Expected version on stdout").toMatch(/^specorator v\d+\.\d+\.\d+/);
+});
+
 test("cli exits non-zero for unknown subcommand", () => {
   const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "definitely-not-a-subcommand"], {
     encoding: "utf8",

@@ -74,18 +74,13 @@ function main(): void {
     }
   }
 
-  if (filteredArgv[0] === "--version" || filteredArgv[0] === "-v") {
+  if (filteredArgv[0] === "--version" || filteredArgv[0] === "-V" || filteredArgv[0] === "-v") {
     console.log(`specorator v${VERSION}`);
     process.exit(0);
   }
 
   if (filteredArgv.length === 0 || filteredArgv[0] === "--help" || filteredArgv[0] === "-h") {
     printHelp();
-    process.exit(0);
-  }
-
-  if (filteredArgv[0] === "--version" || filteredArgv[0] === "-V") {
-    console.log(VERSION);
     process.exit(0);
   }
 
