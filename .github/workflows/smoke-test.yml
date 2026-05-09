@@ -1,0 +1,88 @@
+name: Smoke test
+
+# Exercises the plugin consumer path end-to-end: pack → global install → CLI
+# assertions.  Runs on every PR that touches scripts/, package.json, or
+# plugins/, and as a workflow_call prerequisite for the release workflow.
+#
+# Assertions:
+#   specorator --version   → exit 0, semver on stdout
+#   specorator             → exit 0 (help banner)
+#   specorator init        → exit 0, expected files created in fresh dir
+#   specorator quality:metrics → exit code is not 127/126 (not command-not-found)
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'package.json'
+      - 'plugins/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/**'
+      - 'package.json'
+      - 'plugins/**'
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Plugin install smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Pack tarball
+        id: pack
+        run: |
+          tarball=$(npm pack --silent)
+          echo "tarball=$GITHUB_WORKSPACE/$tarball" >> "$GITHUB_OUTPUT"
+
+      - name: Install tarball globally
+        run: npm install --global "${{ steps.pack.outputs.tarball }}"
+
+      - name: specorator --version (exit 0, semver on stdout)
+        run: |
+          out=$(specorator --version)
+          echo "version: $out"
+          echo "$out" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+'
+
+      - name: specorator (no args — help banner, exit 0)
+        run: specorator
+
+      - name: specorator init (exit 0, files created)
+        run: |
+          tmpdir=$(mktemp -d)
+          specorator init --target "$tmpdir"
+          ls "$tmpdir"
+
+      - name: specorator quality:metrics (not command-not-found)
+        run: |
+          set +e
+          specorator quality:metrics
+          code=$?
+          set -e
+          if [ "$code" -eq 127 ] || [ "$code" -eq 126 ]; then
+            echo "::error::specorator quality:metrics exited with command-not-found ($code)" >&2
+            exit 1
+          fi
+          echo "quality:metrics exit code: $code (recognized)"

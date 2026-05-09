@@ -71,8 +71,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  smoke:
+    name: Smoke test (release gate)
+    uses: ./.github/workflows/smoke-test.yml
+    permissions:
+      contents: read
+
   release:
     name: Manual GitHub Release
+    needs: smoke
     runs-on: ubuntu-latest
     # Deployment environment scopes `NPM_TOKEN` to release dispatches per
     # GitHub's `secrets-without-environment` advisory and lets the operator
