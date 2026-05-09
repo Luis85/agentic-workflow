@@ -226,7 +226,7 @@ EOF
   if [ "$view_exit" -eq 0 ] && echo "$view_output" | grep -q '"X.Y.Z"'; then
     echo "Already published — skipping npm publish"
   elif echo "$view_output" | grep -qE '"code": *"E404"|E404|code E404|404 Not Found'; then
-    npm publish "${TARBALL}"
+    npm publish --provenance=false "${TARBALL}"
   else
     echo "npm view failed with a non-404 error — refusing to publish" >&2
     echo "$view_output" >&2

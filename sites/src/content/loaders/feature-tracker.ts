@@ -209,7 +209,16 @@ export async function resolveTrackerData(
       .map((name) => resolve(input.issuesDir, name));
 
     for (const file of files) {
-      const text = await readFile(file, "utf8");
+      let text: string;
+      try {
+        text = await readFile(file, "utf8");
+      } catch (err: unknown) {
+        if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+          log(`[astro-product-page] features: skipping ${file}: file removed during scan`);
+          continue;
+        }
+        throw err;
+      }
       const fm = parseFrontmatter(text);
       if (!fm) {
         log(`[astro-product-page] features: skipping ${file}: no frontmatter`);
