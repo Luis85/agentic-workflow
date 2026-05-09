@@ -12,6 +12,8 @@ Product page: <https://luis85.github.io/agentic-workflow/>
 
 ## Get Started In 5 Minutes
 
+> **No runtime required.** The Markdown workflow core (`AGENTS.md`, `docs/`, `templates/`) works with any AI coding tool and needs no installation. Clone the repository and follow the [workflow guide](docs/specorator.md) to start. The steps below add the `specorator` CLI and Claude Code plugin as optional accelerators — see the [product ladder](docs/specorator-product/product.md#product-ladder) for the full adoption model.
+
 Two one-line installs — npm CLI plus Claude Code plugin. No `.npmrc` configuration, no PAT.
 
 In your shell:
