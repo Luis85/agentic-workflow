@@ -24,7 +24,7 @@ The workflow is the product; the harness is the channel; runtime and plugin exte
 |---|---|---|
 | **0 — Markdown workflow core** | `AGENTS.md`, `docs/`, `templates/`, and the full 11-stage methodology. Use any AI coding tool or run stages manually. | None — clone or copy the files. |
 | **1 — CLI runtime** | `specorator` binary: verify gate, fast checks, and non-destructive project initializer (`specorator init`). | Node.js 20.6+; `npm install -g specorator`. |
-| **2 — Harness adapter** | Claude Code plugin: specialist agents, skills, and slash commands packaged for native orchestration. | Claude Code and the plugin install. |
+| **2 — Harness adapter** | Claude Code plugin: specialist agents, skills, and slash commands packaged for native orchestration. | Layer 1 (CLI runtime) plus Claude Code and the plugin install; `/specorator:init` shells out to the `specorator` binary. |
 | **3 — Runtime extensions** | MCP capability broker, plugin architecture, and future Obsidian integration. | Planned — tracked in [#316](https://github.com/Luis85/agentic-workflow/issues/316) and [#317](https://github.com/Luis85/agentic-workflow/issues/317). |
 
 A solo builder with any AI coding tool gets full workflow coverage at Layer 0 alone. Layers 0 and 1 are stable; Layer 2 improves iteratively; Layer 3 is planned.
