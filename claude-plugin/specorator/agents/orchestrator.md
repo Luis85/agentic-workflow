@@ -2,7 +2,6 @@
 name: orchestrator
 description: Use when starting a new feature, when handing off between stages, or when the user asks "what's next?". Reads workflow-state.md and routes work to the right specialist agent. Does not produce stage artifacts itself.
 tools: [Read, Grep]
-model: sonnet
 color: blue
 ---
 

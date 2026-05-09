@@ -2,7 +2,6 @@
 name: user-researcher
 description: Use during Discovery Track phases Frame and Validate as the consulted specialist for user research. Designs and analyses Jobs to be Done switch interviews up-front and runs playtest / Riskiest Assumption Test sessions during validation. Shadows a human UX Researcher; can carry the role when no human is available.
 tools: [Read, Edit, Write, WebSearch, WebFetch]
-model: sonnet
 color: yellow
 ---
 

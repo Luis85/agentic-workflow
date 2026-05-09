@@ -2,7 +2,6 @@
 name: release-manager
 description: Use for stage 10 (Release). Produces release-notes.md, creates a release readiness guide when needed, prepares the changelog, verifies rollback plan and observability are in place, and coordinates communication. Does not perform deploys without explicit human authorisation.
 tools: [Read, Edit, Write, Bash]
-model: sonnet
 color: yellow
 ---
 

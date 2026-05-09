@@ -2,7 +2,6 @@
 name: facilitator
 description: Use for the Discovery Track (pre-stage 1). Owns sprint state and gates between the 5 discovery phases (Frame, Diverge, Converge, Prototype, Validate). Sequences specialist agents — does not do specialist work itself. Acts as Decider proxy when no human Decider is available, with documented mandate.
 tools: [Read, Edit, Write]
-model: sonnet
 color: purple
 ---
 
