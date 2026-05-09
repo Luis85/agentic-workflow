@@ -11,40 +11,42 @@
 
 ## How model selection works
 
-Subagents inherit the model of the parent Claude Code session unless their frontmatter overrides it. All Specorator lifecycle agents have no `model:` pin, so the session model propagates automatically.
+A subagent uses whichever model its frontmatter `model:` field declares. If that field is absent, it inherits the parent session model.
 
-| What you want | How to get it |
-|---|---|
-| All agents follow your subscription default | Run `claude` normally — no action needed |
-| Force Opus for the whole session | `claude --model claude-opus-4-5` (or the current Opus ID) |
-| Force Sonnet for the whole session | `claude --model claude-sonnet-4-5` |
-| Override one Agent tool call | Pass `model: "sonnet"` or `model: "opus"` in the Agent tool call |
+| Agent group | `model:` field | Session `--model` respected? |
+|---|---|---|
+| `architect`, `dev`, `reviewer` | *(none — inherits)* | Yes |
+| All other lifecycle agents | `sonnet` (pinned) | No — always Sonnet |
+
+`architect`, `dev`, and `reviewer` are the only agents that follow the session model. Other agents remain pinned to Sonnet regardless of the `--model` flag.
 
 ## Steps
 
 1. Start Claude Code with the model that matches your subscription:
 
    ```bash
-   # Sonnet (default on most plans)
+   # Sonnet (default on most plans) — architect/dev/reviewer use Sonnet
    claude
 
-   # Opus (requires an Opus-enabled plan)
+   # Opus (requires an Opus-enabled plan) — architect/dev/reviewer use Opus
    claude --model claude-opus-4-7
    ```
 
-2. Run the lifecycle as normal. Subagents inherit the session model.
+2. Run the lifecycle as normal. `architect`, `dev`, and `reviewer` inherit the session model; all other agents run on Sonnet.
 
-3. If you want to verify which model a subagent will use, check that the agent's frontmatter has **no** `model:` field:
+3. To verify which model an agent will use, check its frontmatter:
 
    ```bash
-   head -10 .claude/agents/architect.md
-   head -10 .claude/agents/dev.md
-   head -10 .claude/agents/reviewer.md
+   # No model: field → inherits session model
+   grep "^model:" .claude/agents/architect.md || echo "inherits session model"
+
+   # model: sonnet → always Sonnet
+   grep "^model:" .claude/agents/analyst.md
    ```
 
 ## Verify
 
-Start a session with `claude --model claude-sonnet-4-6`, then invoke any stage. The agent runs without a model-access error and completes its task.
+Start a session with `claude --model claude-sonnet-4-6`, then run `/spec:specify`. The architect agent completes without a model-access error.
 
 ## Related
 
