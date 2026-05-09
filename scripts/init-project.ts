@@ -64,6 +64,16 @@ and listed in the install report.
 `);
 }
 
+function hasGitInTree(startDir: string): boolean {
+  let dir = startDir;
+  while (true) {
+    if (fs.existsSync(path.join(dir, ".git"))) return true;
+    const parent = path.dirname(dir);
+    if (parent === dir) return false;
+    dir = parent;
+  }
+}
+
 let args: ParsedArgs;
 try {
   args = parseArgs(process.argv.slice(2));
@@ -79,7 +89,7 @@ try {
   console.log(`  created: ${report.created.length}`);
   console.log(`  skipped: ${report.skipped.length}`);
   if (report.reportPath) console.log(`  report:  ${report.reportPath}`);
-  if (!args.dryRun && !fs.existsSync(path.join(report.targetRoot, ".git"))) {
+  if (!args.dryRun && !hasGitInTree(report.targetRoot)) {
     console.warn("\nNext step: run `git init` before using other specorator commands.");
   }
 } catch (err) {

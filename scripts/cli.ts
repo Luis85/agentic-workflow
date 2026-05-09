@@ -92,7 +92,7 @@ function main(): void {
 
   const targetStart = path.resolve(cwd ?? process.cwd());
   let repoRoot = targetStart;
-  if (subcommand !== "init") {
+  if (subcommand !== "init" && subcommand !== "doctor") {
     try {
       repoRoot = findRepoRoot(targetStart);
     } catch (err) {
