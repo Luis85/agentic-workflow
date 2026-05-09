@@ -40,7 +40,7 @@ Make `/plugin marketplace add Luis85/agentic-workflow` the canonical primary ins
 - No change to plugin packaging, marketplace manifest format, or release flow.
 - No change to non-Claude tool support model — cross-tool guides keep their clone-based install.
 - No ADR — install method change is reversible and documentation-only.
-- No deprecation of the Specorator template repository as a clonable artifact. Cloning remains a supported path; it is no longer the primary path.
+- No deprecation of the Specorator template repository as a cloneable artifact. Cloning remains a supported path; it is no longer the primary path.
 
 ## Architecture
 
