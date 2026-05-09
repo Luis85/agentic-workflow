@@ -98,11 +98,37 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
     const readme = readText(readmePath);
     records.push({ path: repoRelative(root, promptPath), text: prompt });
     records.push({ path: repoRelative(root, readmePath), text: readme });
-    for (const heading of ["## Role", "## Scope", "## Output"]) {
-      if (!prompt.includes(heading)) {
-        errors.push({ path: repoRelative(root, promptPath), code: "OP_AGENT_SECTION", message: `PROMPT.md is missing ${heading}` });
+
+    // Enforce all 8 required sections from agents/operational/README.md.
+    // "Dry" matches both "Dry-run mode" (ASCII hyphen) and "Dry‑run mode" (non-breaking hyphen).
+    for (const heading of ["## Role", "## Scope", "## Process", "## Hard rules", "## Output", "## Idempotency", "## Failure handling", "## Dry"]) {
+      if (!normalizeHyphens(prompt).includes(normalizeHyphens(heading))) {
+        errors.push({ path: repoRelative(root, promptPath), code: "OP_AGENT_SECTION", message: `PROMPT.md is missing ${heading} section` });
       }
     }
+
+    // PROMPT.md H1 slug must match the bot directory name.
+    const h1Match = prompt.match(/^#\s+([^—\n]+?)(?:\s+—.*)?$/m);
+    if (h1Match) {
+      const headingSlug = h1Match[1].trim();
+      if (headingSlug !== entry.name) {
+        errors.push({
+          path: repoRelative(root, promptPath),
+          code: "OP_AGENT_NAME",
+          message: `PROMPT.md heading "${headingSlug}" does not match directory "${entry.name}"`,
+        });
+      }
+    }
+
+    // Operator README must cross-reference PROMPT.md.
+    if (!readme.includes("PROMPT.md")) {
+      errors.push({
+        path: repoRelative(root, readmePath),
+        code: "OP_AGENT_README_REF",
+        message: "operator README must reference PROMPT.md",
+      });
+    }
+
     if (!readme.includes("entry_point: true")) {
       errors.push({
         path: repoRelative(root, readmePath),
@@ -111,6 +137,10 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
       });
     }
   }
+}
+
+function normalizeHyphens(text: string): string {
+  return text.replace(/‑/g, "-");
 }
 
 function validateArtifactReferences(root: string, records: AgentArtifactRecord[], errors: DiagnosticInput[]): void {
