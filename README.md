@@ -96,6 +96,7 @@ Claude Code gets the native commands, agents, and skills. Other tools use the sa
 - Slash commands inventory: [`docs/slash-commands.md`](docs/slash-commands.md)
 - Repository map: [`docs/repo-map.md`](docs/repo-map.md)
 - Quality framework: [`docs/quality-framework.md`](docs/quality-framework.md)
+- Proof loop (real feature, end-to-end): [`docs/proof-loop.md`](docs/proof-loop.md)
 - Contribution guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Roadmap
