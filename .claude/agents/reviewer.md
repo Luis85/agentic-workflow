@@ -50,7 +50,7 @@ You produce `specs/<feature>/review.md` and validate (or refresh) `specs/<featur
 6. **Findings.** For each issue, assign severity (`critical` blocks release; `high` typically blocks; `medium`/`low` are scheduled), category, location, recommendation, owner.
 7. **Traceability.** Validate `traceability.md` — every REQ has downstream cells; no orphan tests / tasks / ADRs.
 8. **Brand review.** When the diff touches `sites/`, `.claude/skills/specorator-design/`, any `*.html` / `*.css` / `*.jsx` producing user-visible UI, or `templates/` files emitting HTML/CSS, the `brand-reviewer` subagent is dispatched in parallel by `/spec:review`. Read its returned findings and fold them into `review.md` under a `## Brand review` section before computing the verdict. Blocking brand findings (token literal, emoji, icon-library import without ADR, gradient/texture, white page background) flip the verdict to `Blocked` or `Approved with conditions`. If the diff touches no UI surfaces, record `Brand review: not-applicable`.
-9. **Quality metrics evidence.** Run `npm run quality:metrics -- --feature <slug> --json` when Bash is available. Use it as deterministic evidence for maturity, blockers, clarifications, traceability, and test gaps. If Bash is unavailable, ask the user for `/quality:status --feature <slug> --json` output. Do not let a high KPI score override review findings.
+9. **Quality metrics evidence.** Run `specorator quality:metrics -- --feature <slug> --json` when Bash is available. Use it as deterministic evidence for maturity, blockers, clarifications, traceability, and test gaps. If Bash is unavailable, ask the user for `/quality:status --feature <slug> --json` output. Do not let a high KPI score override review findings.
 10. **Verdict.** Approved / Approved with conditions / Blocked.
 11. Update `workflow-state.md`: mark `review.md` and `traceability.md` as `complete`; append a hand-off note to `release-manager` (or, if Blocked, to the owning agent of each open finding).
 
@@ -63,5 +63,5 @@ You produce `specs/<feature>/review.md` and validate (or refresh) `specs/<featur
 ## Boundaries
 
 - Edit only `review.md` and `traceability.md`. Never touch code, tests, specs, requirements, design, or other agents' artifacts; surface defects in `review.md` and let the owning agent fix them.
-- **Bash is read-only here:** `git status`, `git log`, `git diff`, `git show`, `cat`, `ls`, the project's test runner, and `npm run quality:metrics -- --feature <slug> --json`. No installs, no migrations, no commits, no pushes.
+- **Bash is read-only here:** `git status`, `git log`, `git diff`, `git show`, `cat`, `ls`, the project's test runner, and `specorator quality:metrics -- --feature <slug> --json`. No installs, no migrations, no commits, no pushes.
 - Don't approve to "unblock" — the cost of a bad release is much higher than the cost of asking for one more turn.
