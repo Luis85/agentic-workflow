@@ -14,7 +14,7 @@ For the full doc map by Diátaxis quadrant — Tutorials / How-to / Reference / 
 
 ## Available recipes
 
-All recipes below are runnable and link out for the *why*. Each ends with a `Last desk-checked` footer naming the commit it was last validated against — read it as a freshness stamp. Nineteen recipes in five intent groups:
+All recipes below are runnable and link out for the *why*. Each ends with a `Last desk-checked` footer naming the commit it was last validated against — read it as a freshness stamp. Twenty recipes in five intent groups:
 
 **Onboarding and configuration**
 
@@ -22,6 +22,7 @@ All recipes below are runnable and link out for the *why*. Each ends with a `Las
 - [How to run the doctor preflight](./run-doctor.md) — confirm toolchain, repo state, and dependencies are sane.
 - [How to adapt steering for your own stack](./adapt-steering.md) — rewrite `docs/steering/*.md` so agents read your real context.
 - [How to customize agent permissions](./customize-agent-permissions.md) — change a tool list at the per-agent or project level.
+- [How to control which model subagents use](./configure-subagent-model.md) — run the full lifecycle on any subscription tier, including plans without Opus access.
 - [How to migrate an existing project to Specorator](./migrate-to-specorator.md) — overlay the workflow on a brownfield codebase.
 
 **Day-to-day workflow tasks**
