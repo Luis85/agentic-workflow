@@ -25,6 +25,7 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   ├── automation-contract.md               # single entry point for automation contract (humans + agents)
 │   ├── agentic-control-plane-threat-model.md  # trust boundaries, threat surfaces, mitigations, and gaps for the agentic control plane
 │   ├── inputs-ingestion.md                  # cross-track contract for inputs/ ingestion folder (per ADR-0017)
+│   ├── proof-loop.md                        # proof asset — one real feature traced idea→PR with IDs + verify command
 │   ├── user-manuals/                        # end-user manuals with Obsidian-safe metadata and Astro product-page cards
 │   │   ├── README.md                        # manual index and metadata contract
 │   │   └── claude-plugin.md                 # Claude Code plugin user manual
