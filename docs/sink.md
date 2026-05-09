@@ -23,6 +23,7 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   ├── ears-notation.md                     # EARS reference
 │   ├── sink.md                              # this file
 │   ├── automation-contract.md               # single entry point for automation contract (humans + agents)
+│   ├── agentic-control-plane-threat-model.md  # trust boundaries, threat surfaces, mitigations, and gaps for the agentic control plane
 │   ├── inputs-ingestion.md                  # cross-track contract for inputs/ ingestion folder (per ADR-0017)
 │   ├── proof-loop.md                        # proof asset — one real feature traced idea→PR with IDs + verify command
 │   ├── user-manuals/                        # end-user manuals with Obsidian-safe metadata and Astro product-page cards
@@ -225,6 +226,7 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `docs/sink.md` | Human | Versioned alongside specorator |
 | `docs/user-manuals/*.md` | Human (template maintainer) | Living user manuals; keep frontmatter flat for Obsidian and update the Astro-facing metadata in the same PR as user-visible plugin changes. |
 | `docs/rbac.md` | Human (template maintainer) | Living — updated in the same PR as any change to `.claude/settings.json` allow/deny, `.claude/agents/*` `tools:` frontmatter, `.github/workflows/*` `permissions:` blocks, `package.json#publishConfig`, branch protection on `main` / `develop`, or operational-bot auth contract. See [`docs/rbac.md`](rbac.md) §Maintenance. |
+| `docs/agentic-control-plane-threat-model.md` | Human (template maintainer) | Living — updated when new threat surfaces, gaps, or mitigations are identified. Review whenever `settings.json`, `agents/operational/`, or GitHub mutation paths change. |
 | `docs/steering/*` | Human | Updated as project evolves |
 | `docs/adr/NNNN-*.md` | Architect / any agent that flags | **Immutable from creation** per ADR-0001: only YAML `status` (proposed → accepted → deprecated → superseded) and `supersedes` / `superseded-by` pointers may change. Body (Context, Decision, Alternatives, Consequences) is frozen on creation. To revise rationale, supersede via new ADR. |
 | `docs/CONTEXT.md`, `docs/CONTEXT-MAP.md`, `docs/contexts/*.md` | `domain-context` skill | Additive, agent-updated |
