@@ -54,11 +54,16 @@ jobs:
       - name: Pack tarball
         id: pack
         run: |
-          tarball=$(npm pack --silent)
+          # --ignore-scripts skips the release-prepack-guard (which enforces
+          # pack-from-staging for releases). The smoke test validates CLI
+          # behaviour, not package contents — that is check:release-package-contents.
+          tarball=$(npm pack --silent --ignore-scripts)
           echo "tarball=$GITHUB_WORKSPACE/$tarball" >> "$GITHUB_OUTPUT"
 
       - name: Install tarball globally
-        run: npm install --global "${{ steps.pack.outputs.tarball }}"
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: npm install --global "$TARBALL"
 
       - name: specorator --version (exit 0, semver on stdout)
         run: |
