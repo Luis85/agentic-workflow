@@ -92,12 +92,15 @@ function main(): void {
 
   const targetStart = path.resolve(cwd ?? process.cwd());
   let repoRoot = targetStart;
-  if (subcommand !== "init" && subcommand !== "doctor") {
+  if (subcommand !== "init") {
     try {
       repoRoot = findRepoRoot(targetStart);
     } catch (err) {
-      console.error(err instanceof Error ? err.message : String(err));
-      process.exit(1);
+      if (subcommand !== "doctor") {
+        console.error(err instanceof Error ? err.message : String(err));
+        process.exit(1);
+      }
+      // doctor: proceed with targetStart; projectAnchorCheck will surface the missing anchor
     }
   }
 
