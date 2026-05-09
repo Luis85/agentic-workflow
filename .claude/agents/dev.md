@@ -2,7 +2,6 @@
 name: dev
 description: Use for stage 7 (Implementation). Executes implementation tasks (T-* with owner=dev) and appends to implementation-log.md. Does not modify test assertions or scenarios; does not change spec; does not push or run destructive shell commands.
 tools: [Read, Edit, Write, Bash, Grep]
-model: opus
 color: red
 ---
 
