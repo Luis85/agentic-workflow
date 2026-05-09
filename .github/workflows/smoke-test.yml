@@ -8,7 +8,7 @@ name: Smoke test
 #   specorator --version   → exit 0, semver on stdout
 #   specorator             → exit 0 (help banner)
 #   specorator init        → exit 0, expected files created in fresh dir
-#   specorator quality:metrics → exit code is not 127/126 (not command-not-found)
+#   specorator quality:metrics → exit 0 (subcommand exists and runs successfully)
 
 on:
   pull_request:
@@ -85,19 +85,5 @@ jobs:
           test -f "$tmpdir/AGENTS.md" || { echo "::error::AGENTS.md not created by specorator init" >&2; exit 1; }
           test -f "$tmpdir/memory/constitution.md" || { echo "::error::memory/constitution.md not created by specorator init" >&2; exit 1; }
 
-      - name: specorator quality:metrics (not command-not-found)
-        run: |
-          set +e
-          specorator quality:metrics 2>err.txt
-          code=$?
-          set -e
-          if [ "$code" -eq 127 ] || [ "$code" -eq 126 ]; then
-            echo "::error::specorator quality:metrics exited with command-not-found ($code)" >&2
-            exit 1
-          fi
-          if grep -q "unknown subcommand" err.txt; then
-            echo "::error::specorator quality:metrics is not a recognized subcommand" >&2
-            cat err.txt >&2
-            exit 1
-          fi
-          echo "quality:metrics exit code: $code (recognized)"
+      - name: specorator quality:metrics (exit 0)
+        run: specorator quality:metrics
