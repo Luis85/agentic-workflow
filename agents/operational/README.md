@@ -76,3 +76,7 @@ These prompts are **templates**, not turnkey services. Each one references a ver
 5. Tune the `Hard rules` section of each prompt to match your project's risk tolerance.
 
 The cost of running operational agents is non‑zero — each one produces noise during onboarding. Adopt them one at a time, watch a few runs, then move on.
+
+## Automation contract
+
+Operational agents are one surface in the broader automation contract — the agreed set of commands, checks, CI workflows, skills, and scheduled agents humans and coding agents should use. The machine-readable catalogue of all surfaces (including these bots) is [`tools/automation-registry.yml`](../../tools/automation-registry.yml). The human entry point is [`docs/automation-contract.md`](../../docs/automation-contract.md).
