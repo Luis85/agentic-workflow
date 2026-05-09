@@ -712,6 +712,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow codeql.yml
+  - id: workflow:smoke-test
+    kind: workflow
+    path: .github/workflows/smoke-test.yml
+    purpose: Pack the npm tarball, install it globally, and assert that specorator --version / init / quality:metrics / no-args all exit with recognized codes. Runs on PRs touching scripts/, package.json, or plugins/; also a workflow_call prerequisite for the release workflow.
+    read_only: true
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow smoke-test.yml
   - id: workflow:sync-github-archive
     kind: workflow
     path: .github/workflows/sync-github-archive.yml

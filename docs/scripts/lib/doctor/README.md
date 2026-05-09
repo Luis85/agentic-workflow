@@ -23,5 +23,6 @@ entry_point: true
 
 - [branchReadinessCheck](functions/branchReadinessCheck.md)
 - [dependencyReadinessCheck](functions/dependencyReadinessCheck.md)
+- [projectAnchorCheck](functions/projectAnchorCheck.md)
 - [workflowReadinessChecks](functions/workflowReadinessChecks.md)
 - [worktreeHygieneCheck](functions/worktreeHygieneCheck.md)

@@ -74,6 +74,11 @@ function main(): void {
     }
   }
 
+  if (filteredArgv[0] === "--version" || filteredArgv[0] === "-V" || filteredArgv[0] === "-v") {
+    console.log(`specorator v${VERSION}`);
+    process.exit(0);
+  }
+
   if (filteredArgv.length === 0 || filteredArgv[0] === "--help" || filteredArgv[0] === "-h") {
     printHelp();
     process.exit(0);
@@ -96,8 +101,11 @@ function main(): void {
     try {
       repoRoot = findRepoRoot(targetStart);
     } catch (err) {
-      console.error(err instanceof Error ? err.message : String(err));
-      process.exit(1);
+      if (subcommand !== "doctor") {
+        console.error(err instanceof Error ? err.message : String(err));
+        process.exit(1);
+      }
+      // doctor: proceed with targetStart; projectAnchorCheck will surface the missing anchor
     }
   }
 

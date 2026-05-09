@@ -15,7 +15,7 @@ Improve Specorator itself from a user idea.
 
 ## Procedure
 
-Invoke the [`specorator-improvement`](../../skills/specorator-improvement/SKILL.md) skill with mode `update`.
+Invoke the [`specorator-improvement`](../skills/specorator-improvement/SKILL.md) skill with mode `update`.
 
 The skill must:
 
