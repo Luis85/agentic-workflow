@@ -42,6 +42,8 @@ export const StageEnum = z.enum([
   "done",
 ]);
 
+// "done" and "paused" are valid per scripts/lib/workflow-schema.ts workflowStatuses;
+// included here so the site loader accepts all values the script validator allows.
 export const StateStatusEnum = z.enum([
   "pending",
   "active",
@@ -49,6 +51,8 @@ export const StateStatusEnum = z.enum([
   "complete",
   "skipped",
   "blocked",
+  "done",
+  "paused",
 ]);
 
 export const FeatureTypeEnum = z.enum(["feature", "chore", "bug", "spike", "docs"]);
