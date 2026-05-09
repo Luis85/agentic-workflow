@@ -82,15 +82,22 @@ jobs:
           tmpdir=$(mktemp -d)
           specorator init --target "$tmpdir"
           ls "$tmpdir"
+          test -f "$tmpdir/AGENTS.md" || { echo "::error::AGENTS.md not created by specorator init" >&2; exit 1; }
+          test -f "$tmpdir/memory/constitution.md" || { echo "::error::memory/constitution.md not created by specorator init" >&2; exit 1; }
 
       - name: specorator quality:metrics (not command-not-found)
         run: |
           set +e
-          specorator quality:metrics
+          specorator quality:metrics 2>err.txt
           code=$?
           set -e
           if [ "$code" -eq 127 ] || [ "$code" -eq 126 ]; then
             echo "::error::specorator quality:metrics exited with command-not-found ($code)" >&2
+            exit 1
+          fi
+          if grep -q "unknown subcommand" err.txt; then
+            echo "::error::specorator quality:metrics is not a recognized subcommand" >&2
+            cat err.txt >&2
             exit 1
           fi
           echo "quality:metrics exit code: $code (recognized)"
