@@ -70,7 +70,7 @@ Slash commands defined in `.claude/commands/spec/`, own agent invocation. Do **n
 
 ## Heavy-model injection
 
-Stages 5 (Specification), 7 (Implementation), and 9 (Review) spawn **heavy-tier** agents (`architect`, `dev`, `reviewer`). When the `SPECORATOR_HEAVY_MODEL` environment variable is set, the slash commands for these stages pass its value as the `model` parameter to the Agent tool. The orchestrator does not need to do anything extra — the slash commands handle it. See `.claude/skills/_shared/agent-model-tiers.md` for the full tier table and dispatch pattern.
+Stages 4 (Design — Part C), 5 (Specification), 7 (Implementation), and 9 (Review) spawn **heavy-tier** agents (`architect`, `dev`, `reviewer`). When the `SPECORATOR_HEAVY_MODEL` environment variable is set, the slash commands for these stages pass its value as the `model` parameter to the Agent tool. The orchestrator does not need to do anything extra — the slash commands handle it. See `.claude/skills/_shared/agent-model-tiers.md` for the full tier table and dispatch pattern.
 
 When `SPECORATOR_HEAVY_MODEL` is unset, all dispatched agents inherit the session model — behaviour is unchanged.
 

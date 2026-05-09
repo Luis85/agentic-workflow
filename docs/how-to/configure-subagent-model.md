@@ -45,8 +45,9 @@ claude --model claude-opus-4-7
 ## Option B — Heavy agents on Opus, everything else on Sonnet
 
 Set `SPECORATOR_HEAVY_MODEL` before starting Claude Code. Conductors for
-stages 5, 7, and 9 will pass this model to `architect`, `dev`, and `reviewer`
-respectively; all other agents continue to inherit the session model (Sonnet).
+stages 4, 5, 7, and 9 will pass this model to `architect` (stages 4 and 5),
+`dev` (stage 7), and `reviewer` (stage 9) respectively; all other agents
+continue to inherit the session model (Sonnet).
 
 ```bash
 export SPECORATOR_HEAVY_MODEL=claude-opus-4-7
