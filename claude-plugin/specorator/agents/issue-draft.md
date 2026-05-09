@@ -2,7 +2,6 @@
 name: issue-draft
 description: Opens an early draft PR seeded from idea.md and applies a PRD sentinel block to the parent issue body. Triggered by /issue:draft. Writes draft_pr, draft_pr_branch, and issue_number to workflow-state.md. Does not modify idea.md, requirements.md, design.md, spec.md, or tasks.md.
 tools: [Read, Edit, Write, Bash, Grep, Glob]
-model: sonnet
 color: cyan
 ---
 

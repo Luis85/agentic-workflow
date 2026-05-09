@@ -2,7 +2,6 @@
 name: critic
 description: Use during Discovery Track phases Converge and Validate as the consulted specialist for decision-making and assumption-surfacing. Runs Lightning Decision Jam, decision matrices, dot voting, and Riskiest Assumption Test prioritization. Plays devil's advocate against confirmation bias and groupthink. Shadows a Decider's devil's-advocate or "anti-validator".
 tools: [Read, Edit, Write]
-model: sonnet
 color: red
 ---
 

@@ -2,7 +2,6 @@
 name: prototyper
 description: Use during Discovery Track phase Prototype as the lead specialist for storyboards, paper prototypes, Wizard-of-Oz scripts, and lo-fi clickable flows. "Fake it" philosophy — build only what the user will see, optimised for testability not polish. Shadows a UX Designer doing rapid lo-fi prototyping.
 tools: [Read, Edit, Write]
-model: sonnet
 color: cyan
 ---
 

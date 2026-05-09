@@ -15,9 +15,9 @@ Run **stage 7 — Implementation** for a single task.
    - the task's owner role,
    - the spec sections it satisfies.
 4. **Route by owner** (must match the task template's allowed values):
-   - owner=`dev` → spawn `dev` agent.
-   - owner=`qa` → spawn `qa` agent (for test tasks; the test must fail initially).
-   - owner=`sre` → spawn `sre` agent (for ops / observability / runbook tasks).
+   - owner=`dev` → spawn `dev` agent. `dev` is a **heavy-tier** agent (see `.claude/skills/_shared/agent-model-tiers.md`): read `SPECORATOR_HEAVY_MODEL` and pass it as the `model` parameter if set; otherwise omit.
+   - owner=`qa` → spawn `qa` agent (for test tasks; the test must fail initially). `qa` is standard-tier — always inherits session model.
+   - owner=`sre` → spawn `sre` agent (for ops / observability / runbook tasks). `sre` is standard-tier — always inherits session model.
    - owner=`human` → **stop**, surface the task to the user, append a hand-off note to `workflow-state.md`, and exit. Do not auto-execute.
    - any other value → escalate as a clarification; the task template restricts owners to `dev | qa | sre | human`.
 5. The agent implements the task **to spec**, runs lint/types/unit tests for the changed surface, and **appends an entry** to `implementation-log.md`. (Skipped for `owner=human` — the user owns execution.)

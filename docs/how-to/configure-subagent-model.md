@@ -78,7 +78,7 @@ echo ${SPECORATOR_HEAVY_MODEL:-"(not set — all agents inherit session model)"}
 
 ## Related
 
-- Reference — [Agent model tiers](.../../.claude/skills/_shared/agent-model-tiers.md)
+- Reference — [Agent model tiers](../../.claude/skills/_shared/agent-model-tiers.md)
 - Reference — [Agent classes in AGENTS.md](../../AGENTS.md#agent-classes)
 - How-to — [How to run the verify gate](./run-verify-gate.md)
 - How-to — [How to customize agent permissions](./customize-agent-permissions.md)

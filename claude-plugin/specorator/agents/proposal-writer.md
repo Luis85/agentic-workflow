@@ -2,7 +2,6 @@
 name: proposal-writer
 description: Use for Sales Cycle Phases 4 (Propose) and 5 (Order). Phase 4 — writes the client-facing proposal / SOW from qualification, scope, and estimation artifacts, runs an internal review checklist, and produces proposal.md. Phase 5 — records the accepted order, documents negotiated changes, and writes the Project Kickoff Brief in order.md that seeds the delivery workflow.
 tools: [Read, Edit, Write]
-model: sonnet
 color: green
 ---
 
