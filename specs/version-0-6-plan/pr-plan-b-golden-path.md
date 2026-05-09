@@ -13,7 +13,7 @@ T-V06-004 depends on T-V06-003.
 
 ## Goal
 
-Replace the current desk-only tutorial caveat with a verified golden-path demo. Cover demo subject, expected artifacts, evidence note format, validation scope, and success criteria. Then run or deterministically validate the demo and record date/commit/commands/caveats.
+Replace the current desk-only tutorial caveat with a verified golden-path demo that demonstrates the plugin-first install path: users install via `npm install -g specorator` (Layer 1 CLI) and `/plugin marketplace add Luis85/agentic-workflow` (Layer 2 plugin), not `git clone`. Cover demo subject, expected artifacts, evidence note format, validation scope, and success criteria. Then run or deterministically validate the demo and record date/commit/commands/caveats.
 
 ## Spec references
 
@@ -36,15 +36,15 @@ Replace the current desk-only tutorial caveat with a verified golden-path demo. 
 |---|---|---|
 | TEST-V06-002 | First-time user follows golden-path docs | Docs point to verified artifacts + evidence from live or deterministic run |
 
-## CLAR resolution required (BLOCKING)
+## CLAR resolution
 
-**CLAR-V06-003** — Confirm whether the golden-path demo is fully automated in CI or documented as a maintainer-run release evidence check first. Resolve in [#91](https://github.com/Luis85/agentic-workflow/issues/91) before T-V06-003 starts. The chosen path drives the contract.
+**CLAR-V06-003** — Resolved. The golden-path demo uses maintainer-run evidence + CI artifact/script validation first; fully automated CI is deferred. The contract (T-V06-003) and evidence run (T-V06-004) proceed on that basis.
 
 ## Layers (from design.md)
 
 | Layer | Behavior |
 |---|---|
-| Tutorial | Human walkthrough updated after live execution |
+| Tutorial | Human walkthrough updated after live execution; covers plugin-first install path (Layer 1 CLI + Layer 2 plugin) |
 | Example artifacts | Complete `examples/<slug>/` with accepted outputs |
 | Deterministic check | Validates state, traceability, links, frontmatter |
 | Evidence note | Date, commit, commands, caveats |
@@ -53,17 +53,17 @@ Replace the current desk-only tutorial caveat with a verified golden-path demo. 
 
 ### T-V06-003 (analyst)
 
-1. Pick a demo subject: smallest meaningful end-to-end Specorator run.
+1. Pick a demo subject: smallest meaningful end-to-end Specorator run starting from Layer 1+2 plugin install (`npm install -g specorator` + `/plugin marketplace add Luis85/agentic-workflow`), not a cloned repo.
 2. Define expected artifacts (idea → retrospective) + accepted-state shape.
 3. Define evidence-note format (frontmatter fields for date/commit/commands/caveats).
 4. Define validation scope: which deterministic checks run on the example folder.
 5. Define success criteria for "tutorial caveat removed".
-6. Land contract as a doc, e.g. `docs/golden-path-contract.md`.
+6. Land contract as `docs/golden-path-contract.md`.
 
 ### T-V06-004 (qa)
 
 1. Build `examples/<demo-slug>/` matching the contract.
-2. Run or simulate the lifecycle, recording every step.
+2. Install plugin (Layer 1+2 install: `npm install -g specorator` + `/plugin marketplace add Luis85/agentic-workflow`) and run the full lifecycle from an empty project, recording every step.
 3. Add deterministic-check script integration (extend `scripts/check-*.ts` if needed).
 4. Write `examples/<demo-slug>/EVIDENCE.md` per the contract.
 5. Update tutorial doc to remove desk-only caveat.
@@ -78,10 +78,10 @@ Replace the current desk-only tutorial caveat with a verified golden-path demo. 
 
 ## Definition of Done
 
-- [ ] CLAR-V06-003 resolved
 - [ ] T-V06-003 contract doc landed
 - [ ] T-V06-004 example folder + evidence note landed
 - [ ] Deterministic check passes against the example
+- [ ] Demo entry path uses plugin-first install (Layer 1 CLI + Layer 2 plugin)
 - [ ] Tutorial no longer carries "No live run yet" caveat
 - [ ] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7 (file is pending — first task to land creates it)
 - [ ] `npm run verify` green
