@@ -16,6 +16,19 @@ Specorator helps humans build software with AI agents without surrendering inten
 
 Specorator is a file-based operating system for agentic software delivery: specs first, role-scoped agents, quality gates, and traceability in plain Markdown.
 
+## Product Ladder
+
+The workflow is the product; the harness is the channel; runtime and plugin extensions are optional accelerators. Adopt at the layer that fits today — later layers add convenience without replacing earlier ones.
+
+| Layer | What you get | Entry requirement |
+|---|---|---|
+| **0 — Markdown workflow core** | `AGENTS.md`, `docs/`, `templates/`, and the full 11-stage methodology. Use any AI coding tool or run stages manually. | None — clone or copy the files. |
+| **1 — CLI runtime** | `specorator` binary: verify gate, fast checks, and non-destructive project initializer (`specorator init`). | Node.js 20.6+; `npm install -g specorator`. |
+| **2 — Harness adapter** | Claude Code plugin: specialist agents, skills, and slash commands packaged for native orchestration. | Claude Code and the plugin install. |
+| **3 — Runtime extensions** | MCP capability broker, plugin architecture, and future Obsidian integration. | Planned — tracked in [#316](https://github.com/Luis85/agentic-workflow/issues/316) and [#317](https://github.com/Luis85/agentic-workflow/issues/317). |
+
+A solo builder with any AI coding tool gets full workflow coverage at Layer 0 alone. Layers 0 and 1 are stable; Layer 2 improves iteratively; Layer 3 is planned.
+
 ## Strategic Priorities
 
 1. Make first-run adoption legible without reading the whole repository.
