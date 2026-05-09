@@ -2,7 +2,7 @@
 feature: zod-script-validation
 area: ZSV
 current_stage: implementation
-status: blocked
+status: paused
 last_updated: 2026-05-03
 last_agent: planner
 artifacts:

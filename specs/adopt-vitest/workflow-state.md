@@ -2,7 +2,7 @@
 feature: adopt-vitest
 area: VITEST
 current_stage: learning
-status: complete
+status: done
 last_updated: 2026-05-06
 last_agent: retrospective
 issue: 295

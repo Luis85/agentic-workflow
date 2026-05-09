@@ -2,7 +2,7 @@
 feature: version-0-5-plan
 area: V05
 current_stage: learning
-status: complete
+status: done
 last_updated: 2026-05-02
 last_agent: retrospective
 artifacts:
