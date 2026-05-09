@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/obsidian](../README.md) / obsidianDiagnosticsForFile
+[specorator](../../../modules.md) / [lib/obsidian](../README.md) / obsidianDiagnosticsForFile
 
 # Function: obsidianDiagnosticsForFile()
 

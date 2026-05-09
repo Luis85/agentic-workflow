@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/issue-frontmatter](../README.md) / isMissingGitHubIssueError
+[specorator](../../../modules.md) / [lib/issue-frontmatter](../README.md) / isMissingGitHubIssueError
 
 # Function: isMissingGitHubIssueError()
 

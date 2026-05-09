@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/diagnostics](../README.md) / DiagnosticInput
+[specorator](../../../modules.md) / [lib/diagnostics](../README.md) / DiagnosticInput
 
 # Type Alias: DiagnosticInput
 

@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/public-surfaces](../README.md) / publicSurfaceInventory
+[specorator](../../../modules.md) / [lib/public-surfaces](../README.md) / publicSurfaceInventory
 
 # Function: publicSurfaceInventory()
 

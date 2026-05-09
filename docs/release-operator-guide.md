@@ -1,7 +1,7 @@
 ---
 title: "Release operator guide"
 folder: "docs"
-description: "Step-by-step path for the human release operator to publish a Specorator GitHub Release and (when enabled) a GitHub Package — covers dry run, authorization, publish, rollback, failed publish recovery, and post-release cleanup."
+description: "Step-by-step path for the human release operator to publish a Specorator GitHub Release and (when enabled) an npmjs.com package — covers dry run, authorization, publish, rollback, failed publish recovery, and post-release cleanup."
 entry_point: false
 ---
 
@@ -23,7 +23,7 @@ You should already have:
    - `specs/version-X-Y-plan/release-notes.md` is finalised.
 2. The canonical tag `vX.Y.Z` cut on `main` after the merge (never on the release branch). The workflow uses `gh release create … --verify-tag` and refuses to fall back to auto-tagging.
 3. Green v0.4 quality signals available to the readiness check, surfaced through the `RELEASE_*` repository variables (or an explicit operator waiver via `RELEASE_QUALITY_WAIVER`). See `scripts/lib/release-readiness.ts` (`QualitySignals`) for the contract.
-4. A GitHub Packages publish credential available to the workflow as `GITHUB_TOKEN` with `packages: write` already declared at the workflow level ([NFR-V05-001](../specs/version-0-5-plan/requirements.md)).
+4. npmjs.com Trusted Publishing configured for this repo + `release.yml` workflow path (ADR-0040). The workflow declares `id-token: write` so `npm publish --provenance` can mint the OIDC token automatically; no `NPM_TOKEN` env is needed in the happy path.
 5. **Repo Settings → General → Releases → "Immutable releases" is DISABLED.** When the setting is on, GitHub auto-flags every new Release immutable. If asset upload then fails — or the operator deletes the Release — the tag is **permanently burned**: the GitHub API returns HTTP 422 `tag_name was used by an immutable release` to every later attempt to host a Release on that tag, including a fresh draft. The v0.5.0 publish dispatch hit exactly this and forced the v0.5.1 recovery release ([#233](https://github.com/Luis85/agentic-workflow/issues/233); incident timeline in `specs/version-0-5-plan/retrospective.md` §Incident). Verify with `gh api repos/{owner}/{repo}/immutable-releases`. Per the GitHub REST contract the endpoint returns HTTP 404 (`Not Found`) when the setting is **disabled** — that is the safe state. HTTP 200 means the setting is enabled; the JSON body's `enforced_by_owner` field tells you whether the toggle came from this repo or an org-level default. Disable before dispatching, or accept the failure mode knowingly.
 
 If any of items 1–4 is missing, **stop**. The readiness check fails closed on those (preferred). Item 5 is owned by the operator: the v0.5.0 retrospective showed the setting is not always operator-controlled (org-level defaults can propagate via `enforced_by_owner: true`), so the readiness check cannot always fail closed on it without blocking legitimate dispatches against repos the operator does not own. Verify by hand before every dispatch.
@@ -39,7 +39,7 @@ The six `workflow_dispatch` inputs of `release.yml` are the authoritative contro
 | `prerelease` | boolean | `false` | Marks the published Release as a pre-release. |
 | `draft` | boolean | `false` | Creates the Release in draft state; operator finalises before publish. |
 | `confirm` | string | `""` | When `dry_run == false`, must equal `version` literally. Mismatch fails the workflow before any irreversible step ([SPEC-V05-002](../specs/version-0-5-plan/spec.md)). |
-| `publish_package` | boolean | `false` | When `true` and `dry_run == false`, publishes the package to GitHub Packages. Default `false` so a `draft` or `prerelease` candidate run does not push an irreversible `npm publish`. |
+| `publish_package` | boolean | `false` | When `true` and `dry_run == false`, publishes the package to npmjs.com. Default `false` so a `draft` or `prerelease` candidate run does not push an irreversible `npm publish`. |
 
 Inputs flow through `env:` mappings — never directly into a `run:` shell string — so no operator value is interpolated into shell text (zizmor template-injection guard).
 
@@ -89,16 +89,16 @@ Only after at least one fully green dry run, request a stable publish.
    - `prerelease`: `false`
    - `draft`: `false`
    - `confirm`: type the literal `X.Y.Z` (the confirm gate compares it to `version` and fails if they differ — [SPEC-V05-002](../specs/version-0-5-plan/spec.md)).
-   - `publish_package`: `true` if you intend to push the GitHub Package on this run; `false` if you only want to publish the Release this run.
+   - `publish_package`: `true` if you intend to publish the npm package to npmjs.com on this run; `false` if you only want to publish the Release this run.
 
 2. The workflow executes, in order:
    - Layer 1 readiness — release metadata.
    - `npm pack` — candidate archive built and extracted.
    - Layer 2 readiness — fresh-surface contract ([ADR-0021](adr/0021-release-package-fresh-surface.md)).
    - Confirm gate — refuses to continue unless `confirm == version`.
-   - `actions/attest-build-provenance` — emits a GitHub artifact attestation for the workflow-built release tarball. This happens before the Release is created or the GitHub Packages publish step runs, and it does not change the npm registry path.
+   - `actions/attest-build-provenance` — emits a GitHub artifact attestation for the workflow-built release tarball. This happens before the Release is created or the npmjs.com publish step runs, and it does not change the npm registry path.
    - `gh release create vX.Y.Z --target main --verify-tag --generate-notes ${TARBALL}` — creates the GitHub Release with the candidate tarball attached **in one call** when no Release for the tag exists. When a Release already exists (the two-step CLAR-V05-003 path), the workflow runs `gh release edit … --draft=<bool> --prerelease=<bool>` to flip flags in place and uploads the asset only if it is not already attached, so a single Release per tag is preserved (#233 prevention B + C). The promote branch refuses to demote an already-published stable Release back to draft or prerelease — that flip would unpublish a consumer-visible release; cut a new `vX.Y.(Z+1)` instead.
-   - `npm publish` — only when `publish_package: true`; idempotent (see §7.1).
+   - `npm publish --provenance` — only when `publish_package: true`; authenticates via npmjs.com Trusted Publishing (OIDC); idempotent (see §7.1).
 
 3. Verify on `https://github.com/Luis85/agentic-workflow/releases/tag/vX.Y.Z`:
    - Release notes body matches the dry-run preview.
@@ -114,57 +114,43 @@ Only after at least one fully green dry run, request a stable publish.
        --repo Luis85/agentic-workflow
      ```
 
-   - GitHub Packages page shows `@luis85/agentic-workflow@X.Y.Z` (only if `publish_package: true`).
+   - npmjs.com page shows `specorator@X.Y.Z` with a provenance badge linking to the GitHub Actions run (only if `publish_package: true`):
 
-4. Smoke-test consumer install path against the published package. Per `package-contract.md` §7 — note that the `@luis85:registry=…` line on its own is not enough; npm needs the matching `_authToken` line on `npm.pkg.github.com/` even for public packages, otherwise `npm install` fails with `401 Unauthorized` against GitHub Packages and is easy to misread as a package bug:
+     ```bash
+     npm view specorator@X.Y.Z --registry https://registry.npmjs.org
+     ```
 
-   ```bash
-   # in a throwaway directory; subshell scopes NODE_AUTH_TOKEN and the trap
-   # removes the credential file regardless of how the block exits.
-   (
-     export NODE_AUTH_TOKEN=<your-PAT-with-read:packages>
-     trap 'rm -f .npmrc' EXIT
-     cat > .npmrc <<'EOF'
-   @luis85:registry=https://npm.pkg.github.com
-   //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-   always-auth=true
-   EOF
-     npm install --save-dev @luis85/agentic-workflow@X.Y.Z
-   )
-   ```
+4. Smoke-test the consumer install path against the published package:
+
+     ```bash
+     (
+       cd "$(mktemp -d)"
+       npm install -g specorator
+       specorator --version
+       specorator init --dry-run --target ./fake-target
+     )
+     ```
+
+     No `.npmrc` configuration, no PAT — npmjs.com is public and unauthenticated for read.
 
    Failure here is a release-quality bug, not a publish bug — capture it and decide whether to deprecate or supersede before announcing.
 
 ## 5.1 Release provenance posture
 
-Release provenance now starts with a GitHub artifact attestation for the workflow-built GitHub Release tarball. A release is valid when the readiness gates pass, the GitHub Release tarball is attached, the tarball attestation verifies, and the GitHub Packages publish path succeeds when `publish_package: true`.
+Release provenance has two surfaces, both produced by the release workflow:
 
-Current surfaces are intentionally separate:
-
-| Surface | Current posture | Rationale |
+| Surface | Posture | Mechanism |
 |---|---|---|
-| GitHub Release tarball | Required for non-dry-run releases. The workflow runs `actions/attest-build-provenance` against the packed `.tgz` after the fresh-surface check and confirm gate, before publication. | The tarball is workflow-built and attached as the consumer-visible GitHub Release asset, so GitHub artifact attestations let consumers verify where and how it was built with `gh attestation verify`. |
-| GitHub Packages npm package | Deferred. Publish continues to use `GITHUB_TOKEN` with `packages: write`. | GitHub Packages npm publishing is authenticated through `GITHUB_TOKEN` or a token. Do not conflate this with npmjs.com trusted publishing; this workflow publishes to `https://npm.pkg.github.com`, not `https://registry.npmjs.org`. |
-| npmjs.com trusted publishing | Out of scope until the package is published to npmjs.com. | npm trusted publishing uses OIDC and can generate npm provenance automatically for public packages, but it applies to the npm registry and a configured npm trusted publisher. It is not the current GitHub Packages publication path. |
+| GitHub Release tarball | Required for non-dry-run releases. | `actions/attest-build-provenance` runs against the packed `.tgz` after the fresh-surface check and confirm gate, before the GitHub Release is created. Verify with `gh attestation verify`. |
+| npmjs.com package | Required for non-dry-run releases when `publish_package: true`. | `npm publish --provenance` via npmjs.com Trusted Publishing (OIDC). The provenance statement appears on the npmjs.com package page and is verifiable with `npm view specorator@X.Y.Z --registry https://registry.npmjs.org --json`. |
 
-Do not add `npm publish --provenance` to the current GitHub Packages step. That flag is part of npm registry provenance, not GitHub Release tarball provenance, and it would make the workflow posture ambiguous without moving the package target to npmjs.com.
+Both attestations bind the artifact to this repository's `.github/workflows/release.yml` workflow run. Consumers can verify either chain without trusting maintainer signatures.
 
-Consumers and operators verify the tarball by downloading the `.tgz` release asset and checking its attestation against this repository:
-
-```bash
-gh release download "vX.Y.Z" \
-  --repo Luis85/agentic-workflow \
-  --pattern "*.tgz" \
-  --dir /tmp/specorator-release
-gh attestation verify /tmp/specorator-release/*.tgz \
-  --repo Luis85/agentic-workflow
-```
-
-npmjs.com trusted publishing should remain a separate packaging decision because it changes the registry and consumer install path.
+Trusted publishing on npmjs.com requires a one-time setup (Repo: `Luis85/agentic-workflow`, Workflow: `release.yml`, Environment: none). Configure once via the npmjs.com web UI; subsequent dispatches authenticate via the OIDC token automatically. Note: npmjs.com Trusted Publishing expects the bare workflow filename (`release.yml`), not the full path — entering `.github/workflows/release.yml` will cause OIDC authentication to fail.
 
 ## 5.2 SBOM posture
 
-SBOM generation is **internal-only and deferred** for the next release line. A release does not need an SBOM file in the GitHub Release assets, the GitHub Packages tarball, or the fresh-surface starter package.
+SBOM generation is **internal-only and deferred** for the next release line. A release does not need an SBOM file in the GitHub Release assets, the npmjs.com package tarball, or the fresh-surface starter package.
 
 Current target surface:
 
@@ -180,15 +166,15 @@ Generator adoption is tracked separately in [#390](https://github.com/Luis85/age
 
 ## 6. Rollback
 
-Tag creation, GitHub Release publication, and GitHub Packages publication are **all irreversible** under the rules in [Article IX](../memory/constitution.md) of the constitution. Rollback is therefore *forward-only*: you supersede, you do not undo.
+Tag creation, GitHub Release publication, and npmjs.com package publication are **all irreversible** under the rules in [Article IX](../memory/constitution.md) of the constitution. Rollback is therefore *forward-only*: you supersede, you do not undo.
 
 | Symptom | Action | Why this and not "delete" |
 |---|---|---|
 | Release notes are wrong but artifact is correct. | Edit the Release in the GitHub UI ("Edit release"), regenerate body if needed. The tag and assets stay. | Reversible content fix; no new version needed. |
 | Artifact is wrong (bad tarball, wrong fresh-surface) but the package is **not** published. | Edit the Release to `draft` in the UI to remove it from the public list, then supersede via `vX.Y.(Z+1)` with the corrected source. Update the broken Release's notes to point at the superseding tag. **Do not** delete or move the `vX.Y.Z` tag and **do not** rerun the workflow on the same `vX.Y.Z`. | The workflow's `RELEASE_READINESS_TAG_NOT_AT_MAIN` and `gh release create` (HTTP 422 on existing Release) both refuse a same-tag rerun once a fix lands on `main`; tag move / deletion are denied by `.claude/settings.json`. Same-version supersession is the only forward-only path the gates permit. [NFR-V05-005](../specs/version-0-5-plan/requirements.md). |
-| Artifact and package are published, and consumers will hit an issue. | Cut `vX.Y.(Z+1)` with a fix, deprecate the broken version on GitHub Packages (`npm deprecate @luis85/agentic-workflow@X.Y.Z "<reason>"`), and update the broken Release notes to point to the superseding version. **Do not** force-push or rewrite tags. | Force-push to `main` and tag deletion are denied by `.claude/settings.json` and break consumer caches; supersession preserves history. [NFR-V05-005](../specs/version-0-5-plan/requirements.md). |
-| Catastrophic problem (license violation, secret leak). | Yank the package version (`npm unpublish @luis85/agentic-workflow@X.Y.Z` within the registry's allowed window), make the Release a draft, file an incident, and supersede with `vX.Y.(Z+1)`. | Documented escape hatch; do not use for ordinary mistakes. |
-| Asset upload failed against a Release that GitHub auto-flagged immutable (Repo Setting → "Immutable releases" was on). | **Do NOT delete the Release.** GitHub blocks asset modification on a published immutable Release, so the existing tag cannot recover its asset. Either accept an asset-less Release and rely on `npm install @luis85/agentic-workflow@X.Y.Z` as the consumer-facing artifact, or supersede with `vX.Y.(Z+1)`. Then disable the Immutable Releases setting before the next dispatch. See §7.7. | Deleting an immutable Release **permanently burns the tag**: every later attempt to host a Release on that tag returns HTTP 422 `tag_name was used by an immutable release`. The v0.5.0 incident burned `v0.5.0` and forced the v0.5.1 recovery release ([#233](https://github.com/Luis85/agentic-workflow/issues/233)). |
+| Artifact and package are published, and consumers will hit an issue. | Cut `vX.Y.(Z+1)` with a fix, deprecate the broken version on npmjs.com (`npm deprecate specorator@X.Y.Z "<reason>"`), and update the broken Release notes to point to the superseding version. **Do not** force-push or rewrite tags. | Force-push to `main` and tag deletion are denied by `.claude/settings.json` and break consumer caches; supersession preserves history. [NFR-V05-005](../specs/version-0-5-plan/requirements.md). |
+| Catastrophic problem (license violation, secret leak). | Yank the package version (`npm unpublish specorator@X.Y.Z` within the registry's allowed window), make the Release a draft, file an incident, and supersede with `vX.Y.(Z+1)`. | Documented escape hatch; do not use for ordinary mistakes. |
+| Asset upload failed against a Release that GitHub auto-flagged immutable (Repo Setting → "Immutable releases" was on). | **Do NOT delete the Release.** GitHub blocks asset modification on a published immutable Release, so the existing tag cannot recover its asset. Either accept an asset-less Release and rely on `npm install specorator` as the consumer-facing artifact, or supersede with `vX.Y.(Z+1)`. Then disable the Immutable Releases setting before the next dispatch. See §7.7. | Deleting an immutable Release **permanently burns the tag**: every later attempt to host a Release on that tag returns HTTP 422 `tag_name was used by an immutable release`. The v0.5.0 incident burned `v0.5.0` and forced the v0.5.1 recovery release ([#233](https://github.com/Luis85/agentic-workflow/issues/233)). |
 
 In every case, append an entry to `specs/version-X-Y-plan/release-notes.md` and the implementation log naming the rollback action and the superseding version.
 
@@ -204,18 +190,14 @@ So the rule is: **the workflow is now safely rerunnable across the two-step CLAR
 
 ### 7.1 `npm publish` failed after `gh release create` succeeded
 
-Symptom: the GitHub Release exists (the tarball may or may not be attached), but `npm view @luis85/agentic-workflow@X.Y.Z` reports `404`. Cause: network blip, registry hiccup, or `EPUBLISHCONFLICT` from a prior partial run.
+Symptom: the GitHub Release exists (the tarball may or may not be attached), but `npm view specorator@X.Y.Z --registry https://registry.npmjs.org` reports `404`. Cause: network blip, registry hiccup, OIDC token mint failure, or `EPUBLISHCONFLICT` from a prior partial run.
 
-Recovery — run the failed steps manually from a local checkout of `vX.Y.Z`. As of #233 prevention C the workflow's create step is rerunnable, but a rerun would also re-trigger the readiness gates and the build-archive step — slower and more side-effect-heavy than necessary for an `npm publish`-only retry. Stick with the manual commands below.
+Recovery — rerun the release workflow with the same inputs. As of ADR-0040 the workflow's publish step is idempotent (NFR-V05-005): it queries `npm view` first and skips publish when the version already exists. Trusted publishing handles auth automatically.
 
-You will need a GitHub Personal Access Token with the `write:packages` scope (or a fine-grained token with `Packages: write` on the repository). The workflow gets this for free via `actions/setup-node` + `secrets.GITHUB_TOKEN`; for manual recovery, configure it explicitly:
-
-The whole recovery block is wrapped in a `(...)` subshell so the credential never enters the operator's interactive shell. The trap fires when the subshell exits — success, error, or `^C` — and removes the project-scoped `.npmrc`. `NODE_AUTH_TOKEN` is exported only inside the subshell, so it is not visible to the parent shell at all (no `unset` needed).
+If the rerun fails again, fall back to a manual publish from a local checkout of `vX.Y.Z`. This requires the `NPM_TOKEN` repo secret (kept as emergency fallback per ADR-0040):
 
 ```bash
-# Run the whole block as a paste-once unit. Everything inside the (...)
-# subshell is scoped — NODE_AUTH_TOKEN never reaches the parent shell, and
-# the trap removes the credential file before the subshell returns control.
+# Run the whole block as a paste-once unit.
 (
   set -e
   trap 'rm -f .npmrc' EXIT
@@ -224,64 +206,41 @@ The whole recovery block is wrapped in a `(...)` subshell so the credential neve
   git fetch --tags origin
   git checkout vX.Y.Z
 
-  # 1. Authenticate npm against GitHub Packages — actions/setup-node does this
-  # on the runner; for manual recovery, write a project-scoped .npmrc so
-  # `npm publish` resolves the registry and credential exactly the way the
-  # workflow does.
-  export NODE_AUTH_TOKEN=<your-PAT-with-write:packages>
+  # 1. Authenticate npm against npmjs.com using the emergency NPM_TOKEN.
+  export NPM_TOKEN=<repo-secret-value>
   cat > .npmrc <<'EOF'
-@luis85:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
-always-auth=true
+//registry.npmjs.org/:_authToken=${NPM_TOKEN}
 EOF
 
-  # 2. Build the publication-canonical archive — same shape the workflow ships.
-  # `npm run build:release-archive` applies the build-time transform
-  # (T-V05-013): numbered ADRs are filtered, every shipping `docs/**/*.md`
-  # page is replaced with the stub form. `npm pack ./.release-staging`
-  # then packs the staged tree so the recovery tarball is byte-equivalent
-  # to the workflow's step 5 output. Bare `npm pack` from the repo root is
-  # blocked by `scripts/release-prepack-guard.mjs` because it would
-  # otherwise ship the codebase form (numbered ADRs included) — a
-  # fresh-surface contract violation per ADR-0021 / SPEC-V05-010.
+  # 2. Build the publication-canonical archive.
   npm ci
   cp package-lock.json npm-shrinkwrap.json
   npm run build:release-archive -- --out .release-staging
   TARBALL="$(npm pack --silent ./.release-staging)"
 
-  # 3. Idempotent publish — mirrors the workflow's exit-code + stderr branch,
-  # so a transient registry / auth / DNS error fails closed instead of
-  # falling through to `npm publish` and producing EPUBLISHCONFLICT on a
-  # real prior publish.
+  # 3. Idempotent publish (no provenance — manual recovery cannot mint OIDC).
   set +e
-  view_output="$(npm view "@luis85/agentic-workflow@X.Y.Z" version --json 2>&1)"
+  view_output="$(npm view "specorator@X.Y.Z" version --json 2>&1)"
   view_exit=$?
   set -e
   if [ "$view_exit" -eq 0 ] && echo "$view_output" | grep -q '"X.Y.Z"'; then
     echo "Already published — skipping npm publish"
   elif echo "$view_output" | grep -qE '"code": *"E404"|E404|code E404|404 Not Found'; then
-    # Publish the byte-identical staged tarball produced in step 2 so the
-    # published archive equals the GitHub Release asset and reflects the
-    # build-time transform (T-V05-013). Bare `npm publish` from the repo
-    # root is blocked by the prepack guard for the same reason bare
-    # `npm pack` is — it would publish the codebase form.
-    npm publish "${TARBALL}"
+    npm publish --provenance=false "${TARBALL}"
   else
     echo "npm view failed with a non-404 error — refusing to publish" >&2
     echo "$view_output" >&2
-    exit 1   # trap removes .npmrc; subshell exit drops NODE_AUTH_TOKEN
+    exit 1
   fi
 
   # 4. Replace any partial release asset.
   gh release upload "vX.Y.Z" "${TARBALL}" --clobber
 )
-# Back in the parent shell — NODE_AUTH_TOKEN was never set here, and the
-# .npmrc the subshell created has already been removed by the trap.
 ```
 
-The exit-code + stderr branch on `npm view` is intentional: an `if npm view … >/dev/null 2>&1` check would treat **any** non-zero (auth, DNS, registry hiccup) as "not published" and run `npm publish`, which then either succeeds against a missing publish (good) or fires `EPUBLISHCONFLICT` against a real prior publish that the view could not confirm (bad — masks the real failure). The same guard ships in the workflow's step 10 (Codex round-4 P1 on PR #160).
+Note: a manual recovery publish via NPM_TOKEN does not produce a provenance statement — only the OIDC trusted-publishing path emits provenance. If provenance must be present, prefer the workflow rerun path.
 
-This satisfies [NFR-V05-005](../specs/version-0-5-plan/requirements.md) recoverability without force-pushing protected branches and without depending on a workflow rerun the gates would refuse. Hardening the workflow itself to make `gh release create` skip an existing Release is tracked as future work; until then, manual recovery is the supported path.
+This satisfies [NFR-V05-005](../specs/version-0-5-plan/requirements.md) recoverability without force-pushing protected branches and without depending on a workflow rerun the gates would refuse.
 
 ### 7.2 `gh release create` failed before tag verification
 
@@ -351,7 +310,7 @@ Two distinct failure points share root cause "Repo Setting → 'Immutable releas
 
 GitHub's immutable-release contract blocks asset modification once a Release is published, and `gh release create` only attaches assets while the Release is still a draft. So for a *published* immutable Release with a missing asset — the v0.5.0 case — you cannot recover the asset on the existing tag. The two paths:
 
-1. **Accept an asset-less Release** *(only viable when the GitHub Package was already published this dispatch — i.e. `publish_package: true` and the workflow's package step ran cleanly)*. The npm package on GitHub Packages becomes the consumer-facing artifact (`npm install --save-dev @luis85/agentic-workflow@X.Y.Z`); document the missing asset in `specs/version-X-Y-plan/release-notes.md` §Known limitations and move on. The Release page still exists, the tag is still cut, the package is still installable. **Verify the package version actually published** before choosing this path — `npm view @luis85/agentic-workflow versions --registry https://npm.pkg.github.com` — because `publish_package` defaults to `false` and a draft / prerelease run typically skips it.
+1. **Accept an asset-less Release** *(only viable when the npm package was already published this dispatch — i.e. `publish_package: true` and the workflow's package step ran cleanly)*. The npm package on npmjs.com becomes the consumer-facing artifact (`npm install specorator`); document the missing asset in `specs/version-X-Y-plan/release-notes.md` §Known limitations and move on. The Release page still exists, the tag is still cut, the package is still installable. **Verify the package version actually published** before choosing this path — `npm view specorator versions --registry https://registry.npmjs.org` — because `publish_package` defaults to `false` and a draft / prerelease run typically skips it.
 2. **Ship a recovery release.** If (1) is not viable — package was never published, the Release page is the consumer-facing artifact, or the original tag is burned at create-time — bump to `vX.Y.(Z+1)`, restate the v0.5 incident pattern in the new release notes, disable the Immutable Releases setting **before** the new dispatch, and run the standard publish path. The original burned tag stays burned forever; only the new tag carries a stable Release. This is the path the v0.5.1 recovery release took, and the only path for a create-time tag burn.
 
 After either (1) or (2): disable the Immutable Releases setting if it is still on, update §1 pre-conditions in your operator runbook, and file the incident in the project's retrospective and `#233` punch list.
@@ -433,13 +392,13 @@ The release-readiness scripts emit machine-stable codes. Treat them as the contr
 | `RELEASE_READINESS_CHANGELOG_MISSING` | `CHANGELOG.md` missing or has no `[vX.Y.Z]` heading. |
 | `RELEASE_READINESS_RELEASE_YML_MISSING` | `.github/release.yml` (PR-categorisation config) missing. |
 | `RELEASE_READINESS_RELEASE_YML_SHAPE` | `.github/release.yml` shape is invalid. |
-| `RELEASE_READINESS_PKG_NAME` | `package.json#name` ≠ `@luis85/agentic-workflow`. |
-| `RELEASE_READINESS_PKG_REGISTRY` | `publishConfig.registry` ≠ `https://npm.pkg.github.com`. |
+| `RELEASE_READINESS_PKG_NAME` | `package.json#name` ≠ `specorator`. |
+| `RELEASE_READINESS_PKG_REGISTRY` | `publishConfig.registry` ≠ `https://registry.npmjs.org`. |
 | `RELEASE_READINESS_PKG_REPOSITORY` | `package.json#repository` ≠ `https://github.com/Luis85/agentic-workflow`. |
 | `RELEASE_READINESS_PKG_FILES` | `package.json#files` is missing required entries. |
 | `RELEASE_READINESS_PACKAGE_JSON_MISSING` | `package.json` not found or unreadable. |
 | `RELEASE_READINESS_WORKFLOW_MISSING` | `.github/workflows/release.yml` not found. |
-| `RELEASE_READINESS_WORKFLOW_PERMISSIONS` | Top-level `permissions:` block ≠ `{ contents: write, packages: write, attestations: write, id-token: write }`. |
+| `RELEASE_READINESS_WORKFLOW_PERMISSIONS` | Top-level `permissions:` block ≠ `{ contents: write, attestations: write, id-token: write }`. |
 | `RELEASE_READINESS_QUALITY` | A v0.4 quality signal is missing or not green and no waiver is recorded. |
 
 ### Layer 1 warnings (informational, do not fail the gate)
@@ -479,7 +438,8 @@ These are not readiness diagnostics but `gh` API errors a release operator may s
 - Stage 10 companion artifact (optional): [`docs/release-readiness-guide.md`](release-readiness-guide.md).
 - Requirements and spec: [`specs/version-0-5-plan/requirements.md`](../specs/version-0-5-plan/requirements.md), [`specs/version-0-5-plan/spec.md`](../specs/version-0-5-plan/spec.md). REQ-V05-008, REQ-V05-010, REQ-V05-011, NFR-V05-004, NFR-V05-005, SPEC-V05-006, SPEC-V05-008, SPEC-V05-009.
 - GitHub artifact attestations: <https://docs.github.com/en/actions/concepts/security/artifact-attestations> and <https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations>.
-- GitHub Packages npm publishing with GitHub Actions: <https://docs.github.com/en/actions/use-cases-and-examples/publishing-packages/publishing-nodejs-packages>.
 - npm provenance and trusted publishing: <https://docs.npmjs.com/generating-provenance-statements/> and <https://docs.npmjs.com/trusted-publishers/>.
+- npm trusted publishing setup: <https://docs.npmjs.com/trusted-publishers/>.
+- ADR-0040 — Migrate npm publication from GitHub Packages to npmjs.com: [`docs/adr/0040-migrate-npm-publication-to-npmjs-com.md`](adr/0040-migrate-npm-publication-to-npmjs-com.md).
 - npm SBOM command: <https://docs.npmjs.com/cli/v10/commands/npm-sbom/>.
 - CycloneDX SBOM guidance: <https://cyclonedx.org/guides/sbom/>.

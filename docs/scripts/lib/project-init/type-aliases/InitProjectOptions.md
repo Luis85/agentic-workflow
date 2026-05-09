@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/project-init](../README.md) / InitProjectOptions
+[specorator](../../../modules.md) / [lib/project-init](../README.md) / InitProjectOptions
 
 # Type Alias: InitProjectOptions
 

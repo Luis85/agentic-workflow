@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/spec-state](../README.md) / SpecStateOptions
+[specorator](../../../modules.md) / [lib/spec-state](../README.md) / SpecStateOptions
 
 # Type Alias: SpecStateOptions
 

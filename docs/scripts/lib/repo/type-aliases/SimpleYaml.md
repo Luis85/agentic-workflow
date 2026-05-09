@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/repo](../README.md) / SimpleYaml
+[specorator](../../../modules.md) / [lib/repo](../README.md) / SimpleYaml
 
 # Type Alias: SimpleYaml
 

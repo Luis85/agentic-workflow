@@ -35,14 +35,14 @@ export const RELEASE_READINESS_DIAGNOSTIC_CODES = {
 } as const;
 
 /**
- * Expected `package.json#name` per `specs/version-0-5-plan/package-contract.md` §2.
+ * Expected `package.json#name` per ADR-0040 (migrated from `@luis85/agentic-workflow` on GitHub Packages).
  */
-export const EXPECTED_PACKAGE_NAME = "@luis85/agentic-workflow";
+export const EXPECTED_PACKAGE_NAME = "specorator";
 
 /**
- * Expected `package.json#publishConfig.registry` per package contract §2.
+ * Expected `package.json#publishConfig.registry` per ADR-0040 (migrated from `https://npm.pkg.github.com`).
  */
-export const EXPECTED_PACKAGE_REGISTRY = "https://npm.pkg.github.com";
+export const EXPECTED_PACKAGE_REGISTRY = "https://registry.npmjs.org";
 
 /**
  * Expected `package.json#repository` URL per package contract §2.
@@ -51,20 +51,21 @@ export const EXPECTED_PACKAGE_REPOSITORY = "https://github.com/Luis85/agentic-wo
 
 /**
  * Least-privilege workflow permissions allowed on the manual release workflow
- * per ADR-0020 / SPEC-V05-002 / NFR-V05-001.
+ * per ADR-0020 / ADR-0040 / SPEC-V05-002 / NFR-V05-001.
  *
- * The set is exhaustive — any other key (for example `actions: write` or
- * `pull-requests: write`) is a violation, and any value other than the one
- * below for a permitted key is a violation. The check applies to both the
- * workflow-level `permissions:` block and any `jobs.<job>.permissions` block
- * so a compliant top-level cannot be widened by a job override (Codex round-3
- * P1 on PR #158). `attestations: write` and `id-token: write` are required so
- * the release workflow can emit build provenance for the packed release
- * tarball (#387).
+ * The set is exhaustive — any other key (for example `actions: write`,
+ * `pull-requests: write`, or `packages: write`) is a violation, and any
+ * value other than the one below for a permitted key is a violation. The
+ * check applies to both the workflow-level `permissions:` block and any
+ * `jobs.<job>.permissions` block so a compliant top-level cannot be widened
+ * by a job override (Codex round-3 P1 on PR #158). `attestations: write` and
+ * `id-token: write` are required so the release workflow can emit build
+ * provenance for the packed release tarball (#387) and authenticate npmjs.com
+ * trusted publishing via OIDC (ADR-0040). `packages: write` is no longer
+ * required because GitHub Packages publication has been removed (ADR-0040).
  */
 export const REQUIRED_WORKFLOW_PERMISSIONS: Readonly<Record<string, string>> = {
   contents: "write",
-  packages: "write",
   attestations: "write",
   "id-token": "write",
 };
@@ -794,7 +795,7 @@ function diagnosticsForPermissions(
       {
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
         path: relPath,
-        message: `${location === "permissions" ? "top-level " : ""}\`${location}:\` block missing — must declare exactly { contents: write, packages: write, attestations: write, id-token: write } (REQ-V05-002 / NFR-V05-001 / #387)`,
+        message: `${location === "permissions" ? "top-level " : ""}\`${location}:\` block missing — must declare exactly { contents: write, attestations: write, id-token: write } (REQ-V05-002 / NFR-V05-001 / ADR-0040 / #387)`,
       },
     ];
   }
@@ -803,7 +804,7 @@ function diagnosticsForPermissions(
       {
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
         path: relPath,
-        message: `\`${location}: ${permissions}\` is broader than least-privilege — must be { contents: write, packages: write, attestations: write, id-token: write } (REQ-V05-002 / NFR-V05-001 / #387)`,
+        message: `\`${location}: ${permissions}\` is broader than least-privilege — must be { contents: write, attestations: write, id-token: write } (REQ-V05-002 / NFR-V05-001 / ADR-0040 / #387)`,
       },
     ];
   }

@@ -1,6 +1,6 @@
 {
-  "name": "@luis85/agentic-workflow",
-  "version": "0.6.2",
+  "name": "specorator",
+  "version": "0.7.0",
   "description": "Specorator — template for spec-driven, agentic software development. The workflow is the deliverable.",
   "keywords": [
     "agents",
@@ -23,8 +23,9 @@
     "specorator": "./scripts/specorator-bin.mjs"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "public"
+    "registry": "https://registry.npmjs.org",
+    "access": "public",
+    "provenance": true
   },
   "files": [
     ".claude/",
