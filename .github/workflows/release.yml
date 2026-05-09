@@ -7,9 +7,10 @@ name: Release
 # check:release-package-contents` (Layer 2 — fresh-surface contract per
 # ADR-0021 / SPEC-V05-010), `actions/attest-build-provenance` for the
 # workflow-built tarball, `gh release create` for the canonical `vX.Y.Z` tag
-# on `main` per ADR-0020, `npm publish --provenance` to npmjs.com via
-# trusted publishing (ADR-0040), and `gh release upload` to attach the
-# package tarball as a release asset.
+# on `main` per ADR-0020, `npm publish` to npmjs.com via classic NPM_TOKEN
+# (ADR-0041 — interim fallback to ADR-0040 Trusted Publishing, tracked in
+# issue #411), and `gh release upload` to attach the package tarball as a
+# release asset.
 #
 # Inputs and the confirm gate satisfy SPEC-V05-002 (explicit publish
 # authorisation), SPEC-V05-003 (GitHub Release publication), SPEC-V05-004
@@ -49,13 +50,17 @@ on:
         required: false
         default: false
 
-# Least-privilege workflow permissions per ADR-0020 / ADR-0040 / SPEC-V05-002 / NFR-V05-001.
-# `REQUIRED_WORKFLOW_PERMISSIONS` (scripts/lib/release-readiness.ts) enforces
-# the top-level block as exactly { contents: write, attestations: write,
-# id-token: write }; job-level overrides may only narrow, never widen.
-# `contents: write` for `gh release create` + upload, `attestations: write`
-# to persist artifact attestations, `id-token: write` for OIDC provenance
-# via npmjs.com Trusted Publishing (ADR-0040). zizmor: suppressed inline.
+# Least-privilege workflow permissions per ADR-0020 / ADR-0040 / ADR-0041 /
+# SPEC-V05-002 / NFR-V05-001. `REQUIRED_WORKFLOW_PERMISSIONS`
+# (scripts/lib/release-readiness.ts) enforces the top-level block as exactly
+# { contents: write, attestations: write, id-token: write }; job-level
+# overrides may only narrow, never widen. `contents: write` for
+# `gh release create` + upload, `attestations: write` to persist GitHub
+# Release tarball attestations, `id-token: write` for the
+# `actions/attest-build-provenance` step that signs the GitHub Release
+# tarball asset (kept across the ADR-0041 fallback so the GitHub Release
+# asset retains its provenance even while npm provenance is paused).
+# zizmor: suppressed inline.
 permissions: # zizmor: ignore[excessive-permissions,undocumented-permissions]
   contents: write # zizmor: ignore[excessive-permissions]
   attestations: write # zizmor: ignore[excessive-permissions]
@@ -80,11 +85,11 @@ jobs:
       # registry to npmjs.com. The `scope` field is unnecessary because the
       # package is unscoped (`specorator`), per ADR-0040.
       #
-      # No `NODE_AUTH_TOKEN` is needed — the publish step below uses
-      # npmjs.com Trusted Publishing via the OIDC token that GitHub Actions
-      # mints from the workflow's `id-token: write` permission. Trusted
-      # publishing must be configured once on npmjs.com pointing to this
-      # repo + workflow path before the first OIDC-authenticated publish.
+      # `NODE_AUTH_TOKEN` is supplied at the publish step (not here) via the
+      # `NPM_TOKEN` repo secret — a classic Automation token, per ADR-0041
+      # (interim fallback). When Trusted Publishing is unblocked (#411) the
+      # publish step will switch back to OIDC + `--provenance` and the
+      # `NPM_TOKEN` env will be removed.
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
@@ -312,31 +317,18 @@ jobs:
             --jq '.body' \
             || echo '(generate-notes preview unavailable; readiness diagnostics above remain authoritative)'
 
-      # Step 10a — assert npm CLI version supports OIDC trusted publishing.
-      # npm 9.5.0+ is required for `--provenance` via OIDC. Node 24 ships
-      # with npm 10.x on current runners, but runner images can lag behind
-      # and bundled npm versions vary. Fail loudly before the publish step
-      # rather than silently minting a package without provenance.
-      - name: Assert npm supports OIDC trusted publishing
-        if: ${{ ! inputs.dry_run && inputs.publish_package }}
-        run: |
-          npm_ver="$(npm --version)"
-          node -e "
-            const v = process.argv[1].split('.').map(Number);
-            const ok = v[0] > 9 || (v[0] === 9 && v[1] >= 5);
-            if (!ok) {
-              process.stderr.write('npm ' + process.argv[1] + ' is below 9.5.0 — OIDC trusted publishing requires npm >= 9.5.0\n');
-              process.exit(1);
-            }
-            console.log('npm ' + process.argv[1] + ' — ok for OIDC trusted publishing');
-          " "$npm_ver"
-
-      # Step 10 — publish the package to npmjs.com via Trusted Publishing
-      # (ADR-0040). `actions/setup-node` wrote `~/.npmrc` pointing at
-      # `https://registry.npmjs.org`. `id-token: write` (declared at the
-      # workflow level) lets `npm publish --provenance` mint the OIDC
-      # token; npmjs.com verifies it against the trusted publisher
-      # configuration registered in the npmjs.com web UI.
+      # Step 10 — publish the package to npmjs.com via classic NPM_TOKEN
+      # (ADR-0041, interim fallback to ADR-0040). The v0.7.0 release
+      # dispatch failed at this step with `404 PUT` because npmjs.com
+      # Trusted Publishing requires the publisher to be pre-registered
+      # against an existing package, and `specorator` did not exist at
+      # the time of the dispatch (chicken-and-egg). Subsequent attempts
+      # to configure Trusted Publisher on the now-existing package are
+      # currently blocked. `actions/setup-node` wrote `~/.npmrc` pointing
+      # at `https://registry.npmjs.org`; `NODE_AUTH_TOKEN` (set via the
+      # `NPM_TOKEN` repo secret — a classic Automation token) authenticates
+      # the publish. Tracking issue: #411. Re-enable OIDC + `--provenance`
+      # once Trusted Publisher is configured and verified.
       #
       # The pre-flight check short-circuits before `npm publish` if
       # `package.json` drifted from `INPUT_VERSION` between Layer 1
@@ -358,12 +350,23 @@ jobs:
       #   - npm E404 → version genuinely not published, proceed.
       #   - any other failure (transient registry / auth / DNS) → fail
       #     closed.
-      - name: Publish to npmjs.com
+      #
+      # zizmor's `use-trusted-publishing` audit suggests OIDC trusted
+      # publishing instead of a token. Trusted Publishing is the
+      # documented target (ADR-0040) and intended return path; ADR-0041
+      # records the deferral. The audit is suppressed at the step
+      # boundary; revisit when issue #411 closes.
+      - name: Publish to npmjs.com # zizmor: ignore[use-trusted-publishing]
         if: ${{ ! inputs.dry_run && inputs.publish_package }}
         env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           INPUT_VERSION: ${{ inputs.version }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
         run: |
+          if [ -z "${NODE_AUTH_TOKEN}" ]; then
+            echo "::error::NPM_TOKEN repo secret is not set — refusing to publish (ADR-0041 fallback requires a classic Automation token until issue #411 closes)" >&2
+            exit 1
+          fi
           actual="$(node -p "require('./package.json').name + '@' + require('./package.json').version")"
           expected="specorator@${INPUT_VERSION}"
           if [ "$actual" != "$expected" ]; then
@@ -379,9 +382,9 @@ jobs:
           elif echo "$view_output" | grep -qE "\"code\": *\"E404\"|E404|code E404|404 Not Found"; then
             # Publish the byte-identical tarball produced in step 5 so the
             # published archive equals the GitHub Release asset uploaded in
-            # step 11 (T-V05-013). `--provenance` opts into npm provenance
-            # via the OIDC token from `id-token: write`.
-            npm publish --provenance "${TARBALL}"
+            # step 11 (T-V05-013). No `--provenance` flag — Trusted Publishing
+            # is deferred per ADR-0041 (#411).
+            npm publish "${TARBALL}"
           else
             echo "::error::npm view failed with a non-404 error — refusing to publish so EPUBLISHCONFLICT cannot mask a real failure" >&2
             echo "$view_output" >&2
