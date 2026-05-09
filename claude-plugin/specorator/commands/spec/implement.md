@@ -2,7 +2,6 @@
 description: Stage 7 — Implementation. Routes a single task to dev / qa / sre based on its owner (or hands off to human), appends to implementation-log.md, and stages a per-task commit.
 argument-hint: [task-id] [feature-slug]
 allowed-tools: [Agent, Read, Edit, Write, Bash, Grep]
-model: opus
 ---
 
 # /spec:implement
