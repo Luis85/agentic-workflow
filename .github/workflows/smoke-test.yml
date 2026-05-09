@@ -29,8 +29,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # workflow_call: each caller run gets its own group (run_id) so two
+  # simultaneous release dispatches cannot cancel each other's smoke gate.
+  # pull_request / push: share group per PR/ref so redundant runs cancel.
+  group: ${{ github.event_name == 'workflow_call' && github.run_id || format('{0}-{1}', github.workflow, github.event.pull_request.number || github.ref) }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
 
 jobs:
   smoke:
