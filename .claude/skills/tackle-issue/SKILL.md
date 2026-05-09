@@ -58,6 +58,22 @@ Merge both sources — local frontmatter wins for `spec_slug` and `roadmap_statu
 
 If `state == "CLOSED"` (issue) or `state == "MERGED"` or `state == "CLOSED"` (PR), warn the user and ask whether to proceed anyway via `AskUserQuestion`. If the user declines, exit.
 
+## Step 2b — Check for open review threads (PRs only)
+
+Skip this step for issues.
+
+Fetch unresolved review threads:
+```bash
+gh pr view <N> --json reviewThreads \
+  --jq '[.reviewThreads[] | select(.isResolved == false)]'
+```
+
+If any unresolved threads exist:
+- Count them and print: "N unresolved review thread(s) on PR #<N>."
+- List each: file path, line (if available), first 120 chars of the opening comment body.
+- Include this as a field in the triage summary (**Open reviews:** N threads).
+- In Step 5, surface a `Review-fix path` option: "Address N open review thread(s) via `/review-fix`" — place this as the first option when open reviews are the primary work to be done.
+
 ## Step 3 — Triage
 
 Classify the target based on labels, title, and body. Produce a one-paragraph triage summary covering:
@@ -172,7 +188,7 @@ Bootstrap the worktree for the project (e.g. `npm ci`). The verify skill assumes
 Hand off control to the appropriate mechanism:
 
 **Case A / B (spec workflow):**
-Dispatch the relevant `/spec:<stage>` command inside the worktree context. The stage subagent is the actor — do not duplicate its work.
+Dispatch the relevant `/spec:*` command (using the stage→command mapping table in Step 5) inside the worktree context. The stage subagent is the actor — do not duplicate its work.
 
 **Case C Quick-path / Case D narrow fix:**
 Follow the [`tdd-cycle`](../tdd-cycle/SKILL.md) skill inside the worktree. Sequence: failing test → minimal fix → refactor on green → `npm run verify`.

@@ -53,6 +53,11 @@ Gather data
     └─ gh issue/pr view <N> (body, labels, state, comments)
     │
     ▼
+Check open reviews (Step 2b — PRs only)
+    gh pr view <N> --json reviewThreads
+    surface unresolved thread count + paths
+    │
+    ▼
 Triage (Step 3) — classify type, priority, scope, clarity
     AskUserQuestion to confirm or correct
     │
@@ -64,7 +69,7 @@ Scan for open tasks (Step 4)
     ▼
 Classify situation + propose path (Step 5) — one AskUserQuestion
     ├─ Case A: spec + open tasks → /spec:implement
-    ├─ Case B: spec + continuing stage → /spec:<stage>
+    ├─ Case B: spec + continuing stage → mapped /spec command (see stage table below)
     ├─ Case C: body tasks, no spec → quick fix or /orchestrate
     └─ Case D: no tasks → type-matched plan (bug/feature/docs/chore/question/security)
     │
@@ -76,7 +81,7 @@ Worktree setup (Step 7)
     │
     ▼
 Execute (Step 8)
-    ├─ Case A/B → dispatch /spec:<stage> inside worktree
+    ├─ Case A/B → dispatch mapped /spec command inside worktree
     ├─ Case C quick / Case D narrow fix → tdd-cycle skill
     ├─ Case C full / Case D feature → /spec:start + /orchestrate
     ├─ Case D docs/chore → direct edit + npm run verify
@@ -85,7 +90,7 @@ Execute (Step 8)
     ▼
 Verify + commit + push (Steps 9–10)
     npm run verify
-    git commit "fix(#<N>): …" / "feat(#<N>): …"
+    git commit "fix: …" / "feat: …"  (Closes #<N> in body)
     git push -u origin <prefix>/issue-<N>-<slug>
     gh pr create --draft (closes #<N>)
 ```
@@ -102,6 +107,24 @@ Verify + commit + push (Steps 9–10)
 | `security` | `fix/` | TDD fix in worktree; do not disclose publicly |
 | `performance` | `fix/` | Benchmark test → fix |
 | `unclear` | — | Clarifying question before proceeding |
+
+## Stage-to-command mapping (Case B)
+
+`current_stage` values in `workflow-state.md` do not always match command names 1:1:
+
+| `current_stage` | Command |
+|---|---|
+| `idea` | `/spec:idea` |
+| `research` | `/spec:research` |
+| `requirements` | `/spec:requirements` |
+| `design` | `/spec:design` |
+| `specification` | `/spec:specify` |
+| `tasks` | `/spec:tasks` |
+| `implementation` | `/spec:implement` |
+| `testing` | `/spec:test` |
+| `review` | `/spec:review` |
+| `release` | `/spec:release` |
+| `learning` | `/spec:retro` |
 
 ## Idempotency
 
