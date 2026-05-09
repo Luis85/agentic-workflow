@@ -42,10 +42,10 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
 
   ```bash
   npm install -g specorator
-  specorator --version
+  specorator
   ```
 
-  Expected: prints the version. No `.npmrc` configuration, no PAT.
+  Expected: `specorator v<version> — Specorator workflow CLI` banner on line 1, exit 0. No `.npmrc` configuration, no PAT. (A real `--version` flag lands in v0.7.1; until then the no-arg banner is the version source.)
 
 - [ ] **Step 3: Open a fresh Claude Code session in any folder that has no Specorator marketplace registered**
 
@@ -220,8 +220,10 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
 
   ```bash
   npm install -g specorator
-  specorator --version
+  specorator
   ```
+
+  `specorator` with no arguments prints the `specorator v<version>` banner plus the subcommand list and exits 0 — a quick check that the CLI is on PATH. (A dedicated `--version` flag lands in v0.7.1; until then the banner is the version source.)
 
   No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../../adr/0040-migrate-npm-publication-to-npmjs-com.md).
 
@@ -283,8 +285,10 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   From a shell, confirm the CLI is on PATH:
 
   ```bash
-  specorator --version
+  specorator
   ```
+
+  The banner on line 1 (`specorator v<version> — Specorator workflow CLI`) is the version source until v0.7.1 ships a dedicated `--version` flag.
 
   From a Claude Code session with the plugin installed, list the marketplace and confirm Specorator commands resolve:
 
