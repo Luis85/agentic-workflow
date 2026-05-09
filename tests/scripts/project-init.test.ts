@@ -94,6 +94,55 @@ test("cli init resolves --target relative paths against caller cwd, not package 
   }
 });
 
+test("cli init warns about missing git repo when no .git exists", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-no-git-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("cli init suppresses git warning in --dry-run mode", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-dry-run-git-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init", "--dry-run"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).not.toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("cli init suppresses git warning when .git already exists", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-with-git-"));
+  try {
+    fs.mkdirSync(path.join(target, ".git"));
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).not.toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
 test("cli init dry-run writes the advertised report without creating the project shell", () => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-dry-run-"));
   try {

@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { initProject } from "./lib/project-init.js";
 
@@ -78,6 +79,9 @@ try {
   console.log(`  created: ${report.created.length}`);
   console.log(`  skipped: ${report.skipped.length}`);
   if (report.reportPath) console.log(`  report:  ${report.reportPath}`);
+  if (!args.dryRun && !fs.existsSync(path.join(report.targetRoot, ".git"))) {
+    console.warn("\nNext step: run `git init` before using other specorator commands.");
+  }
 } catch (err) {
   console.error(`specorator init: ${(err as Error).message}`);
   process.exit(1);
