@@ -6,11 +6,53 @@
 
 **Prerequisites:**
 
-- Claude Code installed and authenticated.
-- A local checkout of this repository.
-- Node and npm installed.
+- Node and npm installed (for the `specorator` CLI).
+- Claude Code installed and authenticated (for the plugin).
+- For the contributor install path only (Option B below): a local checkout of this repository.
 
-## Steps
+## Step 1 — Install the npm CLI
+
+The `specorator` CLI provides `specorator init` (project file seeding), which `/specorator:init` shells out to. Install once globally:
+
+```bash
+npm install -g specorator
+specorator --version
+```
+
+`specorator --version` prints the installed version (e.g. `specorator v0.7.1`) and exits 0 — a quick, `set -e`-safe check that the CLI is on PATH.
+
+No `.npmrc` configuration, no PAT — `specorator` is on npmjs.com (public, unauthenticated). The CLI was migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com (`specorator`) in v0.7.0 per [ADR-0040](../adr/0040-migrate-npm-publication-to-npmjs-com.md).
+
+## Step 2 — Install the Claude Code plugin
+
+### Option A — Install from GitHub (recommended)
+
+This is the canonical Specorator plugin install. No clone required.
+
+1. In Claude Code, add the marketplace:
+
+   ```text
+   /plugin marketplace add Luis85/agentic-workflow
+   ```
+
+   Claude Code reads `.claude-plugin/marketplace.json` from the `main` branch of `Luis85/agentic-workflow` and registers the marketplace.
+
+2. Install the plugin:
+
+   ```text
+   /plugin install specorator@specorator-marketplace
+   /reload-plugins
+   ```
+
+3. From the project folder opened in Claude Code, start the guided first-run experience:
+
+   ```text
+   /specorator:welcome
+   ```
+
+### Option B — Install from a local clone (contributors)
+
+Use this path when iterating on the plugin source itself or working on a Specorator template improvement.
 
 1. Clone or update this repository.
 2. Build the plugin package:
@@ -20,7 +62,7 @@
    npm run check:claude-plugin
    ```
 
-3. In Claude Code, add the marketplace:
+3. In Claude Code, add the marketplace from the local checkout:
 
    ```text
    /plugin marketplace add ./path/to/agentic-workflow
@@ -31,17 +73,30 @@
    ```text
    /plugin install specorator@specorator-marketplace
    /reload-plugins
-   ```
-
-5. From the project folder opened in Claude Code, start the guided first-run experience:
-
-   ```text
    /specorator:welcome
    ```
 
 ## Verify
 
-From the repository root:
+From a shell, confirm the CLI is on PATH:
+
+```bash
+specorator --version
+```
+
+Prints `specorator v<version>` and exits 0.
+
+From a Claude Code session with the plugin installed, list the marketplace and confirm Specorator commands resolve:
+
+```text
+/plugin marketplace list
+/specorator:welcome
+/specorator:init --dry-run
+```
+
+`/specorator:init --dry-run` exercises the CLI shell-out without modifying the project — a green run confirms both halves of the install.
+
+Contributors with a local checkout can additionally smoke-test the plugin directly without going through marketplace install:
 
 ```bash
 claude --plugin-dir ./claude-plugin/specorator
@@ -85,4 +140,4 @@ It also creates `docs/specorator-plugin-experience-checklist.md` when that file 
 - How-to — [`migrate-to-specorator.md`](./migrate-to-specorator.md) — overlay workflow files on a brownfield project.
 
 ---
-*Last desk-checked 2026-05-08 against commit `f576f37`.*
+*Last desk-checked 2026-05-09 — pre-staged on `docs/plugin-first-install` branch ahead of v0.7.0 npm publish migration. Pre-flight smoke test (CLI install + plugin install + `/specorator:init --dry-run`) gates merge.*

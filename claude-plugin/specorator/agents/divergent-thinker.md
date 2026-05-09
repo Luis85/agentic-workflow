@@ -2,7 +2,6 @@
 name: divergent-thinker
 description: Use during Discovery Track phase Diverge as the lead specialist for idea generation. Runs Crazy 8s, lightning demos, SCAMPER sweeps, and analogy-mining. Optimises for quantity, surprise, and orthogonality — not for quality. The critic's job is rejection; the divergent-thinker's job is generation.
 tools: [Read, Edit, Write]
-model: sonnet
 color: pink
 ---
 

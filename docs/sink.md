@@ -22,7 +22,13 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   ├── traceability.md                      # ID scheme REQ → SPEC → T → code → TEST
 │   ├── ears-notation.md                     # EARS reference
 │   ├── sink.md                              # this file
+│   ├── automation-contract.md               # single entry point for automation contract (humans + agents)
+│   ├── agentic-control-plane-threat-model.md  # trust boundaries, threat surfaces, mitigations, and gaps for the agentic control plane
 │   ├── inputs-ingestion.md                  # cross-track contract for inputs/ ingestion folder (per ADR-0017)
+│   ├── proof-loop.md                        # proof asset — one real feature traced idea→PR with IDs + verify command
+│   ├── user-manuals/                        # end-user manuals with Obsidian-safe metadata and Astro product-page cards
+│   │   ├── README.md                        # manual index and metadata contract
+│   │   └── claude-plugin.md                 # Claude Code plugin user manual
 │   ├── steering/                            # persistent scoped context
 │   │   ├── product.md
 │   │   ├── tech.md
@@ -176,6 +182,8 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │       ├── agents/                           # generated from .claude/agents via npm run build:claude-plugin
 │       ├── skills/                           # generated from .claude/skills via npm run build:claude-plugin
 │       └── commands/                         # generated from .claude/commands via npm run build:claude-plugin
+├── tools/
+│   └── automation-registry.yml              # machine-readable catalogue of all automation surfaces (scripts, checks, CI, skills, operational agents)
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
 ├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
@@ -216,7 +224,9 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `memory/constitution.md` | Human (amended by ADR) | Append-only after amendments |
 | `docs/specorator.md`, `docs/quality-framework.md`, `docs/traceability.md`, `docs/ears-notation.md` | Human | Versioned (v0.1, v0.2…) |
 | `docs/sink.md` | Human | Versioned alongside specorator |
+| `docs/user-manuals/*.md` | Human (template maintainer) | Living user manuals; keep frontmatter flat for Obsidian and update the Astro-facing metadata in the same PR as user-visible plugin changes. |
 | `docs/rbac.md` | Human (template maintainer) | Living — updated in the same PR as any change to `.claude/settings.json` allow/deny, `.claude/agents/*` `tools:` frontmatter, `.github/workflows/*` `permissions:` blocks, `package.json#publishConfig`, branch protection on `main` / `develop`, or operational-bot auth contract. See [`docs/rbac.md`](rbac.md) §Maintenance. |
+| `docs/agentic-control-plane-threat-model.md` | Human (template maintainer) | Living — updated when new threat surfaces, gaps, or mitigations are identified. Review whenever `settings.json`, `agents/operational/`, or GitHub mutation paths change. |
 | `docs/steering/*` | Human | Updated as project evolves |
 | `docs/adr/NNNN-*.md` | Architect / any agent that flags | **Immutable from creation** per ADR-0001: only YAML `status` (proposed → accepted → deprecated → superseded) and `supersedes` / `superseded-by` pointers may change. Body (Context, Decision, Alternatives, Consequences) is frozen on creation. To revise rationale, supersede via new ADR. |
 | `docs/CONTEXT.md`, `docs/CONTEXT-MAP.md`, `docs/contexts/*.md` | `domain-context` skill | Additive, agent-updated |
@@ -302,6 +312,8 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `.github/workflows/typos.yml` | Repo maintainers | Spell check — see [`ci-automation.md`](ci-automation.md) |
 | `.github/dependabot.yml` | Repo maintainers | Auto-bump pinned action SHAs and npm devDeps — see [`ci-automation.md`](ci-automation.md) |
 | `_typos.toml` | Repo maintainers | Spell-check allowlist + ignore-regex patterns |
+| `docs/automation-contract.md` | Repo maintainers | Single entry point for the automation contract — cross-references `tools/automation-registry.yml`, `verify-gate.md`, `ci-automation.md`, and `agents/operational/README.md`. Updated in the same PR as any change to those pages that alters what to run, when, or why. |
+| `tools/automation-registry.yml` | Repo maintainers + `npm run automation:registry:discover` | Machine-readable catalogue of every automation surface. Validated by `npm run check:automation-registry`. Updated whenever a new script, check, fixer, workflow, skill, or operational agent is added. |
 | `specs/<slug>/arc42-questionnaire.md` | `arc42-baseline` skill | Created lazily on opt-in; canonical input to `design.md` Part C |
 | `specs/<slug>/design-alt-*.md`, `design-comparison.md` | `design-twice` skill | Created lazily on opt-in |
 | `.claude/skills/<name>/SKILL.md` | Skill author | Versioned in repo |

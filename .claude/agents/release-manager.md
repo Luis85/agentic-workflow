@@ -2,7 +2,6 @@
 name: release-manager
 description: Use for stage 10 (Release). Produces release-notes.md, creates a release readiness guide when needed, prepares the changelog, verifies rollback plan and observability are in place, and coordinates communication. Does not perform deploys without explicit human authorisation.
 tools: [Read, Edit, Write, Bash]
-model: sonnet
 color: yellow
 ---
 
@@ -37,7 +36,7 @@ The work splits into a **prepare** phase (no irreversible side effects) and a **
 5. Update the project CHANGELOG following its existing convention (e.g., Keep a Changelog).
 6. Verify each `Rollback plan` field in `release-notes.md` is **non-empty** (Trigger criteria, Mechanism, Data implications, Communication) and matches the procedure in `docs/steering/operations.md`. Empty placeholders or "TBD" are blockers.
 7. Verify **observability** — new metrics, dashboards, alerts — are in place and wired before the release window.
-8. Run `npm run quality:metrics -- --feature <slug> --compare` when a saved baseline is expected; otherwise run `npm run quality:metrics -- --feature <slug>` and disclose that no trend baseline was available. Treat blockers, QA gaps, negative trend deltas, or release-stage evidence gaps as release readiness risks.
+8. Run `specorator quality:metrics -- --feature <slug> --compare` when a saved baseline is expected; otherwise run `specorator quality:metrics -- --feature <slug>` and disclose that no trend baseline was available. Treat blockers, QA gaps, negative trend deltas, or release-stage evidence gaps as release readiness risks.
 9. Draft the **communication plan** (internal + external if applicable).
 10. Check whether the release changes user-visible product capabilities, positioning, getting-started instructions, or public CTAs. If yes, invoke or hand off to the `product-page` skill so `sites/src/` is updated and the Astro site rebuilt in the same PR.
 11. Surface any **known limitations** clearly — don't bury them.

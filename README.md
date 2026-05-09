@@ -12,19 +12,38 @@ Product page: <https://luis85.github.io/agentic-workflow/>
 
 ## Get Started In 5 Minutes
 
+> **No runtime required.** The Markdown workflow core (`AGENTS.md`, `docs/`, `templates/`) works with any AI coding tool and needs no installation. Clone the repository and follow the [workflow guide](docs/specorator.md) to start. The steps below add the `specorator` CLI and Claude Code plugin as optional accelerators — see the [product ladder](docs/specorator-product/product.md#product-ladder) for the full adoption model.
+
+Two one-line installs — npm CLI plus Claude Code plugin. No `.npmrc` configuration, no PAT.
+
+In your shell:
+
 ```bash
-git clone https://github.com/Luis85/agentic-workflow.git my-project
-cd my-project
-npm install
-npm run verify
-claude
+npm install -g specorator
 ```
+
+In Claude Code:
+
+```text
+/plugin marketplace add Luis85/agentic-workflow
+/plugin install specorator@specorator-marketplace
+/reload-plugins
+/specorator:welcome
+/specorator:init
+```
+
+The npm CLI provides `specorator init` (project file seeding); the plugin provides the Claude agents, skills, and slash commands. `/specorator:welcome` runs the initializer in dry-run mode and recommends the next command. `/specorator:init` is non-destructive: existing files are skipped, and a report lands at `.specorator/install-report-*.md`.
 
 Then say:
 
 > let's start a feature: user login with email and password
 
 Claude Code runs the conversational path, asks the stage-gate questions, and writes artifacts under `specs/<feature>/`.
+
+### Other tools or hacking on the template
+
+- **Codex, Cursor, Aider, Copilot, Gemini** — those tools cannot load Claude Code plugins. Use the [tool guides](#tool-guides), which assume a cloned template.
+- **Improving Specorator itself** — clone the repository, run `npm install`, and use the local install path documented in [`docs/how-to/install-claude-plugin.md`](docs/how-to/install-claude-plugin.md#option-b--install-from-a-local-clone-contributors).
 
 ## Pick Your Entry Point
 
@@ -48,6 +67,8 @@ If this is your first time here, read in this order:
 
 Ignore until needed: `docs/superpowers/`, generated script reference under `docs/scripts/`, release operator docs, optional tracks that do not match your job, and ADRs that are not linked by your current page.
 
+For the plugin path, use the [Specorator Claude Code Plugin User Manual](docs/user-manuals/claude-plugin.md). It combines install, first-run, daily use, Obsidian, verification, troubleshooting, and maintenance in one page.
+
 ## Tool Guides
 
 Claude Code gets the native commands, agents, and skills. Other tools use the same files and stage order:
@@ -70,10 +91,12 @@ Claude Code gets the native commands, agents, and skills. Other tools use the sa
 ## Reference
 
 - Workflow definition: [`docs/specorator.md`](docs/specorator.md)
+- User manual: [`docs/user-manuals/claude-plugin.md`](docs/user-manuals/claude-plugin.md)
 - Documentation hub: [`docs/README.md`](docs/README.md)
 - Slash commands inventory: [`docs/slash-commands.md`](docs/slash-commands.md)
 - Repository map: [`docs/repo-map.md`](docs/repo-map.md)
 - Quality framework: [`docs/quality-framework.md`](docs/quality-framework.md)
+- Proof loop (real feature, end-to-end): [`docs/proof-loop.md`](docs/proof-loop.md)
 - Contribution guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Roadmap

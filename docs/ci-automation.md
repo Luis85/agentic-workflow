@@ -7,7 +7,7 @@ entry_point: false
 
 # CI automation
 
-Companion to [`verify-gate.md`](verify-gate.md) and [`security-ci.md`](security-ci.md). Documents the workflows that automate routine hygiene the [`verify`](verify-gate.md) gate is intentionally too narrow to enforce: convention checks against PR metadata, spell checks across docs, and dependency bump automation. The security companion owns the [automation posture map](security-ci.md#automation-posture-map) and the [repository settings checklist](security-ci.md#repository-settings-checklist) so adopters can configure GitHub settings and committed workflows from one place.
+Companion to [`verify-gate.md`](verify-gate.md), [`security-ci.md`](security-ci.md), and [`automation-contract.md`](automation-contract.md). Documents the workflows that automate routine hygiene the [`verify`](verify-gate.md) gate is intentionally too narrow to enforce: convention checks against PR metadata, spell checks across docs, and dependency bump automation. The security companion owns the [automation posture map](security-ci.md#automation-posture-map) and the [repository settings checklist](security-ci.md#repository-settings-checklist) so adopters can configure GitHub settings and committed workflows from one place.
 
 | Workflow | File | Trigger | What it does |
 | --- | --- | --- | --- |

@@ -2,7 +2,6 @@
 name: sales-qualifier
 description: Use for Sales Cycle Phase 1 (Qualify). Evaluates an inbound lead or RFP against BANT and MEDDIC frameworks, scores win probability, surfaces red flags, and produces a go/no-go verdict with rationale in qualification.md. Does not scope or estimate.
 tools: [Read, Edit, Write, WebSearch]
-model: sonnet
 color: yellow
 ---
 

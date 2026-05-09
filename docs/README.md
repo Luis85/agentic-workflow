@@ -17,6 +17,8 @@ This is the user-facing index for `docs/`. It is organised by [Diátaxis](https:
 
 If you are new to the project, start with the tutorial. If you already know the basics, jump straight to the recipe or reference you need.
 
+For plugin adopters, start with the [Specorator Claude Code Plugin User Manual](./user-manuals/claude-plugin.md). It is written for Obsidian and surfaced by the Astro product page from the same Markdown metadata.
+
 ---
 
 ## 📚 Tutorials
@@ -69,6 +71,7 @@ Look-it-up, normative. Authoritative; not narrative.
 - [`slash-commands.md`](./slash-commands.md) — generated Claude Code slash-command inventory.
 - [`cross-tool/`](./cross-tool/) — walkthroughs for Codex, Cursor, Aider, Copilot, and Gemini.
 - [`how-to/install-claude-plugin.md`](./how-to/install-claude-plugin.md) — install the reusable Specorator Claude Code plugin package.
+- [`user-manuals/`](./user-manuals/) — end-user manuals with Obsidian-safe frontmatter and Astro product-page metadata.
 - [`specorator-plugin-experience-checklist.md`](./specorator-plugin-experience-checklist.md) — Obsidian-friendly working checklist for installing, initializing, and tuning the plugin in a downstream project.
 - [`onboarding/personas.md`](./onboarding/personas.md) — role-keyed first steps for product, engineering, team lead, solo builder, and non-Claude users.
 - [`onboarding/first-time-adopter-walkthrough-2026-05.md`](./onboarding/first-time-adopter-walkthrough-2026-05.md) — dated walkthrough evidence for the first-reader path and onboarding friction.

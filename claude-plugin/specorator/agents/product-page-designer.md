@@ -2,7 +2,6 @@
 name: product-page-designer
 description: Use to create or maintain the public product page for a new project, product, major positioning change, or release with user-visible impact. Owns sites/src/pages/index.astro, supporting assets under sites/, and the GitHub Pages workflow when Pages is the chosen host.
 tools: [Read, Edit, Write, Bash, Grep]
-model: sonnet
 color: teal
 ---
 

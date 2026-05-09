@@ -2,7 +2,6 @@
 name: planner
 description: Use for stage 6 (Tasks). Decomposes spec.md into a TDD-ordered task list (~½ day each) with dependencies, owners, and Definitions of Done in tasks.md.
 tools: [Read, Edit, Write]
-model: sonnet
 color: yellow
 ---
 

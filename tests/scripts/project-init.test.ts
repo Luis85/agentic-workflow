@@ -94,6 +94,113 @@ test("cli init resolves --target relative paths against caller cwd, not package 
   }
 });
 
+test("cli doctor reports project anchor failure in a directory without .git or package.json", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-doctor-no-git-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "doctor"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).not.toBe(0);
+    const output = result.stdout + result.stderr;
+    expect(output).toContain("project anchor");
+    expect(output).toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("cli doctor resolves ancestor .git when run from a subfolder (Codex P2 regression)", () => {
+  const ancestor = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-doctor-ancestor-git-"));
+  try {
+    spawnSync("git", ["init"], { cwd: ancestor, encoding: "utf8" });
+    const subdir = path.join(ancestor, "subdir");
+    fs.mkdirSync(subdir);
+
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", subdir, "doctor"], {
+      encoding: "utf8",
+      cwd: subdir,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    const output = result.stdout + result.stderr;
+    // projectAnchorCheck should pass — the early-exit line must not appear
+    expect(output).not.toContain("project anchor missing — fix above before running other checks");
+  } finally {
+    fs.rmSync(ancestor, { recursive: true, force: true });
+  }
+});
+
+test("cli init warns about missing git repo when no .git exists", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-no-git-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("cli init suppresses git warning in --dry-run mode", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-dry-run-git-"));
+  try {
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init", "--dry-run"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).not.toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("cli init suppresses git warning when .git already exists", () => {
+  const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-with-git-"));
+  try {
+    fs.mkdirSync(path.join(target, ".git"));
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).not.toContain("git init");
+  } finally {
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("cli init suppresses git warning when .git exists in an ancestor directory", () => {
+  const ancestor = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-ancestor-git-"));
+  try {
+    fs.mkdirSync(path.join(ancestor, ".git"));
+    const target = path.join(ancestor, "subdir");
+    fs.mkdirSync(target, { recursive: true });
+    const result = spawnSync(cliArgs[0], [...cliArgs.slice(1), "--cwd", target, "init"], {
+      encoding: "utf8",
+      cwd: target,
+      env: { ...process.env, SPECORATOR_ROOT: undefined, SPECORATOR_TARGET_ROOT: undefined },
+    });
+
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
+    expect(result.stderr).not.toContain("git init");
+  } finally {
+    fs.rmSync(ancestor, { recursive: true, force: true });
+  }
+});
+
 test("cli init dry-run writes the advertised report without creating the project shell", () => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-dry-run-"));
   try {

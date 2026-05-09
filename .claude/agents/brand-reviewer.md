@@ -2,7 +2,6 @@
 name: brand-reviewer
 description: Use at Stage 9 (Review) for any feature whose diff touches sites/, .claude/skills/specorator-design/, or any new HTML/CSS/JSX file producing user-visible UI. Posts brand-review findings as PR review comments. Delegates to (does not replace) the reviewer agent.
 tools: [Read, Grep, Bash]
-model: sonnet
 color: lime
 ---
 

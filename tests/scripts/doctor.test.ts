@@ -5,9 +5,48 @@ import { test, expect } from "vitest";
 import {
   branchReadinessCheck,
   dependencyReadinessCheck,
+  projectAnchorCheck,
   workflowReadinessChecks,
   worktreeHygieneCheck,
 } from "../../scripts/lib/doctor.js";
+
+test("projectAnchorCheck fails when neither .git nor package.json is found", () => {
+  const root = tempRepo();
+  try {
+    expect(projectAnchorCheck(root)).toMatchObject({
+      name: "project anchor",
+      status: "fail",
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("projectAnchorCheck warns when package.json exists but .git does not", () => {
+  const root = tempRepo();
+  try {
+    fs.writeFileSync(path.join(root, "package.json"), "{}\n", "utf8");
+    expect(projectAnchorCheck(root)).toMatchObject({
+      name: "project anchor",
+      status: "warn",
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("projectAnchorCheck passes when .git exists", () => {
+  const root = tempRepo();
+  try {
+    fs.mkdirSync(path.join(root, ".git"));
+    expect(projectAnchorCheck(root)).toMatchObject({
+      name: "project anchor",
+      status: "pass",
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("dependencyReadinessCheck points lockfile installs at npm ci", () => {
   const root = tempRepo();

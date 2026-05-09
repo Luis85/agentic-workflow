@@ -15,7 +15,7 @@ Add or change a repository script as a Specorator template improvement.
 
 ## Procedure
 
-Invoke the [`specorator-improvement`](../../skills/specorator-improvement/SKILL.md) skill with mode `script`.
+Invoke the [`specorator-improvement`](../skills/specorator-improvement/SKILL.md) skill with mode `script`.
 
 The skill must:
 

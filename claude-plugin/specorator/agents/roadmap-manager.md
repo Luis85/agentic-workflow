@@ -2,7 +2,6 @@
 name: roadmap-manager
 description: Use for the Roadmap Management Track. Owns product and project roadmap artifacts under roadmaps/<slug>/, including outcome roadmap, delivery plan, stakeholder map, communication log, and roadmap decision log. Helps product management, project management, stakeholder alignment, and team communication without editing specs/, projects/, or portfolio/ artifacts.
 tools: [Read, Edit, Write, Grep, WebSearch, WebFetch]
-model: sonnet
 color: teal
 ---
 

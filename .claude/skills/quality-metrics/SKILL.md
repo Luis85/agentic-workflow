@@ -13,26 +13,26 @@ Use this skill when the user asks for the current quality status or KPIs of a pr
 Run the repository metrics command:
 
 ```bash
-npm run quality:metrics
+specorator quality:metrics
 ```
 
 For one feature:
 
 ```bash
-npm run quality:metrics -- --feature <feature-slug>
+specorator quality:metrics -- --feature <feature-slug>
 ```
 
 For machine-readable output:
 
 ```bash
-npm run quality:metrics -- --json
+specorator quality:metrics -- --json
 ```
 
 For a trend baseline or comparison:
 
 ```bash
-npm run quality:metrics -- --save
-npm run quality:metrics -- --compare
+specorator quality:metrics -- --save
+specorator quality:metrics -- --compare
 ```
 
 The slash-command entry point is:

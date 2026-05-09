@@ -1,12 +1,13 @@
 /**
  * Astro content collection registry — SPEC-SITE-001..004.
  *
- * Wires the four collections consumed by `sites/src/pages/index.astro`:
+ * Wires the collections consumed by `sites/src/pages/index.astro`:
  *   - `adrs`           — glob loader over `docs/adr/*.md`.
  *   - `glossary`       — glob loader over `docs/glossary/*.md`.
  *   - `workflowStates` — glob loader over `specs/<feature>/workflow-state.md`.
  *   - `features`       — custom hybrid loader (issues/*.md + snapshot JSON +
  *                        workflowStates cross-ref) per ADR-0039 / SPEC-SITE-004.
+ *   - `userManuals`    — glob loader over `docs/user-manuals/*.md`.
  *
  * Schemas live in the sibling `schemas.ts` module so unit tests can import
  * them without resolving the virtual `astro:content` runtime — see
@@ -15,13 +16,14 @@
  *
  * Empty-collection guards are enforced by REQ-SITE-007 in the page consumer
  * layer (`src/pages/index.astro`) — a build aborts non-zero with a stable
- * stderr diagnostic when any of the four returns zero entries.
+ * stderr diagnostic when any required collection returns zero entries.
  */
 import { defineCollection } from "astro:content";
 import { featureTrackerLoader } from "./content/loaders/feature-tracker.ts";
 import { glossaryLoader } from "./content/loaders/glossary-loader.ts";
 import { adrLoader } from "./content/loaders/adr-loader.ts";
 import { workflowStatesLoader } from "./content/loaders/workflow-states-loader.ts";
+import { userManualsLoader } from "./content/loaders/user-manuals-loader.ts";
 
 // Custom loader because SPEC-SITE-001 requires deriving `id`, `number`, and
 // `slug` from the filename when frontmatter omits them — the stock `glob`
@@ -50,11 +52,16 @@ const features = defineCollection({
   loader: featureTrackerLoader(),
 });
 
+const userManuals = defineCollection({
+  loader: userManualsLoader(),
+});
+
 export const collections = {
   adrs,
   glossary,
   workflowStates,
   features,
+  userManuals,
 };
 
 // Re-export the plain schemas + types so component code can import them
@@ -68,6 +75,8 @@ export {
   StateStatusEnum,
   FeatureTypeEnum,
   RoadmapStatusEnum,
+  ManualStatusEnum,
+  UserManualSchema,
   IssueFrontmatterSchema,
   SnapshotIssueSchema,
   SnapshotFileSchema,
@@ -83,4 +92,5 @@ export type {
   SnapshotFile,
   ResolvedTrackerEntry,
   TrackerEntry,
+  UserManual,
 } from "./content/schemas.ts";
