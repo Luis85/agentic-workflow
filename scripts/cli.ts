@@ -79,6 +79,11 @@ function main(): void {
     process.exit(0);
   }
 
+  if (filteredArgv[0] === "--version" || filteredArgv[0] === "-V") {
+    console.log(VERSION);
+    process.exit(0);
+  }
+
   const subcommand = filteredArgv[0];
   const rest = filteredArgv.slice(1);
 
