@@ -71,7 +71,7 @@ Classify the target based on labels, title, and body. Produce a one-paragraph tr
 | **Spec linkage** | Does the issue body link to `specs/<slug>/`? Does it have a `spec:*` label? |
 | **Blocker status** | Is this blocking another issue, a release, or an SLA? |
 
-Present the triage summary to the user **before** proceeding. Use `AskUserQuestion` to confirm the classification or let the user correct it. Batch with Step 4's proposed path if the triage output is clear enough to pre-populate options.
+Present the triage summary to the user **before** proceeding. Use `AskUserQuestion` to confirm the classification or let the user correct it. Batch with Step 5's path-proposal `AskUserQuestion` if the triage output is clear enough to pre-populate options.
 
 ## Step 4 — Scan for open tasks
 
@@ -247,16 +247,20 @@ Next: review the draft PR, then merge when CI is green.
 - Do **not** skip triage — classification drives every downstream decision.
 - Do **not** run `--no-verify` on commits or pushes.
 - Do **not** merge the PR automatically — wait for human or autonomous-merge-rule approval per [`feedback_autonomous_merge.md`](../../memory/feedback_autonomous_merge.md).
-- Do **not** open more than one PR per issue tackle. One issue, one PR.
+- Do **not** open more than one PR per issue tackle. One issue, one PR — see [`feedback_pr_hygiene.md`](../../memory/feedback_pr_hygiene.md).
 - Do **not** write to `specs/<slug>/` directly — dispatch the appropriate `/spec:*` command and let the stage subagent own the artifact.
 
 ## References
 
+- Methodology: `docs/issue-tackle-track.md`
 - Conductor pattern: `.claude/skills/_shared/conductor-pattern.md`
 - Worktrees: `docs/worktrees.md`
 - Branching: `docs/branching.md`
 - Verify gate: `docs/verify-gate.md`
 - Autonomous merge: `.claude/memory/feedback_autonomous_merge.md`
+- PR hygiene: `.claude/memory/feedback_pr_hygiene.md`
+- Issues mirror: `issues/README.md` (per ADR-0031)
 - TDD cycle: `.claude/skills/tdd-cycle/SKILL.md`
 - Spec orchestration: `.claude/skills/orchestrate/SKILL.md`
 - Review-fix (for review findings): `.claude/skills/review-fix/SKILL.md`
+- Companion tracks: `docs/issue-breakdown-track.md`, `docs/issue-draft-track.md`
