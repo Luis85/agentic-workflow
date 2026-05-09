@@ -14,6 +14,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
 import TourSection from "../components/TourSection.astro";
 import InfoHubSection from "../components/InfoHubSection.astro";
+import UserManualSection from "../components/UserManualSection.astro";
 import TrackerSection from "../components/TrackerSection.astro";
 import { siteAssetHref } from "../lib/site-base.ts";
 // Source-of-truth: repo root `package.json`. Vite inlines the JSON at
@@ -82,6 +83,10 @@ const workflowVisual = {
 
   <section id="feature-tracker" aria-labelledby="feature-tracker-heading">
     <TrackerSection />
+  </section>
+
+  <section id="user-manuals" aria-labelledby="user-manuals-heading">
+    <UserManualSection />
   </section>
 
   <section id="info-hub" aria-labelledby="info-hub-heading">

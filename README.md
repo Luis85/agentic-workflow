@@ -65,6 +65,8 @@ If this is your first time here, read in this order:
 
 Ignore until needed: `docs/superpowers/`, generated script reference under `docs/scripts/`, release operator docs, optional tracks that do not match your job, and ADRs that are not linked by your current page.
 
+For the plugin path, use the [Specorator Claude Code Plugin User Manual](docs/user-manuals/claude-plugin.md). It combines install, first-run, daily use, Obsidian, verification, troubleshooting, and maintenance in one page.
+
 ## Tool Guides
 
 Claude Code gets the native commands, agents, and skills. Other tools use the same files and stage order:
@@ -87,6 +89,7 @@ Claude Code gets the native commands, agents, and skills. Other tools use the sa
 ## Reference
 
 - Workflow definition: [`docs/specorator.md`](docs/specorator.md)
+- User manual: [`docs/user-manuals/claude-plugin.md`](docs/user-manuals/claude-plugin.md)
 - Documentation hub: [`docs/README.md`](docs/README.md)
 - Slash commands inventory: [`docs/slash-commands.md`](docs/slash-commands.md)
 - Repository map: [`docs/repo-map.md`](docs/repo-map.md)

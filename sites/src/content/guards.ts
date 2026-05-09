@@ -1,8 +1,8 @@
 /**
  * REQ-SITE-007 — empty-collection guards consumed by `src/pages/index.astro`.
  *
- * Each of the four content collections (`adrs`, `glossary`, `workflowStates`,
- * `features`) is loaded by a custom Astro loader that soft-skips invalid
+ * The content collections (`adrs`, `glossary`, `workflowStates`, `features`,
+ * and `userManuals`) are loaded by custom Astro loaders that soft-skip invalid
  * entries with a stderr log; per spec, the build must hard-fail when any
  * collection ends up empty after filtering. The page consumer calls
  * `assertCollectionNonEmpty()` for each collection before rendering.
@@ -10,7 +10,7 @@
  * Spec source: SPEC-SITE-001 §Errors (`EMPTY_COLLECTION_ADRS`),
  * SPEC-SITE-002 §Errors (`EMPTY_COLLECTION_GLOSSARY`), SPEC-SITE-003
  * §Errors (`EMPTY_COLLECTION_WORKFLOW_STATES`), SPEC-SITE-004 §Errors
- * (`EMPTY_COLLECTION_FEATURES`). All four use the identical stable
+ * (`EMPTY_COLLECTION_FEATURES`). The manuals collection uses the same stable
  * diagnostic format documented in design.md Part A §Empty states /
  * "Build failure — empty required collection".
  */
@@ -20,6 +20,7 @@ const SOURCE_PATHS: Record<string, string> = {
   glossary: "docs/glossary/",
   workflowStates: "specs/<feature>/workflow-state.md",
   features: "issues/",
+  userManuals: "docs/user-manuals/",
 };
 
 /**
