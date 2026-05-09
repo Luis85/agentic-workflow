@@ -214,9 +214,9 @@ Map triage type to a CI-allowed Conventional Commits type before writing the com
 | `question` | — (no PR; comment only — see Step 8) |
 | `unclear` | `chore` (or `fix`/`feat` after clarification) |
 
-Stage and commit with a message that references the issue:
+Stage and commit with a message that references the issue. Do **not** put `#<N>` in the scope — `#` is not a valid scope character in this repo's PR-title gate (`[\w$.\-*/ ]*`). Use the issue slug or a short noun as the scope (optional), and keep the issue reference in the body:
 ```
-<cc-type>(#<N>): <concise imperative subject>
+<cc-type>: <concise imperative subject>
 
 Closes #<N>
 ```
@@ -229,7 +229,7 @@ git push -u origin <prefix>/issue-<N>-<slug>
 Open the PR:
 ```bash
 gh pr create \
-  --title "<cc-type>(#<N>): <subject>" \
+  --title "<cc-type>: <subject>" \
   --body "$(cat <<'EOF'
 ## Summary
 <1-3 bullet points describing what changed>
