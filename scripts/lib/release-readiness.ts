@@ -35,14 +35,14 @@ export const RELEASE_READINESS_DIAGNOSTIC_CODES = {
 } as const;
 
 /**
- * Expected `package.json#name` per `specs/version-0-5-plan/package-contract.md` §2.
+ * Expected `package.json#name` per ADR-0040 (migrated from `@luis85/agentic-workflow` on GitHub Packages).
  */
-export const EXPECTED_PACKAGE_NAME = "@luis85/agentic-workflow";
+export const EXPECTED_PACKAGE_NAME = "specorator";
 
 /**
- * Expected `package.json#publishConfig.registry` per package contract §2.
+ * Expected `package.json#publishConfig.registry` per ADR-0040 (migrated from `https://npm.pkg.github.com`).
  */
-export const EXPECTED_PACKAGE_REGISTRY = "https://npm.pkg.github.com";
+export const EXPECTED_PACKAGE_REGISTRY = "https://registry.npmjs.org";
 
 /**
  * Expected `package.json#repository` URL per package contract §2.

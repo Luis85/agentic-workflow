@@ -285,7 +285,7 @@ test("Scenario 4 — package metadata drift fails per drifting field", () => {
     packageJson: {
       name: "@someone-else/agentic-workflow",
       version: VERSION,
-      publishConfig: { registry: "https://registry.npmjs.org" },
+      publishConfig: { registry: "https://npm.pkg.github.com" },
       repository: "https://github.com/someone-else/agentic-workflow",
       files: [...EXPECTED_PACKAGE_FILES],
     },
