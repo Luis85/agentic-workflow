@@ -2,7 +2,7 @@
 feature: graphify-integration
 area: GRAPH            # short uppercase code; used in IDs (REQ-<AREA>-NNN)
 current_stage: learning     # idea | research | requirements | design | specification | tasks | implementation | testing | review | release | learning
-status: done          # active | blocked | paused | done
+status: complete          # active | blocked | paused | done
 last_updated: 2026-05-03
 last_agent: planner
 artifacts:              # canonical machine-readable map; the table below is its human view

@@ -2,7 +2,7 @@
 feature: astro-product-page
 area: SITE
 current_stage: learning
-status: done
+status: complete
 last_updated: 2026-05-07
 last_agent: retrospective
 artifacts:

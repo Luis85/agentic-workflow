@@ -2,7 +2,7 @@
 feature: version-0-4-plan
 area: V04
 current_stage: learning
-status: done
+status: complete
 last_updated: 2026-05-01
 last_agent: claude-release-manager
 artifacts:

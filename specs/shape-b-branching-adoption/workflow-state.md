@@ -2,7 +2,7 @@
 feature: shape-b-branching-adoption
 area: BRANCH
 current_stage: learning
-status: done
+status: complete
 last_updated: 2026-05-03
 last_agent: retrospective
 artifacts:

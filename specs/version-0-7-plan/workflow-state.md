@@ -2,7 +2,7 @@
 feature: version-0-7-plan
 area: V07
 current_stage: learning
-status: done
+status: complete
 last_updated: 2026-05-09
 last_agent: chore/issue-407-v07-spec-stub
 artifacts:

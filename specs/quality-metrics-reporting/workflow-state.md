@@ -2,7 +2,7 @@
 feature: quality-metrics-reporting
 area: QMR
 current_stage: learning
-status: done
+status: complete
 last_updated: 2026-04-28
 last_agent: codex
 artifacts:
