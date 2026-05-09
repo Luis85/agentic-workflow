@@ -8,6 +8,33 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ---
 
+## [v0.7.0] — 2026-05-09
+
+### Breaking
+
+- npm package renamed from `@luis85/agentic-workflow` (on GitHub Packages) to `specorator` (on npmjs.com). Adopters who pinned the old name must switch:
+
+  ```diff
+  - "@luis85/agentic-workflow": "^0.6.2"
+  + "specorator": "^0.7.0"
+  ```
+
+  Existing GitHub Packages versions (v0.6.0–0.6.2) are deprecated with a pointer to the new package. ADR-0040 supersedes ADR-0024.
+
+### Changed
+
+- `release.yml` publishes to npmjs.com via npmjs.com Trusted Publishing (OIDC) with `npm publish --provenance`. GitHub Packages publish step removed.
+- Workflow permissions narrowed: `packages: write` removed (no longer needed); the required set is now `{ contents: write, attestations: write, id-token: write }`.
+- `scripts/lib/release-readiness.ts` `EXPECTED_PACKAGE_NAME` and `EXPECTED_PACKAGE_REGISTRY` updated to `specorator` and `https://registry.npmjs.org`.
+- `docs/release-operator-guide.md` rewrites §5 (publish path), §5.1 (provenance posture), §6 (rollback), §7.1 (failed publish recovery), and §10 (diagnostic codes) for the npmjs.com path.
+
+### Added
+
+- ADR-0040 — Migrate npm publication from GitHub Packages to npmjs.com.
+- npm provenance attestation on every released version (visible on the npmjs.com package page).
+
+---
+
 ## [v0.6.2] — 2026-05-09
 
 ### Fixed
