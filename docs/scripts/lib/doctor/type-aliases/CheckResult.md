@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/doctor](../README.md) / CheckResult
+[specorator](../../../modules.md) / [lib/doctor](../README.md) / CheckResult
 
 # Type Alias: CheckResult
 

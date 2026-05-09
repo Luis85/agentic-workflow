@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/roadmaps"
 description: "Entry point for generated API reference for the lib/roadmaps script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/roadmaps
+[specorator](../../modules.md) / lib/roadmaps
 
 # lib/roadmaps
 

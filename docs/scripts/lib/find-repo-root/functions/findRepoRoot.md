@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/find-repo-root](../README.md) / findRepoRoot
+[specorator](../../../modules.md) / [lib/find-repo-root](../README.md) / findRepoRoot
 
 # Function: findRepoRoot()
 

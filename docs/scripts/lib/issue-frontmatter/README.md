@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/issue-frontmatter"
 description: "Entry point for generated API reference for the lib/issue-frontmatter script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/issue-frontmatter
+[specorator](../../modules.md) / lib/issue-frontmatter
 
 # lib/issue-frontmatter
 

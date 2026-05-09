@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/agent-artifacts](../README.md) / validateAgentArtifacts
+[specorator](../../../modules.md) / [lib/agent-artifacts](../README.md) / validateAgentArtifacts
 
 # Function: validateAgentArtifacts()
 

@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/automation-registry](../README.md) / AutomationRegistry
+[specorator](../../../modules.md) / [lib/automation-registry](../README.md) / AutomationRegistry
 
 # Type Alias: AutomationRegistry
 
