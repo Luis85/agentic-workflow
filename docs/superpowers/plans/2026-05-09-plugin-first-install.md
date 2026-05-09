@@ -169,10 +169,10 @@ The plugin half of the smoke test was confirmed working on 2026-05-09 against `L
   Replace the line starting `> **Status:**` with the post-migration posture:
 
   ```markdown
-  > **Status:** v0.7.0 — npm publication migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com as `specorator` (unscoped, public, no auth). Plugin-first install is now the canonical Claude Code path: `npm install -g specorator` + `/plugin marketplace add Luis85/agentic-workflow`. Trusted publishing via OIDC emits a provenance statement on every release. v0.6.2 patched the Layer 1 readiness `refs/heads/main` lookup. v0.6.1 shipped Specorator as a Claude Code plugin. v0.6.0 introduced the Astro 6 product page. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs and use the cloned template.
+  > **Status:** v0.7.0 — npm publication migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com as `specorator` (unscoped, public, no auth). Plugin-first install is now the canonical Claude Code path: `npm install -g specorator` + `/plugin marketplace add Luis85/agentic-workflow`. Trusted publishing via OIDC is deferred per [ADR-0041](docs/adr/0041-defer-npmjs-trusted-publishing.md) (tracking [#411](https://github.com/Luis85/agentic-workflow/issues/411)) — v0.7.x publishes via classic `NPM_TOKEN` and ships without npm provenance attestations until the trusted publisher path is unblocked. The GitHub Release tarball asset still carries a sigstore attestation. v0.6.2 patched the Layer 1 readiness `refs/heads/main` lookup. v0.6.1 shipped Specorator as a Claude Code plugin. v0.6.0 introduced the Astro 6 product page. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs and use the cloned template.
   ```
 
-  Note: the v0.7.0 npm publish migration PR may have already updated this status block. If so, this task only needs to add the install-path framing if it is missing. Read the file first.
+  Note: the v0.7.0 npm publish migration PR may have already updated this status block. If so, this task only needs to add the install-path framing if it is missing. Read the file first. The OIDC/provenance posture above mirrors the live README post-ADR-0041 — do not roll back to a "Trusted Publishing emits provenance" claim while #411 is open.
 
 - [ ] **Step 4: Run `npm run verify`**
 
