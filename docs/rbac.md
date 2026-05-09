@@ -285,7 +285,9 @@ When any of these skills writes during an active feature, the active `specs/<slu
 
 ## Part 3 — Threat model
 
-Three failure modes the doc and the enforcement layers exist to prevent.
+A full control-plane threat model — trust boundaries, named threat surfaces (local permissions, memory files, prompt instructions, GitHub mutation paths, operational bots, GitHub Actions), risk × mitigation map, gaps, and regression checks — lives in [`docs/agentic-control-plane-threat-model.md`](agentic-control-plane-threat-model.md). Read that document when triaging a permission diff or evaluating a new control-plane change.
+
+This section retains a quick summary of the three structural failure modes the RBAC declarations exist to prevent:
 
 | Failure | What it looks like | Mitigation |
 |---|---|---|
@@ -329,6 +331,7 @@ A `scripts/check-rbac.ts` that diffs declared agents and workflow permissions ag
 
 ## Cross-references
 
+- [`docs/agentic-control-plane-threat-model.md`](agentic-control-plane-threat-model.md) — full threat model: trust boundaries, named surfaces, risk map, gaps, regression checks.
 - [`docs/branching.md`](branching.md) — branching model the deny rules assume.
 - [`docs/verify-gate.md`](verify-gate.md) — local + CI gate before push.
 - [`docs/security-ci.md`](security-ci.md) — workflow security scans (actionlint, zizmor, gitleaks).
