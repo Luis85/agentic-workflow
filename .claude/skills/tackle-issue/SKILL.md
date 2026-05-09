@@ -128,7 +128,7 @@ Before creating anything, surface to the user:
 
 - **Worktree path:** `.worktrees/issue-<N>-<slug>`
 - **Branch name:** `<prefix>/issue-<N>-<slug>` (prefix = `fix` for bugs/security, `feat` for features/enhancements, `docs` for docs, `chore` for chores/questions)
-- **Integration branch:** resolved from `git symbolic-ref refs/remotes/origin/HEAD` (the remote default — typically `develop` for Shape B)
+- **Integration branch:** resolved with `git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'` — this strips the remote prefix to get the bare branch name (e.g. `develop`). Typically `develop` for Shape B, `main` for Shape A.
 
 Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the information is available before the user gate.
 
@@ -137,9 +137,10 @@ Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the i
 After user confirms:
 
 ```bash
+integration_branch=$(git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||')
 git fetch origin
 git worktree add .worktrees/issue-<N>-<slug> \
-  -b <prefix>/issue-<N>-<slug> origin/<integration-branch>
+  -b <prefix>/issue-<N>-<slug> "origin/${integration_branch}"
 ```
 
 If the branch already exists (e.g. user is retrying after a partial run), refuse to use `-B` (force). Surface the conflict and ask whether to delete the branch and re-create or reuse the existing branch.
