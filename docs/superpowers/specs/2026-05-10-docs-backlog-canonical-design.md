@@ -293,6 +293,12 @@ Renamed from `sync-github-archive.yml`.
 - `tools/automation-registry.yml` — replace entries.
 - `_typos.toml`, `.graphifyignore` — replace path patterns.
 
+## CI exemption for generated files
+
+The daily backlog sync writes 100+ files at once. Full-CI workflows that trigger on path changes (verify, markdownlint, typos, CodeQL, scorecard, etc.) must exempt `docs/backlog/**` via `paths-ignore`. The sync workflow itself runs `check:backlog` after `sync:backlog`, so schema validation still happens on every sync — just not on every adjacent PR.
+
+Reviewer responsibility: any future workflow added to `.github/workflows/` whose trigger could fire on file-path changes must include `docs/backlog/**` in `paths-ignore`.
+
 ## Out of scope (deferred)
 
 - Two-way sync (push local edits to GitHub).
