@@ -54,8 +54,8 @@ Gather data
     │
     ▼
 Check open reviews (Step 2b — PRs only)
-    gh api repos/{owner}/{repo}/pulls/<N>/comments
-    scan for comments without author reply; surface count + paths
+    gh api graphql → reviewThreads.isResolved == false
+    surface count + paths
     │
     ▼
 Triage (Step 3) — classify type, priority, scope, clarity

@@ -68,11 +68,13 @@ gh api graphql \
   -f owner="$(gh repo view --json owner --jq '.owner.login')" \
   -f repo="$(gh repo view --json name --jq '.name')" \
   -F number=<N> \
-  -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{body author{login}}}}}}}}' \
+  -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100){pageInfo{hasNextPage endCursor}nodes{isResolved path line comments(first:1){nodes{body author{login}}}}}}}}' \
   --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]'
 ```
 
 This returns only threads where `isResolved == false` — the true GitHub resolution state regardless of whether a reply was posted.
+
+If `hasNextPage` is `true`, re-run with `after: "<endCursor>"` added to the `reviewThreads` args and merge the results.
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
@@ -222,12 +224,11 @@ No PR needed. Exit after comment is posted.
 
 ## Step 9 — Run verify
 
-Before opening a PR, run the verify gate (only when code or docs changed):
 ```bash
 # inside .worktrees/issue-<N>-<slug>/
 npm run verify
 ```
-Fix any failures before proceeding. Do not push with failing verify.
+Fix failures. Do not push with failing verify.
 
 ## Step 10 — Commit and open PR
 
@@ -244,7 +245,9 @@ Map triage type to a CI-allowed Conventional Commits type before writing the com
 | `question` | — (no PR; comment only — see Step 8) |
 | `unclear` | `chore` (or `fix`/`feat` after clarification) |
 
-Stage and commit with a message that references the issue. Do **not** put `#<N>` in the scope — `#` is not a valid scope character in this repo's PR-title gate (`[\w$.\-*/ ]*`). Use the issue slug or a short noun as the scope (optional), and keep the issue reference in the body:
+**PR targets:** push to `headRefName` (Step 2 data), skip `gh pr create`, and report the existing PR URL. Commit body: reference the PR without `Closes` (closes issues only, not PRs).
+
+Commit. `#` is invalid in scope (PR-title gate). Body:
 ```
 <cc-type>: <concise imperative subject>
 
