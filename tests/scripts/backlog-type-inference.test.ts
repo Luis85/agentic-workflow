@@ -1,10 +1,10 @@
 import { test, expect } from "vitest";
 import { inferType } from "../../scripts/lib/backlog-type-inference.js";
-import type { BacklogConfig } from "../../scripts/lib/backlog-config.js";
+import type { BacklogConfig, BacklogContentType } from "../../scripts/lib/backlog-config.js";
 
 const cfg: BacklogConfig = Object.freeze({
-  typePriority: ["bug", "prd", "requirement", "task", "deliverable"],
-  labelAliases: new Map([
+  typePriority: ["bug", "prd", "requirement", "task", "deliverable"] as ReadonlyArray<BacklogContentType>,
+  labelAliases: new Map<BacklogContentType, ReadonlyArray<string>>([
     ["bug", ["bug", "defect"]],
     ["prd", ["prd", "product-requirements"]],
     ["requirement", ["requirement", "req"]],
