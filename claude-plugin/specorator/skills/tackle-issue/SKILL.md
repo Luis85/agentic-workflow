@@ -35,7 +35,7 @@ Check two sources in order:
 
 **Source 1 — local issue mirror (always check first):**
 
-Glob `issues/<N>-*.md`. This repository keeps a canonical local mirror of every issue (per [ADR-0031](../../../docs/adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md)). If found:
+Glob `issues/<N>-*.md`. This repository keeps a canonical local mirror of every issue (per [ADR-0031](../../../../docs/adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md)). If found:
 - Read the file's YAML frontmatter: `spec_slug`, `roadmap_status`, `stage`, `title`, `labels`, `url`.
 - The `spec_slug` field, if present, directly names the linked `specs/<slug>/` folder — use it to skip spec-discovery guesswork in Step 4.
 - Note any divergence between `roadmap_status` in the local file and `state` from GitHub (a drift signal).
@@ -352,8 +352,8 @@ Next: review the draft PR, then merge when CI is green.
 - Do **not** push to `main`, `develop`, or `demo`. Only push the topic branch.
 - Do **not** skip triage — classification drives every downstream decision.
 - Do **not** run `--no-verify` on commits or pushes.
-- Do **not** merge automatically — see [`feedback_autonomous_merge.md`](../../memory/feedback_autonomous_merge.md).
-- Do **not** open more than one PR — see [`feedback_pr_hygiene.md`](../../memory/feedback_pr_hygiene.md).
+- Do **not** merge automatically — see [`feedback_autonomous_merge.md`](../../../../.claude/memory/feedback_autonomous_merge.md).
+- Do **not** open more than one PR — see [`feedback_pr_hygiene.md`](../../../../.claude/memory/feedback_pr_hygiene.md).
 - Do **not** write to `specs/<slug>/` directly — dispatch the appropriate `/spec:*` command and let the stage subagent own the artifact.
 
 ## References
