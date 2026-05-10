@@ -5,14 +5,12 @@ import { failIfErrors, readText, relativeToRoot, repoRoot, toPosix, writeText } 
 type CopyPlan = {
   source: string;
   target: string;
-  subdir: string;
   remapRel?: (rel: string) => string;
 };
 
 type FileCopyPlan = {
   source: string;
   target: string;
-  subfile: string;
 };
 
 // Strip leading "specorator/" so commands/specorator/init.md → commands/init.md in the plugin,
@@ -22,64 +20,21 @@ function commandsRemapRel(rel: string): string {
   return rel.startsWith(specoPrefix) ? rel.slice(specoPrefix.length) : rel;
 }
 
-type ParsedArgs = {
-  pluginRoot: string;
-  checkOnly: boolean;
-};
-
-function parseArgs(argv: readonly string[]): ParsedArgs {
-  const defaults: ParsedArgs = {
-    pluginRoot: path.join(repoRoot, "claude-plugin", "specorator"),
-    checkOnly: false,
-  };
-
-  for (let i = 0; i < argv.length; i += 1) {
-    const arg = argv[i];
-    if (arg === "--check") {
-      defaults.checkOnly = true;
-      continue;
-    }
-    if (arg === "--out") {
-      const value = argv[i + 1];
-      if (value === undefined || value === "" || value.startsWith("--")) {
-        throw new Error("`--out` requires a non-empty directory path");
-      }
-      defaults.pluginRoot = path.isAbsolute(value) ? value : path.resolve(repoRoot, value);
-      i += 1;
-      continue;
-    }
-    if (arg.startsWith("--out=")) {
-      const value = arg.slice("--out=".length);
-      if (value === "") throw new Error("`--out=` requires a non-empty directory path");
-      defaults.pluginRoot = path.isAbsolute(value) ? value : path.resolve(repoRoot, value);
-      continue;
-    }
-  }
-
-  return defaults;
-}
-
-let parsedArgs: ParsedArgs;
-try {
-  parsedArgs = parseArgs(process.argv.slice(2));
-} catch (err) {
-  console.error(`build:claude-plugin: ${(err as Error).message}`);
-  process.exit(1);
-}
-
-const { pluginRoot, checkOnly } = parsedArgs;
+const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
 const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
 const copyPlans: CopyPlan[] = [
-  { source: ".claude/agents", target: "claude-plugin/specorator/agents", subdir: "agents" },
-  { source: ".claude/skills", target: "claude-plugin/specorator/skills", subdir: "skills" },
-  { source: ".claude/commands", target: "claude-plugin/specorator/commands", subdir: "commands", remapRel: commandsRemapRel },
+  { source: ".claude/agents", target: "claude-plugin/specorator/agents" },
+  { source: ".claude/skills", target: "claude-plugin/specorator/skills" },
+  { source: ".claude/commands", target: "claude-plugin/specorator/commands", remapRel: commandsRemapRel },
 ];
 
 const fileCopyPlans: FileCopyPlan[] = [
-  { source: ".mcp.json", target: "claude-plugin/specorator/.mcp.json", subfile: ".mcp.json" },
+  { source: ".mcp.json", target: "claude-plugin/specorator/.mcp.json" },
 ];
 
-if (checkOnly && !fs.existsSync(pluginRoot)) {
+const checkOnly = process.argv.includes("--check");
+
+if (!fs.existsSync(pluginRoot)) {
   failIfErrors([`plugin root missing: ${toPosix(path.relative(repoRoot, pluginRoot))}`], "build:claude-plugin");
 }
 
@@ -111,7 +66,7 @@ if (checkOnly) {
   process.exit(0);
 }
 
-console.log(`build:claude-plugin: copied canonical Claude assets into ${toPosix(path.relative(repoRoot, pluginRoot)) || pluginRoot}`);
+console.log("build:claude-plugin: copied canonical Claude assets into claude-plugin/specorator");
 
 function buildExpectedManifest(): string {
   const pkgPath = path.join(repoRoot, "package.json");
@@ -151,7 +106,7 @@ function compareManifest(): void {
 
 function copyFile(plan: FileCopyPlan): void {
   const sourcePath = path.join(repoRoot, plan.source);
-  const targetPath = path.join(pluginRoot, plan.subfile);
+  const targetPath = path.join(repoRoot, plan.target);
   if (!fs.existsSync(sourcePath)) {
     failIfErrors([`source file missing: ${plan.source}`], "build:claude-plugin");
   }
@@ -161,7 +116,7 @@ function copyFile(plan: FileCopyPlan): void {
 
 function compareFile(plan: FileCopyPlan): void {
   const sourcePath = path.join(repoRoot, plan.source);
-  const targetPath = path.join(pluginRoot, plan.subfile);
+  const targetPath = path.join(repoRoot, plan.target);
   if (!fs.existsSync(sourcePath)) {
     errors.push(`source file missing: ${plan.source}`);
     return;
@@ -179,7 +134,7 @@ function compareFile(plan: FileCopyPlan): void {
 
 function copyTree(plan: CopyPlan): void {
   const sourceRoot = path.join(repoRoot, plan.source);
-  const targetRoot = path.join(pluginRoot, plan.subdir);
+  const targetRoot = path.join(repoRoot, plan.target);
   fs.rmSync(targetRoot, { recursive: true, force: true });
   fs.mkdirSync(targetRoot, { recursive: true });
 
@@ -194,7 +149,7 @@ function copyTree(plan: CopyPlan): void {
 
 function compareTrees(plan: CopyPlan): void {
   const sourceRoot = path.join(repoRoot, plan.source);
-  const targetRoot = path.join(pluginRoot, plan.subdir);
+  const targetRoot = path.join(repoRoot, plan.target);
   const sourceFiles = relativeFileSet(sourceRoot);
   const targetFiles = relativeFileSet(targetRoot);
 

@@ -20,13 +20,6 @@ const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
 const marketplacePath = path.join(repoRoot, ".claude-plugin", "marketplace.json");
 const errors: string[] = [];
 
-if (!fs.existsSync(pluginRoot)) {
-  console.error(
-    "check:claude-plugin: claude-plugin/specorator/ is missing; run `npm run build:claude-plugin` first",
-  );
-  process.exit(1);
-}
-
 checkPluginManifest();
 checkMarketplace();
 checkPluginReadme();
