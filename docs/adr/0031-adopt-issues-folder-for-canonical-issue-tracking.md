@@ -8,7 +8,7 @@ deciders:
 consulted: []
 informed: []
 supersedes: []
-superseded-by: [ADR-0043]
+superseded-by: [ADR-0044]
 tags: [workflow, issues, github, tracking]
 ---
 

@@ -60,18 +60,20 @@ Use `npm run verify` (or `specorator verify`) as the final local gate before pus
 
 ```bash
 npm run build:claude-plugin            # build into claude-plugin/specorator/
-npm run build:claude-plugin -- --check # drift-check committed vs source
+npm run build:claude-plugin -- --check # local drift check (not run in verify)
 ```
 
-**The bundle stays tracked in git, not gitignored.** End users install Specorator via `/plugin marketplace add Luis85/agentic-workflow` followed by `/plugin install specorator@specorator-marketplace`. Claude Code reads `.claude-plugin/marketplace.json` from `main`, finds the `specorator` plugin's `source: "./claude-plugin/specorator"`, and fetches files directly from that path on `main`. It does **not** run `npm run build:claude-plugin`. If the bundle were gitignored, marketplace consumers would receive only the README and the plugin would be non-functional. See [`docs/how-to/install-claude-plugin.md`](../how-to/install-claude-plugin.md) for the install flow.
+**The bundle is gitignored on `develop` and `main`.** It is published to the long-lived orphan branch `dist/claude-plugin` by [`.github/workflows/publish-claude-plugin.yml`](../../.github/workflows/publish-claude-plugin.yml) on every push to `main`. The marketplace entry in `.claude-plugin/marketplace.json` uses a `git-subdir` source pinned to that ref, so `/plugin marketplace add Luis85/agentic-workflow` followed by `/plugin install specorator@specorator-marketplace` resolves the bundle from `dist/claude-plugin` rather than the working tree. See [ADR-0043](../adr/0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md) for the rationale and considered alternatives, and [`docs/how-to/install-claude-plugin.md`](../how-to/install-claude-plugin.md) for the install flow.
+
+The only path that needs a locally-built bundle is the contributor smoke-test (`claude --plugin-dir ./claude-plugin/specorator`); it is documented in the install how-to and is not part of the verify gate.
 
 Drift control:
 
-- **Edit only the canonical sources** under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`, then run `npm run build:claude-plugin` and commit the resulting bundle changes alongside your source changes.
-- `npm run check:claude-plugin` (part of `npm run verify`) runs the structural check (manifest / marketplace / README frontmatter) followed by `build:claude-plugin --check`, which fails closed if the committed bundle drifts from what `build:claude-plugin` would produce.
-- The `--check` mode is read-only — it never writes. Use it locally to validate before pushing.
+- **Edit only the canonical sources** under `.claude/skills/`, `.claude/agents/`, `.claude/commands/`, or `.mcp.json`. Don't hand-edit anything under `claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` or `claude-plugin/specorator/.mcp.json` — those paths are gitignored and re-emitted from canonical sources on every build.
+- `npm run check:claude-plugin` (part of `npm run verify`) runs the structural check only — marketplace `git-subdir` source shape, README frontmatter, and any locally-built bundle's shape if present. The drift check (`build:claude-plugin --check`) is no longer part of the verify gate, because there is no committed bundle on `develop`/`main` to drift against; the CI publish workflow is the sole producer.
+- The `--check` mode of `build:claude-plugin` is still useful as a one-shot local validation when iterating on the build script itself.
 
-The release workflow does not need to rebuild the bundle: Layer 1 readiness validates `package.json#version == claude-plugin/specorator/.claude-plugin/plugin.json#version`, and `npm run build:release-archive` stages the committed bundle as-is into `.release-staging/`.
+The release workflow rebuilds the bundle before staging: [`.github/workflows/release.yml`](../../.github/workflows/release.yml) runs `npm run build:claude-plugin` after `npm ci`, then Layer 1 readiness validates `package.json#version == claude-plugin/specorator/.claude-plugin/plugin.json#version`, and `npm run build:release-archive` stages the freshly-built bundle into `.release-staging/`. The published npm tarball still ships the bundle so consumers who install from `npm` continue to receive the plugin assets in `claude-plugin/specorator/`.
 
 ## CLI Binary
 

@@ -1,5 +1,5 @@
 ---
-id: ADR-0043
+id: ADR-0044
 title: Adopt docs/backlog/ as the canonical issue and pull-request mirror
 status: accepted
 date: 2026-05-10
@@ -12,7 +12,7 @@ superseded-by: []
 tags: [workflow, backlog, github, sync, obsidian]
 ---
 
-# ADR-0043 — Adopt docs/backlog/ as the canonical issue and pull-request mirror
+# ADR-0044 — Adopt docs/backlog/ as the canonical issue and pull-request mirror
 
 ## Status
 
