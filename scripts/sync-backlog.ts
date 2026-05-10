@@ -31,6 +31,7 @@ import {
   planBacklogSync,
   type GhItem,
   type LocalFile,
+  type PlaceholderHint,
 } from "./lib/backlog-sync-core.js";
 import { rewriteBody } from "./lib/backlog-body-rewrite.js";
 import { deriveSlug } from "./lib/backlog-slug.js";
@@ -350,7 +351,22 @@ for (const gh of ghItems) {
   }
 }
 
-const plan = planBacklogSync({ ghItems, localFiles, config });
+// Collect placeholder hints from local `0000-<slug>.md` files so the planner
+// can match a created GitHub issue back to its placeholder by `feature_slug`
+// even when the issue title (and therefore the title-derived slug) drifted
+// from the placeholder slug. Without these hints, the planner falls back to
+// title-slug matching only and emits `create` instead of `rename`, leaving
+// the placeholder orphaned and dropping its preserved roadmap fields.
+const placeholderHints: PlaceholderHint[] = localFiles
+  .filter(
+    (lf) => lf.frontmatter.number === null || lf.frontmatter.number === 0,
+  )
+  .map((lf) => ({
+    slug: lf.slug,
+    featureSlug: lf.frontmatter.feature_slug ?? null,
+  }));
+
+const plan = planBacklogSync({ ghItems, localFiles, config, placeholderHints });
 
 const results: { action: string; slug: string; ghNumber: number; from?: string }[] = [];
 for (const action of plan) {
