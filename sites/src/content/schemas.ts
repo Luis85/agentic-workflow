@@ -42,8 +42,13 @@ export const StageEnum = z.enum([
   "done",
 ]);
 
-// "done" and "paused" are valid per scripts/lib/workflow-schema.ts workflowStatuses;
-// included here so the site loader accepts all values the script validator allows.
+// "done", "paused", and "superseded" are valid per
+// scripts/lib/workflow-schema.ts `workflowStatuses`; included here so the
+// site loader accepts every value the script validator allows. Without
+// `superseded`, workflow-state files set to that status (e.g.
+// `specs/repo-adoption-track/workflow-state.md` after ADR-0030 was
+// withdrawn in v0.8.0) are silently dropped from the feature tracker
+// (Codex P2 on PR #478).
 export const StateStatusEnum = z.enum([
   "pending",
   "active",
@@ -53,6 +58,7 @@ export const StateStatusEnum = z.enum([
   "blocked",
   "done",
   "paused",
+  "superseded",
 ]);
 
 export const FeatureTypeEnum = z.enum(["feature", "chore", "bug", "spike", "docs"]);
