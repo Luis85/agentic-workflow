@@ -57,7 +57,13 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │       └── lifecycle.canvas
 │   └── UBIQUITOUS_LANGUAGE.md               # deprecated by ADR-0010; kept for forks on earlier template versions (LAZY)
 ├── templates/                               # blank artifacts; stages copy + fill
-│   └── *-template.md
+│   ├── *-template.md
+│   └── onboarding/                          # guided onboarding issue bodies (owned by /specorator:onboard)
+│       ├── 01-create-your-first-issue.md
+│       ├── 02-triage-classify-and-prioritise.md
+│       ├── 03-break-the-issue-down.md
+│       ├── 04-open-a-pr-and-enter-the-feedback-loop.md
+│       └── 05-accept-and-merge-the-pr.md
 ├── scaffolding/                             # one folder per source-led project onboarding engagement
 │   └── <project-slug>/
 │       ├── scaffolding-state.md             # engagement state machine, owned by /scaffold:* commands
@@ -236,6 +242,7 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `docs/obsidian/bases/*.base` | Repo maintainers | Living query assets; validated by `check:obsidian-assets` |
 | `docs/obsidian/canvas/*.canvas` | Repo maintainers | Living JSON Canvas assets; validated by `check:obsidian-assets` |
 | `templates/*-template.md` | Human | Versioned; updates propagate to new features only |
+| `templates/onboarding/*.md` | Human | Onboarding issue bodies; read by `/specorator:onboard`; do not auto-generate |
 | `scaffolding/<project>/scaffolding-state.md` | `/scaffold:start`, then `/scaffold:*` commands on transition | Engagement state machine; project-scaffolder-owned |
 | `scaffolding/<project>/intake.md` | `project-scaffolder` | Written once in Phase 1; records source pointers, adoption context, desired outputs |
 | `scaffolding/<project>/source-inventory.md` | `project-scaffolder` | Written once in Phase 1; rates source reliability and coverage |

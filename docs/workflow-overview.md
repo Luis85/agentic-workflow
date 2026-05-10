@@ -178,7 +178,8 @@ Plus body sections (Skips, Blocks, Hand-off notes, Open clarifications). Canonic
 
 # Specorator Improvements:
 /specorator:add-script    /specorator:add-tooling   /specorator:add-workflow
-/specorator:init          /specorator:update        /specorator:welcome
+/specorator:init          /specorator:onboard       /specorator:update
+/specorator:welcome
 
 # Stock-taking Track:
 /stock-taking:audit       /stock-taking:handoff     /stock-taking:scope
