@@ -24,6 +24,10 @@ Project-scoped Model Context Protocol (MCP) servers live in [`.mcp.json`](../.mc
 
 Used by agents that need to read or modify GitHub state — open / close / comment on issues and PRs, manage branches and refs, post and resolve review comments, inspect workflow runs.
 
+## Plugin distribution
+
+The Specorator Claude Code plugin (under `claude-plugin/specorator/`) ships the same registry: `claude-plugin/specorator/.mcp.json` is a generated copy of the root `.mcp.json`, materialised by `npm run build:claude-plugin` and verified by `check:claude-plugin`. Adopters who install the plugin from the marketplace inherit the GitHub MCP server automatically — no per-repo `.mcp.json` required on their side. Source of truth stays at the repo root; the plugin copy must never be edited by hand.
+
 ## First-time setup
 
 1. Open this repo in Claude Code (or another MCP-aware client).
