@@ -2,9 +2,13 @@ name: Verify
 
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/backlog/**'
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/backlog/**'
 
 permissions:
   contents: read

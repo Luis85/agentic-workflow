@@ -4,9 +4,13 @@ on:
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'docs/backlog/**'
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/backlog/**'
   schedule:
     - cron: '23 5 * * 1'
 
