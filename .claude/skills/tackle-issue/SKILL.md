@@ -6,7 +6,7 @@ argument-hint: <issue-or-pr-number>
 
 # Issue-tackle conductor
 
-Triage a GitHub issue or PR, find open work, and guide it to a shipped PR.
+Triage a GitHub issue or PR, find open work, guide it to a shipped PR.
 
 Shared rules (gating, escalation, inputs gate, conductor constraints): `.claude/skills/_shared/conductor-pattern.md`.
 
@@ -21,48 +21,37 @@ Explicit: `/issue:tackle <N>` where N is an issue or PR number.
 
 ## Pre-flight
 
-1. Run `gh auth status`. If it fails, surface to user and exit.
+1. `gh auth status` — fail closed if not authenticated.
 2. Determine target type: issue or PR.
-3. **Check worktree idempotency.** If `.worktrees/issue-<N>-*` already exists, tell the user that a prior tackle run is in flight — do not clobber. Surface the existing worktree path and branch name instead.
+3. **Worktree idempotency.** If `.worktrees/issue-<N>-*` exists, surface its path + branch and exit — do not clobber a prior in-flight run.
 
 ## Step 1 — Inputs gate
 
-List `inputs/` non-recursively. If any items exist, surface them in a single `AskUserQuestion` (multi-select): "I see N items in `inputs/`. Which are relevant for this issue?" If empty, print one line and proceed.
+List `inputs/` non-recursively. If any items exist, surface them in a single `AskUserQuestion` (multi-select): "I see N items in `inputs/`. Which are relevant?" If empty, print one line and proceed.
 
 ## Step 2 — Gather issue/PR data
 
-Check two sources in order:
+Check sources in order:
 
-**Source 1 — local issue mirror (always check first):**
-
-Glob `issues/<N>-*.md`. This repository keeps a canonical local mirror of every issue (per [ADR-0031](../../../docs/adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md)). If found:
-- Read the file's YAML frontmatter: `spec_slug`, `roadmap_status`, `stage`, `title`, `labels`, `url`.
-- The `spec_slug` field, if present, directly names the linked `specs/<slug>/` folder — use it to skip spec-discovery guesswork in Step 4.
-- Note any divergence between `roadmap_status` in the local file and `state` from GitHub (a drift signal).
-
-If not found, note that no local mirror exists for this issue. After the tackle completes, the user may want to create one via `/spec:start` or `npm run sync:issues`.
+**Source 1 — local issue mirror (always first):** Glob `issues/<N>-*.md` (canonical mirror per [ADR-0031](../../../docs/adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md)). If found, read frontmatter: `spec_slug`, `roadmap_status`, `stage`, `title`, `labels`, `url`. `spec_slug` directly names the linked `specs/<slug>/` — use it in Step 4 to skip discovery. Note any `roadmap_status` vs GitHub `state` divergence (drift signal). If absent, after tackle completes the user may want `/spec:start` or `npm run sync:issues`.
 
 **Source 2 — GitHub API:**
 
-For issues:
 ```bash
+# issues
 gh issue view <N> --json number,title,body,labels,state,url,assignees,milestone,comments
-```
-
-For PRs:
-```bash
+# PRs
 gh pr view <N> --json number,title,body,labels,state,url,baseRefName,headRefName,comments,reviews,author,isCrossRepository,headRepositoryOwner
 ```
 
-Merge both sources — local frontmatter wins for `spec_slug` and `roadmap_status`; GitHub wins for `body`, `labels`, `assignees`, `state`, and `comments`.
+Merge: local frontmatter wins for `spec_slug` / `roadmap_status`; GitHub wins for `body`, `labels`, `assignees`, `state`, `comments`.
 
-If `state == "CLOSED"` (issue) or `state == "MERGED"` or `state == "CLOSED"` (PR), warn the user and ask whether to proceed anyway via `AskUserQuestion`. If the user declines, exit.
+If issue is `CLOSED` or PR is `MERGED` / `CLOSED`, warn and prompt via `AskUserQuestion`. Exit if user declines.
 
-## Step 2b — Check for open review threads (PRs only)
+## Step 2b — Open review threads (PRs only)
 
-Skip this step for issues.
+Skip for issues. Use GraphQL — REST review-comment endpoints do **not** expose thread `isResolved`:
 
-Use GraphQL to get the actual thread-level `isResolved` state — REST review-comment endpoints do not expose it:
 ```bash
 gh api graphql \
   -f owner="$(gh repo view --json owner --jq '.owner.login')" \
@@ -72,56 +61,46 @@ gh api graphql \
   --jq '.data.repository.pullRequest.reviewThreads | {pageInfo, unresolved: [.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]}'
 ```
 
-Output includes `pageInfo` (for pagination) and `unresolved` (matched threads). `isResolved == false` is the true GitHub resolution state regardless of whether a reply was posted.
+`isResolved == false` = true GitHub state regardless of replies. If `.pageInfo.hasNextPage`, re-run with `-F endCursor=<endCursor>` and merge `.unresolved`.
 
-If `.pageInfo.hasNextPage`, re-run with `-F endCursor=<endCursor>`; merge `.unresolved`.
-
-If any unresolved findings exist:
-- Count them and print: "N unresolved review comment(s) on PR #<N>."
-- List each: file path, line (if available), first 120 chars of the comment body.
-- Include this as a field in the triage summary (**Open reviews:** N comments).
-- In Step 5, surface a `Review-fix path` option: "Address N open review comment(s) via `/review-fix`" — place this as the first option when open reviews are the primary work to be done.
+If unresolved findings exist:
+- Print "N unresolved review comment(s) on PR #<N>" + each entry's path, line, first 120 chars, author.
+- Add `**Open reviews:** N comments` to the triage summary.
+- Step 5 surfaces a `Review-fix path` option (first when reviews are the primary work).
 
 ## Step 3 — Triage
 
-Classify the target based on labels, title, and body. Produce a one-paragraph triage summary covering:
+Classify from labels, title, body. Produce a one-paragraph summary covering:
 
 | Field | What to assess |
 |---|---|
 | **Type** | `bug`, `feature`, `enhancement`, `docs`, `chore`, `question`, `security`, `performance` |
-| **Priority** | `critical`, `high`, `normal`, `low` — derive from `priority:*` labels or severity signals in body |
-| **Scope** | Narrow (one file / one function) vs. broad (cross-cutting, new surface, new API) |
-| **Clarity** | Is the expected behaviour defined? Is a reproducer present (for bugs)? |
-| **Spec linkage** | Does the issue body link to `specs/<slug>/`? Does it have a `spec:*` label? |
-| **Blocker status** | Is this blocking another issue, a release, or an SLA? |
+| **Priority** | `critical`, `high`, `normal`, `low` — from `priority:*` labels or body severity |
+| **Scope** | Narrow (one file/function) vs broad (cross-cutting, new API) |
+| **Clarity** | Is expected behaviour defined? Reproducer present (bugs)? |
+| **Spec linkage** | Body links `specs/<slug>/`? `spec:*` label? |
+| **Blocker status** | Blocking another issue, release, or SLA? |
 
-Present the triage summary to the user **before** proceeding. Use `AskUserQuestion` to confirm the classification or let the user correct it. Batch with Step 5's path-proposal `AskUserQuestion` if the triage output is clear enough to pre-populate options.
+Present summary **before** proceeding. Confirm classification via `AskUserQuestion` (or let user correct). Batch with Step 5's path-proposal call when triage is unambiguous.
 
 ## Step 4 — Scan for open tasks
 
-Check two sources in parallel:
+Parallel:
 
-**Source A — issue/PR body checkboxes:**
-Parse body for `- [ ] …` lines. These are explicit open action items.
+- **Source A — body checkboxes:** parse `- [ ] …` lines.
+- **Source B — linked spec:** if spec linkage found, read `specs/<slug>/workflow-state.md` (`current_stage`, `status`, per-artifact statuses) and `specs/<slug>/tasks.md` (open tasks not marked `done`).
 
-**Source B — linked spec:**
-If spec linkage was found in triage:
-- Read `specs/<slug>/workflow-state.md` → `current_stage`, `status`, per-artifact statuses.
-- Read `specs/<slug>/tasks.md` (if exists) → find tasks not marked `done` (lines without `[x]` or status ≠ `done`).
+## Step 5 — Classify situation, propose path
 
-## Step 5 — Classify situation and propose path
+Pick one of four cases via a single `AskUserQuestion`:
 
-Based on triage + task scan, choose one of four cases and propose via a single `AskUserQuestion`:
-
-### Case A — Spec exists with open tasks in `tasks.md`
-Display the open task IDs and descriptions.
-Propose: "Continue spec workflow — set up worktree and run `/spec:implement` for the next open task."
+### Case A — Spec exists, open tasks in `tasks.md`
+Show open task IDs + descriptions. Propose: "Continue spec — set up worktree and run `/spec:implement` on next open task."
 
 ### Case B — Spec exists, tasks complete, workflow continuing
-Read `workflow-state.md` `current_stage`. The spec exists but implementation or a later stage is incomplete.
-Map `current_stage` to the command using this table (stage values do not match command names 1:1):
+Read `current_stage`. Map (stage values ≠ command names 1:1):
 
-| `current_stage` | Command to dispatch |
+| `current_stage` | Command |
 |---|---|
 | `idea` | `/spec:idea` |
 | `research` | `/spec:research` |
@@ -135,52 +114,45 @@ Map `current_stage` to the command using this table (stage values do not match c
 | `release` | `/spec:release` |
 | `learning` | `/spec:retro` |
 
-Propose: "Resume spec at stage `<current_stage>` — set up worktree and run `<mapped-command>`."
+Propose: "Resume at stage `<current_stage>` — set up worktree and run `<mapped-command>`."
 
-### Case C — Body has open checkboxes, no linked spec
-Display the open checkboxes.
-Offer two sub-options:
-- `Quick path` — work directly in the worktree without a formal spec (good for small, well-defined tasks).
-- `Full workflow` — run `/spec:start` to create a spec and go through the appropriate lifecycle stages.
+### Case C — Body checkboxes, no linked spec
+Display checkboxes. Two sub-options:
+- `Quick path` — work directly in worktree, no formal spec (small well-defined tasks).
+- `Full workflow` — `/spec:start` then run lifecycle.
 
-### Case D — No open tasks, no spec
-This is the fresh-work case. Based on triage type, recommend a default approach and let the user confirm or override:
+### Case D — No tasks, no spec
+Fresh-work case. Recommend per triage type:
 
 | Type | Recommended approach |
 |---|---|
-| `bug` | Isolate → write failing test → fix → PR (no spec needed for narrow bugs) |
-| `feature` / `enhancement` | Start spec with `/spec:start` → run Lean or Standard depth |
-| `docs` | Edit docs directly in worktree → PR |
+| `bug` | Isolate → failing test → fix → PR (no spec for narrow bugs) |
+| `feature` / `enhancement` | `/spec:start` → Lean or Standard depth |
+| `docs` | Edit docs in worktree → PR |
 | `chore` | Direct change in worktree → PR |
-| `question` | Surface answer in issue comment — no code change needed |
-| `security` | Isolate in worktree → fix → PR (do **not** disclose publicly; flag to user) |
-| `performance` | Profile first → write benchmark test → fix → PR |
-| `unclear` | Ask one clarifying question before proceeding (escalate per conductor pattern) |
+| `question` | Answer in issue comment — no code change |
+| `security` | Isolate in worktree → fix → PR (do **not** disclose publicly; flag) |
+| `performance` | Profile → benchmark test → fix → PR |
+| `unclear` | One clarifying question first (per conductor pattern) |
 
-The `AskUserQuestion` options for Case D:
-- Recommended approach for detected type (label it "Recommended")
-- Alternative: full spec workflow
-- "Other" (free text)
+`AskUserQuestion` options: recommended approach (label "Recommended"), alternative full spec workflow, "Other".
 
-## Step 6 — Confirm integration branch and worktree details
+## Step 6 — Confirm worktree details
 
-**Skip this step entirely if the chosen path is `question`.** No worktree is needed — go directly to Step 8.
+**Skip entirely if path is `question`** — go to Step 8.
 
-Before creating anything, surface to the user:
+Surface before creating:
+- **Worktree:** `.worktrees/issue-<N>-<slug>`
+- **Branch:** `<prefix>/issue-<N>-<slug>` — prefix `fix` (bugs/security), `feat` (features/enhancements), `docs` (docs), `chore` (chores)
+- **Base:** issue → integration branch (Step 7; usually `develop` or `main`); PR → `headRefName` from Step 2.
 
-- **Worktree path:** `.worktrees/issue-<N>-<slug>`
-- **Branch name:** `<prefix>/issue-<N>-<slug>` (prefix = `fix` for bugs/security, `feat` for features/enhancements, `docs` for docs, `chore` for chores)
-- **Base branch:** for issue targets, the integration branch (resolved in Step 7; typically `develop` or `main`); for PR targets, `headRefName` from Step 2 (the PR's existing head branch).
-
-Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the information is available before the user gate.
+Batch into Step 5's `AskUserQuestion` if information is available before the gate.
 
 ## Step 7 — Set up worktree
 
-**Skip this step entirely if the chosen path is `question`.** Go directly to Step 8.
+**Skip entirely if path is `question`** — go to Step 8. Setup differs by target type.
 
-After user confirms, the setup differs by target type:
-
-**Issue target** — create a new branch from the integration branch:
+**Issue target — new branch from integration branch:**
 
 ```bash
 integration_branch=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
@@ -190,14 +162,14 @@ if [ -z "$integration_branch" ]; then
   done
 fi
 if [ -z "$integration_branch" ]; then
-  echo "Cannot resolve integration branch — set origin/HEAD or pass the branch name explicitly."; exit 1
+  echo "Cannot resolve integration branch — set origin/HEAD or pass the branch explicitly."; exit 1
 fi
 git fetch origin
 git worktree add .worktrees/issue-<N>-<slug> \
   -b <prefix>/issue-<N>-<slug> "origin/${integration_branch}"
 ```
 
-**PR target (same-repo)** — `isCrossRepository == false` — check out the PR's existing head branch so Step 10's push is a fast-forward:
+**PR target (same-repo)** — `isCrossRepository == false` — check out the PR's existing head branch so Step 10's push fast-forwards:
 
 ```bash
 git fetch origin <headRefName>
@@ -205,15 +177,15 @@ git worktree add .worktrees/issue-<N>-<slug> \
   -b <headRefName> "origin/<headRefName>"
 ```
 
-This creates a local branch `<headRefName>` tracking `origin/<headRefName>`. Step 10 pushes with `git push origin <headRefName>`, which is a plain fast-forward — no force push needed.
+Step 10 then `git push origin <headRefName>` (plain fast-forward — no force).
 
-**PR target (fork)** — `isCrossRepository == true` — the head branch lives in the contributor's fork, not in `origin`. Add the fork as a temporary remote, fetch from it, and warn the user that Step 10 requires push access to the fork:
+**PR target (fork)** — `isCrossRepository == true`. Head branch is in contributor's fork, not `origin`. Add fork as temp remote, fetch, warn user about push access:
 
 ```bash
 fork_remote="fork-pr-<N>"
 fork_url=$(gh pr view <N> --json headRepository --jq '.headRepository.url')
 if git remote get-url "$fork_remote" > /dev/null 2>&1; then
-  git remote set-url "$fork_remote" "$fork_url"   # update URL in case fork was re-forked
+  git remote set-url "$fork_remote" "$fork_url"
 else
   git remote add "$fork_remote" "$fork_url"
 fi
@@ -222,51 +194,43 @@ git worktree add .worktrees/issue-<N>-<slug> \
   -b <headRefName> "${fork_remote}/<headRefName>"
 ```
 
-Warn the user: "This is a fork PR. Step 10 will push to `<headRepositoryOwner.login>/<headRefName>` — you need write access to that fork. If you don't have write access, coordinate with the PR author to push the changes."
+Warn: "Fork PR — Step 10 pushes to `<headRepositoryOwner.login>/<headRefName>`; you need write access. If not, coordinate with the PR author." Step 10 push: `git push "$fork_remote" <headRefName>`.
 
-Step 10 push for fork target: `git push "$fork_remote" <headRefName>`.
+If the local branch already exists (retry after partial run), refuse `-B` (force). Surface the conflict and ask: delete + recreate, or reuse?
 
-If the local branch already exists (e.g. retrying after a partial run), refuse to use `-B` (force). Surface the conflict and ask whether to delete the branch and re-create or reuse the existing branch.
-
-Bootstrap deps (e.g. `npm ci`). Verify assumes deps are installed.
+Bootstrap deps (e.g. `npm ci`) — verify assumes deps installed.
 
 ## Step 8 — Execute
 
-Hand off control to the appropriate mechanism:
+Hand off to the right mechanism:
 
-**Review-fix path (PR target with unresolved threads):**
-Do **not** dispatch `/review-fix` here. `/review-fix` creates a separate worktree and PR per finding — the wrong tool for updating an existing PR. Instead, address each unresolved thread inline inside the current worktree (which is already on `headRefName` from Step 7), commit, and push to the existing PR branch in Step 10. Work through threads sequentially: read the comment, make the targeted change, stage and continue.
+**Review-fix path (PR with unresolved threads):** do **not** dispatch `/review-fix` — it creates a separate worktree+PR per finding (wrong tool for updating an existing PR). Address each thread inline in the current worktree (already on `headRefName`), commit, push to existing PR branch in Step 10. Sequential: read comment → targeted change → stage → continue.
 
-**Case A / B (spec workflow):**
-Dispatch the mapped `/spec:*` command (Step 5 table) in the worktree. Stage subagent owns the work.
+**Case A/B (spec workflow):** dispatch the mapped `/spec:*` command in the worktree. Stage subagent owns the work.
 
-**Case C Quick / Case D narrow fix:**
-Follow [`tdd-cycle`](../tdd-cycle/SKILL.md): failing test → fix → refactor on green → `npm run verify`.
+**Case C Quick / Case D narrow fix:** follow [`tdd-cycle`](../tdd-cycle/SKILL.md) — failing test → fix → refactor on green → `npm run verify`.
 
-**Case C Full-path / Case D feature:**
-Dispatch `/spec:start <slug> [AREA]` then `/orchestrate` to run the feature through the appropriate lifecycle stages.
+**Case C Full / Case D feature:** `/spec:start <slug> [AREA]` then `/orchestrate`.
 
-**Case D docs/chore:**
-Work directly inside the worktree. Run `npm run verify` before pushing.
+**Case D docs/chore:** work directly in worktree. `npm run verify` before push.
 
-**Case D question:**
-Draft the answer and post it as a GitHub issue comment:
+**Case D question:** post answer as issue comment and exit:
 ```bash
 gh issue comment <N> --body "<answer>"
 ```
-No PR needed. Exit after comment is posted.
 
-## Step 9 — Run verify
+## Step 9 — Verify
 
 ```bash
 # inside .worktrees/issue-<N>-<slug>/
 npm run verify
 ```
+
 Fix failures. Do not push with failing verify.
 
 ## Step 10 — Commit and open PR
 
-Map triage type to a CI-allowed Conventional Commits type before writing the commit message or PR title. The PR-title gate (`feat|fix|chore|docs|refactor|perf|test|build|ci|revert`) rejects raw triage labels:
+Map triage type to a CI-allowed Conventional Commits type. PR-title gate (`feat|fix|chore|docs|refactor|perf|test|build|ci|revert`) rejects raw triage labels:
 
 | Triage type | CC type |
 |---|---|
@@ -276,10 +240,10 @@ Map triage type to a CI-allowed Conventional Commits type before writing the com
 | `chore` | `chore` |
 | `security` | `fix` |
 | `performance` | `perf` |
-| `question` | — (no PR; comment only — see Step 8) |
+| `question` | — (comment only — see Step 8) |
 | `unclear` | `chore` (or `fix`/`feat` after clarification) |
 
-Commit (`#` is invalid in scope — PR-title gate rejects it):
+`#` is invalid in scope — PR-title gate rejects it.
 
 **Issue target commit:**
 ```
@@ -288,19 +252,19 @@ Commit (`#` is invalid in scope — PR-title gate rejects it):
 Closes #<N>
 ```
 
-**PR target commit** — omit `Closes` (this closes an issue, not a PR):
+**PR target commit** — omit `Closes` (closes an issue, not a PR):
 ```
 <cc-type>: <concise imperative subject>
 ```
 
-**Issue target — push and open a new draft PR:**
+**Issue target — push and open new draft PR:**
 ```bash
 git push -u origin <prefix>/issue-<N>-<slug>
 gh pr create \
   --title "<cc-type>: <subject>" \
   --body "$(cat <<'EOF'
 ## Summary
-<1-3 bullet points describing what changed>
+<1-3 bullet points>
 
 ## Triage
 - **Type:** <triage-type>
@@ -314,7 +278,7 @@ EOF
   --draft
 ```
 
-**PR target — push to the existing PR branch (fast-forward from Step 7); no new PR needed:**
+**PR target — push to existing PR branch (fast-forward from Step 7); no new PR:**
 ```bash
 # Same-repo PR:
 git push origin <headRefName>
@@ -322,19 +286,17 @@ git push origin <headRefName>
 git push fork-pr-<N> <headRefName>
 ```
 
-Report the PR URL to the user (existing URL for PR target, newly created URL for issue target).
+Report PR URL (existing for PR target, new for issue target).
 
 ## Step 11 — Post-tackle cleanup (on user request)
 
-On user request after merge:
-
 ```bash
 git worktree remove .worktrees/issue-<N>-<slug>
-# Issue target — delete the topic branch:
+# Issue target — delete topic branch:
 git branch -d <prefix>/issue-<N>-<slug>
-# PR target (same-repo or fork) — delete the local tracking branch:
+# PR target (same-repo or fork) — delete local tracking branch:
 git branch -d <headRefName>
-# Fork PRs only — remove the temporary remote:
+# Fork only — remove temporary remote:
 git remote remove fork-pr-<N>
 git worktree prune
 ```
@@ -343,7 +305,7 @@ Do not clean up automatically.
 
 ## Reporting
 
-After Step 10 completes:
+After Step 10:
 
 ```
 Tackled issue #<N>:
@@ -358,24 +320,18 @@ Next: review the draft PR, then merge when CI is green.
 ## Do not
 
 - Do **not** force-create the branch (`-B`). If it exists, the prior fix is in flight.
-- Do **not** push to `main`, `develop`, or `demo`. Only push the topic branch.
+- Do **not** push to `main`, `develop`, or `demo`. Only the topic branch.
 - Do **not** skip triage — classification drives every downstream decision.
-- Do **not** run `--no-verify` on commits or pushes.
+- Do **not** run `--no-verify`.
 - Do **not** merge automatically — see [`feedback_autonomous_merge.md`](../../memory/feedback_autonomous_merge.md).
 - Do **not** open more than one PR — see [`feedback_pr_hygiene.md`](../../memory/feedback_pr_hygiene.md).
-- Do **not** write to `specs/<slug>/` directly — dispatch the appropriate `/spec:*` command and let the stage subagent own the artifact.
+- Do **not** write to `specs/<slug>/` directly — dispatch the `/spec:*` command and let the stage subagent own the artifact.
 
 ## References
 
 - Methodology: `docs/issue-tackle-track.md`
 - Conductor pattern: `.claude/skills/_shared/conductor-pattern.md`
-- Worktrees: `docs/worktrees.md`
-- Branching: `docs/branching.md`
-- Verify gate: `docs/verify-gate.md`
-- Autonomous merge: `.claude/memory/feedback_autonomous_merge.md`
-- PR hygiene: `.claude/memory/feedback_pr_hygiene.md`
+- Worktrees / branching / verify: `docs/worktrees.md`, `docs/branching.md`, `docs/verify-gate.md`
 - Issues mirror: `issues/README.md` (per ADR-0031)
-- TDD cycle: `.claude/skills/tdd-cycle/SKILL.md`
-- Spec orchestration: `.claude/skills/orchestrate/SKILL.md`
-- Review-fix (for review findings): `.claude/skills/review-fix/SKILL.md`
+- TDD cycle / orchestrate / review-fix: `.claude/skills/{tdd-cycle,orchestrate,review-fix}/SKILL.md`
 - Companion tracks: `docs/issue-breakdown-track.md`, `docs/issue-draft-track.md`
