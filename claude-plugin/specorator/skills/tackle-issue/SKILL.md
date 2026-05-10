@@ -69,12 +69,12 @@ gh api graphql \
   -f repo="$(gh repo view --json name --jq '.name')" \
   -F number=<N> \
   -f query='query($owner:String!,$repo:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}nodes{isResolved path line comments(first:1){nodes{body author{login}}}}}}}}' \
-  --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]'
+  --jq '.data.repository.pullRequest.reviewThreads | {pageInfo, unresolved: [.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]}'
 ```
 
-This returns only threads where `isResolved == false` — the true GitHub resolution state regardless of whether a reply was posted.
+Output includes `pageInfo` (for pagination) and `unresolved` (matched threads). `isResolved == false` is the true GitHub resolution state regardless of whether a reply was posted.
 
-If `hasNextPage` is `true`, re-run with `-F endCursor="<value>"` and merge results.
+If `.pageInfo.hasNextPage`, re-run with `-F endCursor=<endCursor>`; merge `.unresolved`.
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
@@ -197,7 +197,7 @@ git worktree add .worktrees/issue-<N>-<slug> \
 
 If the branch already exists (e.g. user is retrying after a partial run), refuse to use `-B` (force). Surface the conflict and ask whether to delete the branch and re-create or reuse the existing branch.
 
-Bootstrap the worktree for the project (e.g. `npm ci`). The verify skill assumes deps are installed.
+Bootstrap deps (e.g. `npm ci`). Verify assumes deps are installed.
 
 ## Step 8 — Execute
 
@@ -245,7 +245,7 @@ Map triage type to a CI-allowed Conventional Commits type before writing the com
 | `question` | — (no PR; comment only — see Step 8) |
 | `unclear` | `chore` (or `fix`/`feat` after clarification) |
 
-**PR targets:** push to `headRefName` (Step 2 data), skip `gh pr create`, and report the existing PR URL. Commit body: reference the PR without `Closes` (closes issues only, not PRs).
+**PR targets:** push to `headRefName` (Step 2), skip `gh pr create`, report existing PR URL. Omit `Closes` in body (closes issues only).
 
 Commit. `#` is invalid in scope (PR-title gate). Body:
 ```
