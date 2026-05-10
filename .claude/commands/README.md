@@ -73,7 +73,8 @@ One command per workflow phase. Subdirectories namespace commands (`spec/specify
 
 # Specorator Improvements:
 /specorator:add-script    /specorator:add-tooling   /specorator:add-workflow
-/specorator:init          /specorator:update        /specorator:welcome
+/specorator:init          /specorator:onboard       /specorator:update
+/specorator:welcome
 
 # Stock-taking Track:
 /stock-taking:audit       /stock-taking:handoff     /stock-taking:scope

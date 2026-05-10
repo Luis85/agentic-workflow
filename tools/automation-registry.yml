@@ -1009,6 +1009,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/specorator-improvement/SKILL.md
+  - id: skill:specorator-onboard
+    kind: skill
+    path: .claude/skills/specorator-onboard/SKILL.md
+    purpose: Create the guided 5-issue onboarding series in the active GitHub repo. Idempotent — skips if series exists or prerequisites are missing.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/specorator-onboard/SKILL.md
   - id: skill:stock-taking
     kind: skill
     path: .claude/skills/stock-taking/SKILL.md
