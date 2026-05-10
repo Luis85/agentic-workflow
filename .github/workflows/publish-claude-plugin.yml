@@ -38,6 +38,12 @@ jobs:
   publish:
     name: Build and force-push to dist/claude-plugin
     runs-on: ubuntu-latest
+    # Ref guard: the `push` trigger above already restricts to `main`, but
+    # `workflow_dispatch` lets an operator pick any ref from the UI. Without
+    # this guard, a manual dispatch from `develop` or a feature branch would
+    # force-push unreleased content to `dist/claude-plugin` and immediately
+    # affect marketplace installs/updates (Codex P1 on PR #477).
+    if: github.ref == 'refs/heads/main'
     # `contents: write` scoped to this single job — the only operation that
     # needs it is the final `git push --force HEAD:refs/heads/dist/claude-plugin`
     # against the same repository. Top-level permissions remain read-only so a
