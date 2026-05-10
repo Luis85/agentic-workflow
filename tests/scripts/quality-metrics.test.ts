@@ -251,6 +251,64 @@ test("assessMaturity distinguishes unreadable workflow states from missing workf
   expect(assessment.nextStep).toMatch(/Fix workflow-state.md YAML frontmatter/);
 });
 
+test("assessMaturity excludes superseded workflows from stage and traceability averages", () => {
+  const liveWorkflow = {
+    feature: "live",
+    area: "LIV",
+    path: "specs/live/workflow-state.md",
+    status: "active",
+    currentStage: "design",
+    stageScore: 90,
+    artifactCompletion: 90,
+    artifactPresence: 90,
+    expectedArtifactCompletion: 90,
+    expectedArtifactPresence: 90,
+    frontmatterCoverage: 100,
+    requirementCoverage: 95,
+    stageTraceabilityCoverage: 95,
+    testCoverage: 0,
+    testCoverageExpected: false,
+    earsCoverage: 100,
+    earsExpected: true,
+    openClarifications: 0,
+    blockers: 0,
+    counts: {
+      artifactsExpected: 11,
+      artifactsExpectedForStage: 4,
+      artifactsComplete: 4,
+      artifactsCompleteForStage: 4,
+      artifactsPresent: 4,
+      artifactsPresentForStage: 4,
+      artifactsWithFrontmatter: 4,
+      requirements: 1,
+      requirementsWithSpec: 1,
+      requirementsWithTasks: 0,
+      requirementsWithTests: 0,
+      tests: 0,
+    },
+  };
+  const supersededWorkflow = {
+    ...liveWorkflow,
+    feature: "ghost",
+    area: "GHO",
+    path: "specs/ghost/workflow-state.md",
+    status: "superseded",
+    stageScore: 10,
+    requirementCoverage: 10,
+    blockers: 5,
+    openClarifications: 5,
+  };
+  const assessment = assessMaturity({
+    workflows: [liveWorkflow, supersededWorkflow],
+    missingFrontmatter: [],
+    checklistGaps: 0,
+    qualityReviews: 0,
+  });
+  // Without the filter, average(stageScore) would be (90+10)/2 = 50, blocking level 2.
+  // With the filter, only the live workflow contributes: 90 ≥ 80 → level reaches 2+.
+  expect(assessment.level).toBeGreaterThanOrEqual(2);
+});
+
 test("compareQualityMetrics reports trend deltas against a baseline", () => {
   const previous = collectQualityMetrics({ feature: "quality-metrics-reporting" });
   previous.generatedAt = "2026-04-01T00:00:00.000Z";
