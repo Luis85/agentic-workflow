@@ -1,8 +1,9 @@
 ---
 id: ADR-0030
 title: Add Repo Adoption Track as v1.1 opt-in companion track
-status: proposed
+status: withdrawn
 date: 2026-05-03
+withdrawn_date: 2026-05-10
 deciders:
   - human maintainer
 consulted:
@@ -11,8 +12,7 @@ consulted:
   - analyst
 informed:
   - all agents
-supersedes:
-  - ADR-0026
+supersedes: []
 superseded-by: []
 tags: [workflow, tracks, v1.1, adoption]
 ---
@@ -21,7 +21,24 @@ tags: [workflow, tracks, v1.1, adoption]
 
 ## Status
 
-Proposed
+Withdrawn
+
+Withdrawn 2026-05-10 without ever being accepted. ADR-0026 remains the active freeze. See `## Withdrawal` below.
+
+## Withdrawal
+
+The premise of this ADR — that adoption of Specorator into a foreign repository requires a four-phase clone → parity → enrich → push pipeline — was invalidated by the v0.6.x release of `@luis85/agentic-workflow` as a Claude Code plugin and the introduction of `/specorator:init` for in-place project shell creation.
+
+Adoption surface today:
+- **Plugin install** — `claude plugin install @luis85/agentic-workflow` delivers the workflow into the user's environment without copying scaffold into their repo (covered by issue #454 — plugin adoption guide).
+- **`/specorator:init`** — creates a Specorator project shell in the current folder without overwriting existing project files; covers post-install enrichment for adopters who want generated steering.
+- **Issue #444** — Claude plugin developer best-practices audit and refactor opportunities now drive adoption-surface improvements.
+
+Because the four-phase pipeline assumed the plugin did not exist, the design under `specs/repo-adoption-track/` (idea, research, requirements, design, ADR-0030) is structurally incompatible with the released plugin model. Re-scoping to "post-install steering enrichment" would require rewriting Stages 1-4 from scratch, not amending them. A fresh feature in a future iteration is the correct path if such a track is ever needed; reviving this ADR is not.
+
+ADR-0026 (freeze the v1.0 workflow track taxonomy) stays `accepted`. No supersession occurred. The `supersedes: [ADR-0026]` pointer is cleared because supersession was never effective.
+
+Historical context preserved in the body sections below for traceability; the Decision and Compliance sections describe the proposal as it stood before withdrawal and should not be read as binding.
 
 ## Context
 
