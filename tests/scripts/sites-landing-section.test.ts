@@ -98,8 +98,8 @@ describe("TEST-SITE-002 landing section in built HTML", () => {
 
     assert.match(
       helper,
-      /PUBLIC_SITE_BASE/,
-      "expected shared helper to derive URLs from the configured site base",
+      /BASE_URL/,
+      "expected shared helper to derive URLs from the configured site base (import.meta.env.BASE_URL)",
     );
     assert.doesNotMatch(
       `${layout}\n${header}`,
