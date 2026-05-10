@@ -26,7 +26,7 @@ Take the issue you created in step 1 and apply the full triage process: correct 
 
 5. **Add or update the Proposed solution section** to be explicit about what is _not_ included. Mark it as **Out of scope** with a short list.
 
-6. **Change the status label** from `status:draft` to `status:ready` once scope is agreed.
+6. **Advance the status label** once scope is agreed: remove `status:draft` and apply the appropriate ready-state label for your workflow (for example `status:ready-for-spec` or `status:ready` — check your repository's label set).
 
 ## Acceptance criteria
 
@@ -34,7 +34,7 @@ Take the issue you created in step 1 and apply the full triage process: correct 
 - [ ] One priority label (`P1`, `P2`, or `P3`) is applied.
 - [ ] Issue is assigned to a milestone.
 - [ ] Issue body contains an Out of scope section.
-- [ ] `status:ready` label replaces `status:draft`.
+- [ ] `status:draft` label is removed and a ready-state label is applied.
 
 ## Next step
 

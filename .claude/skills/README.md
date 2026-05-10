@@ -91,7 +91,7 @@ The canonical v1.0 track taxonomy is frozen in [ADR-0026](../../docs/adr/0026-fr
 | [`review-fix/`](review-fix/SKILL.md) | Turn automated‑review finding into isolated worktree + plan, ready for TDD. | `dev`, `reviewer` (with caveats — `reviewer` typically lack worktree authority; hand off to `dev`) |
 | [`quality-metrics/`](quality-metrics/SKILL.md) | Present deterministic project quality KPIs from workflow deliverables, traceability, docs, QA checklists, maturity, trend snapshots. | `/quality:status`; `qa`, `reviewer`, `release-manager`, `retrospective`, `orchestrator`; project/portfolio/roadmap agents via JSON handoff |
 | [`token-budget-review/`](token-budget-review/SKILL.md) | Audit prompt-budget consumption by area (always-loaded, skills, examples, docs, worktrees, templates, ops bots) and emit a per-area cleanup plan. | `/token-review`; quarterly housekeeping; pre-release. |
-| [`specorator-onboard/`](specorator-onboard/SKILL.md) | Create the 5-issue guided onboarding series in the active GitHub repo. Idempotent; skips if series exists or prerequisites are missing. | `/specorator:onboard`; first install. |
+| [`specorator-onboard/`](specorator-onboard/SKILL.md) | Create the 5-step guided onboarding series. Always writes local files to `onboarding/` with frontmatter; optionally creates GitHub issues when gh auth + remote are available. | `/specorator:onboard`; first install. |
 
 ## How to use
 

@@ -1,54 +1,178 @@
 ---
 name: specorator-onboard
-description: Create the guided 5-issue onboarding series in the active GitHub repo. Idempotent — skips creation if the series already exists. Triggered by /specorator:onboard or equivalent install hook.
+description: Create the guided 5-step onboarding series. Always writes local markdown files with frontmatter in onboarding/. Optionally creates GitHub issues when gh auth and a remote are available. Idempotent — skips if series exists.
 argument-hint: "[--force]"
 ---
 
 # Specorator Onboarding
 
-Create a set of five pre-seeded GitHub issues that walk a new Specorator user through the core workflow using real practice — not documentation.
+Create five onboarding task files that walk a new Specorator user through the core workflow using real practice — not documentation.
 
-## Preconditions
+**Local files are always created.** GitHub issues are created only when a GitHub remote and `gh` authentication are both available — they are a bonus, not a requirement. The files in `onboarding/` are sufficient on their own.
 
-Before creating any issues, verify:
+## Primary deliverable — local files
 
-1. **GitHub remote exists:**
-   ```bash
-   git remote get-url origin
-   ```
-   If this fails or returns empty, stop and print:
-   > Onboarding skipped: no GitHub remote found. Add a GitHub remote and re-run `/specorator:onboard`.
+Five Markdown files with frontmatter are written to `onboarding/` in the repository root:
 
-2. **`gh` auth is active:**
-   ```bash
-   gh auth status
-   ```
-   If this fails, stop and print:
-   > Onboarding skipped: `gh` is not authenticated. Run `gh auth login` and re-run `/specorator:onboard`.
-
-3. **Required labels exist.** Check for `good first issue`, `status:draft`, and `P2`:
-   ```bash
-   gh label list --json name --jq '.[].name'
-   ```
-   Create any missing labels before proceeding:
-   ```bash
-   gh label create "good first issue" --color "7057ff" --description "Good for newcomers" 2>/dev/null || true
-   gh label create "status:draft" --color "C5DEF5" --description "Issue still being iterated on; not yet ready for /spec:start" 2>/dev/null || true
-   gh label create "P2" --color "fbca04" --description "Important for next release" 2>/dev/null || true
-   ```
+| # | File | Title |
+|---|---|---|
+| 1 | `onboarding/01-create-your-first-issue.md` | `Create your first issue` |
+| 2 | `onboarding/02-triage-classify-and-prioritise.md` | `Triage: classify and prioritise` |
+| 3 | `onboarding/03-break-the-issue-down.md` | `Break the issue down` |
+| 4 | `onboarding/04-open-a-pr-and-enter-the-feedback-loop.md` | `Open a PR and enter the feedback loop` |
+| 5 | `onboarding/05-accept-and-merge-the-pr.md` | `Accept and merge the PR` |
 
 ## Idempotency guard
 
-Search for an existing issue with the exact title of Issue 1 in the series:
+Check for an existing series:
 
 ```bash
-gh issue list --state all --limit 200 --search "Create your first issue" --json number,title --jq '.[] | select(.title == "Create your first issue") | .number'
+ls onboarding/01-create-your-first-issue.md 2>/dev/null
 ```
 
-If a result is returned and `--force` was **not** passed, stop and print:
-> Onboarding series already exists (issue #N). Pass `--force` to re-create it.
+If the file exists and `--force` was **not** passed, stop and print:
+> Onboarding series already exists (`onboarding/01-create-your-first-issue.md`). Pass `--force` to re-create it.
 
-If `--force` is passed, close the existing series issues before re-creating. Search each of the five known titles individually so unrelated issues with the same labels are never touched:
+If `--force` is passed:
+1. Remove existing local files:
+   ```bash
+   rm -f onboarding/0[1-5]-*.md
+   ```
+2. If GitHub is available, close existing series issues (see Force-close section in Step 3).
+
+## Step 1 — Create local files
+
+Create the directory if it does not exist:
+
+```bash
+mkdir -p onboarding
+```
+
+For each step, write a file with generated frontmatter followed by the template body:
+
+```bash
+TODAY=$(date -I)
+
+{
+  echo "---"
+  echo "title: \"Create your first issue\""
+  echo "status: todo"
+  echo "series: onboarding"
+  echo "step: 1"
+  echo "created: $TODAY"
+  echo "---"
+  echo ""
+  cat templates/onboarding/01-create-your-first-issue.md
+} > onboarding/01-create-your-first-issue.md
+```
+
+Repeat for steps 2–5, substituting the title, step number, and template filename for each.
+
+## Step 2 — Resolve local next-step links
+
+Replace the placeholder `[Title]()` links with relative paths to the next local file. Also strip the stale auto-update note from file 1.
+
+```bash
+sed -i "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise](./02-triage-classify-and-prioritise.md)|" \
+  onboarding/01-create-your-first-issue.md
+sed -i '/> \*\*Note:\*\* The link above will be updated automatically/d' \
+  onboarding/01-create-your-first-issue.md
+
+sed -i "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down](./03-break-the-issue-down.md)|" \
+  onboarding/02-triage-classify-and-prioritise.md
+
+sed -i "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop](./04-open-a-pr-and-enter-the-feedback-loop.md)|" \
+  onboarding/03-break-the-issue-down.md
+
+sed -i "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR](./05-accept-and-merge-the-pr.md)|" \
+  onboarding/04-open-a-pr-and-enter-the-feedback-loop.md
+```
+
+## Step 3 — GitHub issues (optional)
+
+Check whether GitHub issues can be created:
+
+```bash
+git remote get-url origin 2>/dev/null && gh auth status 2>/dev/null
+```
+
+If either check fails, skip to **Output** and note:
+> GitHub issues skipped — no remote or `gh` not authenticated. Local files in `onboarding/` are the deliverable.
+
+If both pass, proceed with the sub-steps below.
+
+### Required labels
+
+Create any missing labels before creating issues:
+
+```bash
+gh label create "good first issue" --color "7057ff" --description "Good for newcomers" 2>/dev/null || true
+gh label create "status:draft" --color "C5DEF5" --description "Issue still being iterated on; not yet ready for /spec:start" 2>/dev/null || true
+gh label create "P2" --color "fbca04" --description "Important for next release" 2>/dev/null || true
+```
+
+### Create one issue per step
+
+Extract the body of each local file (strip the YAML frontmatter block) and create the issue:
+
+```bash
+BODY=$(awk '/^---/{c++;next} c>=2{print}' onboarding/01-create-your-first-issue.md)
+N1=$(gh issue create \
+  --title "Create your first issue" \
+  --body "$BODY" \
+  --label "good first issue" \
+  --label "status:draft" \
+  --label "P2" \
+  --json number --jq '.number')
+```
+
+Repeat for steps 2–5, recording issue numbers `N1`–`N5`.
+
+### Update local file frontmatter with issue URL
+
+After creating each issue, record its URL in the local file's frontmatter:
+
+```bash
+URL1=$(gh issue view "$N1" --json url --jq '.url')
+sed -i "s|^created:.*|&\ngithub_issue: $URL1|" onboarding/01-create-your-first-issue.md
+```
+
+Repeat for steps 2–5.
+
+### Resolve GitHub issue next-step links
+
+Update each GitHub issue body to replace the local relative link with the real GitHub issue URL for the next step:
+
+```bash
+# Issue 1 → 2
+URL2=$(gh issue view "$N2" --json url --jq '.url')
+BODY=$(gh issue view "$N1" --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 2 — Triage: classify and prioritise\](./02-triage-classify-and-prioritise.md)|[Issue 2 — Triage: classify and prioritise]($URL2)|")
+gh issue edit "$N1" --body "$UPDATED"
+
+# Issue 2 → 3
+URL3=$(gh issue view "$N3" --json url --jq '.url')
+BODY=$(gh issue view "$N2" --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\](./03-break-the-issue-down.md)|[Issue 3 — Break the issue down]($URL3)|")
+gh issue edit "$N2" --body "$UPDATED"
+
+# Issue 3 → 4
+URL4=$(gh issue view "$N4" --json url --jq '.url')
+BODY=$(gh issue view "$N3" --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\](./04-open-a-pr-and-enter-the-feedback-loop.md)|[Issue 4 — Open a PR and enter the feedback loop]($URL4)|")
+gh issue edit "$N3" --body "$UPDATED"
+
+# Issue 4 → 5
+URL5=$(gh issue view "$N5" --json url --jq '.url')
+BODY=$(gh issue view "$N4" --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\](./05-accept-and-merge-the-pr.md)|[Issue 5 — Accept and merge the PR]($URL5)|")
+gh issue edit "$N4" --body "$UPDATED"
+```
+
+### Force-close existing GitHub issues
+
+When `--force` is passed and GitHub is available, close existing series issues before Step 1 using exact title matching:
+
 ```bash
 for TITLE in \
   "Create your first issue" \
@@ -62,92 +186,38 @@ for TITLE in \
 done
 ```
 
-## Issue series
-
-Read each template from `templates/onboarding/` and create the issues in order. The body of each issue comes verbatim from the template file, with placeholder links resolved to real issue numbers after creation.
-
-| # | Template file | Issue title |
-|---|---|---|
-| 1 | `templates/onboarding/01-create-your-first-issue.md` | `Create your first issue` |
-| 2 | `templates/onboarding/02-triage-classify-and-prioritise.md` | `Triage: classify and prioritise` |
-| 3 | `templates/onboarding/03-break-the-issue-down.md` | `Break the issue down` |
-| 4 | `templates/onboarding/04-open-a-pr-and-enter-the-feedback-loop.md` | `Open a PR and enter the feedback loop` |
-| 5 | `templates/onboarding/05-accept-and-merge-the-pr.md` | `Accept and merge the PR` |
-
-### Creation loop
-
-For each issue in order:
-
-1. Read the template body:
-   ```bash
-   cat templates/onboarding/0N-<slug>.md
-   ```
-
-2. Create the issue:
-   ```bash
-   gh issue create \
-     --title "<title>" \
-     --body "$(cat templates/onboarding/0N-<slug>.md)" \
-     --label "good first issue" \
-     --label "status:draft" \
-     --label "P2"
-   ```
-
-3. Record the created issue number.
-
-### Link resolution
-
-After all five issues are created, update each issue body to replace the `Next step` placeholder link with a full GitHub issue URL. The placeholder in each template is a Markdown link with an empty URL, e.g. `[Issue 2 — Triage: classify and prioritise]()`. Use `gh issue view --json url` to get the real URL and `sed` to substitute the placeholder:
-
-```bash
-# Issue 1 → 2 (also strips the stale auto-update note from the template)
-BODY=$(gh issue view <issue1-number> --json body --jq '.body')
-URL2=$(gh issue view <issue2-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" \
-  | sed "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise]($URL2)|" \
-  | grep -v '> \*\*Note:\*\* The link above will be updated automatically')
-gh issue edit <issue1-number> --body "$UPDATED"
-
-# Issue 2 → 3
-BODY=$(gh issue view <issue2-number> --json body --jq '.body')
-URL3=$(gh issue view <issue3-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down]($URL3)|")
-gh issue edit <issue2-number> --body "$UPDATED"
-
-# Issue 3 → 4
-BODY=$(gh issue view <issue3-number> --json body --jq '.body')
-URL4=$(gh issue view <issue4-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop]($URL4)|")
-gh issue edit <issue3-number> --body "$UPDATED"
-
-# Issue 4 → 5
-BODY=$(gh issue view <issue4-number> --json body --jq '.body')
-URL5=$(gh issue view <issue5-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR]($URL5)|")
-gh issue edit <issue4-number> --body "$UPDATED"
-```
-
-Issue 5 has no next-step link to resolve.
-
 ## Output
 
-After completing creation, print a summary:
+Always print:
 
 ```
-Specorator onboarding series created:
+Specorator onboarding series created.
 
-  #N1 Create your first issue
-  #N2 Triage: classify and prioritise
-  #N3 Break the issue down
-  #N4 Open a PR and enter the feedback loop
-  #N5 Accept and merge the PR
+Local files:
+  onboarding/01-create-your-first-issue.md
+  onboarding/02-triage-classify-and-prioritise.md
+  onboarding/03-break-the-issue-down.md
+  onboarding/04-open-a-pr-and-enter-the-feedback-loop.md
+  onboarding/05-accept-and-merge-the-pr.md
 
-Start at: <URL of issue N1>
+Start at: onboarding/01-create-your-first-issue.md
+```
+
+If GitHub issues were also created, append:
+
+```
+GitHub issues (linked from local file frontmatter):
+  #N1 Create your first issue — <URL1>
+  #N2 Triage: classify and prioritise — <URL2>
+  #N3 Break the issue down — <URL3>
+  #N4 Open a PR and enter the feedback loop — <URL4>
+  #N5 Accept and merge the PR — <URL5>
 ```
 
 ## Do not
 
-- Do not create issues if the preconditions are not met.
-- Do not delete or overwrite existing issues unless `--force` is passed.
+- Do not skip local file creation — they are always the primary deliverable.
+- Do not fail when GitHub is unavailable — skip Step 3 and continue to Output.
+- Do not delete or overwrite existing files unless `--force` is passed.
 - Do not modify the template files in `templates/onboarding/`.
 - Do not push commits or open PRs as part of this skill.

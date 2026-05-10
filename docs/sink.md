@@ -56,9 +56,15 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │       ├── home.canvas
 │   │       └── lifecycle.canvas
 │   └── UBIQUITOUS_LANGUAGE.md               # deprecated by ADR-0010; kept for forks on earlier template versions (LAZY)
+├── onboarding/                              # live onboarding task files (owned by /specorator:onboard, gitignored in downstream projects)
+│   ├── 01-create-your-first-issue.md        # frontmatter: title, status, step, created, github_issue (if created)
+│   ├── 02-triage-classify-and-prioritise.md
+│   ├── 03-break-the-issue-down.md
+│   ├── 04-open-a-pr-and-enter-the-feedback-loop.md
+│   └── 05-accept-and-merge-the-pr.md
 ├── templates/                               # blank artifacts; stages copy + fill
 │   ├── *-template.md
-│   └── onboarding/                          # guided onboarding issue bodies (owned by /specorator:onboard)
+│   └── onboarding/                          # source bodies for /specorator:onboard (not live files — templates only)
 │       ├── 01-create-your-first-issue.md
 │       ├── 02-triage-classify-and-prioritise.md
 │       ├── 03-break-the-issue-down.md
