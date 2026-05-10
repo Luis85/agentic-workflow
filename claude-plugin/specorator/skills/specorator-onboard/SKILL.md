@@ -103,25 +103,25 @@ After all five issues are created, update each issue body to replace the `Next s
 # Issue 1 → 2
 BODY=$(gh issue view <issue1-number> --json body --jq '.body')
 URL2=$(gh issue view <issue2-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise]($URL2)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise](<$URL2>)|")
 gh issue edit <issue1-number> --body "$UPDATED"
 
 # Issue 2 → 3
 BODY=$(gh issue view <issue2-number> --json body --jq '.body')
 URL3=$(gh issue view <issue3-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down]($URL3)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down](<$URL3>)|")
 gh issue edit <issue2-number> --body "$UPDATED"
 
 # Issue 3 → 4
 BODY=$(gh issue view <issue3-number> --json body --jq '.body')
 URL4=$(gh issue view <issue4-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop]($URL4)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop](<$URL4>)|")
 gh issue edit <issue3-number> --body "$UPDATED"
 
 # Issue 4 → 5
 BODY=$(gh issue view <issue4-number> --json body --jq '.body')
 URL5=$(gh issue view <issue5-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR]($URL5)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR](<$URL5>)|")
 gh issue edit <issue4-number> --body "$UPDATED"
 ```
 
