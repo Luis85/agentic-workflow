@@ -154,6 +154,43 @@ test("check:claude-plugin passes on a clean checkout with no generated bundle (A
   }
 });
 
+test("check:claude-plugin rejects a partial bundle (ADR-0043)", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, ".claude-plugin/marketplace.json", JSON.stringify(marketplaceFixture()));
+    write(
+      root,
+      "claude-plugin/specorator/README.md",
+      ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
+    );
+    // Three of five generated artifacts present, two missing — a partial
+    // bundle that the conditional-presence gate (Codex P2 on PR #478) must
+    // reject rather than silently pass.
+    write(
+      root,
+      "claude-plugin/specorator/.claude-plugin/plugin.json",
+      JSON.stringify({
+        name: "specorator",
+        version: "0.6.0",
+        description: "Spec-driven workflow.",
+        repository: "https://github.com/Luis85/agentic-workflow",
+        license: "MIT",
+      }),
+    );
+    write(root, "claude-plugin/specorator/.mcp.json", mcpFixture);
+    write(root, "claude-plugin/specorator/agents/dev.md", "# Dev\n");
+    // skills/ and commands/ deliberately omitted.
+
+    const result = runScript(checkScript, root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("partial bundle detected");
+    expect(result.stderr).toContain("skills");
+    expect(result.stderr).toContain("commands");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("check:claude-plugin rejects a marketplace source that is not git-subdir (ADR-0043)", () => {
   const root = makeFixtureRoot();
   try {

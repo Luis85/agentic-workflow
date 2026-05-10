@@ -31,21 +31,40 @@ const errors: string[] = [];
 checkMarketplace();
 checkPluginReadme();
 
-// Generated-output checks (per ADR-0043) are conditional on the file being
-// present. The bundle is gitignored on develop/main and produced by the CI
+// Generated-output checks (per ADR-0043) gate as a single all-or-nothing
+// group. The bundle is gitignored on develop/main and produced by the CI
 // publish workflow; a clean checkout validates without a prior local
 // `npm run build:claude-plugin`. When a contributor has built the bundle
-// locally (e.g. for `claude --plugin-dir` smoke-test), the same checks run
-// and catch shape regressions.
-checkPluginManifest();
-checkPluginMcpJson();
-checkGeneratedDirectories();
+// locally (e.g. for `claude --plugin-dir` smoke-test), the full shape is
+// required — partial bundles (e.g. someone deleted `agents/` after a
+// build) fail closed instead of silently passing (Codex P2 on PR #478).
+const generatedPaths = collectGeneratedPaths();
+const presentCount = generatedPaths.filter((p) => fs.existsSync(p.path)).length;
+if (presentCount > 0 && presentCount < generatedPaths.length) {
+  for (const p of generatedPaths) {
+    if (!fs.existsSync(p.path)) {
+      errors.push(`${p.label} missing — partial bundle detected; run npm run build:claude-plugin to refresh, or delete the bundle entirely`);
+    }
+  }
+} else if (presentCount === generatedPaths.length) {
+  checkPluginManifest();
+  checkPluginMcpJson();
+  checkGeneratedDirectories();
+}
 
 failIfErrors(errors, "check:claude-plugin");
 
-function checkPluginManifest(): void {
-  if (!fs.existsSync(manifestPath)) return;
+function collectGeneratedPaths(): Array<{ path: string; label: string }> {
+  return [
+    { path: manifestPath, label: "claude-plugin/specorator/.claude-plugin/plugin.json" },
+    { path: path.join(pluginRoot, ".mcp.json"), label: "claude-plugin/specorator/.mcp.json" },
+    { path: path.join(pluginRoot, "agents"), label: "claude-plugin/specorator/agents/" },
+    { path: path.join(pluginRoot, "skills"), label: "claude-plugin/specorator/skills/" },
+    { path: path.join(pluginRoot, "commands"), label: "claude-plugin/specorator/commands/" },
+  ];
+}
 
+function checkPluginManifest(): void {
   const manifest = readJson<PluginManifest>(manifestPath, "plugin manifest");
   if (!manifest) return;
 
@@ -126,7 +145,6 @@ function checkPluginReadme(): void {
 
 function checkPluginMcpJson(): void {
   const mcpPath = path.join(pluginRoot, ".mcp.json");
-  if (!fs.existsSync(mcpPath)) return;
   const parsed = readJson<{ mcpServers?: unknown }>(mcpPath, "plugin .mcp.json");
   if (!parsed) return;
   if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
@@ -137,7 +155,6 @@ function checkPluginMcpJson(): void {
 function checkGeneratedDirectories(): void {
   for (const rel of ["agents", "skills", "commands"]) {
     const dir = path.join(pluginRoot, rel);
-    if (!fs.existsSync(dir)) continue;
     if (!fs.statSync(dir).isDirectory()) {
       errors.push(`claude-plugin/specorator/${rel} exists but is not a directory`);
       continue;
