@@ -56,7 +56,7 @@ for TITLE in \
   "Break the issue down" \
   "Open a PR and enter the feedback loop" \
   "Accept and merge the PR"; do
-  NUMBER=$(gh issue list --state open --json number,title \
+  NUMBER=$(gh issue list --state open --limit 200 --json number,title \
     --jq ".[] | select(.title == \"$TITLE\") | .number")
   [ -n "$NUMBER" ] && gh issue close "$NUMBER"
 done
