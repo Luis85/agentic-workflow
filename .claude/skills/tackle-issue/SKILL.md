@@ -51,7 +51,7 @@ gh issue view <N> --json number,title,body,labels,state,url,assignees,milestone,
 
 For PRs:
 ```bash
-gh pr view <N> --json number,title,body,labels,state,url,baseRefName,headRefName,comments,reviews,author
+gh pr view <N> --json number,title,body,labels,state,url,baseRefName,headRefName,comments,reviews,author,isCrossRepository,headRepositoryOwner
 ```
 
 Merge both sources — local frontmatter wins for `spec_slug` and `roadmap_status`; GitHub wins for `body`, `labels`, `assignees`, `state`, and `comments`.
@@ -197,7 +197,7 @@ git worktree add .worktrees/issue-<N>-<slug> \
   -b <prefix>/issue-<N>-<slug> "origin/${integration_branch}"
 ```
 
-**PR target** — check out the PR's existing head branch so Step 10's push is a fast-forward:
+**PR target (same-repo)** — `isCrossRepository == false` — check out the PR's existing head branch so Step 10's push is a fast-forward:
 
 ```bash
 git fetch origin <headRefName>
@@ -206,6 +206,21 @@ git worktree add .worktrees/issue-<N>-<slug> \
 ```
 
 This creates a local branch `<headRefName>` tracking `origin/<headRefName>`. Step 10 pushes with `git push origin <headRefName>`, which is a plain fast-forward — no force push needed.
+
+**PR target (fork)** — `isCrossRepository == true` — the head branch lives in the contributor's fork, not in `origin`. Add the fork as a temporary remote, fetch from it, and warn the user that Step 10 requires push access to the fork:
+
+```bash
+fork_remote="fork-pr-<N>"
+fork_url=$(gh pr view <N> --json headRepository --jq '.headRepository.url')
+git remote add "$fork_remote" "$fork_url"
+git fetch "$fork_remote" <headRefName>
+git worktree add .worktrees/issue-<N>-<slug> \
+  -b <headRefName> "${fork_remote}/<headRefName>"
+```
+
+Warn the user: "This is a fork PR. Step 10 will push to `<headRepositoryOwner.login>/<headRefName>` — you need write access to that fork. If you don't have write access, coordinate with the PR author to push the changes."
+
+Step 10 push for fork target: `git push "$fork_remote" <headRefName>`.
 
 If the local branch already exists (e.g. retrying after a partial run), refuse to use `-B` (force). Surface the conflict and ask whether to delete the branch and re-create or reuse the existing branch.
 
@@ -297,7 +312,10 @@ EOF
 
 **PR target — push to the existing PR branch (fast-forward from Step 7); no new PR needed:**
 ```bash
+# Same-repo PR:
 git push origin <headRefName>
+# Fork PR:
+git push fork-pr-<N> <headRefName>
 ```
 
 Report the PR URL to the user (existing URL for PR target, newly created URL for issue target).

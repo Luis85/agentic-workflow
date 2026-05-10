@@ -75,9 +75,9 @@ Classify situation + propose path (Step 5) — one AskUserQuestion
     │
     ▼
 Worktree setup (Step 7)
-    git fetch origin
-    git worktree add .worktrees/issue-<N>-<slug> \
-      -b <prefix>/issue-<N>-<slug> origin/<integration-branch>
+    ├─ Issue target: git fetch origin; git worktree add … -b <prefix>/issue-<N>-<slug> origin/<integration-branch>
+    ├─ PR target (same-repo): git fetch origin <headRefName>; git worktree add … -b <headRefName> origin/<headRefName>
+    └─ PR target (fork): git remote add fork-pr-<N> <fork-url>; git fetch fork-pr-<N> <headRefName>; git worktree add … -b <headRefName> fork-pr-<N>/<headRefName>
     │
     ▼
 Execute (Step 8)
@@ -91,9 +91,10 @@ Execute (Step 8)
     ▼
 Verify + commit + push (Steps 9–10)
     npm run verify
-    git commit "fix: …" / "feat: …"  (Closes #<N> in body)
+    git commit "fix: …" / "feat: …"  (Closes #<N> in body for issue targets)
     ├─ Issue target: git push -u origin <prefix>/issue-<N>-<slug>; gh pr create --draft
-    └─ PR target: git push origin HEAD:<headRefName>; report existing PR URL
+    ├─ PR target (same-repo): git push origin <headRefName>; report existing PR URL
+    └─ PR target (fork): git push fork-pr-<N> <headRefName>; report existing PR URL
 ```
 
 ## Triage classification
