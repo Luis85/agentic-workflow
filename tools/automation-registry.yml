@@ -459,16 +459,6 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run sync:backlog
-  - id: script:migrate-backlog
-    kind: script
-    command: npm run migrate:backlog
-    path: scripts/migrate-backlog.ts
-    purpose: One-shot migration of docs/issues/ and docs/pull-requests/ content into the unified docs/backlog/ layout. Safe to run multiple times; deleted in Task 21 once migration is complete.
-    read_only: false
-    safe_to_run_locally: true
-    emits_json: false
-    used_by: [human, agent]
-    rerun_command: npm run migrate:backlog
   - id: build:release-archive
     kind: script
     command: npm run build:release-archive
