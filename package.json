@@ -77,7 +77,7 @@
     "check:public-surfaces": "tsx scripts/check-public-surfaces.ts",
     "check:sites-tokens-mirror": "tsx scripts/check-sites-tokens-mirror.ts",
     "check:workflow-docs": "tsx scripts/check-workflow-docs.ts",
-    "check:claude-plugin": "tsx scripts/check-claude-plugin.ts",
+    "check:claude-plugin": "npm run build:claude-plugin && tsx scripts/check-claude-plugin.ts",
     "check:frontmatter": "tsx scripts/check-frontmatter.ts",
     "check:obsidian": "tsx scripts/check-obsidian.ts",
     "check:obsidian-assets": "tsx scripts/check-obsidian-assets.ts",

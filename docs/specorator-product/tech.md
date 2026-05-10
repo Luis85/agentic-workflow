@@ -65,8 +65,7 @@ npm run build:claude-plugin -- --out X # build into X/
 
 Build flow:
 
-- **Local:** run `npm run build:claude-plugin` once before invoking `npm run check:claude-plugin` or any tool that consumes the bundle. The verify gate does not build it for you.
-- **CI verify:** `.github/workflows/verify.yml` runs `npm run build:claude-plugin` before `npm run verify`, so every PR exercises the build.
+- **Local / CI verify:** `npm run check:claude-plugin` chains `build:claude-plugin` then validates the freshly built bundle (manifest, marketplace, README frontmatter, generated subtrees). `npm run verify` includes that check, so every PR exercises both build and validation.
 - **Release:** `.github/workflows/release.yml` builds directly into `.release-staging/claude-plugin/specorator/` so the published tarball ships the freshly generated bundle.
 
 Edit only the canonical sources under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`. Re-running the build regenerates the bundle. Because the generated subtrees are gitignored, no PR diff carries generated content.
