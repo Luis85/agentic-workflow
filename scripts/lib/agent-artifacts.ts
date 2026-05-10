@@ -111,9 +111,10 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
     }
 
     // PROMPT.md H1 slug must match the bot directory name.
-    const h1Match = prompt.match(/^#\s+([^—\n]+?)(?:\s+—.*)?$/m);
-    if (h1Match) {
-      const headingSlug = h1Match[1].trim();
+    // Strip any " — ", " – ", or " - " subtitle suffix so all dash variants are handled.
+    const h1Line = prompt.match(/^#\s+(.+)$/m)?.[1];
+    if (h1Line) {
+      const headingSlug = h1Line.replace(/\s+[—–-]\s.*$/, "").trim();
       if (headingSlug !== entry.name) {
         errors.push({
           path: repoRelative(root, promptPath),
