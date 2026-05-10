@@ -72,7 +72,7 @@ gh api graphql \
   --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]'
 ```
 
-This returns only threads where `isResolved == false` — the true GitHub resolution state regardless of whether a reply was posted. (PRs with more than 100 review threads: re-run with a `after` cursor for completeness, though this is rare in practice.)
+This returns only threads where `isResolved == false` — the true GitHub resolution state regardless of whether a reply was posted.
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
@@ -168,7 +168,7 @@ Before creating anything, surface to the user:
 
 - **Worktree path:** `.worktrees/issue-<N>-<slug>`
 - **Branch name:** `<prefix>/issue-<N>-<slug>` (prefix = `fix` for bugs/security, `feat` for features/enhancements, `docs` for docs, `chore` for chores)
-- **Integration branch:** resolved with `git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'` — this strips the remote prefix to get the bare branch name (e.g. `develop`). Typically `develop` for Shape B, `main` for Shape A.
+- **Integration branch:** resolved in Step 7; typically `develop` or `main`.
 
 Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the information is available before the user gate.
 
@@ -280,7 +280,7 @@ Report the PR URL to the user.
 
 ## Step 11 — Post-tackle cleanup (on user request)
 
-After the PR is merged, the user may ask to clean up:
+On user request after merge:
 
 ```bash
 git worktree remove .worktrees/issue-<N>-<slug>
@@ -288,7 +288,7 @@ git branch -d <prefix>/issue-<N>-<slug>
 git worktree prune
 ```
 
-Do not clean up automatically — wait for explicit user confirmation.
+Do not clean up automatically.
 
 ## Reporting
 
