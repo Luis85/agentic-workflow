@@ -44,7 +44,7 @@ jobs:
     # future second job (e.g. notification, smoke-test) cannot inherit write
     # access without opting in here.
     permissions:
-      contents: write
+      contents: write # force-push to orphan branch dist/claude-plugin (ADR-0043)
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
