@@ -68,13 +68,13 @@ gh api graphql \
   -f owner="$(gh repo view --json owner --jq '.owner.login')" \
   -f repo="$(gh repo view --json name --jq '.name')" \
   -F number=<N> \
-  -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100){pageInfo{hasNextPage endCursor}nodes{isResolved path line comments(first:1){nodes{body author{login}}}}}}}}' \
+  -f query='query($owner:String!,$repo:String!,$number:Int!,$endCursor:String){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100,after:$endCursor){pageInfo{hasNextPage endCursor}nodes{isResolved path line comments(first:1){nodes{body author{login}}}}}}}}' \
   --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]'
 ```
 
 This returns only threads where `isResolved == false` — the true GitHub resolution state regardless of whether a reply was posted.
 
-If `hasNextPage` is `true`, re-run with `after: "<endCursor>"` added to the `reviewThreads` args and merge the results.
+If `hasNextPage` is `true`, re-run with `-F endCursor="<value>"` and merge results.
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
