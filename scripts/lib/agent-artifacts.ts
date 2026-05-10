@@ -98,11 +98,47 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
     const readme = readText(readmePath);
     records.push({ path: repoRelative(root, promptPath), text: prompt });
     records.push({ path: repoRelative(root, readmePath), text: readme });
-    for (const heading of ["## Role", "## Scope", "## Output"]) {
-      if (!prompt.includes(heading)) {
-        errors.push({ path: repoRelative(root, promptPath), code: "OP_AGENT_SECTION", message: `PROMPT.md is missing ${heading}` });
+
+    // Enforce all 8 required sections from agents/operational/README.md.
+    // normalizeHyphens converts non-breaking hyphens so "## Dry-run mode" matches both hyphen variants.
+    // Line-anchored match prevents "## Hard rules for this bot" from satisfying "## Hard rules".
+    const normalizedPrompt = normalizeHyphens(prompt);
+    for (const heading of ["## Role", "## Scope this run", "## Process", "## Hard rules", "## Output", "## Idempotency", "## Failure handling", "## Dry-run mode"]) {
+      const escaped = normalizeHyphens(heading).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!new RegExp(`^${escaped}\\s*$`, "m").test(normalizedPrompt)) {
+        errors.push({ path: repoRelative(root, promptPath), code: "OP_AGENT_SECTION", message: `PROMPT.md is missing ${heading} section` });
       }
     }
+
+    // PROMPT.md H1 slug must match the bot directory name.
+    // Strip any " — ", " – ", or " - " subtitle suffix so all dash variants are handled.
+    const h1Line = prompt.match(/^#\s+(.+)$/m)?.[1];
+    if (h1Line) {
+      const headingSlug = h1Line.replace(/\s+[—–-]\s.*$/, "").trim();
+      if (headingSlug !== entry.name) {
+        errors.push({
+          path: repoRelative(root, promptPath),
+          code: "OP_AGENT_NAME",
+          message: `PROMPT.md heading "${headingSlug}" does not match directory "${entry.name}"`,
+        });
+      }
+    } else {
+      errors.push({
+        path: repoRelative(root, promptPath),
+        code: "OP_AGENT_NAME",
+        message: `PROMPT.md is missing an H1 heading (cannot verify name matches directory "${entry.name}")`,
+      });
+    }
+
+    // Operator README must cross-reference PROMPT.md.
+    if (!readme.includes("PROMPT.md")) {
+      errors.push({
+        path: repoRelative(root, readmePath),
+        code: "OP_AGENT_README_REF",
+        message: "operator README must reference PROMPT.md",
+      });
+    }
+
     if (!readme.includes("entry_point: true")) {
       errors.push({
         path: repoRelative(root, readmePath),
@@ -111,6 +147,10 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
       });
     }
   }
+}
+
+function normalizeHyphens(text: string): string {
+  return text.replace(/‑/g, "-");
 }
 
 function validateArtifactReferences(root: string, records: AgentArtifactRecord[], errors: DiagnosticInput[]): void {
