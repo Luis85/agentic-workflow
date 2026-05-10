@@ -17,9 +17,6 @@ export default defineConfig({
   integrations: [],
   vite: {
     plugins: [tailwindcss()],
-    define: {
-      'import.meta.env.PUBLIC_SITE_BASE': JSON.stringify(siteBase),
-    },
     resolve: {
       // Rolldown's native vite resolver requires `tsconfigPaths` to be present
       // as a boolean in resolveOptions (see binding-zH1vcmbM.d.mts:1851).
