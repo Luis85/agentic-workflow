@@ -170,7 +170,7 @@ Before creating anything, surface to the user:
 
 - **Worktree path:** `.worktrees/issue-<N>-<slug>`
 - **Branch name:** `<prefix>/issue-<N>-<slug>` (prefix = `fix` for bugs/security, `feat` for features/enhancements, `docs` for docs, `chore` for chores)
-- **Integration branch:** resolved in Step 7; typically `develop` or `main`.
+- **Base branch:** for issue targets, the integration branch (resolved in Step 7; typically `develop` or `main`); for PR targets, `headRefName` from Step 2 (the PR's existing head branch).
 
 Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the information is available before the user gate.
 
@@ -178,7 +178,9 @@ Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the i
 
 **Skip this step entirely if the chosen path is `question`.** Go directly to Step 8.
 
-After user confirms:
+After user confirms, the setup differs by target type:
+
+**Issue target** — create a new branch from the integration branch:
 
 ```bash
 integration_branch=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
@@ -195,7 +197,17 @@ git worktree add .worktrees/issue-<N>-<slug> \
   -b <prefix>/issue-<N>-<slug> "origin/${integration_branch}"
 ```
 
-If the branch already exists (e.g. user is retrying after a partial run), refuse to use `-B` (force). Surface the conflict and ask whether to delete the branch and re-create or reuse the existing branch.
+**PR target** — check out the PR's existing head branch so Step 10's push is a fast-forward:
+
+```bash
+git fetch origin <headRefName>
+git worktree add .worktrees/issue-<N>-<slug> \
+  -b <headRefName> "origin/<headRefName>"
+```
+
+This creates a local branch `<headRefName>` tracking `origin/<headRefName>`. Step 10 pushes with `git push origin <headRefName>`, which is a plain fast-forward — no force push needed.
+
+If the local branch already exists (e.g. retrying after a partial run), refuse to use `-B` (force). Surface the conflict and ask whether to delete the branch and re-create or reuse the existing branch.
 
 Bootstrap deps (e.g. `npm ci`). Verify assumes deps are installed.
 
@@ -248,23 +260,23 @@ Map triage type to a CI-allowed Conventional Commits type before writing the com
 | `question` | — (no PR; comment only — see Step 8) |
 | `unclear` | `chore` (or `fix`/`feat` after clarification) |
 
-**PR targets:** push to `headRefName` (Step 2), skip `gh pr create`, report existing PR URL. Omit `Closes` in body (closes issues only).
+Commit (`#` is invalid in scope — PR-title gate rejects it):
 
-Commit. `#` is invalid in scope (PR-title gate). Body:
+**Issue target commit:**
 ```
 <cc-type>: <concise imperative subject>
 
 Closes #<N>
 ```
 
-Push the branch:
+**PR target commit** — omit `Closes` (this closes an issue, not a PR):
+```
+<cc-type>: <concise imperative subject>
+```
+
+**Issue target — push and open a new draft PR:**
 ```bash
 git push -u origin <prefix>/issue-<N>-<slug>
-```
-**PR target:** push to `headRefName` instead: `git push origin HEAD:<headRefName>`
-
-Open the PR:
-```bash
 gh pr create \
   --title "<cc-type>: <subject>" \
   --body "$(cat <<'EOF'
@@ -283,7 +295,12 @@ EOF
   --draft
 ```
 
-Report the PR URL to the user.
+**PR target — push to the existing PR branch (fast-forward from Step 7); no new PR needed:**
+```bash
+git push origin <headRefName>
+```
+
+Report the PR URL to the user (existing URL for PR target, newly created URL for issue target).
 
 ## Step 11 — Post-tackle cleanup (on user request)
 
