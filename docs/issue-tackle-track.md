@@ -81,6 +81,7 @@ Worktree setup (Step 7)
     │
     ▼
 Execute (Step 8)
+    ├─ Review-fix path → /review-fix per thread; push to existing PR branch
     ├─ Case A/B → dispatch mapped /spec command inside worktree
     ├─ Case C quick / Case D narrow fix → tdd-cycle skill
     ├─ Case C full / Case D feature → /spec:start + /orchestrate
@@ -91,8 +92,8 @@ Execute (Step 8)
 Verify + commit + push (Steps 9–10)
     npm run verify
     git commit "fix: …" / "feat: …"  (Closes #<N> in body)
-    git push -u origin <prefix>/issue-<N>-<slug>
-    gh pr create --draft (closes #<N>)
+    ├─ Issue target: git push -u origin <prefix>/issue-<N>-<slug>; gh pr create --draft
+    └─ PR target: git push origin HEAD:<headRefName>; report existing PR URL
 ```
 
 ## Triage classification

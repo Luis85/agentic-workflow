@@ -203,11 +203,14 @@ Bootstrap deps (e.g. `npm ci`). Verify assumes deps are installed.
 
 Hand off control to the appropriate mechanism:
 
-**Case A / B (spec workflow):**
-Dispatch the relevant `/spec:*` command (using the stage→command mapping table in Step 5) inside the worktree context. The stage subagent is the actor — do not duplicate its work.
+**Review-fix path:**
+Dispatch `/review-fix` for each unresolved thread. Push to the existing PR branch when done.
 
-**Case C Quick-path / Case D narrow fix:**
-Follow the [`tdd-cycle`](../tdd-cycle/SKILL.md) skill inside the worktree. Sequence: failing test → minimal fix → refactor on green → `npm run verify`.
+**Case A / B (spec workflow):**
+Dispatch the mapped `/spec:*` command (Step 5 table) in the worktree. Stage subagent owns the work.
+
+**Case C Quick / Case D narrow fix:**
+Follow [`tdd-cycle`](../tdd-cycle/SKILL.md): failing test → fix → refactor on green → `npm run verify`.
 
 **Case C Full-path / Case D feature:**
 Dispatch `/spec:start <slug> [AREA]` then `/orchestrate` to run the feature through the appropriate lifecycle stages.
