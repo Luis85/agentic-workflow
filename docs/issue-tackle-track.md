@@ -77,11 +77,11 @@ Classify situation + propose path (Step 5) — one AskUserQuestion
 Worktree setup (Step 7)
     ├─ Issue target: git fetch origin; git worktree add … -b <prefix>/issue-<N>-<slug> origin/<integration-branch>
     ├─ PR target (same-repo): git fetch origin <headRefName>; git worktree add … -b <headRefName> origin/<headRefName>
-    └─ PR target (fork): git remote add fork-pr-<N> <fork-url>; git fetch fork-pr-<N> <headRefName>; git worktree add … -b <headRefName> fork-pr-<N>/<headRefName>
+    └─ PR target (fork): git remote add-or-update fork-pr-<N> <fork-url>; git fetch fork-pr-<N> <headRefName>; git worktree add … -b <headRefName> fork-pr-<N>/<headRefName>  (reuse existing remote on retry — see SKILL.md)
     │
     ▼
 Execute (Step 8)
-    ├─ Review-fix path → /review-fix per thread; push to existing PR branch
+    ├─ Review-fix path (PR target with unresolved threads) → address each thread inline in the same worktree; do NOT dispatch /review-fix (which creates separate worktrees + PRs); push to existing PR branch
     ├─ Case A/B → dispatch mapped /spec command inside worktree
     ├─ Case C quick / Case D narrow fix → tdd-cycle skill
     ├─ Case C full / Case D feature → /spec:start + /orchestrate
