@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { failIfErrors, parseSimpleYaml, readText, repoRoot } from "./lib/repo.js";
+
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
 type PluginManifest = {
   name?: unknown;
@@ -50,9 +54,46 @@ if (presentCount > 0 && presentCount < generatedPaths.length) {
   checkPluginManifest();
   checkPluginMcpJson();
   checkGeneratedDirectories();
+  // Bundle is fully built — also verify it has not drifted from canonical
+  // .claude/{agents,skills,commands}/ + .mcp.json sources. Per ADR-0043 the
+  // verify gate does not require a built bundle, so the drift check no
+  // longer runs unconditionally from the package.json `check:claude-plugin`
+  // script. But when a contributor HAS built the bundle locally (e.g. for
+  // `claude --plugin-dir` smoke-test), shape-only validation lets stale or
+  // hand-edited bundles pass even though they will diverge from what the CI
+  // publish workflow rebuilds (Codex P2 on PR #478). Run the byte-level
+  // comparison here only when the full bundle is present.
+  checkBundleDrift();
 }
 
 failIfErrors(errors, "check:claude-plugin");
+
+function checkBundleDrift(): void {
+  // Resolve the build script via the same `repoRoot` the structural checks
+  // use (honours `SPECORATOR_ROOT` for the test harness). Leave `cwd`
+  // unset so node + tsx resolve against the parent process's cwd — that
+  // is the actual install root in both production and the test harness,
+  // which is where `node_modules/tsx` lives. `SPECORATOR_ROOT` propagates
+  // through `env` so the spawned build-claude-plugin reads sources from
+  // the fixture rather than the real repo.
+  // Resolve the build script via this file's on-disk location, not via
+  // `repoRoot`. `repoRoot` honours `SPECORATOR_ROOT` and points at the
+  // test fixture; the actual `build-claude-plugin.ts` always sits next to
+  // this file in the real install.
+  const buildScript = path.join(scriptsDir, "build-claude-plugin.ts");
+  const result = spawnSync(process.execPath, ["--import", "tsx", buildScript, "--check"], {
+    encoding: "utf8",
+    env: process.env,
+    windowsHide: true,
+  });
+  if (result.status === 0) return;
+  const message = (result.stderr || result.stdout || "").trim();
+  if (message) {
+    errors.push(`claude-plugin/specorator/ has drifted from canonical .claude sources; run npm run build:claude-plugin to refresh:\n${message}`);
+  } else {
+    errors.push("claude-plugin/specorator/ has drifted from canonical .claude sources; run npm run build:claude-plugin to refresh");
+  }
+}
 
 function collectGeneratedPaths(): Array<{ path: string; label: string }> {
   return [
