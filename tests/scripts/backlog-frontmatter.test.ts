@@ -95,6 +95,14 @@ test("validateBacklogFrontmatter rejects tags missing kind/type/status", () => {
   expect(errors.some((e) => e.includes("status/"))).toBe(true);
 });
 
+test("validateBacklogFrontmatter rejects type outside enum (Codex P2)", () => {
+  const errors = validateBacklogFrontmatter({
+    ...sample,
+    type: "definitely-not-valid" as never,
+  });
+  expect(errors.some((e) => e.includes('invalid type "definitely-not-valid"'))).toBe(true);
+});
+
 test("validateBacklogFrontmatter rejects type_locked non-boolean", () => {
   const errors = validateBacklogFrontmatter({ ...sample, type_locked: "yes" as never });
   expect(errors.some((e) => e.includes("type_locked"))).toBe(true);

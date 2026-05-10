@@ -135,6 +135,15 @@ export const SPECORATOR_OWNED_FIELDS: ReadonlyArray<keyof BacklogFrontmatter> = 
 ];
 
 const VALID_KIND = new Set(["issue", "pull-request"]);
+const VALID_TYPE = new Set([
+  "prd",
+  "task",
+  "requirement",
+  "bug",
+  "deliverable",
+  "issue",
+  "pull-request",
+]);
 const VALID_ROADMAP_STATUS = new Set([
   "planned",
   "in-progress",
@@ -180,6 +189,11 @@ export function validateBacklogFrontmatter(
 
   if (!VALID_KIND.has(fm.kind)) {
     errors.push(`invalid kind "${fm.kind}" (expected issue | pull-request)`);
+  }
+  if (!VALID_TYPE.has(fm.type)) {
+    errors.push(
+      `invalid type "${fm.type}" (expected one of prd | task | requirement | bug | deliverable | issue | pull-request)`,
+    );
   }
   if (!VALID_STATE.has(fm.state)) {
     errors.push(`invalid state "${fm.state}" (expected open | closed)`);
