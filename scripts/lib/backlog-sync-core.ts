@@ -143,9 +143,14 @@ function buildNextFrontmatter(
     review_count: gh.review_count ?? prev?.review_count ?? null,
     review_comments_count: gh.review_comments_count ?? prev?.review_comments_count ?? null,
     commit_count: gh.commit_count ?? prev?.commit_count ?? null,
-    changed_files: gh.changed_files ?? null,
-    additions: gh.additions ?? null,
-    deletions: gh.deletions ?? null,
+    // additions/deletions/changed_files are not returned by the `/pulls`
+    // REST list endpoint used by `sync:backlog` (only the per-PR detail
+    // endpoint surfaces them). Preserve the existing value so previously
+    // populated PR diff stats survive subsequent syncs; nullify only for
+    // newly created items.
+    changed_files: gh.changed_files ?? prev?.changed_files ?? null,
+    additions: gh.additions ?? prev?.additions ?? null,
+    deletions: gh.deletions ?? prev?.deletions ?? null,
     tags: [],
   };
 
