@@ -109,7 +109,8 @@ Create `history-review.md` from `templates/project-review-history-template.md`. 
 - issue mirror sync and drift evidence when `issues/` records are part of the scope;
 - workflow-state drift, skipped artifacts, blocked stages, and overdue handoffs;
 - docs, templates, scripts, and automation touched repeatedly;
-- prior retrospectives, QA reviews, and issue-breakdown logs.
+- prior retrospectives, QA reviews, and issue-breakdown logs;
+- operational bot alignment: run `npm run check:agents` to surface `OP_AGENT_SECTION`, `OP_AGENT_NAME`, and `OP_AGENT_README_REF` drift; confirm each bot's `## Dry-run mode` section names `DRY_RUN` and its `PROMPT.md` heading matches the bot directory (evidence captured by `tests/scripts/operational-bot-dryrun.test.ts`).
 
 Quality gate: every claim links to a source path, commit, issue, PR, or command result summary. Unknowns stay visible.
 
