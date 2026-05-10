@@ -132,11 +132,6 @@ export const checkTasks = [
     label: "Token budget caps",
     script: "scripts/check-token-budget.ts",
   },
-  {
-    name: "check:claude-plugin",
-    label: "Claude Code plugin package",
-    command: ["npm", "run", "check:claude-plugin"],
-  },
 ];
 
 /**
@@ -167,7 +162,6 @@ export const contentCheckTasks = checkTasks.filter((task) =>
     "check:frontmatter",
     "check:obsidian",
     "check:obsidian-assets",
-    "check:claude-plugin",
   ].includes(task.name),
 );
 

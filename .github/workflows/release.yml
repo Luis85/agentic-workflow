@@ -154,6 +154,7 @@ jobs:
         run: |
           cp package-lock.json npm-shrinkwrap.json
           npm run build:release-archive -- --out .release-staging
+          npm run build:claude-plugin -- --out .release-staging/claude-plugin/specorator
           archive_root="$(mktemp -d)"
           # `npm pack <folder>` packs that folder; the staged tree already
           # has numbered ADRs filtered and shipping docs stubified so the

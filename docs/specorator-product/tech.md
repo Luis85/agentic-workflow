@@ -54,6 +54,23 @@ npm run verify              # or: specorator verify
 
 Use `npm run verify` (or `specorator verify`) as the final local gate before pushing implementation PRs. Use narrower checks while iterating.
 
+## Plugin bundle
+
+`claude-plugin/specorator/` is a **generated artifact** built from the canonical `.claude/{agents,skills,commands}/` sources by `scripts/build-claude-plugin.ts`. It is **gitignored** — never committed, never hand-edited.
+
+```bash
+npm run build:claude-plugin            # build into claude-plugin/specorator/
+npm run build:claude-plugin -- --out X # build into X/
+```
+
+Build flow:
+
+- **Local:** run `npm run build:claude-plugin` once before invoking `npm run check:claude-plugin` or any tool that consumes the bundle. The verify gate does not build it for you.
+- **CI verify:** `.github/workflows/verify.yml` runs `npm run build:claude-plugin` before `npm run verify`, so every PR exercises the build.
+- **Release:** `.github/workflows/release.yml` builds directly into `.release-staging/claude-plugin/specorator/` so the published tarball ships the freshly generated bundle.
+
+Edit only the canonical sources under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`. Re-running the build regenerates the bundle. Because nothing under `claude-plugin/specorator/` is tracked, no PR diff carries generated content.
+
 ## CLI Binary
 
 After `npm install`, the `specorator` binary is available via `node_modules/.bin/specorator`:
