@@ -1,8 +1,8 @@
-// Astro sets BASE_URL from the `base` config at build time — no custom
-// injection needed. Falls back to "/" for local dev when base is not set.
-const rawBase: string = import.meta.env.BASE_URL ?? "/";
+const configuredSiteBase = import.meta.env.PUBLIC_SITE_BASE || "/";
 
-export const siteBase = rawBase.endsWith("/") ? rawBase : `${rawBase}/`;
+export const siteBase = configuredSiteBase.endsWith("/")
+  ? configuredSiteBase
+  : `${configuredSiteBase}/`;
 
 export function siteAssetHref(path: string): string {
   return `${siteBase}${path.replace(/^\/+/, "")}`;
