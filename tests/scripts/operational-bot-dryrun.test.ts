@@ -91,6 +91,40 @@ test("OP_AGENT_NAME drift is detected when heading mismatches directory", () => 
   }
 });
 
+test("OP_AGENT_SECTION is reported when section heading has extra text (exact-match enforcement)", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentic-workflow-bot-section-exact-test-"));
+  try {
+    fs.mkdirSync(path.join(root, "agents", "operational", "my-bot"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "agents", "operational", "my-bot", "PROMPT.md"),
+      [
+        "# my-bot — system prompt",
+        "",
+        "## Role\n\nDoes things.",
+        "## Scope this run\n\nAll.",
+        "## Process per PR\n\nSteps.",
+        "## Hard rules for this bot\n\nNone.",
+        "## Output\n\nIssue.",
+        "## Idempotency\n\nNo-op.",
+        "## Failure handling\n\nExit non-zero.",
+        "## Dry-run mode\n\nIf DRY_RUN is set, no writes.",
+      ].join("\n\n"),
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(root, "agents", "operational", "my-bot", "README.md"),
+      "---\nentry_point: true\n---\n# my-bot\n\nSee [PROMPT.md](./PROMPT.md).\n",
+      "utf8",
+    );
+
+    const errors = validateAgentArtifacts(root);
+    const codes = errors.filter((e) => typeof e !== "string").map((e) => e.code);
+    expect(codes.filter((c) => c === "OP_AGENT_SECTION").length).toBeGreaterThanOrEqual(2);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("OP_AGENT_README_REF is reported when README omits PROMPT.md reference", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentic-workflow-bot-readme-ref-test-"));
   try {

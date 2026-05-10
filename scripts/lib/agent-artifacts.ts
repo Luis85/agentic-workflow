@@ -101,8 +101,11 @@ function validateOperationalAgents(root: string, errors: DiagnosticInput[], reco
 
     // Enforce all 8 required sections from agents/operational/README.md.
     // normalizeHyphens converts non-breaking hyphens so "## Dry-run mode" matches both hyphen variants.
-    for (const heading of ["## Role", "## Scope", "## Process", "## Hard rules", "## Output", "## Idempotency", "## Failure handling", "## Dry-run mode"]) {
-      if (!normalizeHyphens(prompt).includes(normalizeHyphens(heading))) {
+    // Line-anchored match prevents "## Hard rules for this bot" from satisfying "## Hard rules".
+    const normalizedPrompt = normalizeHyphens(prompt);
+    for (const heading of ["## Role", "## Scope this run", "## Process", "## Hard rules", "## Output", "## Idempotency", "## Failure handling", "## Dry-run mode"]) {
+      const escaped = normalizeHyphens(heading).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!new RegExp(`^${escaped}\\s*$`, "m").test(normalizedPrompt)) {
         errors.push({ path: repoRelative(root, promptPath), code: "OP_AGENT_SECTION", message: `PROMPT.md is missing ${heading} section` });
       }
     }
