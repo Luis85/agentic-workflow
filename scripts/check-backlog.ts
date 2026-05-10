@@ -31,7 +31,7 @@ const featureSlugsReferenced = new Set<string>();
 
 if (fs.existsSync(backlogDir)) {
   for (const entry of fs.readdirSync(backlogDir)) {
-    if (!entry.endsWith(".md") || entry === "README.md") continue;
+    if (!entry.endsWith(".md") || entry === "README.md" || entry.startsWith(".")) continue;
     const filePath = path.join(backlogDir, entry);
     const text = fs.readFileSync(filePath, "utf8");
     const fm = extractFrontmatter(text);
