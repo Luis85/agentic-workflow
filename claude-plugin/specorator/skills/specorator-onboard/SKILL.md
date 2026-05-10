@@ -58,7 +58,7 @@ for TITLE in \
   "Accept and merge the PR"; do
   NUMBER=$(gh issue list --state open --limit 200 --json number,title \
     --jq ".[] | select(.title == \"$TITLE\") | .number")
-  [ -n "$NUMBER" ] && gh issue close "$NUMBER"
+  echo "$NUMBER" | grep -v '^$' | while read -r N; do gh issue close "$N"; done
 done
 ```
 
@@ -100,28 +100,30 @@ For each issue in order:
 After all five issues are created, update each issue body to replace the `Next step` placeholder link with a full GitHub issue URL. The placeholder in each template is a Markdown link with an empty URL, e.g. `[Issue 2 — Triage: classify and prioritise]()`. Use `gh issue view --json url` to get the real URL and `sed` to substitute the placeholder:
 
 ```bash
-# Issue 1 → 2
+# Issue 1 → 2 (also strips the stale auto-update note from the template)
 BODY=$(gh issue view <issue1-number> --json body --jq '.body')
 URL2=$(gh issue view <issue2-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise](<$URL2>)|")
+UPDATED=$(echo "$BODY" \
+  | sed "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise]($URL2)|" \
+  | grep -v '> \*\*Note:\*\* The link above will be updated automatically')
 gh issue edit <issue1-number> --body "$UPDATED"
 
 # Issue 2 → 3
 BODY=$(gh issue view <issue2-number> --json body --jq '.body')
 URL3=$(gh issue view <issue3-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down](<$URL3>)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down]($URL3)|")
 gh issue edit <issue2-number> --body "$UPDATED"
 
 # Issue 3 → 4
 BODY=$(gh issue view <issue3-number> --json body --jq '.body')
 URL4=$(gh issue view <issue4-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop](<$URL4>)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop]($URL4)|")
 gh issue edit <issue3-number> --body "$UPDATED"
 
 # Issue 4 → 5
 BODY=$(gh issue view <issue4-number> --json body --jq '.body')
 URL5=$(gh issue view <issue5-number> --json url --jq '.url')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR](<$URL5>)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR]($URL5)|")
 gh issue edit <issue4-number> --body "$UPDATED"
 ```
 
