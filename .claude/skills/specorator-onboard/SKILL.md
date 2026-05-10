@@ -42,7 +42,7 @@ Before creating any issues, verify:
 Search for an existing issue with the exact title of Issue 1 in the series:
 
 ```bash
-gh issue list --state all --search "Create your first issue" --json number,title --jq '.[] | select(.title == "Create your first issue") | .number'
+gh issue list --state all --limit 200 --search "Create your first issue" --json number,title --jq '.[] | select(.title == "Create your first issue") | .number'
 ```
 
 If a result is returned and `--force` was **not** passed, stop and print:
