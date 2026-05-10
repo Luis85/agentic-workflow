@@ -51,7 +51,7 @@ gh issue view <N> --json number,title,body,labels,state,url,assignees,milestone,
 
 For PRs:
 ```bash
-gh pr view <N> --json number,title,body,labels,state,url,baseRefName,headRefName,comments,reviews
+gh pr view <N> --json number,title,body,labels,state,url,baseRefName,headRefName,comments,reviews,author
 ```
 
 Merge both sources — local frontmatter wins for `spec_slug` and `roadmap_status`; GitHub wins for `body`, `labels`, `assignees`, `state`, and `comments`.
@@ -62,13 +62,15 @@ If `state == "CLOSED"` (issue) or `state == "MERGED"` or `state == "CLOSED"` (PR
 
 Skip this step for issues.
 
-Fetch review comments via the REST API (`gh pr view` does not expose a `reviewThreads` field). Use `--paginate` to retrieve all pages:
+Fetch review comments via the REST API (`gh pr view` does not expose a `reviewThreads` field). Use `--paginate --slurp` so all pages are combined before jq runs — without `--slurp`, each page is a separate array and cross-page reply matching breaks:
 ```bash
-gh api --paginate "repos/$(gh repo view --json nameWithOwner --jq '.nameWithOwner')/pulls/<N>/comments" \
-  --jq '[.[] | {id, in_reply_to_id, path, line, user: .user.login, body: .body[:120]}]'
+gh api --paginate --slurp "repos/$(gh repo view --json nameWithOwner --jq '.nameWithOwner')/pulls/<N>/comments" \
+  --jq '[.[][] | {id, in_reply_to_id, path, line, user: .user.login, body: .body[:120]}]'
 ```
 
-Filter for top-level comments (`in_reply_to_id == null`) — these are findings. A finding is unresolved when no reply from the PR author exists in the list (i.e., no item with `in_reply_to_id == <finding-id>` whose `user` matches the PR author). Look for bot/Codex top-level comments with no such reply. These are the unresolved findings.
+(`.[][][]` flattens the outer slurp array of per-page arrays into a single item stream.)
+
+Filter for top-level comments (`in_reply_to_id == null`) — these are findings. A finding is unresolved when no reply from the PR author exists in the list (i.e., no item with `in_reply_to_id == <finding-id>` whose `user` matches the PR author login from Step 2's `author.login`). Look for bot/Codex top-level comments with no such reply. These are the unresolved findings.
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
