@@ -53,9 +53,10 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0038](0038-adopt-tailwind-v4-with-vite-plugin.md) | Adopt Tailwind v4 with @tailwindcss/vite and bridge brand tokens via @theme inline | Accepted |
 | [0039](0039-adopt-hybrid-feature-tracker-data-source.md) | Adopt hybrid feature-tracker data source — issues/ folder primary, GitHub-API snapshot fallback | Accepted |
 | [0040](0040-migrate-npm-publication-to-npmjs-com.md) | Migrate npm publication from GitHub Packages to npmjs.com | Accepted |
-| [0041](0041-defer-npmjs-trusted-publishing.md) | Defer npmjs.com Trusted Publishing — fall back to NPM_TOKEN | Accepted |
+| [0041](0041-defer-npmjs-trusted-publishing.md) | Defer npmjs.com Trusted Publishing — fall back to NPM_TOKEN | Superseded |
 | [0042](0042-adopt-typed-artifact-reader-seam.md) | Adopt a typed-artifact reader seam for frontmatter parsing | Accepted |
 | [0043](0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md) | Distribute Claude Code plugin bundle from an orphan dist branch via git-subdir | Accepted |
+| [0044](0044-restore-npmjs-trusted-publishing.md) | Restore npmjs.com Trusted Publishing — re-enable OIDC + provenance | Accepted |
 <!-- END GENERATED: adr-index -->
 
 ## ADR Dispositions
