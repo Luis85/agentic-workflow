@@ -1,14 +1,14 @@
 ---
 id: ADR-0031
 title: Adopt issues/ folder as the canonical local mirror of feature issue tracking
-status: accepted
+status: superseded
 date: 2026-05-03
 deciders:
   - Luis Mendez
 consulted: []
 informed: []
 supersedes: []
-superseded-by: []
+superseded-by: [ADR-0043]
 tags: [workflow, issues, github, tracking]
 ---
 
