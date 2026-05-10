@@ -161,12 +161,6 @@ jobs:
         run: |
           cp package-lock.json npm-shrinkwrap.json
           npm run build:release-archive -- --out .release-staging
-          # `claude-plugin/specorator/` subtrees are gitignored, so
-          # `build:release-archive` (which enumerates via `npm pack --dry-run`)
-          # does not stage them. Copy the bundle that the readiness step
-          # already validated into staging so the same bytes ship.
-          mkdir -p .release-staging/claude-plugin
-          cp -r claude-plugin/specorator .release-staging/claude-plugin/specorator
           archive_root="$(mktemp -d)"
           # `npm pack <folder>` packs that folder; the staged tree already
           # has numbered ADRs filtered and shipping docs stubified so the
