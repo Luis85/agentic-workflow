@@ -54,6 +54,25 @@ npm run verify              # or: specorator verify
 
 Use `npm run verify` (or `specorator verify`) as the final local gate before pushing implementation PRs. Use narrower checks while iterating.
 
+## Plugin bundle
+
+`claude-plugin/specorator/` is a **generated artifact** — `scripts/build-claude-plugin.ts` copies canonical `.claude/{agents,skills,commands}/` and `.mcp.json` sources into the bundle, then writes `claude-plugin/specorator/.claude-plugin/plugin.json` from `package.json#version`.
+
+```bash
+npm run build:claude-plugin            # build into claude-plugin/specorator/
+npm run build:claude-plugin -- --check # drift-check committed vs source
+```
+
+**The bundle stays tracked in git, not gitignored.** End users install Specorator via `/plugin marketplace add Luis85/agentic-workflow` followed by `/plugin install specorator@specorator-marketplace`. Claude Code reads `.claude-plugin/marketplace.json` from `main`, finds the `specorator` plugin's `source: "./claude-plugin/specorator"`, and fetches files directly from that path on `main`. It does **not** run `npm run build:claude-plugin`. If the bundle were gitignored, marketplace consumers would receive only the README and the plugin would be non-functional. See [`docs/how-to/install-claude-plugin.md`](../how-to/install-claude-plugin.md) for the install flow.
+
+Drift control:
+
+- **Edit only the canonical sources** under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`, then run `npm run build:claude-plugin` and commit the resulting bundle changes alongside your source changes.
+- `npm run check:claude-plugin` (part of `npm run verify`) runs the structural check (manifest / marketplace / README frontmatter) followed by `build:claude-plugin --check`, which fails closed if the committed bundle drifts from what `build:claude-plugin` would produce.
+- The `--check` mode is read-only — it never writes. Use it locally to validate before pushing.
+
+The release workflow does not need to rebuild the bundle: Layer 1 readiness validates `package.json#version == claude-plugin/specorator/.claude-plugin/plugin.json#version`, and `npm run build:release-archive` stages the committed bundle as-is into `.release-staging/`.
+
 ## CLI Binary
 
 After `npm install`, the `specorator` binary is available via `node_modules/.bin/specorator`:
