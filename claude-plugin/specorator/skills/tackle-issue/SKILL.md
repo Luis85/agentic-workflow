@@ -212,7 +212,11 @@ This creates a local branch `<headRefName>` tracking `origin/<headRefName>`. Ste
 ```bash
 fork_remote="fork-pr-<N>"
 fork_url=$(gh pr view <N> --json headRepository --jq '.headRepository.url')
-git remote add "$fork_remote" "$fork_url"
+if git remote get-url "$fork_remote" > /dev/null 2>&1; then
+  git remote set-url "$fork_remote" "$fork_url"   # update URL in case fork was re-forked
+else
+  git remote add "$fork_remote" "$fork_url"
+fi
 git fetch "$fork_remote" <headRefName>
 git worktree add .worktrees/issue-<N>-<slug> \
   -b <headRefName> "${fork_remote}/<headRefName>"
@@ -328,6 +332,8 @@ On user request after merge:
 git worktree remove .worktrees/issue-<N>-<slug>
 git branch -d <prefix>/issue-<N>-<slug>
 git worktree prune
+# Fork PRs only — remove the temporary remote:
+git remote remove fork-pr-<N>
 ```
 
 Do not clean up automatically.
