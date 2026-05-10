@@ -8,6 +8,8 @@ const repoRoot = process.cwd();
 const buildScript = path.join(repoRoot, "scripts", "build-claude-plugin.ts");
 const checkScript = path.join(repoRoot, "scripts", "check-claude-plugin.ts");
 
+const mcpFixture = '{\n  "mcpServers": {\n    "github": {\n      "type": "http",\n      "url": "https://api.githubcopilot.com/mcp/"\n    }\n  }\n}\n';
+
 test("build:claude-plugin copies canonical Claude assets into plugin package", () => {
   const root = makeFixtureRoot();
   try {
@@ -15,6 +17,7 @@ test("build:claude-plugin copies canonical Claude assets into plugin package", (
     write(root, ".claude/agents/dev.md", "# Dev\n\nSee [constitution](../../memory/constitution.md).\n");
     write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
     write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, ".mcp.json", mcpFixture);
     write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
     write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
 
@@ -25,9 +28,32 @@ test("build:claude-plugin copies canonical Claude assets into plugin package", (
     );
     expect(read(root, "claude-plugin/specorator/skills/verify/SKILL.md")).toBe("# Verify\n");
     expect(read(root, "claude-plugin/specorator/commands/spec/start.md")).toBe("# Start\n");
+    expect(read(root, "claude-plugin/specorator/.mcp.json")).toBe(mcpFixture);
     const manifest = JSON.parse(read(root, "claude-plugin/specorator/.claude-plugin/plugin.json"));
     expect(manifest.version).toBe("9.9.9");
     expect(manifest.name).toBe("specorator");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("build:claude-plugin --check reports drift for plugin .mcp.json", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, "package.json", JSON.stringify({ name: "fixture", version: "9.9.9" }));
+    write(root, ".claude/agents/dev.md", "# Dev\n");
+    write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
+    write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, ".mcp.json", mcpFixture);
+    write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
+    write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
+
+    expect(runScript(buildScript, root).status).toBe(0);
+    write(root, "claude-plugin/specorator/.mcp.json", '{"mcpServers": {}}\n');
+
+    const result = runScript(buildScript, root, ["--check"]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("claude-plugin/specorator/.mcp.json is out of date");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -40,6 +66,7 @@ test("build:claude-plugin --check reports generated package drift", () => {
     write(root, ".claude/agents/dev.md", "# Dev\n");
     write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
     write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, ".mcp.json", mcpFixture);
     write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
     write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
 
@@ -61,6 +88,7 @@ test("build:claude-plugin --check reports plugin manifest drift when version is 
     write(root, ".claude/agents/dev.md", "# Dev\n");
     write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
     write(root, ".claude/commands/spec/start.md", "# Start\n");
+    write(root, ".mcp.json", mcpFixture);
     write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
     write(root, "claude-plugin/specorator/README.md", "# Plugin\n");
 
@@ -105,6 +133,7 @@ test("check:claude-plugin validates manifest, marketplace, and generated directo
     write(root, "claude-plugin/specorator/agents/dev.md", "# Dev\n");
     write(root, "claude-plugin/specorator/skills/verify/SKILL.md", "# Verify\n");
     write(root, "claude-plugin/specorator/commands/spec/start.md", "# Start\n");
+    write(root, "claude-plugin/specorator/.mcp.json", mcpFixture);
 
     const result = runScript(checkScript, root);
     expect(result.status).toBe(0);

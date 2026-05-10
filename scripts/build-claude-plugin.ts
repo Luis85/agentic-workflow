@@ -8,6 +8,11 @@ type CopyPlan = {
   remapRel?: (rel: string) => string;
 };
 
+type FileCopyPlan = {
+  source: string;
+  target: string;
+};
+
 // Strip leading "specorator/" so commands/specorator/init.md → commands/init.md in the plugin,
 // preventing the double-namespace /specorator:specorator:init that the plugin prefix would produce.
 function commandsRemapRel(rel: string): string {
@@ -23,6 +28,10 @@ const copyPlans: CopyPlan[] = [
   { source: ".claude/commands", target: "claude-plugin/specorator/commands", remapRel: commandsRemapRel },
 ];
 
+const fileCopyPlans: FileCopyPlan[] = [
+  { source: ".mcp.json", target: "claude-plugin/specorator/.mcp.json" },
+];
+
 const checkOnly = process.argv.includes("--check");
 
 if (!fs.existsSync(pluginRoot)) {
@@ -35,6 +44,14 @@ for (const plan of copyPlans) {
     compareTrees(plan);
   } else {
     copyTree(plan);
+  }
+}
+
+for (const plan of fileCopyPlans) {
+  if (checkOnly) {
+    compareFile(plan);
+  } else {
+    copyFile(plan);
   }
 }
 
@@ -84,6 +101,34 @@ function compareManifest(): void {
     errors.push(
       `claude-plugin/specorator/.claude-plugin/plugin.json is out of date (version drift or shape change); run npm run build:claude-plugin`,
     );
+  }
+}
+
+function copyFile(plan: FileCopyPlan): void {
+  const sourcePath = path.join(repoRoot, plan.source);
+  const targetPath = path.join(repoRoot, plan.target);
+  if (!fs.existsSync(sourcePath)) {
+    failIfErrors([`source file missing: ${plan.source}`], "build:claude-plugin");
+  }
+  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  writeText(targetPath, readText(sourcePath).replace(/\r\n/g, "\n"));
+}
+
+function compareFile(plan: FileCopyPlan): void {
+  const sourcePath = path.join(repoRoot, plan.source);
+  const targetPath = path.join(repoRoot, plan.target);
+  if (!fs.existsSync(sourcePath)) {
+    errors.push(`source file missing: ${plan.source}`);
+    return;
+  }
+  if (!fs.existsSync(targetPath)) {
+    errors.push(`${plan.target} missing generated copy from ${plan.source}; run npm run build:claude-plugin`);
+    return;
+  }
+  const sourceText = readText(sourcePath).replace(/\r\n/g, "\n");
+  const targetText = readText(targetPath).replace(/\r\n/g, "\n");
+  if (sourceText !== targetText) {
+    errors.push(`${plan.target} is out of date; run npm run build:claude-plugin`);
   }
 }
 
