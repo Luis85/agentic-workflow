@@ -33,6 +33,7 @@ claude-plugin/specorator/agents/
 claude-plugin/specorator/skills/
 claude-plugin/specorator/commands/
 claude-plugin/specorator/.claude-plugin/
+claude-plugin/specorator/.mcp.json
 
 # Worktrees — every topic branch lives under .worktrees/<slug>/.
 # See docs/worktrees.md.

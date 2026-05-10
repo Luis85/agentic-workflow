@@ -56,7 +56,7 @@ Use `npm run verify` (or `specorator verify`) as the final local gate before pus
 
 ## Plugin bundle
 
-`claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` are **generated subtrees** built from the canonical `.claude/{agents,skills,commands}/` sources by `scripts/build-claude-plugin.ts`. Those subtrees are **gitignored** — never committed, never hand-edited. The plugin's hand-written `claude-plugin/specorator/README.md` stays tracked because the build script does not generate it.
+`claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` and `claude-plugin/specorator/.mcp.json` are **generated** by `scripts/build-claude-plugin.ts` from canonical sources (`.claude/{agents,skills,commands}/` and `.mcp.json`). Those paths are **gitignored** — never committed, never hand-edited. The plugin's hand-written `claude-plugin/specorator/README.md` stays tracked because the build script does not generate it.
 
 ```bash
 npm run build:claude-plugin            # build into claude-plugin/specorator/
