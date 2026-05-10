@@ -1,6 +1,6 @@
 ---
 name: specorator-onboard
-description: Create the guided 5-step onboarding series. Always writes local markdown files with frontmatter in onboarding/. Optionally creates GitHub issues when gh auth and a remote are available. Idempotent — skips if series exists.
+description: Create the guided 5-step onboarding series. Always writes local markdown files with frontmatter in docs/onboarding/. Optionally creates GitHub issues when gh auth and a remote are available. Idempotent — skips if series exists.
 argument-hint: "[--force]"
 ---
 
@@ -8,35 +8,35 @@ argument-hint: "[--force]"
 
 Create five onboarding task files that walk a new Specorator user through the core workflow using real practice — not documentation.
 
-**Local files are always created.** GitHub issues are created only when a GitHub remote and `gh` authentication are both available — they are a bonus, not a requirement. The files in `onboarding/` are sufficient on their own.
+**Local files are always created.** GitHub issues are created only when a GitHub remote and `gh` authentication are both available — they are a bonus, not a requirement. The files in `docs/onboarding/` are sufficient on their own.
 
 ## Primary deliverable — local files
 
-Five Markdown files with frontmatter are written to `onboarding/` in the repository root:
+Five Markdown files with frontmatter are written to `docs/onboarding/` in the repository root:
 
 | # | File | Title |
 |---|---|---|
-| 1 | `onboarding/01-create-your-first-issue.md` | `Create your first issue` |
-| 2 | `onboarding/02-triage-classify-and-prioritise.md` | `Triage: classify and prioritise` |
-| 3 | `onboarding/03-break-the-issue-down.md` | `Break the issue down` |
-| 4 | `onboarding/04-open-a-pr-and-enter-the-feedback-loop.md` | `Open a PR and enter the feedback loop` |
-| 5 | `onboarding/05-accept-and-merge-the-pr.md` | `Accept and merge the PR` |
+| 1 | `docs/onboarding/01-create-your-first-issue.md` | `Create your first issue` |
+| 2 | `docs/onboarding/02-triage-classify-and-prioritise.md` | `Triage: classify and prioritise` |
+| 3 | `docs/onboarding/03-break-the-issue-down.md` | `Break the issue down` |
+| 4 | `docs/onboarding/04-open-a-pr-and-enter-the-feedback-loop.md` | `Open a PR and enter the feedback loop` |
+| 5 | `docs/onboarding/05-accept-and-merge-the-pr.md` | `Accept and merge the PR` |
 
 ## Idempotency guard
 
 Check for an existing series:
 
 ```bash
-ls onboarding/01-create-your-first-issue.md 2>/dev/null
+ls docs/onboarding/01-create-your-first-issue.md 2>/dev/null
 ```
 
 If the file exists and `--force` was **not** passed, stop and print:
-> Onboarding series already exists (`onboarding/01-create-your-first-issue.md`). Pass `--force` to re-create it.
+> Onboarding series already exists (`docs/onboarding/01-create-your-first-issue.md`). Pass `--force` to re-create it.
 
 If `--force` is passed:
 1. Remove existing local files:
    ```bash
-   rm -f onboarding/0[1-5]-*.md
+   rm -f docs/onboarding/0[1-5]-*.md
    ```
 2. If GitHub is available, close existing series issues (see Force-close section in Step 3).
 
@@ -45,7 +45,7 @@ If `--force` is passed:
 Create the directory if it does not exist:
 
 ```bash
-mkdir -p onboarding
+mkdir -p docs/onboarding
 ```
 
 For each step, write a file with generated frontmatter followed by the template body:
@@ -63,7 +63,7 @@ TODAY=$(date -I)
   echo "---"
   echo ""
   cat templates/onboarding/01-create-your-first-issue.md
-} > onboarding/01-create-your-first-issue.md
+} > docs/onboarding/01-create-your-first-issue.md
 ```
 
 Repeat for steps 2–5, substituting the title, step number, and template filename for each.
@@ -74,18 +74,18 @@ Replace the placeholder `[Title]()` links with relative paths to the next local 
 
 ```bash
 sed -i "s|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise](./02-triage-classify-and-prioritise.md)|" \
-  onboarding/01-create-your-first-issue.md
+  docs/onboarding/01-create-your-first-issue.md
 sed -i '/> \*\*Note:\*\* The link above will be updated automatically/d' \
-  onboarding/01-create-your-first-issue.md
+  docs/onboarding/01-create-your-first-issue.md
 
 sed -i "s|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down](./03-break-the-issue-down.md)|" \
-  onboarding/02-triage-classify-and-prioritise.md
+  docs/onboarding/02-triage-classify-and-prioritise.md
 
 sed -i "s|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop](./04-open-a-pr-and-enter-the-feedback-loop.md)|" \
-  onboarding/03-break-the-issue-down.md
+  docs/onboarding/03-break-the-issue-down.md
 
 sed -i "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR](./05-accept-and-merge-the-pr.md)|" \
-  onboarding/04-open-a-pr-and-enter-the-feedback-loop.md
+  docs/onboarding/04-open-a-pr-and-enter-the-feedback-loop.md
 ```
 
 ## Step 3 — GitHub issues (optional)
@@ -97,7 +97,7 @@ git remote get-url origin 2>/dev/null && gh auth status 2>/dev/null
 ```
 
 If either check fails, skip to **Output** and note:
-> GitHub issues skipped — no remote or `gh` not authenticated. Local files in `onboarding/` are the deliverable.
+> GitHub issues skipped — no remote or `gh` not authenticated. Local files in `docs/onboarding/` are the deliverable.
 
 If both pass, proceed with the sub-steps below.
 
@@ -116,7 +116,7 @@ gh label create "P2" --color "fbca04" --description "Important for next release"
 Extract the body of each local file (strip the YAML frontmatter block) and create the issue:
 
 ```bash
-BODY=$(awk '/^---/{c++;next} c>=2{print}' onboarding/01-create-your-first-issue.md)
+BODY=$(awk '/^---/{c++;next} c>=2{print}' docs/onboarding/01-create-your-first-issue.md)
 N1=$(gh issue create \
   --title "Create your first issue" \
   --body "$BODY" \
@@ -134,7 +134,7 @@ After creating each issue, record its URL in the local file's frontmatter:
 
 ```bash
 URL1=$(gh issue view "$N1" --json url --jq '.url')
-sed -i "s|^created:.*|&\ngithub_issue: $URL1|" onboarding/01-create-your-first-issue.md
+sed -i "s|^created:.*|&\ngithub_issue: $URL1|" docs/onboarding/01-create-your-first-issue.md
 ```
 
 Repeat for steps 2–5.
@@ -194,13 +194,13 @@ Always print:
 Specorator onboarding series created.
 
 Local files:
-  onboarding/01-create-your-first-issue.md
-  onboarding/02-triage-classify-and-prioritise.md
-  onboarding/03-break-the-issue-down.md
-  onboarding/04-open-a-pr-and-enter-the-feedback-loop.md
-  onboarding/05-accept-and-merge-the-pr.md
+  docs/onboarding/01-create-your-first-issue.md
+  docs/onboarding/02-triage-classify-and-prioritise.md
+  docs/onboarding/03-break-the-issue-down.md
+  docs/onboarding/04-open-a-pr-and-enter-the-feedback-loop.md
+  docs/onboarding/05-accept-and-merge-the-pr.md
 
-Start at: onboarding/01-create-your-first-issue.md
+Start at: docs/onboarding/01-create-your-first-issue.md
 ```
 
 If GitHub issues were also created, append:

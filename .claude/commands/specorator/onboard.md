@@ -1,5 +1,5 @@
 ---
-description: Create the guided 5-step onboarding series. Always writes local markdown files in onboarding/; optionally creates GitHub issues when gh auth and a remote are available. Idempotent — skips if series already exists.
+description: Create the guided 5-step onboarding series. Always writes local markdown files in docs/onboarding/; optionally creates GitHub issues when gh auth and a remote are available. Idempotent — skips if series already exists.
 argument-hint: "[--force]"
 allowed-tools: [Bash, Read]
 model: sonnet
@@ -21,7 +21,7 @@ Pass `$ARGUMENTS` through to the skill unchanged.
 
 ## What it creates
 
-Five local Markdown files with frontmatter in `onboarding/`:
+Five local Markdown files with frontmatter in `docs/onboarding/`:
 
 1. **Create your first issue** — write a well-formed issue with acceptance criteria.
 2. **Triage: classify and prioritise** — apply labels, milestone, and scope decision.
@@ -34,5 +34,5 @@ If a GitHub remote and `gh` auth are available, matching GitHub issues are also 
 ## Safety
 
 - Local files are always created — GitHub availability is not required.
-- Idempotent by default — will not re-create if `onboarding/01-*.md` already exists.
+- Idempotent by default — will not re-create if `docs/onboarding/01-*.md` already exists.
 - Use `--force` only to reset an existing series.
