@@ -62,13 +62,13 @@ If `state == "CLOSED"` (issue) or `state == "MERGED"` or `state == "CLOSED"` (PR
 
 Skip this step for issues.
 
-Fetch review comments via the REST API (`gh pr view` does not expose a `reviewThreads` field):
+Fetch review comments via the REST API (`gh pr view` does not expose a `reviewThreads` field). Use `--paginate` to retrieve all pages:
 ```bash
-gh api "repos/$(gh repo view --json nameWithOwner --jq '.nameWithOwner')/pulls/<N>/comments" \
-  --jq '[.[] | {id, path, line, user: .user.login, body: .body[:120]}]'
+gh api --paginate "repos/$(gh repo view --json nameWithOwner --jq '.nameWithOwner')/pulls/<N>/comments" \
+  --jq '[.[] | {id, in_reply_to_id, path, line, user: .user.login, body: .body[:120]}]'
 ```
 
-Scan the results for comments that lack a corresponding author reply (look for Codex/bot comments with no "Fixed in" response). These are the unresolved findings.
+Filter for top-level comments (`in_reply_to_id == null`) — these are findings. A finding is unresolved when no reply from the PR author exists in the list (i.e., no item with `in_reply_to_id == <finding-id>` whose `user` matches the PR author). Look for bot/Codex top-level comments with no such reply. These are the unresolved findings.
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
