@@ -60,7 +60,6 @@ Use `npm run verify` (or `specorator verify`) as the final local gate before pus
 
 ```bash
 npm run build:claude-plugin            # build into claude-plugin/specorator/
-npm run build:claude-plugin -- --out X # build into X/ (used by release-staging tests)
 npm run build:claude-plugin -- --check # drift-check committed vs source
 ```
 
