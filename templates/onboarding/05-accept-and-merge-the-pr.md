@@ -29,7 +29,7 @@ Complete the inner loop: confirm CI is green, approve the PR, merge using the co
    gh issue view <issue-number> --json state
    ```
 
-5. **Check traceability** (optional but recommended): confirm that the squashed commit message on the integration branch (`develop` or `main` — whichever your repo uses) references the issue number and that the PR is linked to the issue in GitHub.
+5. **Check traceability** (optional but recommended): confirm that the squashed commit message on your integration branch references the issue number and that the PR is linked to the issue in GitHub. The integration branch is whichever branch is configured as `origin/HEAD` in your repository — typically `main` or `develop`.
 
 ## Acceptance criteria
 

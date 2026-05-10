@@ -21,6 +21,7 @@ Five Markdown files with frontmatter are written to `docs/onboarding/` in the re
 | 3 | `docs/onboarding/03-break-the-issue-down.md` | `Break the issue down` |
 | 4 | `docs/onboarding/04-open-a-pr-and-enter-the-feedback-loop.md` | `Open a PR and enter the feedback loop` |
 | 5 | `docs/onboarding/05-accept-and-merge-the-pr.md` | `Accept and merge the PR` |
+The skill creates these files at runtime; they are not committed to the repository.
 
 ## Idempotency guard
 
@@ -90,12 +91,26 @@ sed -i "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merg
 
 ## Step 3 — GitHub issues (optional)
 
-Check whether GitHub issues can be created. The remote must exist, point to `github.com`, and `gh` must be authenticated:
+Check whether GitHub issues can be created. The remote must exist, the origin's **host** must be exactly `github.com` (substring matching would let `notgithub.com` through), and `gh` must be authenticated:
 
 ```bash
 ORIGIN_URL=$(git remote get-url origin 2>/dev/null) || ORIGIN_URL=""
 case "$ORIGIN_URL" in
-  *github.com[:/]*) IS_GITHUB=1 ;;
+  git@*:*)
+    ORIGIN_HOST="${ORIGIN_URL#git@}"
+    ORIGIN_HOST="${ORIGIN_HOST%%:*}"
+    ;;
+  *://*)
+    ORIGIN_HOST="${ORIGIN_URL#*://}"
+    ORIGIN_HOST="${ORIGIN_HOST#*@}"
+    ORIGIN_HOST="${ORIGIN_HOST%%[/:]*}"
+    ;;
+  *)
+    ORIGIN_HOST=""
+    ;;
+esac
+case "$ORIGIN_HOST" in
+  github.com) IS_GITHUB=1 ;;
   *) IS_GITHUB=0 ;;
 esac
 if [ "$IS_GITHUB" = "1" ] && gh auth status >/dev/null 2>&1; then
