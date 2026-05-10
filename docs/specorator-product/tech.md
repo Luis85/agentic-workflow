@@ -91,6 +91,7 @@ All `npm run <target>` aliases remain and produce identical output. The binary i
 - **CLI runtime:** the `specorator` binary runs deterministic local scripts and the safe project initializer. It may create missing project-shell files, but it must not overwrite existing project files by default.
 - **Claude Code plugin:** `claude-plugin/specorator/` packages Claude agents, skills, and commands for installation across folders. It exposes the reusable Claude layer; durable project state still lives in the target repository after `specorator init` or `/specorator:init`.
 - **MCP capability broker:** future MCP work belongs to [#316](https://github.com/Luis85/agentic-workflow/issues/316). It should expose capabilities and safe script execution; it is not the workflow brain.
+- **Consumed MCP servers:** project-scoped servers shared via `.mcp.json` at the repo root. Today: GitHub remote MCP for issue, PR, branch, and review-comment operations. See [`docs/mcp-servers.md`](../mcp-servers.md).
 - **Plugin architecture contract:** the external capability contract under `plugins/` follows [#317](https://github.com/Luis85/agentic-workflow/issues/317) and ADR-0036. It is distinct from the installable Claude Code plugin package.
 - **Obsidian plugin direction:** the future Obsidian plugin remains [#96](https://github.com/Luis85/agentic-workflow/issues/96). This PR only adds an Obsidian-friendly Markdown checklist, not an Obsidian runtime plugin.
 

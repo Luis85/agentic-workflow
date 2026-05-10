@@ -312,9 +312,11 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
 | `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
 | `.claude-plugin/marketplace.json` | Template maintainer | Claude Code marketplace pointer for the installable Specorator plugin package |
+| `.mcp.json` | Template maintainer | Project-scoped MCP server registry shared with all collaborators; per-user secrets stay outside the file. See [`mcp-servers.md`](mcp-servers.md) |
 | `claude-plugin/specorator/.claude-plugin/plugin.json` | Template maintainer | Versioned Claude Code plugin manifest; update with package identity/version changes |
 | `claude-plugin/specorator/README.md` | Template maintainer | Versioned package contract and install-test guide |
 | `claude-plugin/specorator/agents/**`, `claude-plugin/specorator/skills/**`, `claude-plugin/specorator/commands/**` | `build:claude-plugin` | Generated copies of `.claude/agents`, `.claude/skills`, and `.claude/commands`; do not edit by hand |
+| `claude-plugin/specorator/.mcp.json` | `build:claude-plugin` | Generated copy of root `.mcp.json` so plugin installs ship the MCP server registry; do not edit by hand |
 | `sites/src/**/*`, `sites/astro.config.ts`, `sites/public/**/*` | Lifecycle agents updating user-visible content (per ADR-0037) | Living public product page (Astro static site); rebuilt by `npm run sites:build`; updated alongside product positioning and user-visible changes. `sites/dist/` is build output (gitignored), `sites/src/data/` is snapshot output (gitignored, per ADR-0039) |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
