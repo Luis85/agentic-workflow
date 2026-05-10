@@ -258,6 +258,7 @@ Push the branch:
 ```bash
 git push -u origin <prefix>/issue-<N>-<slug>
 ```
+**PR target:** push to `headRefName` instead: `git push origin HEAD:<headRefName>`
 
 Open the PR:
 ```bash
@@ -313,8 +314,8 @@ Next: review the draft PR, then merge when CI is green.
 - Do **not** push to `main`, `develop`, or `demo`. Only push the topic branch.
 - Do **not** skip triage — classification drives every downstream decision.
 - Do **not** run `--no-verify` on commits or pushes.
-- Do **not** merge the PR automatically — wait for human or autonomous-merge-rule approval per [`feedback_autonomous_merge.md`](../../../../.claude/memory/feedback_autonomous_merge.md).
-- Do **not** open more than one PR per issue tackle. One issue, one PR — see [`feedback_pr_hygiene.md`](../../../../.claude/memory/feedback_pr_hygiene.md).
+- Do **not** merge automatically — see [`feedback_autonomous_merge.md`](../../../../.claude/memory/feedback_autonomous_merge.md).
+- Do **not** open more than one PR — see [`feedback_pr_hygiene.md`](../../../../.claude/memory/feedback_pr_hygiene.md).
 - Do **not** write to `specs/<slug>/` directly — dispatch the appropriate `/spec:*` command and let the stage subagent own the artifact.
 
 ## References
