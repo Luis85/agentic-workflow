@@ -112,12 +112,37 @@ function parseFrontmatter(text: string, options: { stripInlineComments?: boolean
   if (!match) return null;
   const raw = match[1] ?? "";
   const data: Record<string, unknown> = {};
-  for (const line of raw.split(/\r?\n/)) {
+  const lines = raw.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? "";
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
     if (!m) continue;
     const key = m[1] as string;
     let value = (m[2] ?? "").trim();
+    // YAML block-list form: `key:` on its own line followed by indented `- item`
+    // lines. Required for backlog files emitted by `yaml.stringify` where
+    // non-empty arrays render as block lists. Without this, `parseScalar("")`
+    // returned null and the schema coerced it to an empty array — silently
+    // dropping labels, aliases, tags, and other list fields.
+    if (value === "") {
+      const items: unknown[] = [];
+      let j = i + 1;
+      while (j < lines.length) {
+        const next = lines[j] ?? "";
+        const itemMatch = next.match(/^\s+-\s+(.*)$/);
+        if (!itemMatch) break;
+        let item = (itemMatch[1] ?? "").trim();
+        if (options.stripInlineComments) item = stripInlineComment(item).trim();
+        items.push(parseScalar(item));
+        j += 1;
+      }
+      if (items.length > 0) {
+        data[key] = items;
+        i = j - 1;
+        continue;
+      }
+    }
     if (options.stripInlineComments) value = stripInlineComment(value).trim();
     data[key] = parseScalar(value);
   }
