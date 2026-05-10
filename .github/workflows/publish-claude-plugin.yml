@@ -20,8 +20,15 @@ on:
       - main
   workflow_dispatch: {}
 
+# Least-privilege workflow permissions. The top-level block is read-only so
+# any job that does not opt in to write access cannot accidentally mutate
+# repository state. The single `publish` job below narrows in to
+# `contents: write` for the explicit purpose of force-pushing the freshly
+# built bundle to the orphan branch `dist/claude-plugin` (ADR-0043). No
+# other write scopes are needed: the workflow does not create issues, PRs,
+# attestations, packages, or pages.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: publish-claude-plugin
@@ -31,6 +38,13 @@ jobs:
   publish:
     name: Build and force-push to dist/claude-plugin
     runs-on: ubuntu-latest
+    # `contents: write` scoped to this single job — the only operation that
+    # needs it is the final `git push --force HEAD:refs/heads/dist/claude-plugin`
+    # against the same repository. Top-level permissions remain read-only so a
+    # future second job (e.g. notification, smoke-test) cannot inherit write
+    # access without opting in here.
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
