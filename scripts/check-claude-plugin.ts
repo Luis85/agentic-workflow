@@ -24,6 +24,7 @@ checkPluginManifest();
 checkMarketplace();
 checkPluginReadme();
 checkGeneratedDirectories();
+checkPluginMcpJson();
 
 failIfErrors(errors, "check:claude-plugin");
 
@@ -87,6 +88,19 @@ function checkPluginReadme(): void {
   const frontmatter = parseSimpleYaml(text.slice(4, end));
   for (const key of ["title", "folder", "description", "entry_point"]) {
     if (!(key in frontmatter)) errors.push(`claude-plugin/specorator/README.md missing frontmatter key: ${key}`);
+  }
+}
+
+function checkPluginMcpJson(): void {
+  const mcpPath = path.join(pluginRoot, ".mcp.json");
+  if (!fs.existsSync(mcpPath)) {
+    errors.push("claude-plugin/specorator/.mcp.json missing; run npm run build:claude-plugin");
+    return;
+  }
+  const parsed = readJson<{ mcpServers?: unknown }>(mcpPath, "plugin .mcp.json");
+  if (!parsed) return;
+  if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
+    errors.push("claude-plugin/specorator/.mcp.json must define an mcpServers object");
   }
 }
 
