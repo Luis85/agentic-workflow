@@ -234,8 +234,8 @@ Bootstrap deps (e.g. `npm ci`). Verify assumes deps are installed.
 
 Hand off control to the appropriate mechanism:
 
-**Review-fix path:**
-Dispatch `/review-fix` for each unresolved thread. Push to the existing PR branch when done.
+**Review-fix path (PR target with unresolved threads):**
+Do **not** dispatch `/review-fix` here. `/review-fix` creates a separate worktree and PR per finding — the wrong tool for updating an existing PR. Instead, address each unresolved thread inline inside the current worktree (which is already on `headRefName` from Step 7), commit, and push to the existing PR branch in Step 10. Work through threads sequentially: read the comment, make the targeted change, stage and continue.
 
 **Case A / B (spec workflow):**
 Dispatch the mapped `/spec:*` command (Step 5 table) in the worktree. Stage subagent owns the work.
@@ -330,10 +330,13 @@ On user request after merge:
 
 ```bash
 git worktree remove .worktrees/issue-<N>-<slug>
+# Issue target — delete the topic branch:
 git branch -d <prefix>/issue-<N>-<slug>
-git worktree prune
+# PR target (same-repo or fork) — delete the local tracking branch:
+git branch -d <headRefName>
 # Fork PRs only — remove the temporary remote:
 git remote remove fork-pr-<N>
+git worktree prune
 ```
 
 Do not clean up automatically.
