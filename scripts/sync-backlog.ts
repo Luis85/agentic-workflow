@@ -104,7 +104,9 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     kind,
     number: raw.number,
     title: raw.title,
-    state: raw.state.toLowerCase() === "closed" ? "closed" : "open",
+    // GitHub returns "OPEN", "CLOSED", or "MERGED" (PRs only).
+    // Both "CLOSED" and "MERGED" represent a closed/non-open item.
+    state: raw.state.toUpperCase() === "OPEN" ? "open" : "closed",
     state_reason: (raw as RawGhListItem).stateReason ?? null,
     url: raw.url,
     author: raw.author?.login ?? null,
@@ -115,7 +117,10 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     created_at: raw.createdAt,
     updated_at: raw.updatedAt,
     closed_at: raw.closedAt ?? null,
-    comments_count: raw.comments ?? 0,
+    // gh list returns `comments` as an array of comment objects, not a count.
+    comments_count: Array.isArray(raw.comments)
+      ? raw.comments.length
+      : (raw.comments ?? 0),
     events_count: 0,
     locked: false,
   };

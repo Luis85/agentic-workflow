@@ -124,7 +124,9 @@ function buildNextFrontmatter(
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
     comments_count: gh.comments_count,
-    events_count: gh.events_count,
+    // events_count is not fetched by sync (only by the archive workflow).
+    // Preserve the existing value; default to 0 for newly created items.
+    events_count: gh.events_count !== 0 ? gh.events_count : (prev?.events_count ?? 0),
     locked: gh.locked,
     feature_slug: prev?.feature_slug ?? null,
     stage: (prev?.stage ?? null) as Stage | null,
@@ -135,9 +137,12 @@ function buildNextFrontmatter(
     merge_commit_sha: gh.merge_commit_sha ?? null,
     base_ref: gh.base_ref ?? null,
     head_ref: gh.head_ref ?? null,
-    review_count: gh.review_count ?? null,
-    review_comments_count: gh.review_comments_count ?? null,
-    commit_count: gh.commit_count ?? null,
+    // review_count, review_comments_count, commit_count are enriched by the
+    // archive workflow (gh pr view) but not fetched by sync (gh pr list).
+    // Preserve existing values; nullify only for newly created items.
+    review_count: gh.review_count ?? prev?.review_count ?? null,
+    review_comments_count: gh.review_comments_count ?? prev?.review_comments_count ?? null,
+    commit_count: gh.commit_count ?? prev?.commit_count ?? null,
     changed_files: gh.changed_files ?? null,
     additions: gh.additions ?? null,
     deletions: gh.deletions ?? null,

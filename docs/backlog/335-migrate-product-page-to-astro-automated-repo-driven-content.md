@@ -1,22 +1,23 @@
 ---
 number: 335
 kind: issue
-type: feature
+type: issue
 type_locked: false
-title: Migrate product page to Astro — automated, repo-driven content hub on GitHub Pages
+title: "feat: migrate product page to Astro — automated, repo-driven content hub on GitHub Pages"
 aliases:
+  - "feat: migrate product page to Astro — automated, repo-driven content hub on GitHub Pages"
   - Migrate product page to Astro — automated, repo-driven content hub on GitHub Pages
-state: open
-state_reason: null
+state: closed
+state_reason: COMPLETED
 url: https://github.com/Luis85/agentic-workflow/issues/335
-author: null
+author: Luis85
 labels:
   - enhancement
 milestone: null
 assignees: []
-created_at: 2026-05-07
-updated_at: 2026-05-07
-closed_at: null
+created_at: 2026-05-07T10:20:51Z
+updated_at: 2026-05-08T09:18:35Z
+closed_at: 2026-05-08T09:18:35Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -38,46 +39,97 @@ deletions: null
 tags:
   - enhancement
   - kind/issue
-  - type/feature
+  - type/issue
   - status/planned
 ---
 
+Source: https://github.com/Luis85/agentic-workflow/issues/335
 
-# Migrate product page to Astro — automated, repo-driven content hub on GitHub Pages
+## Problem
 
-> Issue for `specs/astro-product-page/`. Linked to GitHub #335.
+The current static `sites/index.html` product page is maintained by hand. As the project grows — new features, new issues, new capabilities, new ADRs — the page drifts out of sync with reality. Keeping it current is manual labour that compounds with every release cycle.
 
-## Summary
+The product page needs to become a living document: driven by what the repository already contains, updated automatically when that content changes, and useful to a visitor who wants to understand what Specorator is, what it can do, and where it is headed.
 
-Replace hand-maintained `sites/index.html` with an Astro-based static site that pulls content from existing repo artifacts (issues, ADRs, specs, docs, changelogs). Hosted on GitHub Pages. Workflow template itself unchanged; `sites/` is a self-contained Astro workspace removable without breaking anything else.
+## Goal
 
-## Acceptance criteria
+Migrate `sites/` to an **Astro-based website** hosted on GitHub Pages. The site pulls its content from existing repo artifacts (issues, ADRs, specs, docs, changelogs) without restructuring those artifacts. It must integrate as a modular addition to the repo — the workflow template itself is unchanged.
 
-See full criteria in GitHub issue #335. Will be lifted into EARS form in `specs/astro-product-page/requirements.md` at Stage 3.
+## Site Structure
 
-- [ ] Astro project under `sites/` builds and deploys via existing Pages workflow
-- [ ] Four sections render from real repo content: landing, product tour, feature tracker, info hub
-- [ ] Brand tokens from `.claude/skills/specorator-design/` are the single source of truth
-- [ ] `npm run verify` passes from repo root
-- [ ] ADR filed for Astro framework adoption + content-sourcing strategy
-- [ ] Removing `sites/` leaves rest of repo functional
-
-## Links
-
-- Spec folder: `specs/astro-product-page/`
-- Workflow state: `specs/astro-product-page/workflow-state.md`
-- GitHub: https://github.com/Luis85/agentic-workflow/issues/335
-
-## Changelog
-
-| Date | Stage | Event |
+| Section | Purpose | Primary content source |
 |---|---|---|
-| 2026-05-07 | idea | Spec scaffolded by `/spec:start` (orchestrator); links to existing GH issue #335 |
-| 2026-05-07 | design | Stage 4 complete — Part A (UX), Part B (UI), Part C (architecture) all drafted and accepted. 3 ADRs filed (ADR-0037/0038/0039) at arc42 baseline; no new ADRs at design stage (12 §C.5 decisions are inline-reversible). Cross-cutting requirements coverage closes all 23 REQs and 10 NFRs. Stage advanced to specification. |
-| 2026-05-07 | specification | Stage 5 complete — `spec.md` accepted. 12 SPEC-SITE-NNN interface contracts (4 content collections + Zod schemas, 3 CLI scripts, 1 resolver function, 1 snapshot file shape, 1 Astro config, 1 token bridge, 1 pages.yml). 20 edge cases. 45 TEST-SITE-NNN scenarios. 13 acceptance gates. Zero unmapped REQs/NFRs. No new clarifications. Stage advanced to tasks. |
-| 2026-05-07 | implementation | Stage 6 complete — `tasks.md` accepted. 50 tasks T-SITE-001..050 across 14 batches, TDD-ordered. Three risk-flagged tasks: T-SITE-017 (brand-token bridge), T-SITE-028 (snapshot.ts), T-SITE-030 (check-product-page rewrite). ~39 half-days estimated. All 45 TEST-SITE and 33 REQ/NFR IDs covered. Stage advanced to implementation; first task is T-SITE-001. |
-| 2026-05-07 | testing | Stage 7 (Implementation) complete — Batches A through M done. T-SITE-001..041 closed (T-SITE-042..050 are the qa / sre / human gates owned by downstream stages). All three risk-flagged tasks implemented per spec: snapshot.ts never fails CI (5 stable log lines + atomic write); check-product-page.ts rewritten with sites-absent skip path (REQ-SITE-020 reversibility lever); brand-token bridge holds with `check:sites-tokens-mirror` as drift detector. `npm run verify` exits 0 from repo root (existential gate from REQ-SITE-010); `npm run sites:build` exits 0 in 2.4 s. Removability gate-7 verified: `mv sites /tmp/x && npm run verify` exits 0; restore round-trips clean. Four-touchpoint contract (REQ-SITE-019) holds per `git diff --name-only origin/develop` allow-list scan. Stage advanced to testing; first task is T-SITE-042 (page-weight perf test) plus the T-SITE-038 / T-SITE-040 deferred hardening fixtures and the human-gate post-deploy measurements. |
-| 2026-05-07 | review | Stage 8 (Testing) complete — test-plan.md and test-report.md authored. 384/384 tests pass (48 files). Verdict: GREEN. Two new qa test files added: sites-dup-id-and-invalid-stage.test.ts (T-SITE-038 hardening) and sites-page-weight.test.ts (T-SITE-042/T-SITE-043). Acceptance gates 1..7 and 11..13 pass (9/13); gates 8, 9, 10 deferred pending live deployment. Page weight 62 KB (budget 200 KB); 0 axe violations; 0 S1/S2 defects. Stage advanced to review. |
-| 2026-05-07 | release | Stage 9 (Review) complete — review.md (verdict: APPROVED WITH CONDITIONS) and traceability.md (RTM-SITE-001) authored. 0 S1 / 2 S2 / 7 S3 / 3 S4 findings. 0 unmapped requirements (23/23 functional + 10/10 NFRs + 20/20 edge cases). Brand review PASS. Independently verified: zero hex literals in sites/src; snapshot.ts five-state envelope; removability skip-paths in 4 scripts; pages.yml permissions / upload path. Four release-time prerequisites for release-manager: gate 8 (HTTP 200 on deployed URL), gate 9 (live Lighthouse + axe), gate 10 (fork-PR build under 3 min), and R-SITE-001 disposition (diff scope exceeds TEST-SITE-043 strict allow-list — pick spec update, ADR addendum, or explicit accept). Stage advanced to release. |
-| 2026-05-07 | learning | Stage 10 (Release) complete — release-notes.md (RELEASE-SITE-001) authored; CHANGELOG.md updated with [Unreleased] entry. Quality metrics: stage score 94.5%, EARS 100%, test coverage 100%, zero blockers. Readiness: 10 GREEN, 4 YELLOW deferred post-deploy gates (8/9-live/10), R-SITE-001 explicit accept, 1 AMBER pre-tag check. Deploy procedure documented in release-notes.md. R-SITE-001 accepted; R-SITE-006 captured for retrospective. Publish authorisation pending — maintainer must authorise before any deploy/tag/publish action. Stage advanced to learning (retrospective). |
-| 2026-05-07 | done | Stage 11 (Learning/Retrospective) complete — retrospective.md (RETRO-SITE-001) authored. 9 actions filed (RETRO-SITE-001..009). 6 kit amendments proposed. Quality baseline saved (94.7% stage score, first snapshot). Feature shipped; PR #337 pending maintainer merge authorisation. 4 deferred acceptance gates (8, 9-live, 10) require a Pages deployment before release is fully closed. |
+| **Landing page** | Value proposition, headline, CTA | `docs/specorator-product/product.md`, `README.md` |
+| **Product tour** | Guided walkthrough of the workflow | `docs/specorator.md`, skills index, agent table in `AGENTS.md` |
+| **Feature tracker** | Live view of capabilities: shipped, in-progress, planned | Issues (`issues/`), `specs/*/workflow-state.md`, labels |
+| **Information hub** | ADRs, glossary, changelog, docs index | `docs/adr/`, `docs/glossary/`, `CHANGELOG.md` |
+
+## Content Sourcing Strategy
+
+Content must be derived from what the repo already provides — **no new content files invented for the site**. Sourcing mechanisms in priority order:
+
+1. **Build-time file reads** — Astro content collections read markdown files directly from `docs/`, `issues/`, `pull-requests/`, `specs/`, `docs/adr/`, `docs/glossary/`.
+2. **GitHub API at build time** — fetch open/closed issues, PR status, labels, milestones via REST API during CI build (token scoped to read-only).
+3. **Static JSON snapshots** — generated by a script (`scripts/snapshot.ts`) and committed to `sites/src/data/` for offline/local builds when the API is unavailable.
+
+No runtime server; the site is fully static.
+
+## Technical Requirements
+
+### Astro Integration
+- Astro project lives under `sites/` (replaces `sites/index.html`).
+- Uses Astro's [Content Collections](https://docs.astro.build/en/guides/content-collections/) for all markdown sources.
+- Tailwind CSS (already familiar from existing brand tokens) for styling.
+- Brand tokens from `.claude/skills/specorator-design/` must be the single source of truth for colour, typography, and spacing.
+- TypeScript strict mode.
+
+### GitHub Pages Deployment
+- Existing `.github/workflows/` Pages workflow updated to build the Astro site (`npm run build` in `sites/`).
+- Output dir: `sites/dist/` → Pages root.
+- No breaking change to the deploy URL.
+
+### Repo Integration Contract
+- `sites/` is a self-contained Astro workspace (`sites/package.json`, `sites/astro.config.ts`).
+- Root `package.json` gains a `sites:build` and `sites:dev` script that delegates into `sites/`.
+- `npm run verify` must still pass from repo root (site build is additive, not blocking the existing verify gate).
+- `docs/sink.md` updated to document `sites/src/data/` as a generated-artifact location.
+- `docs/specorator-product/tech.md` updated with the Astro build and deployment notes.
+
+### Feature Tracker
+- Reads all files under `issues/` (once that folder exists per [[333-feat-improve-publishing-and-review-workflow-local-first]]) and renders status badges (`open`, `ready`, `in-progress`, `closed`).
+- Falls back to GitHub API issues when `issues/` folder is absent (backwards compatible with the current state).
+- Labels rendered as filterable tags on the tracker page.
+
+### Modularity
+- The Astro site must be removable without touching any workflow template file (`docs/`, `.claude/`, `templates/`, `specs/`, `scripts/` excluding `snapshot.ts`).
+- A future adopter of the template who does not want the product page simply deletes `sites/` — nothing else breaks.
+
+## Out of Scope
+
+- CMS or admin UI for editing content.
+- Server-side rendering / dynamic API routes.
+- Authentication or private content.
+- Replacing or restructuring any existing repo artifacts to serve the site.
+
+## Acceptance Criteria
+
+- [ ] `sites/` contains a working Astro project (`astro.config.ts`, `package.json`, `tsconfig.json`).
+- [ ] All four site sections (landing, tour, feature tracker, info hub) render with real repo content.
+- [ ] Brand tokens from `.claude/skills/specorator-design/` are wired into Tailwind config — no hardcoded colours.
+- [ ] GitHub Pages workflow builds and deploys the Astro output; existing deploy URL unchanged.
+- [ ] `sites:build` and `sites:dev` scripts present in root `package.json`.
+- [ ] `npm run verify` passes from repo root after the change.
+- [ ] Feature tracker displays issues from `issues/` folder when present, GitHub API otherwise.
+- [ ] `scripts/snapshot.ts` generates `sites/src/data/*.json` for offline builds.
+- [ ] `docs/sink.md` and `docs/specorator-product/tech.md` updated in the same PR.
+- [ ] ADR recorded for the Astro framework adoption and content-sourcing strategy.
+- [ ] Removing `sites/` leaves the rest of the repo fully functional.
+
+## References
+
+- Current product page: `sites/index.html`
+- Brand tokens: `.claude/skills/specorator-design/`
+- Product steering: `docs/specorator-product/`
+- Publishing workflow issue: [[333-feat-improve-publishing-and-review-workflow-local-first]]
+- [`docs/sink.md`](docs/sink.md) — canonical artifact locations
+- [`docs/specorator-product/tech.md`](docs/specorator-product/tech.md) — tech steering
