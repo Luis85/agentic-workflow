@@ -48,9 +48,18 @@ gh issue list --state all --search "Create your first issue" --json number,title
 If a result is returned and `--force` was **not** passed, stop and print:
 > Onboarding series already exists (issue #N). Pass `--force` to re-create it.
 
-If `--force` is passed, close the existing series issues before re-creating:
+If `--force` is passed, close the existing series issues before re-creating. Search each of the five known titles individually so unrelated issues with the same labels are never touched:
 ```bash
-gh issue list --state open --search "label:status:draft label:\"good first issue\"" --json number --jq '.[].number' | xargs -I{} gh issue close {}
+for TITLE in \
+  "Create your first issue" \
+  "Triage: classify and prioritise" \
+  "Break the issue down" \
+  "Open a PR and enter the feedback loop" \
+  "Accept and merge the PR"; do
+  NUMBER=$(gh issue list --state open --json number,title \
+    --jq ".[] | select(.title == \"$TITLE\") | .number")
+  [ -n "$NUMBER" ] && gh issue close "$NUMBER"
+done
 ```
 
 ## Issue series
@@ -90,14 +99,31 @@ For each issue in order:
 
 After all five issues are created, update each issue body to replace the `Next step` placeholder link with the real issue number of the following issue:
 
+The placeholder in each template is a Markdown link with an empty URL, e.g. `[Issue 2 — Triage: classify and prioritise]()`. Use `sed` to replace the exact placeholder with the real issue URL:
+
 ```bash
-# Example: update issue 1 to link to issue 2
+# Issue 1 → 2
 BODY=$(gh issue view <issue1-number> --json body --jq '.body')
-UPDATED="${BODY/\[\](<>)/[Issue 2 — Triage: classify and prioritise](#<issue2-number>)}"
+UPDATED=$(echo "$BODY" | sed 's|\[Issue 2 — Triage: classify and prioritise\]()|[Issue 2 — Triage: classify and prioritise](#<issue2-number>)|')
 gh issue edit <issue1-number> --body "$UPDATED"
+
+# Issue 2 → 3
+BODY=$(gh issue view <issue2-number> --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed 's|\[Issue 3 — Break the issue down\]()|[Issue 3 — Break the issue down](#<issue3-number>)|')
+gh issue edit <issue2-number> --body "$UPDATED"
+
+# Issue 3 → 4
+BODY=$(gh issue view <issue3-number> --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed 's|\[Issue 4 — Open a PR and enter the feedback loop\]()|[Issue 4 — Open a PR and enter the feedback loop](#<issue4-number>)|')
+gh issue edit <issue3-number> --body "$UPDATED"
+
+# Issue 4 → 5
+BODY=$(gh issue view <issue4-number> --json body --jq '.body')
+UPDATED=$(echo "$BODY" | sed 's|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merge the PR](#<issue5-number>)|')
+gh issue edit <issue4-number> --body "$UPDATED"
 ```
 
-Repeat for issues 2 → 3, 3 → 4, 4 → 5. Issue 5 has no next-step link to resolve.
+Issue 5 has no next-step link to resolve.
 
 ## Output
 
