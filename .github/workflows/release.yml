@@ -114,13 +114,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Build the gitignored plugin bundle into `claude-plugin/specorator/`
-      # before readiness so `check:release-readiness` (Layer 1) can validate
-      # the manifest version. The Build candidate step below copies this
-      # validated bundle into staging — same bytes ship that were validated.
-      - name: Build claude-plugin bundle
-        run: npm run build:claude-plugin
-
       # Step 4 — Layer 1 readiness (release metadata only). The CLI reads
       # version + quality signals from the env mapping below, so no
       # `${{ inputs.* }}` value lands inside the `run:` shell string (zizmor

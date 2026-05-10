@@ -56,19 +56,23 @@ Use `npm run verify` (or `specorator verify`) as the final local gate before pus
 
 ## Plugin bundle
 
-`claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` and `claude-plugin/specorator/.mcp.json` are **generated** by `scripts/build-claude-plugin.ts` from canonical sources (`.claude/{agents,skills,commands}/` and `.mcp.json`). Those paths are **gitignored** — never committed, never hand-edited. The plugin's hand-written `claude-plugin/specorator/README.md` stays tracked because the build script does not generate it.
+`claude-plugin/specorator/` is a **generated artifact** — `scripts/build-claude-plugin.ts` copies canonical `.claude/{agents,skills,commands}/` and `.mcp.json` sources into the bundle, then writes `claude-plugin/specorator/.claude-plugin/plugin.json` from `package.json#version`.
 
 ```bash
 npm run build:claude-plugin            # build into claude-plugin/specorator/
-npm run build:claude-plugin -- --out X # build into X/
+npm run build:claude-plugin -- --out X # build into X/ (used by release-staging tests)
+npm run build:claude-plugin -- --check # drift-check committed vs source
 ```
 
-Build flow:
+**The bundle stays tracked in git, not gitignored.** End users install Specorator via `/plugin marketplace add Luis85/agentic-workflow` followed by `/plugin install specorator@specorator-marketplace`. Claude Code reads `.claude-plugin/marketplace.json` from `main`, finds the `specorator` plugin's `source: "./claude-plugin/specorator"`, and fetches files directly from that path on `main`. It does **not** run `npm run build:claude-plugin`. If the bundle were gitignored, marketplace consumers would receive only the README and the plugin would be non-functional. See [`docs/how-to/install-claude-plugin.md`](../how-to/install-claude-plugin.md) for the install flow.
 
-- **Local / CI verify:** `npm run check:claude-plugin` chains `build:claude-plugin` then validates the freshly built bundle (manifest, marketplace, README frontmatter, generated subtrees). `npm run verify` includes that check, so every PR exercises both build and validation.
-- **Release:** `.github/workflows/release.yml` builds directly into `.release-staging/claude-plugin/specorator/` so the published tarball ships the freshly generated bundle.
+Drift control:
 
-Edit only the canonical sources under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`. Re-running the build regenerates the bundle. Because the generated subtrees are gitignored, no PR diff carries generated content.
+- **Edit only the canonical sources** under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`, then run `npm run build:claude-plugin` and commit the resulting bundle changes alongside your source changes.
+- `npm run check:claude-plugin` (part of `npm run verify`) runs the structural check (manifest / marketplace / README frontmatter) followed by `build:claude-plugin --check`, which fails closed if the committed bundle drifts from what `build:claude-plugin` would produce.
+- The `--check` mode is read-only — it never writes. Use it locally to validate before pushing.
+
+The release workflow does not need to rebuild the bundle: Layer 1 readiness validates `package.json#version == claude-plugin/specorator/.claude-plugin/plugin.json#version`, and `npm run build:release-archive` stages the committed bundle as-is into `.release-staging/`.
 
 ## CLI Binary
 

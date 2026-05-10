@@ -23,18 +23,6 @@ node_modules/
 # Operational-bot scratch (FAILED-* recovery files, etc.)
 .claude/cache/
 
-# Claude Code plugin bundle — generated subtrees built by
-# `npm run build:claude-plugin` from the canonical `.claude/{agents,skills,commands}/`
-# sources. CI builds fresh before `npm run verify`; the release workflow
-# builds fresh into `.release-staging/` before `npm pack`. The hand-written
-# `claude-plugin/specorator/README.md` stays tracked.
-# See docs/specorator-product/tech.md.
-claude-plugin/specorator/agents/
-claude-plugin/specorator/skills/
-claude-plugin/specorator/commands/
-claude-plugin/specorator/.claude-plugin/
-claude-plugin/specorator/.mcp.json
-
 # Worktrees — every topic branch lives under .worktrees/<slug>/.
 # See docs/worktrees.md.
 .worktrees/
