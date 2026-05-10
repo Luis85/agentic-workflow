@@ -90,16 +90,25 @@ sed -i "s|\[Issue 5 — Accept and merge the PR\]()|[Issue 5 — Accept and merg
 
 ## Step 3 — GitHub issues (optional)
 
-Check whether GitHub issues can be created:
+Check whether GitHub issues can be created. The remote must exist, point to `github.com`, and `gh` must be authenticated:
 
 ```bash
-git remote get-url origin 2>/dev/null && gh auth status 2>/dev/null
+ORIGIN_URL=$(git remote get-url origin 2>/dev/null) || ORIGIN_URL=""
+case "$ORIGIN_URL" in
+  *github.com[:/]*) IS_GITHUB=1 ;;
+  *) IS_GITHUB=0 ;;
+esac
+if [ "$IS_GITHUB" = "1" ] && gh auth status >/dev/null 2>&1; then
+  GITHUB_OK=1
+else
+  GITHUB_OK=0
+fi
 ```
 
-If either check fails, skip to **Output** and note:
-> GitHub issues skipped — no remote or `gh` not authenticated. Local files in `docs/onboarding/` are the deliverable.
+If `GITHUB_OK=0`, skip to **Output** and note:
+> GitHub issues skipped — origin is not a GitHub remote or `gh` is not authenticated. Local files in `docs/onboarding/` are the deliverable.
 
-If both pass, proceed with the sub-steps below.
+If `GITHUB_OK=1`, proceed with the sub-steps below.
 
 ### Required labels
 
@@ -113,27 +122,26 @@ gh label create "P2" --color "fbca04" --description "Important for next release"
 
 ### Create one issue per step
 
-Extract the body of each local file (strip the YAML frontmatter block) and create the issue:
+Extract the body of each local file (strip the YAML frontmatter block) and create the issue. `gh issue create` does not support `--json/--jq`; it prints the issue URL to stdout. Capture the URL and derive the number with `basename`:
 
 ```bash
 BODY=$(awk '/^---/{c++;next} c>=2{print}' docs/onboarding/01-create-your-first-issue.md)
-N1=$(gh issue create \
+URL1=$(gh issue create \
   --title "Create your first issue" \
   --body "$BODY" \
   --label "good first issue" \
   --label "status:draft" \
-  --label "P2" \
-  --json number --jq '.number')
+  --label "P2")
+N1=$(basename "$URL1")
 ```
 
-Repeat for steps 2–5, recording issue numbers `N1`–`N5`.
+Repeat for steps 2–5, recording URLs `URL1`–`URL5` and numbers `N1`–`N5`.
 
 ### Update local file frontmatter with issue URL
 
-After creating each issue, record its URL in the local file's frontmatter:
+Record each issue's URL in the local file's frontmatter:
 
 ```bash
-URL1=$(gh issue view "$N1" --json url --jq '.url')
 sed -i "s|^created:.*|&\ngithub_issue: $URL1|" docs/onboarding/01-create-your-first-issue.md
 ```
 
@@ -145,27 +153,23 @@ Update each GitHub issue body to replace the local relative link with the real G
 
 ```bash
 # Issue 1 → 2
-URL2=$(gh issue view "$N2" --json url --jq '.url')
 BODY=$(gh issue view "$N1" --json body --jq '.body')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 2 — Triage: classify and prioritise\](./02-triage-classify-and-prioritise.md)|[Issue 2 — Triage: classify and prioritise](./$URL2)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 2 — Triage: classify and prioritise\](./02-triage-classify-and-prioritise.md)|[Issue 2 — Triage: classify and prioritise]($URL2)|")
 gh issue edit "$N1" --body "$UPDATED"
 
 # Issue 2 → 3
-URL3=$(gh issue view "$N3" --json url --jq '.url')
 BODY=$(gh issue view "$N2" --json body --jq '.body')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\](./03-break-the-issue-down.md)|[Issue 3 — Break the issue down](./$URL3)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 3 — Break the issue down\](./03-break-the-issue-down.md)|[Issue 3 — Break the issue down]($URL3)|")
 gh issue edit "$N2" --body "$UPDATED"
 
 # Issue 3 → 4
-URL4=$(gh issue view "$N4" --json url --jq '.url')
 BODY=$(gh issue view "$N3" --json body --jq '.body')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\](./04-open-a-pr-and-enter-the-feedback-loop.md)|[Issue 4 — Open a PR and enter the feedback loop](./$URL4)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 4 — Open a PR and enter the feedback loop\](./04-open-a-pr-and-enter-the-feedback-loop.md)|[Issue 4 — Open a PR and enter the feedback loop]($URL4)|")
 gh issue edit "$N3" --body "$UPDATED"
 
 # Issue 4 → 5
-URL5=$(gh issue view "$N5" --json url --jq '.url')
 BODY=$(gh issue view "$N4" --json body --jq '.body')
-UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\](./05-accept-and-merge-the-pr.md)|[Issue 5 — Accept and merge the PR](./$URL5)|")
+UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\](./05-accept-and-merge-the-pr.md)|[Issue 5 — Accept and merge the PR]($URL5)|")
 gh issue edit "$N4" --body "$UPDATED"
 ```
 

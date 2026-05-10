@@ -26,7 +26,7 @@ Take the issue you created in step 1 and apply the full triage process: correct 
 
 5. **Add or update the Proposed solution section** to be explicit about what is _not_ included. Mark it as **Out of scope** with a short list.
 
-6. **Advance the status label** once scope is agreed: remove `status:draft` and apply the appropriate ready-state label for your workflow (for example `status:ready-for-spec` or `status:ready` — check your repository's label set).
+6. **Advance the status label** once scope is agreed: remove `status:draft` and apply the canonical ready-for-spec label `status:ready-for-spec`. If your repository uses a different ready-state label, substitute it — the point is that the issue is no longer a draft.
 
 ## Acceptance criteria
 

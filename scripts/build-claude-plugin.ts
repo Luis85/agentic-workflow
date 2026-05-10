@@ -154,7 +154,8 @@ function rewriteMarkdownTarget(rawTarget: string, sourcePath: string, targetPath
     rawTarget.startsWith("mailto:") ||
     rawTarget.startsWith("app:") ||
     rawTarget.startsWith("plugin:") ||
-    rawTarget.startsWith("/")
+    rawTarget.startsWith("/") ||
+    rawTarget.includes("$")
   ) {
     return null;
   }

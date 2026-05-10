@@ -11,9 +11,11 @@ Push a real branch, open a draft PR, request a Codex review, respond to the feed
 
 ## Steps
 
-1. **Create a topic branch** from your integration branch (`develop` or `main` — check your repo's branching convention):
+1. **Create a topic branch** from your integration branch. Detect it (defaults to `main` if `origin/HEAD` is not set):
    ```bash
-   git switch <integration-branch>
+   INTEGRATION=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
+   INTEGRATION=${INTEGRATION:-main}
+   git switch "$INTEGRATION"
    git pull --ff-only
    git switch -c feat/<scope>/<short-description>
    ```
