@@ -106,14 +106,7 @@ test("build:claude-plugin --check reports plugin manifest drift when version is 
 test("check:claude-plugin validates manifest, marketplace, and generated directories", () => {
   const root = makeFixtureRoot();
   try {
-    write(
-      root,
-      ".claude-plugin/marketplace.json",
-      JSON.stringify({
-        name: "specorator-marketplace",
-        plugins: [{ name: "specorator", source: "./claude-plugin/specorator" }],
-      }),
-    );
+    write(root, ".claude-plugin/marketplace.json", JSON.stringify(marketplaceFixture()));
     write(
       root,
       "claude-plugin/specorator/.claude-plugin/plugin.json",
@@ -142,6 +135,66 @@ test("check:claude-plugin validates manifest, marketplace, and generated directo
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("check:claude-plugin passes on a clean checkout with no generated bundle (ADR-0043)", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, ".claude-plugin/marketplace.json", JSON.stringify(marketplaceFixture()));
+    write(
+      root,
+      "claude-plugin/specorator/README.md",
+      ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
+    );
+
+    const result = runScript(checkScript, root);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("check:claude-plugin: ok");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("check:claude-plugin rejects a marketplace source that is not git-subdir (ADR-0043)", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(
+      root,
+      ".claude-plugin/marketplace.json",
+      JSON.stringify({
+        name: "specorator-marketplace",
+        plugins: [{ name: "specorator", source: "./claude-plugin/specorator" }],
+      }),
+    );
+    write(
+      root,
+      "claude-plugin/specorator/README.md",
+      ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
+    );
+
+    const result = runScript(checkScript, root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("git-subdir");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+function marketplaceFixture() {
+  return {
+    name: "specorator-marketplace",
+    plugins: [
+      {
+        name: "specorator",
+        source: {
+          source: "git-subdir",
+          url: "https://github.com/Luis85/agentic-workflow.git",
+          path: "claude-plugin/specorator",
+          ref: "dist/claude-plugin",
+        },
+      },
+    ],
+  };
+}
 
 function makeFixtureRoot(): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), "claude-plugin-fixture-"));
