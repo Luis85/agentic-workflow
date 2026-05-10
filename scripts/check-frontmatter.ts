@@ -98,7 +98,7 @@ function validateAdr(rel: string, data: Record<string, unknown>): void {
   }
 
   const status = String(data.status || "").toLowerCase();
-  if (!["proposed", "accepted", "deprecated"].includes(status) && !status.startsWith("superseded")) {
+  if (!["proposed", "accepted", "deprecated", "withdrawn"].includes(status) && !status.startsWith("superseded")) {
     errors.push(frontmatterDiagnostic("FM_ADR_STATUS", rel, `has unsupported ADR status: ${data.status}`));
   }
 }

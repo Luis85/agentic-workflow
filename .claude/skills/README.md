@@ -60,6 +60,7 @@ The canonical v1.0 track taxonomy is frozen in [ADR-0026](../../docs/adr/0026-fr
 | [`roadmap-management/`](roadmap-management/SKILL.md) | "roadmap", "product roadmap", "project roadmap", "stakeholder update", "communicate roadmap", "align the team" | Drive Roadmap Management Track. Maintain outcome roadmaps, delivery-plan signals, stakeholder maps, communication logs, roadmap decisions. |
 | [`portfolio-track/`](portfolio-track/SKILL.md) | "portfolio", "program", "multi-feature", "portfolio review" | Drive the Portfolio Track for P5 Express X/Y/Z cycles above individual specs. |
 | [`issue-breakdown/`](issue-breakdown/SKILL.md) | post-/spec:tasks; "break this issue down", "decompose issue", /issue:breakdown <n> | Decompose a GitHub issue into independent draft PRs by parsing tasks.md ## Parallelisable batches. |
+| [`tackle-issue/`](tackle-issue/SKILL.md) | "tackle issue #N", "resolve issue #N", "work on issue #N", "fix issue #N", "tackle PR #N", "resolve PR #N", /issue:tackle <n> | Triage a GitHub issue or PR, scan local `issues/` mirror and body checkboxes for open tasks, propose a resolution plan, create an isolated worktree, guide execution through the appropriate lifecycle stages, and open a PR. |
 
 ### Practice skills (used by stage agents)
 

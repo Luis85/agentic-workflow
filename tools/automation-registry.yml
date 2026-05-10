@@ -838,6 +838,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/issue-draft/SKILL.md
+  - id: skill:tackle-issue
+    kind: skill
+    path: .claude/skills/tackle-issue/SKILL.md
+    purpose: Conductor for the issue-tackle workflow. Triage a GitHub issue or PR, scan for open tasks, propose a resolution plan, create an isolated worktree, guide execution through the appropriate lifecycle stages, and open a PR.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/tackle-issue/SKILL.md
   - id: skill:issue-pr-sync
     kind: skill
     path: .claude/skills/issue-pr-sync/SKILL.md

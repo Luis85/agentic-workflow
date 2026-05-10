@@ -30,7 +30,7 @@ One command per workflow phase. Subdirectories namespace commands (`spec/specify
 /glossary:new
 
 # Issue Breakdown Track:
-/issue:breakdown  /issue:draft
+/issue:breakdown  /issue:draft      /issue:tackle
 
 # Portfolio Track:
 /portfolio:start  /portfolio:x      /portfolio:y
