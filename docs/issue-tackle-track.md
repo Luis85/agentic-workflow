@@ -54,8 +54,8 @@ Gather data
     │
     ▼
 Check open reviews (Step 2b — PRs only)
-    gh pr view <N> --json reviewThreads
-    surface unresolved thread count + paths
+    gh api repos/{owner}/{repo}/pulls/<N>/comments
+    scan for comments without author reply; surface count + paths
     │
     ▼
 Triage (Step 3) — classify type, priority, scope, clarity

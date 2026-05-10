@@ -62,17 +62,19 @@ If `state == "CLOSED"` (issue) or `state == "MERGED"` or `state == "CLOSED"` (PR
 
 Skip this step for issues.
 
-Fetch unresolved review threads:
+Fetch review comments via the REST API (`gh pr view` does not expose a `reviewThreads` field):
 ```bash
-gh pr view <N> --json reviewThreads \
-  --jq '[.reviewThreads[] | select(.isResolved == false)]'
+gh api "repos/$(gh repo view --json nameWithOwner --jq '.nameWithOwner')/pulls/<N>/comments" \
+  --jq '[.[] | {id, path, line, user: .user.login, body: .body[:120]}]'
 ```
 
-If any unresolved threads exist:
-- Count them and print: "N unresolved review thread(s) on PR #<N>."
-- List each: file path, line (if available), first 120 chars of the opening comment body.
-- Include this as a field in the triage summary (**Open reviews:** N threads).
-- In Step 5, surface a `Review-fix path` option: "Address N open review thread(s) via `/review-fix`" — place this as the first option when open reviews are the primary work to be done.
+Scan the results for comments that lack a corresponding author reply (look for Codex/bot comments with no "Fixed in" response). These are the unresolved findings.
+
+If any unresolved findings exist:
+- Count them and print: "N unresolved review comment(s) on PR #<N>."
+- List each: file path, line (if available), first 120 chars of the comment body.
+- Include this as a field in the triage summary (**Open reviews:** N comments).
+- In Step 5, surface a `Review-fix path` option: "Address N open review comment(s) via `/review-fix`" — place this as the first option when open reviews are the primary work to be done.
 
 ## Step 3 — Triage
 
