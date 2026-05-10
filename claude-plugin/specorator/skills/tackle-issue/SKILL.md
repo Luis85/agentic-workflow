@@ -62,15 +62,17 @@ If `state == "CLOSED"` (issue) or `state == "MERGED"` or `state == "CLOSED"` (PR
 
 Skip this step for issues.
 
-Fetch review comments via the REST API (`gh pr view` does not expose a `reviewThreads` field). Use `--paginate --slurp` so all pages are combined before jq runs — without `--slurp`, each page is a separate array and cross-page reply matching breaks:
+Use GraphQL to get the actual thread-level `isResolved` state — REST review-comment endpoints do not expose it:
 ```bash
-gh api --paginate --slurp "repos/$(gh repo view --json nameWithOwner --jq '.nameWithOwner')/pulls/<N>/comments" \
-  --jq '[.[][] | {id, in_reply_to_id, path, line, user: .user.login, body: .body[:120]}]'
+gh api graphql \
+  -f owner="$(gh repo view --json owner --jq '.owner.login')" \
+  -f repo="$(gh repo view --json name --jq '.name')" \
+  -F number=<N> \
+  -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100){nodes{isResolved path line comments(first:1){nodes{body author{login}}}}}}}}' \
+  --jq '[.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false) | {path, line, body: .comments.nodes[0].body[:120], author: .comments.nodes[0].author.login}]'
 ```
 
-(`.[][][]` flattens the outer slurp array of per-page arrays into a single item stream.)
-
-Filter for top-level comments (`in_reply_to_id == null`) — these are findings. A finding is unresolved when no reply from the PR author exists in the list (i.e., no item with `in_reply_to_id == <finding-id>` whose `user` matches the PR author login from Step 2's `author.login`). Look for bot/Codex top-level comments with no such reply. These are the unresolved findings.
+This returns only threads where `isResolved == false` — the true GitHub resolution state regardless of whether a reply was posted. (PRs with more than 100 review threads: re-run with a `after` cursor for completeness, though this is rare in practice.)
 
 If any unresolved findings exist:
 - Count them and print: "N unresolved review comment(s) on PR #<N>."
@@ -177,7 +179,15 @@ Batch this into the same `AskUserQuestion` from Step 5 (one call total) if the i
 After user confirms:
 
 ```bash
-integration_branch=$(git symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||')
+integration_branch=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
+if [ -z "$integration_branch" ]; then
+  for candidate in develop main master; do
+    git show-ref --quiet "refs/remotes/origin/$candidate" && integration_branch="$candidate" && break
+  done
+fi
+if [ -z "$integration_branch" ]; then
+  echo "Cannot resolve integration branch — set origin/HEAD or pass the branch name explicitly."; exit 1
+fi
 git fetch origin
 git worktree add .worktrees/issue-<N>-<slug> \
   -b <prefix>/issue-<N>-<slug> "origin/${integration_branch}"
