@@ -56,7 +56,7 @@ Use `npm run verify` (or `specorator verify`) as the final local gate before pus
 
 ## Plugin bundle
 
-`claude-plugin/specorator/` is a **generated artifact** built from the canonical `.claude/{agents,skills,commands}/` sources by `scripts/build-claude-plugin.ts`. It is **gitignored** — never committed, never hand-edited.
+`claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` are **generated subtrees** built from the canonical `.claude/{agents,skills,commands}/` sources by `scripts/build-claude-plugin.ts`. Those subtrees are **gitignored** — never committed, never hand-edited. The plugin's hand-written `claude-plugin/specorator/README.md` stays tracked because the build script does not generate it.
 
 ```bash
 npm run build:claude-plugin            # build into claude-plugin/specorator/
@@ -69,7 +69,7 @@ Build flow:
 - **CI verify:** `.github/workflows/verify.yml` runs `npm run build:claude-plugin` before `npm run verify`, so every PR exercises the build.
 - **Release:** `.github/workflows/release.yml` builds directly into `.release-staging/claude-plugin/specorator/` so the published tarball ships the freshly generated bundle.
 
-Edit only the canonical sources under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`. Re-running the build regenerates the bundle. Because nothing under `claude-plugin/specorator/` is tracked, no PR diff carries generated content.
+Edit only the canonical sources under `.claude/skills/`, `.claude/agents/`, or `.claude/commands/`. Re-running the build regenerates the bundle. Because the generated subtrees are gitignored, no PR diff carries generated content.
 
 ## CLI Binary
 
