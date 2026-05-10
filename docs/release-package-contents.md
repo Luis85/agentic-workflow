@@ -54,7 +54,7 @@ What does not ship:
 
 ### 3. Intake folders ship empty
 
-Each "work happens here" folder ships either absent or containing only its top-level `README.md`. The 10 enumerated folders:
+Each "work happens here" folder ships either absent or containing only its top-level `README.md`. The 11 enumerated folders:
 
 | Folder | Purpose | What ships |
 |---|---|---|
@@ -68,7 +68,7 @@ Each "work happens here" folder ships either absent or containing only its top-l
 | `scaffolding/` | Per-onboarding scaffolding sessions. | `scaffolding/README.md` only (or absent). No `scaffolding/<slug>/`. |
 | `stock-taking/` | Per-engagement legacy inventories. | `stock-taking/README.md` only (or absent). No `stock-taking/<slug>/`. |
 | `sales/` | Per-deal sales cycle state. | `sales/README.md` only (or absent). No `sales/<deal>/`. |
-| `issues/` | Canonical local mirror of feature issue tracking. | `issues/README.md` only (or absent). No `issues/<number>-<slug>.md`. Per [ADR-0031](adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md). |
+| `docs/backlog/` | Canonical Obsidian-compatible mirror of every GitHub issue and PR, with Specorator roadmap overlay. Replaces ADR-0031's `issues/` root folder and the `sync-github-archive` archive folders (`docs/issues/`, `docs/pull-requests/`). | `docs/backlog/README.md` only (or absent). No `docs/backlog/<number>-<slug>.md`. |
 
 `examples/` is **not** an intake folder. It is a demonstration zone whose purpose is to show consumers what a real project that adopted the template would produce. `examples/` ships as authored.
 
