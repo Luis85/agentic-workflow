@@ -129,6 +129,8 @@ If `GITHUB_OK=1`, proceed with the sub-steps below.
 
 When `--force` is passed, close existing series issues **before** creating replacements. Running this after creation would match the freshly-created issues by exact title and close them too. Skip this block on a non-`--force` run.
 
+Scope the match to issues that carry **all three** onboarding labels (`good first issue`, `status:draft`, `P2`) **and** the exact title — title alone would also match unrelated issues that happen to use a generic phrase like "Break the issue down":
+
 ```bash
 for TITLE in \
   "Create your first issue" \
@@ -136,7 +138,9 @@ for TITLE in \
   "Break the issue down" \
   "Open a PR and enter the feedback loop" \
   "Accept and merge the PR"; do
-  NUMBER=$(gh issue list --state open --limit 200 --json number,title \
+  NUMBER=$(gh issue list --state open --limit 200 \
+    --label "good first issue" --label "status:draft" --label "P2" \
+    --json number,title \
     --jq ".[] | select(.title == \"$TITLE\") | .number")
   echo "$NUMBER" | grep -v '^$' | while read -r N; do gh issue close "$N"; done
 done
