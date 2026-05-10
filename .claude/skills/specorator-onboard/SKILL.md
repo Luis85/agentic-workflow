@@ -125,6 +125,23 @@ If `GITHUB_OK=0`, skip to **Output** and note:
 
 If `GITHUB_OK=1`, proceed with the sub-steps below.
 
+### Force-close existing GitHub issues (`--force` only)
+
+When `--force` is passed, close existing series issues **before** creating replacements. Running this after creation would match the freshly-created issues by exact title and close them too. Skip this block on a non-`--force` run.
+
+```bash
+for TITLE in \
+  "Create your first issue" \
+  "Triage: classify and prioritise" \
+  "Break the issue down" \
+  "Open a PR and enter the feedback loop" \
+  "Accept and merge the PR"; do
+  NUMBER=$(gh issue list --state open --limit 200 --json number,title \
+    --jq ".[] | select(.title == \"$TITLE\") | .number")
+  echo "$NUMBER" | grep -v '^$' | while read -r N; do gh issue close "$N"; done
+done
+```
+
 ### Required labels
 
 Create any missing labels before creating issues:
@@ -186,23 +203,6 @@ gh issue edit "$N3" --body "$UPDATED"
 BODY=$(gh issue view "$N4" --json body --jq '.body')
 UPDATED=$(echo "$BODY" | sed "s|\[Issue 5 — Accept and merge the PR\](./05-accept-and-merge-the-pr.md)|[Issue 5 — Accept and merge the PR]($URL5)|")
 gh issue edit "$N4" --body "$UPDATED"
-```
-
-### Force-close existing GitHub issues
-
-When `--force` is passed and GitHub is available, close existing series issues before Step 1 using exact title matching:
-
-```bash
-for TITLE in \
-  "Create your first issue" \
-  "Triage: classify and prioritise" \
-  "Break the issue down" \
-  "Open a PR and enter the feedback loop" \
-  "Accept and merge the PR"; do
-  NUMBER=$(gh issue list --state open --limit 200 --json number,title \
-    --jq ".[] | select(.title == \"$TITLE\") | .number")
-  echo "$NUMBER" | grep -v '^$' | while read -r N; do gh issue close "$N"; done
-done
 ```
 
 ## Output
