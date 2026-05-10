@@ -23,7 +23,7 @@ You should already have:
    - `specs/version-X-Y-plan/release-notes.md` is finalised.
 2. The canonical tag `vX.Y.Z` cut on `main` after the merge (never on the release branch). The workflow uses `gh release create … --verify-tag` and refuses to fall back to auto-tagging.
 3. Green v0.4 quality signals available to the readiness check, surfaced through the `RELEASE_*` repository variables (or an explicit operator waiver via `RELEASE_QUALITY_WAIVER`). See `scripts/lib/release-readiness.ts` (`QualitySignals`) for the contract.
-4. **`NPM_TOKEN` repo secret set** (a classic Automation token on npmjs.com with publish permission for `specorator`). [ADR-0041](adr/0041-defer-npmjs-trusted-publishing.md) defers the ADR-0040 Trusted Publishing path until [#411](https://github.com/Luis85/agentic-workflow/issues/411) closes. Without `NPM_TOKEN`, the `Publish to npmjs.com` step fails closed before reaching `npm publish`. The workflow keeps `id-token: write` so the GitHub Release tarball asset still gets a sigstore attestation via `actions/attest-build-provenance`; npm-side provenance is paused under the fallback. When Trusted Publishing returns, this prereq reverts to the ADR-0040 OIDC happy path.
+4. **npmjs.com Trusted Publisher configured** for the `specorator` package against this repository's `release.yml` workflow on the `release` deployment environment ([ADR-0044](adr/0044-restore-npmjs-trusted-publishing.md), restoring ADR-0040 after the ADR-0041 NPM_TOKEN fallback used for v0.7.0 / v0.7.1; tracking [#411](https://github.com/Luis85/agentic-workflow/issues/411) closed). The `id-token: write` workflow permission mints the OIDC token consumed by `npm publish --provenance`; no long-lived `NPM_TOKEN` secret is required. The `actions/attest-build-provenance` step still uses the same OIDC permission to sign the GitHub Release tarball asset.
 5. **Repo Settings → General → Releases → "Immutable releases" is DISABLED.** When the setting is on, GitHub auto-flags every new Release immutable. If asset upload then fails — or the operator deletes the Release — the tag is **permanently burned**: the GitHub API returns HTTP 422 `tag_name was used by an immutable release` to every later attempt to host a Release on that tag, including a fresh draft. The v0.5.0 publish dispatch hit exactly this and forced the v0.5.1 recovery release ([#233](https://github.com/Luis85/agentic-workflow/issues/233); incident timeline in `specs/version-0-5-plan/retrospective.md` §Incident). Verify with `gh api repos/{owner}/{repo}/immutable-releases`. Per the GitHub REST contract the endpoint returns HTTP 404 (`Not Found`) when the setting is **disabled** — that is the safe state. HTTP 200 means the setting is enabled; the JSON body's `enforced_by_owner` field tells you whether the toggle came from this repo or an org-level default. Disable before dispatching, or accept the failure mode knowingly.
 
 If any of items 1–4 is missing, **stop**. The readiness check fails closed on those (preferred). Item 5 is owned by the operator: the v0.5.0 retrospective showed the setting is not always operator-controlled (org-level defaults can propagate via `enforced_by_owner: true`), so the readiness check cannot always fail closed on it without blocking legitimate dispatches against repos the operator does not own. Verify by hand before every dispatch.
@@ -98,7 +98,7 @@ Only after at least one fully green dry run, request a stable publish.
    - Confirm gate — refuses to continue unless `confirm == version`.
    - `actions/attest-build-provenance` — emits a GitHub artifact attestation for the workflow-built release tarball. This happens before the Release is created or the npmjs.com publish step runs, and it does not change the npm registry path.
    - `gh release create vX.Y.Z --target main --verify-tag --generate-notes ${TARBALL}` — creates the GitHub Release with the candidate tarball attached **in one call** when no Release for the tag exists. When a Release already exists (the two-step CLAR-V05-003 path), the workflow runs `gh release edit … --draft=<bool> --prerelease=<bool>` to flip flags in place and uploads the asset only if it is not already attached, so a single Release per tag is preserved (#233 prevention B + C). The promote branch refuses to demote an already-published stable Release back to draft or prerelease — that flip would unpublish a consumer-visible release; cut a new `vX.Y.(Z+1)` instead.
-   - `npm publish` — only when `publish_package: true`; authenticates via the `NPM_TOKEN` repo secret (classic Automation token, ADR-0041 fallback while [#411](https://github.com/Luis85/agentic-workflow/issues/411) is open); idempotent (see §7.1). No `--provenance` flag — npm-side provenance is paused under the fallback. The GitHub Release tarball asset still carries a sigstore attestation from `actions/attest-build-provenance` above.
+   - `npm publish --provenance` — only when `publish_package: true`; authenticates via npmjs.com Trusted Publishing ([ADR-0044](adr/0044-restore-npmjs-trusted-publishing.md), restoring ADR-0040 after the ADR-0041 NPM_TOKEN fallback used for v0.7.0 / v0.7.1; #411 closed); idempotent (see §7.1). The `--provenance` flag mints a sigstore provenance statement that ships with the tarball and is visible on the npmjs.com package page under `Provenance`. The GitHub Release tarball asset also carries its own sigstore attestation from `actions/attest-build-provenance` above.
 
 3. Verify on `https://github.com/Luis85/agentic-workflow/releases/tag/vX.Y.Z`:
    - Release notes body matches the dry-run preview.
@@ -142,11 +142,11 @@ Release provenance has two surfaces, both produced by the release workflow:
 | Surface | Posture | Mechanism |
 |---|---|---|
 | GitHub Release tarball | Required for non-dry-run releases. | `actions/attest-build-provenance` runs against the packed `.tgz` after the fresh-surface check and confirm gate, before the GitHub Release is created. Verify with `gh attestation verify`. |
-| npmjs.com package | **Paused under [ADR-0041](adr/0041-defer-npmjs-trusted-publishing.md)** until [#411](https://github.com/Luis85/agentic-workflow/issues/411) closes. | The publish path runs `npm publish` (no `--provenance`) authenticated by `NPM_TOKEN`. No provenance statement is emitted on the npmjs.com package page. When Trusted Publishing is unblocked, this row reverts to `npm publish --provenance` via OIDC and the statement becomes verifiable with `npm view specorator@X.Y.Z --registry https://registry.npmjs.org --json`. |
+| npmjs.com package | Required for non-dry-run releases that publish the package ([ADR-0044](adr/0044-restore-npmjs-trusted-publishing.md), restoring ADR-0040 after the ADR-0041 NPM_TOKEN fallback used for v0.7.0 / v0.7.1; #411 closed). | The publish path runs `npm publish --provenance` authenticated via npmjs.com Trusted Publishing (OIDC, no long-lived token). The sigstore provenance statement is visible on the npmjs.com package page under `Provenance`, and verifiable with `npm view specorator@X.Y.Z --registry https://registry.npmjs.org --json` (look at `dist.attestations`). |
 
-The GitHub Release tarball attestation always binds the artifact to this repository's `.github/workflows/release.yml` workflow run, even under the ADR-0041 fallback. Consumers can verify the GitHub Release tarball chain without trusting maintainer signatures.
+Both surfaces bind the artifact to this repository's `.github/workflows/release.yml` workflow run via OIDC. Consumers can verify either chain without trusting maintainer signatures.
 
-Trusted publishing on npmjs.com is the documented target (ADR-0040) and intended return path. The intended one-time setup is: Repo `Luis85/agentic-workflow`, Workflow `release.yml` (bare filename — entering `.github/workflows/release.yml` would cause OIDC authentication to fail), Environment none. Configure once via the npmjs.com web UI when the per-package or account-level Trusted Publisher option is reachable for `specorator`; close [#411](https://github.com/Luis85/agentic-workflow/issues/411) and supersede ADR-0041 with an ADR that re-locks OIDC.
+The npmjs.com Trusted Publisher configuration is: Repo `Luis85/agentic-workflow`, Workflow `release.yml` (bare filename — entering `.github/workflows/release.yml` would cause OIDC authentication to fail), Environment `release`. The deployment environment on the workflow's `release` job must match the Trusted Publisher's `Environment` field. If the npmjs.com configuration ever drifts (workflow rename, repo rename, environment removed), the publish step fails closed; repair on the npmjs.com side and re-dispatch.
 
 ## 5.2 SBOM posture
 
@@ -194,7 +194,7 @@ Symptom: the GitHub Release exists (the tarball may or may not be attached), but
 
 Recovery — rerun the release workflow with the same inputs. As of ADR-0040 the workflow's publish step is idempotent (NFR-V05-005): it queries `npm view` first and skips publish when the version already exists. Trusted publishing handles auth automatically.
 
-If the rerun fails again, fall back to a manual publish from a local checkout of `vX.Y.Z`. This requires the `NPM_TOKEN` repo secret (kept as emergency fallback per ADR-0040):
+If the rerun fails again, fall back to a manual publish from a local checkout of `vX.Y.Z`. ADR-0044 removed the long-lived `NPM_TOKEN` repo secret, so this path requires minting a fresh classic Automation token on the npmjs.com web UI just for the recovery, and revoking it immediately after the publish completes:
 
 ```bash
 # Run the whole block as a paste-once unit.
@@ -206,8 +206,11 @@ If the rerun fails again, fall back to a manual publish from a local checkout of
   git fetch --tags origin
   git checkout vX.Y.Z
 
-  # 1. Authenticate npm against npmjs.com using the emergency NPM_TOKEN.
-  export NPM_TOKEN=<repo-secret-value>
+  # 1. Authenticate npm against npmjs.com using a freshly-minted classic
+  #    Automation token. Generate at npmjs.com → Account → Access Tokens →
+  #    Generate New Token → Classic Token → Automation. Revoke after the
+  #    publish completes.
+  export NPM_TOKEN=<freshly-minted-automation-token>
   cat > .npmrc <<'EOF'
 //registry.npmjs.org/:_authToken=${NPM_TOKEN}
 EOF
