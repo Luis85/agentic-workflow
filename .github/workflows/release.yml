@@ -114,6 +114,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Step 3b — build the Claude Code plugin bundle. Per ADR-0043 the bundle
+      # is gitignored on develop/main and published to the orphan branch
+      # `dist/claude-plugin` by `.github/workflows/publish-claude-plugin.yml`.
+      # The release pipeline still ships the bundle inside the npm tarball
+      # (Layer 1 readiness validates `claude-plugin/specorator/.claude-plugin/
+      # plugin.json#version`; `npm run build:release-archive` stages the bundle
+      # tree into `.release-staging/`), so we rebuild it here from canonical
+      # `.claude/{agents,skills,commands}/` + `.mcp.json` sources before the
+      # readiness gate runs.
+      - name: Build claude-plugin bundle
+        run: npm run build:claude-plugin
+
       # Step 4 — Layer 1 readiness (release metadata only). The CLI reads
       # version + quality signals from the env mapping below, so no
       # `${{ inputs.* }}` value lands inside the `run:` shell string (zizmor

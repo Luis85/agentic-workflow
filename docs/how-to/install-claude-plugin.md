@@ -50,31 +50,29 @@ This is the canonical Specorator plugin install. No clone required.
    /specorator:welcome
    ```
 
+The marketplace entry's `source` is a `git-subdir` reference pinned to the orphan branch `dist/claude-plugin` of this repository (per [ADR-0043](../adr/0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md)). That branch is rebuilt by [`.github/workflows/publish-claude-plugin.yml`](../../.github/workflows/publish-claude-plugin.yml) on every push to `main`. Run `/plugin marketplace update` after upstream releases to pick up new skills, agents, and commands.
+
 ### Option B — Install from a local clone (contributors)
 
-Use this path when iterating on the plugin source itself or working on a Specorator template improvement.
+Use this path when iterating on the plugin source itself or working on a Specorator template improvement. The plugin bundle (`claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` and `.mcp.json`) is **gitignored** on `develop` and `main` per [ADR-0043](../adr/0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md), so a fresh checkout has no bundle on disk until you build it.
 
 1. Clone or update this repository.
-2. Build the plugin package:
+2. Build the plugin bundle from canonical `.claude/{agents,skills,commands}/` + `.mcp.json` sources, then verify shape:
 
    ```bash
    npm run build:claude-plugin
    npm run check:claude-plugin
    ```
 
-3. In Claude Code, add the marketplace from the local checkout:
+3. Smoke-test the plugin against the local bundle without going through marketplace install:
 
-   ```text
-   /plugin marketplace add ./path/to/agentic-workflow
+   ```bash
+   claude --plugin-dir ./claude-plugin/specorator
    ```
 
-4. Install the plugin:
+   The Claude Code session starts with the Specorator plugin loaded.
 
-   ```text
-   /plugin install specorator@specorator-marketplace
-   /reload-plugins
-   /specorator:welcome
-   ```
+The "Install from a local marketplace" path still works (`/plugin marketplace add ./path/to/agentic-workflow`), but it resolves the marketplace's `git-subdir` source against the public `dist/claude-plugin` branch — so local edits to canonical `.claude/` sources do **not** flow through that path. Use `claude --plugin-dir ./claude-plugin/specorator` after `npm run build:claude-plugin` to test local edits.
 
 ## Verify
 
@@ -96,13 +94,7 @@ From a Claude Code session with the plugin installed, list the marketplace and c
 
 `/specorator:init --dry-run` exercises the CLI shell-out without modifying the project — a green run confirms both halves of the install.
 
-Contributors with a local checkout can additionally smoke-test the plugin directly without going through marketplace install:
-
-```bash
-claude --plugin-dir ./claude-plugin/specorator
-```
-
-The Claude Code session starts with the Specorator plugin loaded.
+Contributors with a local checkout can smoke-test the plugin directly without going through marketplace install — see Option B above. The smoke-test requires `npm run build:claude-plugin` first because the bundle is gitignored on `develop`/`main`.
 
 ## Plugin vs project files
 
@@ -140,4 +132,4 @@ It also creates `docs/specorator-plugin-experience-checklist.md` when that file 
 - How-to — [`migrate-to-specorator.md`](./migrate-to-specorator.md) — overlay workflow files on a brownfield project.
 
 ---
-*Last desk-checked 2026-05-09 — pre-staged on `docs/plugin-first-install` branch ahead of v0.7.0 npm publish migration. Pre-flight smoke test (CLI install + plugin install + `/specorator:init --dry-run`) gates merge.*
+*Last desk-checked 2026-05-10 — refreshed for ADR-0043 (orphan `dist/claude-plugin` branch + `git-subdir` marketplace source). Marketplace install pulls the bundle from the dist branch; contributor smoke-test now requires `npm run build:claude-plugin` first because the bundle is gitignored on `develop`/`main`.*

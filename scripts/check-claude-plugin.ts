@@ -15,20 +15,37 @@ type Marketplace = {
   plugins?: unknown;
 };
 
+type MarketplaceSource = {
+  source?: unknown;
+  url?: unknown;
+  path?: unknown;
+  ref?: unknown;
+};
+
 const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
 const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
 const marketplacePath = path.join(repoRoot, ".claude-plugin", "marketplace.json");
 const errors: string[] = [];
 
-checkPluginManifest();
+// Structural checks against canonical/committed sources always run.
 checkMarketplace();
 checkPluginReadme();
-checkGeneratedDirectories();
+
+// Generated-output checks (per ADR-0043) are conditional on the file being
+// present. The bundle is gitignored on develop/main and produced by the CI
+// publish workflow; a clean checkout validates without a prior local
+// `npm run build:claude-plugin`. When a contributor has built the bundle
+// locally (e.g. for `claude --plugin-dir` smoke-test), the same checks run
+// and catch shape regressions.
+checkPluginManifest();
 checkPluginMcpJson();
+checkGeneratedDirectories();
 
 failIfErrors(errors, "check:claude-plugin");
 
 function checkPluginManifest(): void {
+  if (!fs.existsSync(manifestPath)) return;
+
   const manifest = readJson<PluginManifest>(manifestPath, "plugin manifest");
   if (!manifest) return;
 
@@ -61,8 +78,24 @@ function checkMarketplace(): void {
     return;
   }
 
-  if (specorator["source"] !== "./claude-plugin/specorator") {
-    errors.push(".claude-plugin/marketplace.json specorator source must be ./claude-plugin/specorator");
+  // ADR-0043 — source must be a git-subdir object pinning ref to dist/claude-plugin.
+  const source = specorator["source"];
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
+    errors.push(".claude-plugin/marketplace.json specorator source must be an object (ADR-0043 git-subdir)");
+    return;
+  }
+  const src = source as MarketplaceSource;
+  if (src.source !== "git-subdir") {
+    errors.push(".claude-plugin/marketplace.json specorator source.source must be 'git-subdir' (ADR-0043)");
+  }
+  if (src.url !== "https://github.com/Luis85/agentic-workflow.git") {
+    errors.push(".claude-plugin/marketplace.json specorator source.url must be https://github.com/Luis85/agentic-workflow.git");
+  }
+  if (src.path !== "claude-plugin/specorator") {
+    errors.push(".claude-plugin/marketplace.json specorator source.path must be claude-plugin/specorator");
+  }
+  if (src.ref !== "dist/claude-plugin") {
+    errors.push(".claude-plugin/marketplace.json specorator source.ref must be dist/claude-plugin (ADR-0043)");
   }
 }
 
@@ -93,10 +126,7 @@ function checkPluginReadme(): void {
 
 function checkPluginMcpJson(): void {
   const mcpPath = path.join(pluginRoot, ".mcp.json");
-  if (!fs.existsSync(mcpPath)) {
-    errors.push("claude-plugin/specorator/.mcp.json missing; run npm run build:claude-plugin");
-    return;
-  }
+  if (!fs.existsSync(mcpPath)) return;
   const parsed = readJson<{ mcpServers?: unknown }>(mcpPath, "plugin .mcp.json");
   if (!parsed) return;
   if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
@@ -107,8 +137,9 @@ function checkPluginMcpJson(): void {
 function checkGeneratedDirectories(): void {
   for (const rel of ["agents", "skills", "commands"]) {
     const dir = path.join(pluginRoot, rel);
-    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
-      errors.push(`claude-plugin/specorator/${rel}/ missing; run npm run build:claude-plugin`);
+    if (!fs.existsSync(dir)) continue;
+    if (!fs.statSync(dir).isDirectory()) {
+      errors.push(`claude-plugin/specorator/${rel} exists but is not a directory`);
       continue;
     }
     if (countFiles(dir) === 0) errors.push(`claude-plugin/specorator/${rel}/ is empty`);

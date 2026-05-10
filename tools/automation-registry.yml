@@ -730,6 +730,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow sync-github-archive.yml
+  - id: workflow:publish-claude-plugin
+    kind: workflow
+    path: .github/workflows/publish-claude-plugin.yml
+    purpose: Build the Claude Code plugin bundle from canonical .claude/{agents,skills,commands}/ + .mcp.json sources on every push to main, then force-push the staged tree to the orphan branch dist/claude-plugin (ADR-0043). Marketplace consumers resolve the bundle from that ref via the git-subdir source in .claude-plugin/marketplace.json.
+    read_only: false
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow publish-claude-plugin.yml
   - id: skill:arc42-baseline
     kind: skill
     path: .claude/skills/arc42-baseline/SKILL.md
