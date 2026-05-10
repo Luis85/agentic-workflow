@@ -84,7 +84,7 @@ Report:
 For a deterministic KPI snapshot before or during the review, use the `quality-metrics` skill or run:
 
 ```bash
-npm run quality:metrics
+specorator quality:metrics
 ```
 
 ## Do not

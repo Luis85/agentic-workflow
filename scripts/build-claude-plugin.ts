@@ -5,14 +5,31 @@ import { failIfErrors, readText, relativeToRoot, repoRoot, toPosix, writeText } 
 type CopyPlan = {
   source: string;
   target: string;
+  remapRel?: (rel: string) => string;
 };
+
+type FileCopyPlan = {
+  source: string;
+  target: string;
+};
+
+// Strip leading "specorator/" so commands/specorator/init.md → commands/init.md in the plugin,
+// preventing the double-namespace /specorator:specorator:init that the plugin prefix would produce.
+function commandsRemapRel(rel: string): string {
+  const specoPrefix = "specorator" + path.sep;
+  return rel.startsWith(specoPrefix) ? rel.slice(specoPrefix.length) : rel;
+}
 
 const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
 const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
 const copyPlans: CopyPlan[] = [
   { source: ".claude/agents", target: "claude-plugin/specorator/agents" },
   { source: ".claude/skills", target: "claude-plugin/specorator/skills" },
-  { source: ".claude/commands", target: "claude-plugin/specorator/commands" },
+  { source: ".claude/commands", target: "claude-plugin/specorator/commands", remapRel: commandsRemapRel },
+];
+
+const fileCopyPlans: FileCopyPlan[] = [
+  { source: ".mcp.json", target: "claude-plugin/specorator/.mcp.json" },
 ];
 
 const checkOnly = process.argv.includes("--check");
@@ -27,6 +44,14 @@ for (const plan of copyPlans) {
     compareTrees(plan);
   } else {
     copyTree(plan);
+  }
+}
+
+for (const plan of fileCopyPlans) {
+  if (checkOnly) {
+    compareFile(plan);
+  } else {
+    copyFile(plan);
   }
 }
 
@@ -79,6 +104,34 @@ function compareManifest(): void {
   }
 }
 
+function copyFile(plan: FileCopyPlan): void {
+  const sourcePath = path.join(repoRoot, plan.source);
+  const targetPath = path.join(repoRoot, plan.target);
+  if (!fs.existsSync(sourcePath)) {
+    failIfErrors([`source file missing: ${plan.source}`], "build:claude-plugin");
+  }
+  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  writeText(targetPath, readText(sourcePath).replace(/\r\n/g, "\n"));
+}
+
+function compareFile(plan: FileCopyPlan): void {
+  const sourcePath = path.join(repoRoot, plan.source);
+  const targetPath = path.join(repoRoot, plan.target);
+  if (!fs.existsSync(sourcePath)) {
+    errors.push(`source file missing: ${plan.source}`);
+    return;
+  }
+  if (!fs.existsSync(targetPath)) {
+    errors.push(`${plan.target} missing generated copy from ${plan.source}; run npm run build:claude-plugin`);
+    return;
+  }
+  const sourceText = readText(sourcePath).replace(/\r\n/g, "\n");
+  const targetText = readText(targetPath).replace(/\r\n/g, "\n");
+  if (sourceText !== targetText) {
+    errors.push(`${plan.target} is out of date; run npm run build:claude-plugin`);
+  }
+}
+
 function copyTree(plan: CopyPlan): void {
   const sourceRoot = path.join(repoRoot, plan.source);
   const targetRoot = path.join(repoRoot, plan.target);
@@ -87,7 +140,8 @@ function copyTree(plan: CopyPlan): void {
 
   for (const sourcePath of walkFiles(sourceRoot)) {
     const rel = path.relative(sourceRoot, sourcePath);
-    const targetPath = path.join(targetRoot, rel);
+    const targetRel = plan.remapRel ? plan.remapRel(rel) : rel;
+    const targetPath = path.join(targetRoot, targetRel);
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     writeText(targetPath, pluginTextFor(sourcePath, targetPath));
   }
@@ -98,23 +152,32 @@ function compareTrees(plan: CopyPlan): void {
   const targetRoot = path.join(repoRoot, plan.target);
   const sourceFiles = relativeFileSet(sourceRoot);
   const targetFiles = relativeFileSet(targetRoot);
-  const allFiles = [...new Set([...sourceFiles, ...targetFiles])].sort();
 
-  for (const rel of allFiles) {
-    const sourcePath = path.join(sourceRoot, rel);
-    const targetPath = path.join(targetRoot, rel);
-    if (!sourceFiles.includes(rel)) {
-      errors.push(`${plan.target}/${toPosix(rel)} has no source file under ${plan.source}`);
-      continue;
+  // Build source-rel → target-rel map, applying any remapping.
+  const sourceToTarget = new Map(
+    sourceFiles.map((rel) => [rel, plan.remapRel ? plan.remapRel(rel) : rel] as [string, string]),
+  );
+  const expectedTargetRels = new Set(sourceToTarget.values());
+
+  // Stale: target files with no corresponding source.
+  for (const targetRel of targetFiles) {
+    if (!expectedTargetRels.has(targetRel)) {
+      errors.push(`${plan.target}/${toPosix(targetRel)} has no source file under ${plan.source}`);
     }
-    if (!targetFiles.includes(rel)) {
-      errors.push(`${plan.target}/${toPosix(rel)} missing generated copy from ${plan.source}/${toPosix(rel)}`);
+  }
+
+  // Missing or out-of-date: check each source → target pair.
+  for (const [sourceRel, targetRel] of sourceToTarget) {
+    const sourcePath = path.join(sourceRoot, sourceRel);
+    const targetPath = path.join(targetRoot, targetRel);
+    if (!targetFiles.includes(targetRel)) {
+      errors.push(`${plan.target}/${toPosix(targetRel)} missing generated copy from ${plan.source}/${toPosix(sourceRel)}`);
       continue;
     }
     const sourceText = pluginTextFor(sourcePath, targetPath);
     const targetText = readText(targetPath).replace(/\r\n/g, "\n");
     if (sourceText !== targetText) {
-      errors.push(`${plan.target}/${toPosix(rel)} is out of date; run npm run build:claude-plugin`);
+      errors.push(`${plan.target}/${toPosix(targetRel)} is out of date; run npm run build:claude-plugin`);
     }
   }
 }
@@ -136,7 +199,8 @@ function rewriteMarkdownTarget(rawTarget: string, sourcePath: string, targetPath
     rawTarget.startsWith("mailto:") ||
     rawTarget.startsWith("app:") ||
     rawTarget.startsWith("plugin:") ||
-    rawTarget.startsWith("/")
+    rawTarget.startsWith("/") ||
+    rawTarget.includes("$")
   ) {
     return null;
   }
@@ -154,15 +218,16 @@ function rewriteMarkdownTarget(rawTarget: string, sourcePath: string, targetPath
 
 function mapSourceTargetToPlugin(sourceTarget: string): string {
   const mappings = [
-    { source: path.join(repoRoot, ".claude", "agents"), target: path.join(pluginRoot, "agents") },
-    { source: path.join(repoRoot, ".claude", "skills"), target: path.join(pluginRoot, "skills") },
-    { source: path.join(repoRoot, ".claude", "commands"), target: path.join(pluginRoot, "commands") },
+    { source: path.join(repoRoot, ".claude", "agents"), target: path.join(pluginRoot, "agents"), remapRel: undefined as ((rel: string) => string) | undefined },
+    { source: path.join(repoRoot, ".claude", "skills"), target: path.join(pluginRoot, "skills"), remapRel: undefined as ((rel: string) => string) | undefined },
+    { source: path.join(repoRoot, ".claude", "commands"), target: path.join(pluginRoot, "commands"), remapRel: commandsRemapRel },
   ];
 
   for (const mapping of mappings) {
     const relative = path.relative(mapping.source, sourceTarget);
     if (!relative.startsWith("..") && !path.isAbsolute(relative)) {
-      return path.join(mapping.target, relative);
+      const remapped = mapping.remapRel ? mapping.remapRel(relative) : relative;
+      return path.join(mapping.target, remapped);
     }
   }
 

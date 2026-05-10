@@ -6,7 +6,12 @@
   "plugins": [
     {
       "name": "specorator",
-      "source": "./claude-plugin/specorator",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/Luis85/agentic-workflow.git",
+        "path": "claude-plugin/specorator",
+        "ref": "dist/claude-plugin"
+      },
       "description": "Spec-driven agentic software development workflow for Claude Code."
     }
   ]

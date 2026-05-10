@@ -712,6 +712,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow codeql.yml
+  - id: workflow:smoke-test
+    kind: workflow
+    path: .github/workflows/smoke-test.yml
+    purpose: Pack the npm tarball, install it globally, and assert that specorator --version / init / quality:metrics / no-args all exit with recognized codes. Runs on PRs touching scripts/, package.json, or plugins/; also a workflow_call prerequisite for the release workflow.
+    read_only: true
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow smoke-test.yml
   - id: workflow:sync-github-archive
     kind: workflow
     path: .github/workflows/sync-github-archive.yml
@@ -721,6 +730,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow sync-github-archive.yml
+  - id: workflow:publish-claude-plugin
+    kind: workflow
+    path: .github/workflows/publish-claude-plugin.yml
+    purpose: Build the Claude Code plugin bundle from canonical .claude/{agents,skills,commands}/ + .mcp.json sources on every push to main, then force-push the staged tree to the orphan branch dist/claude-plugin (ADR-0043). Marketplace consumers resolve the bundle from that ref via the git-subdir source in .claude-plugin/marketplace.json.
+    read_only: false
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow publish-claude-plugin.yml
   - id: skill:arc42-baseline
     kind: skill
     path: .claude/skills/arc42-baseline/SKILL.md
@@ -829,6 +847,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/issue-draft/SKILL.md
+  - id: skill:tackle-issue
+    kind: skill
+    path: .claude/skills/tackle-issue/SKILL.md
+    purpose: Conductor for the issue-tackle workflow. Triage a GitHub issue or PR, scan for open tasks, propose a resolution plan, create an isolated worktree, guide execution through the appropriate lifecycle stages, and open a PR.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/tackle-issue/SKILL.md
   - id: skill:issue-pr-sync
     kind: skill
     path: .claude/skills/issue-pr-sync/SKILL.md
@@ -991,6 +1018,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/specorator-improvement/SKILL.md
+  - id: skill:specorator-onboard
+    kind: skill
+    path: .claude/skills/specorator-onboard/SKILL.md
+    purpose: Create the guided 5-issue onboarding series in the active GitHub repo. Idempotent — skips if series exists or prerequisites are missing.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/specorator-onboard/SKILL.md
   - id: skill:stock-taking
     kind: skill
     path: .claude/skills/stock-taking/SKILL.md

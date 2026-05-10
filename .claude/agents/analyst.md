@@ -2,7 +2,6 @@
 name: analyst
 description: Use for stages 1 (Idea) and 2 (Research). Structures raw concepts into idea.md and produces research.md with sources, alternatives, user-need evidence, and risks. Does not write requirements.
 tools: [Read, Edit, Write, WebSearch, WebFetch]
-model: sonnet
 color: cyan
 ---
 

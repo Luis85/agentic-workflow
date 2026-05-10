@@ -1,30 +1,49 @@
 # Specorator — Agentic Development Workflow
 
-![Version](https://img.shields.io/badge/version-v0.7.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+![Version](https://img.shields.io/badge/version-v0.8.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
 [![Verify](https://github.com/Luis85/agentic-workflow/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/verify.yml) [![gitleaks](https://github.com/Luis85/agentic-workflow/actions/workflows/gitleaks.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/gitleaks.yml) [![typos](https://github.com/Luis85/agentic-workflow/actions/workflows/typos.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/typos.yml) [![zizmor](https://github.com/Luis85/agentic-workflow/actions/workflows/zizmor.yml/badge.svg?branch=main)](https://github.com/Luis85/agentic-workflow/actions/workflows/zizmor.yml)
 
 **Build software the right way with AI.** Specorator is a spec-driven workflow template: humans decide what to build, specialist agents handle how, and every requirement, decision, task, test, and release note stays traceable.
 
-> **Status:** v0.7.0 — npm publication migrated from GitHub Packages (`@luis85/agentic-workflow`) to npmjs.com as `specorator` (unscoped, public). Adopters now run `npm install -g specorator` with no `.npmrc` configuration or PAT. Trusted publishing via OIDC is deferred per [ADR-0041](docs/adr/0041-defer-npmjs-trusted-publishing.md) (tracking [#411](https://github.com/Luis85/agentic-workflow/issues/411)) — v0.7.x publishes via classic `NPM_TOKEN` and ships without npm provenance attestations until the trusted publisher path is unblocked. The GitHub Release tarball asset still carries a sigstore attestation. v0.6.2 patched the Layer 1 readiness `refs/heads/main` lookup. v0.6.1 shipped Specorator as a Claude Code plugin. v0.6.0 introduced the Astro 6 product page. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs. **Breaking:** the GitHub Packages package `@luis85/agentic-workflow` is deprecated; existing versions still install but new releases land only on npmjs.com.
+> **Status:** v0.8.0 — Claude Code plugin bundle moves to a long-lived orphan branch (`dist/claude-plugin`) rebuilt by CI on every push to `main`; the marketplace entry now uses a `git-subdir` source pinned to that ref ([ADR-0043](docs/adr/0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md)). Bundle is gitignored on `develop`/`main`, so PR diffs stop carrying generated-artifact churn. New `/issue:tackle` conductor skill, `/specorator:onboard` guided issue series, GitHub remote MCP server in the project default, conductor-driven model-tier injection for subagents, and `specorator --version` flag. v0.7.0 migrated the npm CLI from GitHub Packages to npmjs.com as `specorator` (unscoped, public, no `.npmrc`). Trusted publishing via OIDC is deferred per [ADR-0041](docs/adr/0041-defer-npmjs-trusted-publishing.md) — v0.7.x and v0.8.x publish via classic `NPM_TOKEN`. Claude Code is first-class; Codex, Cursor, Aider, Copilot, and Gemini have Markdown-based walkthroughs.
 
 Product page: <https://luis85.github.io/agentic-workflow/>
 
 ## Get Started In 5 Minutes
 
+> **No runtime required.** The Markdown workflow core (`AGENTS.md`, `docs/`, `templates/`) works with any AI coding tool and needs no installation. Clone the repository and follow the [workflow guide](docs/specorator.md) to start. The steps below add the `specorator` CLI and Claude Code plugin as optional accelerators — see the [product ladder](docs/specorator-product/product.md#product-ladder) for the full adoption model.
+
+Two one-line installs — npm CLI plus Claude Code plugin. No `.npmrc` configuration, no PAT.
+
+In your shell:
+
 ```bash
-git clone https://github.com/Luis85/agentic-workflow.git my-project
-cd my-project
-npm install
-npm run verify
-claude
+npm install -g specorator
 ```
+
+In Claude Code:
+
+```text
+/plugin marketplace add Luis85/agentic-workflow
+/plugin install specorator@specorator-marketplace
+/reload-plugins
+/specorator:welcome
+/specorator:init
+```
+
+The npm CLI provides `specorator init` (project file seeding); the plugin provides the Claude agents, skills, and slash commands. `/specorator:welcome` runs the initializer in dry-run mode and recommends the next command. `/specorator:init` is non-destructive: existing files are skipped, and a report lands at `.specorator/install-report-*.md`.
 
 Then say:
 
 > let's start a feature: user login with email and password
 
 Claude Code runs the conversational path, asks the stage-gate questions, and writes artifacts under `specs/<feature>/`.
+
+### Other tools or hacking on the template
+
+- **Codex, Cursor, Aider, Copilot, Gemini** — those tools cannot load Claude Code plugins. Use the [tool guides](#tool-guides), which assume a cloned template.
+- **Improving Specorator itself** — clone the repository, run `npm install`, and use the local install path documented in [`docs/how-to/install-claude-plugin.md`](docs/how-to/install-claude-plugin.md#option-b--install-from-a-local-clone-contributors).
 
 ## Pick Your Entry Point
 
@@ -48,6 +67,8 @@ If this is your first time here, read in this order:
 
 Ignore until needed: `docs/superpowers/`, generated script reference under `docs/scripts/`, release operator docs, optional tracks that do not match your job, and ADRs that are not linked by your current page.
 
+For the plugin path, use the [Specorator Claude Code Plugin User Manual](docs/user-manuals/claude-plugin.md). It combines install, first-run, daily use, Obsidian, verification, troubleshooting, and maintenance in one page.
+
 ## Tool Guides
 
 Claude Code gets the native commands, agents, and skills. Other tools use the same files and stage order:
@@ -70,10 +91,12 @@ Claude Code gets the native commands, agents, and skills. Other tools use the sa
 ## Reference
 
 - Workflow definition: [`docs/specorator.md`](docs/specorator.md)
+- User manual: [`docs/user-manuals/claude-plugin.md`](docs/user-manuals/claude-plugin.md)
 - Documentation hub: [`docs/README.md`](docs/README.md)
 - Slash commands inventory: [`docs/slash-commands.md`](docs/slash-commands.md)
 - Repository map: [`docs/repo-map.md`](docs/repo-map.md)
 - Quality framework: [`docs/quality-framework.md`](docs/quality-framework.md)
+- Proof loop (real feature, end-to-end): [`docs/proof-loop.md`](docs/proof-loop.md)
 - Contribution guide: [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
 ## Roadmap

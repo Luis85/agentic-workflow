@@ -42,7 +42,7 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0027](0027-adopt-shape-b-branching-model.md) | Adopt Shape B branching model (develop / main / demo) for the template | Accepted |
 | [0028](0028-claude-baseline-as-canonical-source-for-adapters.md) | Treat the Claude baseline as the canonical source for multi-framework adapters | Accepted |
 | [0029](0029-adapter-pipeline-additive-only.md) | Make the multi-framework adapter pipeline additive-only over canonical sources | Accepted |
-| [0030](0030-add-repo-adoption-track.md) | Add Repo Adoption Track as v1.1 opt-in companion track | Proposed |
+| [0030](0030-add-repo-adoption-track.md) | Add Repo Adoption Track as v1.1 opt-in companion track | Withdrawn |
 | [0031](0031-adopt-issues-folder-for-canonical-issue-tracking.md) | Adopt issues/ folder as the canonical local mirror of feature issue tracking | Accepted |
 | [0032](0032-design-handoff-to-spec-design-bridge.md) | Bridge Design Track handoff into /spec:design Stage 4 | Accepted |
 | [0033](0033-adopt-issue-first-interaction-model.md) | Adopt issue-first interaction model as recommended entry point for Standard-depth workflows | Accepted |
@@ -53,25 +53,28 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0038](0038-adopt-tailwind-v4-with-vite-plugin.md) | Adopt Tailwind v4 with @tailwindcss/vite and bridge brand tokens via @theme inline | Accepted |
 | [0039](0039-adopt-hybrid-feature-tracker-data-source.md) | Adopt hybrid feature-tracker data source — issues/ folder primary, GitHub-API snapshot fallback | Accepted |
 | [0040](0040-migrate-npm-publication-to-npmjs-com.md) | Migrate npm publication from GitHub Packages to npmjs.com | Accepted |
-| [0041](0041-defer-npmjs-trusted-publishing.md) | Defer npmjs.com Trusted Publishing — fall back to NPM_TOKEN | Accepted |
+| [0041](0041-defer-npmjs-trusted-publishing.md) | Defer npmjs.com Trusted Publishing — fall back to NPM_TOKEN | Superseded |
+| [0042](0042-adopt-typed-artifact-reader-seam.md) | Adopt a typed-artifact reader seam for frontmatter parsing | Accepted |
+| [0043](0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md) | Distribute Claude Code plugin bundle from an orphan dist branch via git-subdir | Accepted |
+| [0044](0044-restore-npmjs-trusted-publishing.md) | Restore npmjs.com Trusted Publishing — re-enable OIDC + provenance | Accepted |
 <!-- END GENERATED: adr-index -->
 
-## Proposed ADR Dispositions
+## ADR Dispositions
 
-These proposed ADRs were reviewed on 2026-05-07 and remain intentionally proposed until their acceptance condition is met.
+These ADRs are intentionally not in the `Accepted` set. Proposed ones remain proposed until their acceptance condition is met; withdrawn ones record why a decision did not land.
 
 | ADR | Current disposition |
 |---|---|
 | [0014](0014-shard-log-shaped-artifacts-for-bases.md) | Deferred. No track has migrated a log-shaped register into one-file-per-entry shards yet; accept when the first per-track shard PR lands, or supersede if the Obsidian dashboard strategy changes. |
 | [0025](0025-adopt-doc-as-contract-review-protocol.md) | Deferred. The reviewer agent and `/spec:review` workflow do not yet contain the required doc-as-contract evidence protocol; accept only with the prompt/workflow implementation. |
-| [0030](0030-add-repo-adoption-track.md) | Deferred. Repo Adoption remains specified but not implemented as a first-party track; accepting it would supersede ADR-0026 and require updating the canonical track taxonomy and plugin groups. |
+| [0030](0030-add-repo-adoption-track.md) | Withdrawn 2026-05-10. The four-phase clone → parity → enrich → push design was invalidated by the Claude Code plugin release of `@luis85/agentic-workflow` and the introduction of `/specorator:init`. ADR-0026 freeze remains `accepted`. See ADR-0030 §Withdrawal for full reasoning; plugin adoption work continues in #444 / #454. |
 
 ## Conventions
 
 - Files are named `NNNN-imperative-title.md`. Numbers are zero-padded, monotonic, never reused.
 - Long-lived implementation plans should use `ADR-NEXT` until execution, or re-check the next free number immediately before opening the PR that files the ADR. Do not reserve numeric slots in stale plans without verifying the index.
 - Title is in the imperative mood: *"Use PostgreSQL"*, not *"PostgreSQL was chosen"*.
-- Status is one of: `Proposed`, `Accepted`, `Deprecated`, `Superseded by ADR-NNNN`.
+- Status is one of: `Proposed`, `Accepted`, `Deprecated`, `Superseded by ADR-NNNN`, `Withdrawn`.
 - ADR **bodies** are immutable. To change a decision, supersede it; only the predecessor's `status` and `superseded-by` pointer fields may be updated.
 
 ## When to file an ADR

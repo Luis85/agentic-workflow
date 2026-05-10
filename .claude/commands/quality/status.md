@@ -21,7 +21,7 @@ Present the current quality KPI status using the [`quality-metrics`](../../skill
 1. Run the quality metrics command with the provided arguments:
 
    ```bash
-   npm run quality:metrics -- $ARGUMENTS
+   specorator quality:metrics $ARGUMENTS
    ```
 
 2. Summarize the result for the user:

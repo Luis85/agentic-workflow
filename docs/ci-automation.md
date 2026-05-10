@@ -7,7 +7,7 @@ entry_point: false
 
 # CI automation
 
-Companion to [`verify-gate.md`](verify-gate.md) and [`security-ci.md`](security-ci.md). Documents the workflows that automate routine hygiene the [`verify`](verify-gate.md) gate is intentionally too narrow to enforce: convention checks against PR metadata, spell checks across docs, and dependency bump automation. The security companion owns the [automation posture map](security-ci.md#automation-posture-map) and the [repository settings checklist](security-ci.md#repository-settings-checklist) so adopters can configure GitHub settings and committed workflows from one place.
+Companion to [`verify-gate.md`](verify-gate.md), [`security-ci.md`](security-ci.md), and [`automation-contract.md`](automation-contract.md). Documents the workflows that automate routine hygiene the [`verify`](verify-gate.md) gate is intentionally too narrow to enforce: convention checks against PR metadata, spell checks across docs, and dependency bump automation. The security companion owns the [automation posture map](security-ci.md#automation-posture-map) and the [repository settings checklist](security-ci.md#repository-settings-checklist) so adopters can configure GitHub settings and committed workflows from one place.
 
 | Workflow | File | Trigger | What it does |
 | --- | --- | --- | --- |
@@ -119,6 +119,6 @@ npm run sync:github-archive -- --dry-run
 1. Replace the README badge URLs with your own repo coordinates (or remove the row).
 2. Update `dependabot.yml` `directory:` if `package.json` is not at repo root.
 3. Enable Dependabot alerts in the repository security settings.
-4. Reproduce the required-check policy from [`branching.md`](branching.md#required-ruleset-for-develop-main-demo) and [`security-ci.md`](security-ci.md#repository-settings-checklist) on the integration branch.
+4. Reproduce the required-check policy from [`branching.md`](branching.md#required-ruleset-for-develop-main-demo-product-page) and [`security-ci.md`](security-ci.md#repository-settings-checklist) on the integration branch.
 5. Decide whether to require `dependency review`, `actionlint`, and `zizmor static analysis` through path-scoped rulesets.
 6. Decide whether to lock a `locale` in `_typos.toml`. The template stays unlocked because it mixes en-us and en-gb spellings; a real product probably picks one.

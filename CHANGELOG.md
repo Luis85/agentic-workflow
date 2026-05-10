@@ -8,6 +8,52 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ---
 
+## [v0.8.0] — 2026-05-10
+
+### Changed
+
+- **Plugin distribution moves to an orphan dist branch.** The Claude Code plugin bundle (`claude-plugin/specorator/{agents,skills,commands,.claude-plugin}/` + `.mcp.json`) is now gitignored on `develop` and `main` and published to the long-lived orphan branch `dist/claude-plugin` by `.github/workflows/publish-claude-plugin.yml` on every push to `main`. The marketplace entry in `.claude-plugin/marketplace.json` switched from a relative-path source to a `git-subdir` source pinned to that ref. Marketplace consumers transparently pick up the new bundle on `/plugin marketplace update`. ADR-0043 records the rationale and considered alternatives. Closes #461 (gitignore-the-bundle) and #474 (install-flow redesign).
+- **npmjs.com Trusted Publishing restored** — `release.yml` step 10 reverts to OIDC + `npm publish --provenance`; `NODE_AUTH_TOKEN` env removed; `NPM_TOKEN` repo secret decommissioned; `# zizmor: ignore[use-trusted-publishing]` suppression dropped. Every v0.8.x release ships with a sigstore provenance attestation visible on the npmjs.com package page. ADR-0044 supersedes ADR-0041; closes #411. Operator-guide §1 (prereqs), §5 (publish step), §5.1 (provenance posture), and §7.1 (manual recovery) refreshed for the OIDC happy path.
+- `npm run check:claude-plugin` is now structural-only on a clean `develop`/`main` checkout — generated-output checks (manifest, `.mcp.json`, agents/skills/commands directories) are conditional on the file being present. The `build:claude-plugin --check` drift check is no longer part of the verify gate.
+- `.github/workflows/release.yml` now runs `npm run build:claude-plugin` before the readiness gate so the npm tarball still ships the bundle in `claude-plugin/specorator/`.
+- ADR-0030 (repo-adoption track) withdrawn — superseded by the plugin-packaging path.
+
+### Added
+
+- **`/issue:tackle` conductor skill** — triage-first workflow for resolving a GitHub issue or PR end-to-end: classifies type/priority, scans for open tasks, proposes a resolution path, creates an isolated worktree, guides execution, and opens a PR (#443).
+- **`/specorator:onboard`** — guided 5-step onboarding series scaffolded on first install. Idempotent; falls back to local Markdown when `gh` auth is missing (#460).
+- **GitHub remote MCP server** wired into the project `.mcp.json` and the plugin bundle. Issue, PR, branch, and review-comment operations are now first-class for any agent in a Specorator project (#471).
+- **`specorator --version` / `-v`** CLI flag — version reported from `package.json#version`, no more drift (#424). Bare `--version` and `-V` now exit `0` (#419).
+- **Conductor-driven model-tier injection** for subagents — orchestrator skills can specify the model tier per dispatch (#440).
+- **Plugin install smoke test** in CI — `.github/workflows/smoke-test.yml` packs the tarball, installs `specorator` globally, and asserts CLI subcommand exit codes (#427).
+- **ADR-0042** — adopt typed-artifact reader seam to keep agent IO contracts auditable (#442).
+- **ADR-0043** — distribute Claude Code plugin bundle from an orphan dist branch via `git-subdir`.
+- **Plugin user manual** at `docs/how-to/install-claude-plugin.md` rewritten for the orphan-branch flow + plugin-first install path (#410, #431, #467).
+- **Operational bot dry-run + drift checks** — `tests/scripts/operational-bots.test.ts` validates every PROMPT.md surface (#438).
+- **Agentic control-plane threat model** at `docs/security/control-plane-threats.md` (#437).
+- **Specorator product ladder** at `docs/specorator-product/product-ladder.md` and supporting proof-loop asset (#435, #436).
+- **Automation contract** entry point at `docs/automation-contract.md` cross-referencing every automation surface (#434).
+
+### Fixed
+
+- `scripts/build-claude-plugin.ts` strips the `specorator/` prefix from canonical command paths so `/specorator:specorator:init` collapses back to `/specorator:init` in the published bundle (#420).
+- `specorator init` warns when the target directory has no `.git` so adopters see the missing-VCS state before running through onboarding (#421).
+- `/quality:status` and quality-related agents/skills now invoke the `specorator` CLI rather than raw `npm run` (#426, #428).
+- Hardcoded `model: opus` removed from `architect`, `dev`, and `reviewer` subagents — the conductor sets the tier (#429).
+- Quality status loader normalises historical status values (`done`, `complete`) to the canonical `completed` to silence loader warnings on legacy specs (#439).
+- Product page deployment moved to a dedicated `gh-pages` branch — broken images on the public site fixed (#456).
+- `.github/workflows/sync-github-archive.yml` sets the bot git identity before the merge step so scheduled syncs no longer fail at `nothing to commit` (#468).
+- Feature-tracker test guards `readFile` against the ENOENT race when the page-data fixture is regenerated mid-run (#408).
+
+### Internal
+
+- `actions/setup-node` bumped to v6.4.0 across remaining workflows (#473).
+- v0.7 spec stub backfilled at `specs/v07-npm-publish/` for traceability (#432).
+- `docs/specorator-product/site-vision.md` defines the Astro product-page roadmap.
+- 30+ merged PRs since v0.7.0 — see the GitHub Release notes for the full enumeration.
+
+---
+
 ## [v0.7.0] — 2026-05-09
 
 ### Breaking

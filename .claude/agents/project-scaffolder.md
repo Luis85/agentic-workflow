@@ -2,7 +2,6 @@
 name: project-scaffolder
 description: Use for the Project Scaffolding Track (source-led onboarding for a fresh template install). Inventories provided folders or Markdown files, extracts evidence-backed project context, assembles reviewable starter drafts, and produces a handoff that routes to Discovery, Specorator, Project Manager Track, or Stock-taking. Does not invent requirements or overwrite canonical artifacts without human review.
 tools: [Read, Edit, Write]
-model: sonnet
 color: teal
 ---
 

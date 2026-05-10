@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { failIfErrors, parseSimpleYaml, readText, repoRoot } from "./lib/repo.js";
+
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
 type PluginManifest = {
   name?: unknown;
@@ -15,17 +19,91 @@ type Marketplace = {
   plugins?: unknown;
 };
 
+type MarketplaceSource = {
+  source?: unknown;
+  url?: unknown;
+  path?: unknown;
+  ref?: unknown;
+};
+
 const pluginRoot = path.join(repoRoot, "claude-plugin", "specorator");
 const manifestPath = path.join(pluginRoot, ".claude-plugin", "plugin.json");
 const marketplacePath = path.join(repoRoot, ".claude-plugin", "marketplace.json");
 const errors: string[] = [];
 
-checkPluginManifest();
+// Structural checks against canonical/committed sources always run.
 checkMarketplace();
 checkPluginReadme();
-checkGeneratedDirectories();
+
+// Generated-output checks (per ADR-0043) gate as a single all-or-nothing
+// group. The bundle is gitignored on develop/main and produced by the CI
+// publish workflow; a clean checkout validates without a prior local
+// `npm run build:claude-plugin`. When a contributor has built the bundle
+// locally (e.g. for `claude --plugin-dir` smoke-test), the full shape is
+// required — partial bundles (e.g. someone deleted `agents/` after a
+// build) fail closed instead of silently passing (Codex P2 on PR #478).
+const generatedPaths = collectGeneratedPaths();
+const presentCount = generatedPaths.filter((p) => fs.existsSync(p.path)).length;
+if (presentCount > 0 && presentCount < generatedPaths.length) {
+  for (const p of generatedPaths) {
+    if (!fs.existsSync(p.path)) {
+      errors.push(`${p.label} missing — partial bundle detected; run npm run build:claude-plugin to refresh, or delete the bundle entirely`);
+    }
+  }
+} else if (presentCount === generatedPaths.length) {
+  checkPluginManifest();
+  checkPluginMcpJson();
+  checkGeneratedDirectories();
+  // Bundle is fully built — also verify it has not drifted from canonical
+  // .claude/{agents,skills,commands}/ + .mcp.json sources. Per ADR-0043 the
+  // verify gate does not require a built bundle, so the drift check no
+  // longer runs unconditionally from the package.json `check:claude-plugin`
+  // script. But when a contributor HAS built the bundle locally (e.g. for
+  // `claude --plugin-dir` smoke-test), shape-only validation lets stale or
+  // hand-edited bundles pass even though they will diverge from what the CI
+  // publish workflow rebuilds (Codex P2 on PR #478). Run the byte-level
+  // comparison here only when the full bundle is present.
+  checkBundleDrift();
+}
 
 failIfErrors(errors, "check:claude-plugin");
+
+function checkBundleDrift(): void {
+  // Resolve the build script via the same `repoRoot` the structural checks
+  // use (honours `SPECORATOR_ROOT` for the test harness). Leave `cwd`
+  // unset so node + tsx resolve against the parent process's cwd — that
+  // is the actual install root in both production and the test harness,
+  // which is where `node_modules/tsx` lives. `SPECORATOR_ROOT` propagates
+  // through `env` so the spawned build-claude-plugin reads sources from
+  // the fixture rather than the real repo.
+  // Resolve the build script via this file's on-disk location, not via
+  // `repoRoot`. `repoRoot` honours `SPECORATOR_ROOT` and points at the
+  // test fixture; the actual `build-claude-plugin.ts` always sits next to
+  // this file in the real install.
+  const buildScript = path.join(scriptsDir, "build-claude-plugin.ts");
+  const result = spawnSync(process.execPath, ["--import", "tsx", buildScript, "--check"], {
+    encoding: "utf8",
+    env: process.env,
+    windowsHide: true,
+  });
+  if (result.status === 0) return;
+  const message = (result.stderr || result.stdout || "").trim();
+  if (message) {
+    errors.push(`claude-plugin/specorator/ has drifted from canonical .claude sources; run npm run build:claude-plugin to refresh:\n${message}`);
+  } else {
+    errors.push("claude-plugin/specorator/ has drifted from canonical .claude sources; run npm run build:claude-plugin to refresh");
+  }
+}
+
+function collectGeneratedPaths(): Array<{ path: string; label: string }> {
+  return [
+    { path: manifestPath, label: "claude-plugin/specorator/.claude-plugin/plugin.json" },
+    { path: path.join(pluginRoot, ".mcp.json"), label: "claude-plugin/specorator/.mcp.json" },
+    { path: path.join(pluginRoot, "agents"), label: "claude-plugin/specorator/agents/" },
+    { path: path.join(pluginRoot, "skills"), label: "claude-plugin/specorator/skills/" },
+    { path: path.join(pluginRoot, "commands"), label: "claude-plugin/specorator/commands/" },
+  ];
+}
 
 function checkPluginManifest(): void {
   const manifest = readJson<PluginManifest>(manifestPath, "plugin manifest");
@@ -60,8 +138,24 @@ function checkMarketplace(): void {
     return;
   }
 
-  if (specorator["source"] !== "./claude-plugin/specorator") {
-    errors.push(".claude-plugin/marketplace.json specorator source must be ./claude-plugin/specorator");
+  // ADR-0043 — source must be a git-subdir object pinning ref to dist/claude-plugin.
+  const source = specorator["source"];
+  if (!source || typeof source !== "object" || Array.isArray(source)) {
+    errors.push(".claude-plugin/marketplace.json specorator source must be an object (ADR-0043 git-subdir)");
+    return;
+  }
+  const src = source as MarketplaceSource;
+  if (src.source !== "git-subdir") {
+    errors.push(".claude-plugin/marketplace.json specorator source.source must be 'git-subdir' (ADR-0043)");
+  }
+  if (src.url !== "https://github.com/Luis85/agentic-workflow.git") {
+    errors.push(".claude-plugin/marketplace.json specorator source.url must be https://github.com/Luis85/agentic-workflow.git");
+  }
+  if (src.path !== "claude-plugin/specorator") {
+    errors.push(".claude-plugin/marketplace.json specorator source.path must be claude-plugin/specorator");
+  }
+  if (src.ref !== "dist/claude-plugin") {
+    errors.push(".claude-plugin/marketplace.json specorator source.ref must be dist/claude-plugin (ADR-0043)");
   }
 }
 
@@ -90,11 +184,20 @@ function checkPluginReadme(): void {
   }
 }
 
+function checkPluginMcpJson(): void {
+  const mcpPath = path.join(pluginRoot, ".mcp.json");
+  const parsed = readJson<{ mcpServers?: unknown }>(mcpPath, "plugin .mcp.json");
+  if (!parsed) return;
+  if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
+    errors.push("claude-plugin/specorator/.mcp.json must define an mcpServers object");
+  }
+}
+
 function checkGeneratedDirectories(): void {
   for (const rel of ["agents", "skills", "commands"]) {
     const dir = path.join(pluginRoot, rel);
-    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) {
-      errors.push(`claude-plugin/specorator/${rel}/ missing; run npm run build:claude-plugin`);
+    if (!fs.statSync(dir).isDirectory()) {
+      errors.push(`claude-plugin/specorator/${rel} exists but is not a directory`);
       continue;
     }
     if (countFiles(dir) === 0) errors.push(`claude-plugin/specorator/${rel}/ is empty`);

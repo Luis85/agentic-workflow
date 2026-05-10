@@ -31,21 +31,36 @@ npm run check:claude-plugin
 
 to verify that the package manifest, marketplace entry, and generated Claude assets are present and in sync. This check is part of `npm run verify`, so drift fails the local gate before push.
 
-## Local install test
+## Install paths
 
-From the repository root:
+The canonical install is two one-line commands — npm CLI plus Claude Code plugin:
 
 ```bash
-claude --plugin-dir ./claude-plugin/specorator
+npm install -g specorator
 ```
 
-Or add the repository marketplace in Claude Code and install `specorator` from it:
+```text
+/plugin marketplace add Luis85/agentic-workflow
+/plugin install specorator@specorator-marketplace
+/reload-plugins
+/specorator:welcome
+```
+
+The CLI is on npmjs.com (public, no auth, no `.npmrc` config) per [ADR-0040](../../docs/adr/0040-migrate-npm-publication-to-npmjs-com.md). The plugin marketplace pulls from the GitHub repository directly; no clone required.
+
+Contributors iterating on the plugin source can install from a local checkout instead. Add the repository as a local marketplace:
 
 ```text
 /plugin marketplace add ./path/to/agentic-workflow
 /plugin install specorator@specorator-marketplace
 /reload-plugins
 /specorator:welcome
+```
+
+Or smoke-test the plugin directly without marketplace install:
+
+```bash
+claude --plugin-dir ./claude-plugin/specorator
 ```
 
 Installing the plugin makes the reusable Claude layer available. Claude Code does not currently expose a documented plugin post-install hook for running project setup automatically, so `/specorator:welcome` is the first-run guide. It dry-runs initialization, summarizes the report, and recommends the next workflow entry point.

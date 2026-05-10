@@ -41,6 +41,66 @@ test("agent artifact validation reports missing required sections", () => {
     expect(codes.includes("SKILL_DISCOVERY")).toBe(true);
     expect(codes.includes("OP_AGENT_SECTION")).toBe(true);
     expect(codes.includes("OP_AGENT_README_FRONTMATTER")).toBe(true);
+    expect(codes.includes("OP_AGENT_README_REF")).toBe(true);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("agent artifact validation detects PROMPT.md heading that does not match directory name", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "agentic-workflow-agent-name-drift-test-"));
+  try {
+    fs.mkdirSync(path.join(root, "agents", "operational", "review-bot"), { recursive: true });
+    fs.writeFileSync(
+      path.join(root, "agents", "operational", "review-bot", "PROMPT.md"),
+      [
+        "# wrong-name — system prompt",
+        "",
+        "## Role",
+        "",
+        "Wrong name.",
+        "",
+        "## Scope this run",
+        "",
+        "All commits.",
+        "",
+        "## Process",
+        "",
+        "Steps.",
+        "",
+        "## Hard rules",
+        "",
+        "None.",
+        "",
+        "## Output",
+        "",
+        "One issue.",
+        "",
+        "## Idempotency",
+        "",
+        "Re-run is a no-op.",
+        "",
+        "## Failure handling",
+        "",
+        "Exit non-zero.",
+        "",
+        "## Dry-run mode",
+        "",
+        "If DRY_RUN is set, no writes.",
+      ].join("\n"),
+      "utf8",
+    );
+    fs.writeFileSync(
+      path.join(root, "agents", "operational", "review-bot", "README.md"),
+      "---\nentry_point: true\n---\n# review-bot\n\nSee [PROMPT.md](./PROMPT.md).\n",
+      "utf8",
+    );
+
+    const errors = validateAgentArtifacts(root);
+    const codes = errors.filter((error) => typeof error !== "string").map((error) => error.code);
+    expect(codes.includes("OP_AGENT_NAME")).toBe(true);
+    expect(codes.includes("OP_AGENT_SECTION")).toBe(false);
+    expect(codes.includes("OP_AGENT_README_REF")).toBe(false);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
