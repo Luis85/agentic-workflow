@@ -18,7 +18,7 @@
  *
  * @module sync-backlog
  */
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { repoRoot, extractFrontmatter } from "./lib/repo.js";
@@ -72,12 +72,125 @@ interface RawGhListItem {
   comments?: number;
 }
 
-function fetchAllIssues(): RawGhListItem[] {
-  const raw = execSync(
-    'gh issue list --state all --limit 1000 --json number,title,state,stateReason,url,author,labels,milestone,assignees,body,createdAt,updatedAt,closedAt,comments',
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+function ghJson<T>(args: string[]): T {
+  const raw = execFileSync("gh", args, {
+    cwd: repoRoot,
+    encoding: "utf8",
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+  });
+  return JSON.parse(raw) as T;
+}
+
+function ghPaginated<T>(repoSlug: string, endpoint: string): T[] {
+  const pages = ghJson<T[][]>([
+    "api",
+    "--paginate",
+    "--slurp",
+    "--header",
+    "Accept: application/vnd.github+json",
+    `/repos/${repoSlug}${endpoint}`,
+  ]);
+  return pages.flat();
+}
+
+function githubRepository(): string {
+  const fromEnv = process.env["GITHUB_REPOSITORY"];
+  if (fromEnv) return fromEnv;
+  return ghJson<{ nameWithOwner: string }>(["repo", "view", "--json", "nameWithOwner"]).nameWithOwner;
+}
+
+// REST shapes — `/repos/{owner}/{repo}/issues` and `/repos/{owner}/{repo}/pulls`
+// list endpoints. Only the fields consumed downstream are typed; everything
+// else is dropped on remap. PR-detail-only fields (additions, deletions,
+// changed_files) are absent on the list endpoint and remain undefined here.
+interface RestIssue {
+  number: number;
+  title: string;
+  state: string;
+  state_reason?: string | null;
+  html_url: string;
+  user?: { login?: string | null } | null;
+  labels?: ({ name?: string | null } | string)[];
+  milestone?: { title?: string | null } | null;
+  assignees?: ({ login?: string | null } | null)[];
+  body?: string | null;
+  comments?: number;
+  created_at: string;
+  updated_at: string;
+  closed_at?: string | null;
+  pull_request?: unknown; // present on REST `/issues` PR rows
+}
+
+interface RestPull {
+  number: number;
+  title: string;
+  state: string;
+  html_url: string;
+  user?: { login?: string | null } | null;
+  labels?: ({ name?: string | null } | string)[];
+  milestone?: { title?: string | null } | null;
+  assignees?: ({ login?: string | null } | null)[];
+  body?: string | null;
+  comments?: number;
+  draft?: boolean;
+  merged_at?: string | null;
+  merge_commit_sha?: string | null;
+  base?: { ref?: string | null } | null;
+  head?: { ref?: string | null } | null;
+  created_at: string;
+  updated_at: string;
+  closed_at?: string | null;
+}
+
+function labelNames(labels: RestIssue["labels"]): { name: string }[] {
+  if (!labels) return [];
+  const out: { name: string }[] = [];
+  for (const l of labels) {
+    if (typeof l === "string") out.push({ name: l });
+    else if (l && typeof l.name === "string") out.push({ name: l.name });
+  }
+  return out;
+}
+
+function assigneeLogins(assignees: RestIssue["assignees"]): { login: string }[] {
+  if (!assignees) return [];
+  const out: { login: string }[] = [];
+  for (const a of assignees) {
+    if (a && typeof a.login === "string") out.push({ login: a.login });
+  }
+  return out;
+}
+
+function fetchAllIssues(repoSlug: string): RawGhListItem[] {
+  // REST `/issues` returns issues AND PRs (PR rows carry `pull_request`).
+  // Filter to issue-only rows here; PRs come from `/pulls` via fetchAllPrs().
+  const items = ghPaginated<RestIssue>(
+    repoSlug,
+    "/issues?state=all&filter=all&per_page=100",
   );
-  return JSON.parse(raw) as RawGhListItem[];
+  const issues: RawGhListItem[] = [];
+  for (const it of items) {
+    if (it.pull_request) continue;
+    issues.push({
+      number: it.number,
+      title: it.title,
+      state: it.state,
+      stateReason: it.state_reason ?? null,
+      url: it.html_url,
+      ...(it.user?.login ? { author: { login: it.user.login } } : {}),
+      labels: labelNames(it.labels),
+      ...(it.milestone?.title ? { milestone: { title: it.milestone.title } } : {}),
+      assignees: assigneeLogins(it.assignees),
+      body: it.body ?? "",
+      createdAt: it.created_at,
+      updatedAt: it.updated_at,
+      closedAt: it.closed_at ?? null,
+      comments: it.comments ?? 0,
+    });
+  }
+  return issues;
 }
 
 interface RawGhPrItem extends RawGhListItem {
@@ -91,12 +204,37 @@ interface RawGhPrItem extends RawGhListItem {
   changedFiles?: number;
 }
 
-function fetchAllPrs(): RawGhPrItem[] {
-  const raw = execSync(
-    'gh pr list --state all --limit 1000 --json number,title,state,url,author,labels,milestone,assignees,body,createdAt,updatedAt,closedAt,comments,isDraft,mergedAt,mergeCommit,baseRefName,headRefName,additions,deletions,changedFiles',
-    { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+function fetchAllPrs(repoSlug: string): RawGhPrItem[] {
+  const items = ghPaginated<RestPull>(
+    repoSlug,
+    "/pulls?state=all&per_page=100",
   );
-  return JSON.parse(raw) as RawGhPrItem[];
+  const prs: RawGhPrItem[] = [];
+  for (const it of items) {
+    prs.push({
+      number: it.number,
+      title: it.title,
+      state: it.state,
+      url: it.html_url,
+      ...(it.user?.login ? { author: { login: it.user.login } } : {}),
+      labels: labelNames(it.labels),
+      ...(it.milestone?.title ? { milestone: { title: it.milestone.title } } : {}),
+      assignees: assigneeLogins(it.assignees),
+      body: it.body ?? "",
+      createdAt: it.created_at,
+      updatedAt: it.updated_at,
+      closedAt: it.closed_at ?? null,
+      comments: it.comments ?? 0,
+      isDraft: it.draft ?? false,
+      mergedAt: it.merged_at ?? null,
+      ...(it.merge_commit_sha ? { mergeCommit: { oid: it.merge_commit_sha } } : {}),
+      ...(it.base?.ref ? { baseRefName: it.base.ref } : {}),
+      ...(it.head?.ref ? { headRefName: it.head.ref } : {}),
+      // REST list endpoint does not return additions/deletions/changedFiles;
+      // they remain undefined and `toGhItem` already maps that to undefined.
+    });
+  }
+  return prs;
 }
 
 function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrItem): GhItem {
@@ -192,8 +330,9 @@ if (!ghCheck.ok) {
 }
 
 const config = loadBacklogConfig(path.join(repoRoot, "tools", "backlog-config.yml"));
-const issues = fetchAllIssues().map((r) => toGhItem("issue", r));
-const prs = fetchAllPrs().map((r) => toGhItem("pull-request", r));
+const repoSlug = githubRepository();
+const issues = fetchAllIssues(repoSlug).map((r) => toGhItem("issue", r));
+const prs = fetchAllPrs(repoSlug).map((r) => toGhItem("pull-request", r));
 let ghItems = [...issues, ...prs];
 if (filterNum !== null) ghItems = ghItems.filter((i) => i.number === filterNum);
 
