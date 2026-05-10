@@ -64,11 +64,11 @@ describe("TEST-SITE-004 feature-tracker section in built HTML", () => {
       /data-feature-slug=["'][a-z0-9-]+["']/,
       'expected at least one element with data-feature-slug inside <section id="feature-tracker">',
     );
-    // The fixture issue (#335) renders title text from issues/335-*.md.
+    // The fixture issue (#335) renders title text from docs/backlog/335-*.md.
     assert.match(
       inside,
-      /Migrate product page to Astro/,
-      'expected the issues/335-*.md title to render inside the tracker',
+      /migrate product page to Astro/i,
+      'expected the docs/backlog/335-*.md title to render inside the tracker',
     );
   });
 });

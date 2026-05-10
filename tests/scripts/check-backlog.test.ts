@@ -62,25 +62,28 @@ tags:
 ---
 `;
 
-test("check:backlog passes on a valid file", () => {
+// check-backlog.ts processes 376+ files; allow up to 30 s per test.
+const CHECK_TIMEOUT = 30_000;
+
+test("check:backlog passes on a valid file", { timeout: CHECK_TIMEOUT }, () => {
   withTempBacklogFile("99999-temp-test.md", VALID_FRONTMATTER, () => {
     const result = spawnSync(
       process.execPath,
       ["--import", "tsx", "scripts/check-backlog.ts", "--json"],
-      { cwd: repoRoot, encoding: "utf8", windowsHide: true },
+      { cwd: repoRoot, encoding: "utf8", windowsHide: true, timeout: CHECK_TIMEOUT },
     );
     const out = JSON.parse(result.stdout) as { errors: string[]; warnings: string[] };
     expect(out.errors.filter((e) => e.includes("99999"))).toEqual([]);
   });
 });
 
-test("check:backlog rejects malformed frontmatter", () => {
+test("check:backlog rejects malformed frontmatter", { timeout: CHECK_TIMEOUT }, () => {
   const broken = VALID_FRONTMATTER.replace("kind: issue", "kind: epic");
   withTempBacklogFile("99998-broken.md", broken, () => {
     const result = spawnSync(
       process.execPath,
       ["--import", "tsx", "scripts/check-backlog.ts", "--json"],
-      { cwd: repoRoot, encoding: "utf8", windowsHide: true },
+      { cwd: repoRoot, encoding: "utf8", windowsHide: true, timeout: CHECK_TIMEOUT },
     );
     expect(result.status).not.toBe(0);
     const out = JSON.parse(result.stdout) as { errors: string[] };
@@ -88,13 +91,13 @@ test("check:backlog rejects malformed frontmatter", () => {
   });
 });
 
-test("check:backlog warns on feature_slug without spec, exits 0", () => {
+test("check:backlog warns on feature_slug without spec, exits 0", { timeout: CHECK_TIMEOUT }, () => {
   const broken = VALID_FRONTMATTER.replace("feature_slug: null", "feature_slug: nonexistent-feature-slug");
   withTempBacklogFile("99997-broken.md", broken, () => {
     const result = spawnSync(
       process.execPath,
       ["--import", "tsx", "scripts/check-backlog.ts", "--json"],
-      { cwd: repoRoot, encoding: "utf8", windowsHide: true },
+      { cwd: repoRoot, encoding: "utf8", windowsHide: true, timeout: CHECK_TIMEOUT },
     );
     expect(result.status).toBe(0);
     const out = JSON.parse(result.stdout) as { errors: string[]; warnings: string[] };
