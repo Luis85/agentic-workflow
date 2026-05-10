@@ -312,6 +312,7 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
 | `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
 | `.claude-plugin/marketplace.json` | Template maintainer | Claude Code marketplace pointer for the installable Specorator plugin package |
+| `.mcp.json` | Template maintainer | Project-scoped MCP server registry shared with all collaborators; per-user secrets stay outside the file. See [`mcp-servers.md`](mcp-servers.md) |
 | `claude-plugin/specorator/.claude-plugin/plugin.json` | Template maintainer | Versioned Claude Code plugin manifest; update with package identity/version changes |
 | `claude-plugin/specorator/README.md` | Template maintainer | Versioned package contract and install-test guide |
 | `claude-plugin/specorator/agents/**`, `claude-plugin/specorator/skills/**`, `claude-plugin/specorator/commands/**` | `build:claude-plugin` | Generated copies of `.claude/agents`, `.claude/skills`, and `.claude/commands`; do not edit by hand |
