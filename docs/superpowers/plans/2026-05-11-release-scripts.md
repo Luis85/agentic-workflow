@@ -209,6 +209,16 @@ Replace the entire content of `.claude-plugin/marketplace.json` with (adjust `gi
 }
 ```
 
+- [ ] **Step 1b: Update check:claude-plugin to match new path**
+
+Open `scripts/check-claude-plugin.ts`. Find the assertion that enforces `source.path === "claude-plugin/specorator"` and change the expected value to `"."` to match the updated `marketplace.json`.
+
+```bash
+npm run verify:changed
+```
+
+Expected: `check:claude-plugin` passes.
+
 - [ ] **Step 2: Gitignore the generated bundle**
 
 Open `.gitignore`. Add at the bottom:
@@ -501,7 +511,7 @@ export function dispatchAndWatch(
   console.log(`release: dispatching ${workflowFile}...`);
   const before = getExistingRunIds(workflowFile);
 
-  const dispatch = spawnSync("gh", ["workflow", "run", workflowFile, ...fieldArgs], {
+  const dispatch = spawnSync("gh", ["workflow", "run", workflowFile, "--ref", "main", ...fieldArgs], {
     stdio: "inherit",
     windowsHide: true,
   });
@@ -978,8 +988,8 @@ Open `tests/scripts/cli.test.ts`. Add these tests after the existing subcommand 
 ```typescript
 test("release subcommands appear in specorator --help", () => {
   const result = spawnSync(
-    ...cliArgs,
-    ["--help"],
+    cliArgs[0],
+    [...cliArgs.slice(1), "--help"],
     { encoding: "utf8", stdio: "pipe" }
   );
   expect(result.status).toBe(0);
