@@ -74,6 +74,10 @@ jobs:
             npm run sync:backlog
           fi
 
+      - name: Validate backlog schema
+        if: github.event.inputs.dry_run != 'true'
+        run: npm run check:backlog
+
       - name: Commit backlog updates
         id: commit
         if: github.event.inputs.dry_run != 'true'

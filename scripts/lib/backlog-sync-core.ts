@@ -189,7 +189,10 @@ export function planBacklogSync(input: PlanInput): SyncAction[] {
 
     // 1. Try to match a placeholder file by feature_slug or by derived slug.
     const placeholderHint = placeholderHints.find(
-      (h) => h.slug === titleSlug || (h.featureSlug && gh.body.includes(h.featureSlug)),
+      (h) =>
+        h.slug === titleSlug ||
+        (h.featureSlug &&
+          new RegExp(`(?<![a-zA-Z0-9-])${h.featureSlug}(?![a-zA-Z0-9-])`).test(gh.body)),
     );
     const placeholder = placeholderHint
       ? placeholders.find(
