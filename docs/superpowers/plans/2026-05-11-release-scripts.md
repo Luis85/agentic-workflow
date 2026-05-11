@@ -50,6 +50,7 @@ on:
     branches: [main]
     paths:
       - 'sites/**'
+      - 'specs/**'
       - 'docs/adr/**'
       - 'docs/glossary/**'
       - 'docs/specorator-product/**'
@@ -724,19 +725,16 @@ const argv = process.argv.slice(2);
 const dryRun = argv.includes("--dry-run");
 
 function main(): void {
-  console.log("release:plugin: checking bundle is in sync...");
+  console.log("release:plugin: building plugin bundle...");
 
-  // 1. Bundle drift check
-  const check = spawnSync("npm", ["run", "build:claude-plugin", "--", "--check"], {
+  // 1. Build bundle fresh (bundle is gitignored; --check always fails on clean checkout)
+  const build = spawnSync("npm", ["run", "build:claude-plugin"], {
     stdio: "inherit",
     cwd: repoRoot,
     windowsHide: true,
   });
-  if (check.status !== 0) {
-    console.error(
-      "release:plugin: bundle is out of sync with canonical sources.\n" +
-        "  Run: npm run build:claude-plugin && git add claude-plugin/ && git commit",
-    );
+  if (build.status !== 0) {
+    console.error("release:plugin: bundle build failed.");
     process.exit(1);
   }
 
