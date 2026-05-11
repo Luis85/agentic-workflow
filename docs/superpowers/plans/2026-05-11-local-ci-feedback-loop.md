@@ -17,6 +17,8 @@
 | `.npmrc` | Create | Cap Node V8 heap to 512 MB per process |
 | `scripts/lib/tasks.ts` | Modify | Extract `ciOnlyCheckTasks`; fix `contentCheckTasks` source pool |
 | `tests/scripts/tasks.test.ts` | Create | Contract tests for the new arrays |
+| `scripts/verify-json.ts` | Modify | Include `ciOnlyCheckTasks` so full-gate JSON output stays complete |
+| `scripts/lib/changed-checks.ts` | Modify | Source `taskByName` + final filter from `[...checkTasks, ...ciOnlyCheckTasks]` |
 | `scripts/verify-ci.ts` | Create | CI gate: `checkTasks + ciOnlyCheckTasks` |
 | `package.json` | Modify | Add `verify:ci` script, `simple-git-hooks` dep + config, `prepare` script |
 | `tools/automation-registry.yml` | Modify | Register `script:verify-ci` |
@@ -48,7 +50,7 @@ Expected: all tasks pass (exit 0).
 
 ```bash
 git add .npmrc
-git commit -m "chore: cap Node heap to 512 MB via .npmrc (#493)"
+git commit -m "chore: cap Node heap to 512 MB via .npmrc (T-LOCALCI-001, #493)"
 ```
 
 ---
@@ -228,7 +230,42 @@ import { runNodeTasksJson } from "./lib/runner.js";
 runNodeTasksJson([...checkTasks, ...ciOnlyCheckTasks], { heading: "verify" });
 ```
 
-- [ ] **Step 4: Run the tests — confirm they now pass**
+- [ ] **Step 4: Update `scripts/lib/changed-checks.ts` to include `ciOnlyCheckTasks` in the task pool**
+
+`changed-checks.ts` sources `taskByName` and its final task filter exclusively from `checkTasks` (line 11 and line 52). After moving the five checks to `ciOnlyCheckTasks`, `tasksForChangedFiles` would silently drop `check:links`, `check:obsidian`, `check:obsidian-assets`, and `check:claude-plugin` from `verify:changed` outputs, and the existing `tests/scripts/changed-checks.test.ts` assertions would fail.
+
+At the top of `scripts/lib/changed-checks.ts`, add `ciOnlyCheckTasks` to the import and build the pool:
+
+```typescript
+import { checkTasks, ciOnlyCheckTasks } from "./tasks.js";
+
+const allCheckTasks = [...checkTasks, ...ciOnlyCheckTasks];
+const taskByName = new Map(allCheckTasks.map((task) => [task.name, task]));
+```
+
+Change the final filter (line 52) from:
+
+```typescript
+return checkTasks.filter((task) => selected.has(task.name));
+```
+
+To:
+
+```typescript
+return allCheckTasks.filter((task) => selected.has(task.name));
+```
+
+No other changes to `changed-checks.ts` are needed — the routing rules (`isContentSurface`, `isObsidianAsset`, etc.) stay as-is. CI-only checks appearing in a targeted `verify:changed` run is intentional: they fire only when their specific file surface is touched, keeping the push gate targeted rather than exhaustive.
+
+- [ ] **Step 5: Confirm `changed-checks.test.ts` still passes (no expectation changes needed)**
+
+```bash
+npm run test:scripts -- tests/scripts/changed-checks.test.ts
+```
+
+Expected: all tests pass. The tests expect `check:links` and `check:obsidian` for content changes — those still appear because `allCheckTasks` includes `ciOnlyCheckTasks`.
+
+- [ ] **Step 6: Run the task array tests — confirm they now pass**
 
 ```bash
 npm run test:scripts -- tests/scripts/tasks.test.ts
@@ -236,11 +273,11 @@ npm run test:scripts -- tests/scripts/tasks.test.ts
 
 Expected: all 7 tests pass.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts scripts/verify-json.ts
-git commit -m "refactor(verify): extract ciOnlyCheckTasks for CI-only checks (#493)"
+git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts scripts/verify-json.ts scripts/lib/changed-checks.ts
+git commit -m "refactor(verify): extract ciOnlyCheckTasks, fix changed-checks pool (T-LOCALCI-003, #493)"
 ```
 
 ---
@@ -271,7 +308,7 @@ Expected: runs all tasks (same as current `npm run verify` but with 5 extra chec
 
 ```bash
 git add scripts/verify-ci.ts
-git commit -m "feat(verify): add verify-ci script for full CI gate (#493)"
+git commit -m "feat(verify): add verify-ci script for full CI gate (T-LOCALCI-004, #493)"
 ```
 
 ---
@@ -329,23 +366,29 @@ Expected: `valid`
 ```bash
 npm install
 git add package.json package-lock.json
-git commit -m "feat(dx): add verify:ci script and simple-git-hooks pre-commit/pre-push (#493)"
+git commit -m "feat(dx): add verify:ci script and simple-git-hooks pre-commit/pre-push (T-LOCALCI-005, #493)"
 ```
 
 ---
 
-## Task 6: Install `simple-git-hooks` and activate hooks
+## Task 6: Activate `simple-git-hooks` and verify hooks
 
 **Files:**
-- No file changes — runtime step.
+- `package-lock.json` — may be updated if `npm install` in Task 5 Step 5 was not run in the same environment. If updated, stage and commit `package-lock.json` (not `npm-shrinkwrap.json`, which this repo does not track). If Task 5 already committed the lockfile, no additional commit is needed here.
 
-- [ ] **Step 1: Install the new dependency**
+- [ ] **Step 1: Run npm install to activate hooks**
 
 ```bash
 npm install
 ```
 
-Expected: installs `simple-git-hooks`, then `prepare` runs `simple-git-hooks` which writes `.git/hooks/pre-commit` and `.git/hooks/pre-push`.
+Expected: `prepare` runs `simple-git-hooks` which writes `.git/hooks/pre-commit` and `.git/hooks/pre-push`. If `package-lock.json` was already committed by Task 5, no lockfile change occurs. If the lockfile was not committed yet, stage and commit it now:
+
+```bash
+# Only if package-lock.json was updated:
+git add package-lock.json
+git commit -m "chore: commit package-lock.json after simple-git-hooks install (T-LOCALCI-006, #493)"
+```
 
 - [ ] **Step 2: Verify hooks were written**
 
@@ -382,9 +425,9 @@ In `tools/automation-registry.yml`, find the `script:verify-changed` entry (arou
     kind: script
     command: npm run verify:ci
     path: scripts/verify-ci.ts
-    purpose: Run the full CI gate — all local checks plus CI-only drift-detection checks (links, obsidian, sites-tokens, claude-plugin).
+    purpose: "Run the full CI gate — all local checks plus CI-only drift-detection checks (links, obsidian, sites-tokens, claude-plugin). Safe to run locally but slow; use to reproduce CI failures on a local machine."
     read_only: true
-    safe_to_run_locally: true
+    safe_to_run_locally: true  # true: safe but slow; recommended for local CI-failure reproduction
     emits_json: false
     used_by: [ci, local]
     rerun_command: npm run verify:ci
@@ -402,7 +445,7 @@ Expected: exit 0. If it reports `script:verify-ci` as unregistered, the entry is
 
 ```bash
 git add tools/automation-registry.yml
-git commit -m "chore(registry): register verify:ci in automation registry (#493)"
+git commit -m "chore(registry): register verify:ci in automation registry (T-LOCALCI-007, #493)"
 ```
 
 ---
@@ -432,7 +475,7 @@ Replace with:
 
 ```bash
 git add .github/workflows/verify.yml
-git commit -m "ci: run verify:ci (full gate + CI-only checks) in workflow (#493)"
+git commit -m "ci: run verify:ci (full gate + CI-only checks) in workflow (T-LOCALCI-008, #493)"
 ```
 
 ---
@@ -462,7 +505,7 @@ After the existing five-stage table, add:
 
 ```bash
 git add docs/verify-gate.md
-git commit -m "docs(verify): document local/CI gate split and verify:ci (#493)"
+git commit -m "docs(verify): document local/CI gate split and verify:ci (T-LOCALCI-009, #493)"
 ```
 
 ---
