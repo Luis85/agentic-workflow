@@ -150,3 +150,89 @@ describe("Codex P1 — backlog fallback preserves block-list labels", () => {
     assert.deepEqual(numbers, [300, 301]);
   });
 });
+
+describe("backlog fallback: duplicate issue number guard (Codex P2, PR #476)", () => {
+  let dupRoot: string;
+  let dupBacklogDir: string;
+  let dupIssuesDir: string;
+  let dupSnapshotPath: string;
+
+  beforeAll(() => {
+    dupRoot = fs.mkdtempSync(path.join(os.tmpdir(), "spec-tracker-dup-"));
+    dupIssuesDir = path.join(dupRoot, "issues");
+    dupBacklogDir = path.join(dupRoot, "docs", "backlog");
+    dupSnapshotPath = path.join(dupRoot, "issues.json");
+    fs.mkdirSync(dupBacklogDir, { recursive: true });
+
+    const issueFrontmatter = (number: number, slug: string) => [
+      "---",
+      `number: ${number}`,
+      "kind: issue",
+      "type: prd",
+      `title: "${slug}"`,
+      `feature_slug: "feat-${slug}"`,
+      "roadmap_status: planned",
+      "state: open",
+      "state_reason: null",
+      `url: "https://github.com/Luis85/agentic-workflow/issues/${number}"`,
+      "author: Luis85",
+      "labels: []",
+      "aliases: []",
+      "milestone: null",
+      "assignees: []",
+      "created_at: '2026-01-01T00:00:00Z'",
+      "updated_at: '2026-01-02T00:00:00Z'",
+      "closed_at: null",
+      "comments_count: 0",
+      "events_count: 0",
+      "locked: false",
+      "type_locked: false",
+      "stage: null",
+      "draft: null",
+      "merged: null",
+      "merged_at: null",
+      "merge_commit_sha: null",
+      "base_ref: null",
+      "head_ref: null",
+      "review_count: null",
+      "review_comments_count: null",
+      "commit_count: null",
+      "changed_files: null",
+      "additions: null",
+      "deletions: null",
+      "tags: [kind/issue, type/prd, status/planned]",
+      "---",
+    ].join("\n");
+
+    fs.writeFileSync(
+      path.join(dupBacklogDir, "400-first.md"),
+      issueFrontmatter(400, "first") + "\nbody",
+    );
+    // Duplicate number — second file should be skipped with a warning.
+    fs.writeFileSync(
+      path.join(dupBacklogDir, "400-second.md"),
+      issueFrontmatter(400, "second") + "\nbody",
+    );
+  });
+
+  afterAll(() => fs.rmSync(dupRoot, { recursive: true, force: true }));
+
+  test("duplicate issue number is skipped; first file wins", async () => {
+    const warnings: string[] = [];
+    const result = await resolveTrackerData({
+      issuesDir: dupIssuesDir,
+      backlogDir: dupBacklogDir,
+      snapshotPath: dupSnapshotPath,
+      workflowStates: [],
+      log: (msg: string) => warnings.push(msg),
+    });
+    // Only one entry for number 400.
+    const entries400 = result.entries.filter((e) => e.issue_number === 400);
+    assert.equal(entries400.length, 1, "expected exactly one entry for duplicate number 400");
+    // A warning must be emitted for the skipped duplicate.
+    assert.ok(
+      warnings.some((w) => w.includes("duplicate") && w.includes("400")),
+      `expected a duplicate warning for number 400, got: ${JSON.stringify(warnings)}`,
+    );
+  });
+});

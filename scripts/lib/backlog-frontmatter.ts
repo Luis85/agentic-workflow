@@ -180,6 +180,9 @@ export function validateBacklogFrontmatter(
   fm: BacklogFrontmatter,
 ): string[] {
   const errors: string[] = [];
+  if (fm === null || fm === undefined || typeof fm !== "object" || Array.isArray(fm)) {
+    return [`frontmatter is not a YAML mapping (got ${fm === null ? "null" : Array.isArray(fm) ? "array" : typeof fm})`];
+  }
   const raw = fm as unknown as Record<string, unknown>;
 
   for (const f of REQUIRED_FIELDS) {

@@ -111,3 +111,15 @@ test("validateBacklogFrontmatter rejects type_locked non-boolean", () => {
 test("validateBacklogFrontmatter accepts a valid sample", () => {
   expect(validateBacklogFrontmatter(sample)).toEqual([]);
 });
+
+test("validateBacklogFrontmatter returns structured error for null frontmatter (empty YAML block)", () => {
+  const errors = validateBacklogFrontmatter(null as never);
+  expect(errors).toHaveLength(1);
+  expect(errors[0]).toMatch(/not a YAML mapping/);
+});
+
+test("validateBacklogFrontmatter returns structured error for non-object frontmatter", () => {
+  const errors = validateBacklogFrontmatter("just a string" as never);
+  expect(errors).toHaveLength(1);
+  expect(errors[0]).toMatch(/not a YAML mapping/);
+});

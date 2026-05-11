@@ -311,6 +311,10 @@ async function readBacklogEntries(
         ? (stageNormalized as z.infer<typeof StageEnum>)
         : null;
 
+    if (entries.has(data.number)) {
+      log(`[astro-product-page] features: skipping ${file}: duplicate issue number ${data.number}`);
+      continue;
+    }
     entries.set(data.number, {
       issue_number: data.number,
       title: data.title,
