@@ -122,7 +122,7 @@ If the docs show a different key name (e.g., `branch` instead of `ref`, or `path
 In any terminal with Claude Code installed, run:
 
 ```
-/plugin marketplace add Luis85/agentic-workflow#dist/claude-plugin
+/plugin marketplace add Luis85/agentic-workflow@dist/claude-plugin
 ```
 
 If this resolves and shows the plugin, the orphan branch approach is valid before updating marketplace.json.
@@ -194,8 +194,9 @@ Replace the entire content of `.claude-plugin/marketplace.json` with (adjust `gi
     {
       "name": "specorator",
       "source": {
-        "type": "git-subdir",
-        "repo": "Luis85/agentic-workflow",
+        "source": "git-subdir",
+        "url": "https://github.com/Luis85/agentic-workflow.git",
+        "path": ".",
         "ref": "dist/claude-plugin"
       },
       "description": "Spec-driven agentic software development workflow for Claude Code."
