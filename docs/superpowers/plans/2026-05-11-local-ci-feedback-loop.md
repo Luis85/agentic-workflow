@@ -313,7 +313,7 @@ Add at the top-level of `package.json` (after `"devDependencies"`):
 Add `"prepare"` script in `"scripts"` (before `"doctor"` to keep it near the top):
 
 ```json
-"prepare": "simple-git-hooks || true",
+"prepare": "simple-git-hooks || node -e \"\"",
 ```
 
 - [ ] **Step 4: Confirm JSON is valid**
