@@ -180,11 +180,57 @@ export function validateBacklogFrontmatter(
   fm: BacklogFrontmatter,
 ): string[] {
   const errors: string[] = [];
+  const raw = fm as unknown as Record<string, unknown>;
 
   for (const f of REQUIRED_FIELDS) {
-    if ((fm as unknown as Record<string, unknown>)[f] === undefined) {
+    if (raw[f] === undefined) {
       errors.push(`missing required frontmatter key "${f}"`);
     }
+  }
+
+  // Field-type validation — presence alone is not sufficient; a YAML parser
+  // may return a string for what should be a number or an array.
+  if (raw["number"] !== null && raw["number"] !== undefined) {
+    if (
+      typeof raw["number"] !== "number" ||
+      !Number.isInteger(raw["number"]) ||
+      (raw["number"] as number) <= 0
+    ) {
+      errors.push(
+        `number must be a positive integer or null, got ${JSON.stringify(raw["number"])}`,
+      );
+    }
+  }
+  if (raw["title"] !== undefined && typeof raw["title"] !== "string") {
+    errors.push(`title must be a string, got ${typeof raw["title"]}`);
+  }
+  if (raw["created_at"] !== undefined && typeof raw["created_at"] !== "string") {
+    errors.push(`created_at must be a string, got ${typeof raw["created_at"]}`);
+  }
+  if (raw["updated_at"] !== undefined && typeof raw["updated_at"] !== "string") {
+    errors.push(`updated_at must be a string, got ${typeof raw["updated_at"]}`);
+  }
+  if (raw["labels"] !== undefined && !Array.isArray(raw["labels"])) {
+    errors.push(`labels must be an array, got ${typeof raw["labels"]}`);
+  }
+  if (raw["assignees"] !== undefined && !Array.isArray(raw["assignees"])) {
+    errors.push(`assignees must be an array, got ${typeof raw["assignees"]}`);
+  }
+  if (
+    raw["comments_count"] !== undefined &&
+    typeof raw["comments_count"] !== "number"
+  ) {
+    errors.push(
+      `comments_count must be a number, got ${typeof raw["comments_count"]}`,
+    );
+  }
+  if (
+    raw["events_count"] !== undefined &&
+    typeof raw["events_count"] !== "number"
+  ) {
+    errors.push(
+      `events_count must be a number, got ${typeof raw["events_count"]}`,
+    );
   }
 
   if (!VALID_KIND.has(fm.kind)) {
