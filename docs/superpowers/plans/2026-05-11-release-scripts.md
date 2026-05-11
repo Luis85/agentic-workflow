@@ -117,15 +117,17 @@ Open `https://code.claude.com/docs/en/plugin-marketplaces` in a browser and conf
 
 If the docs show a different key name (e.g., `branch` instead of `ref`, or `path` is required), use that instead throughout Task 3 and Task 4.
 
-- [ ] **Step 2: Smoke-test the format with a local install**
+- [ ] **Step 2: Smoke-test the branch layout**
 
-In any terminal with Claude Code installed, run:
+Verify the orphan branch root contains `plugin.json` at the expected path using the GitHub API:
 
+```bash
+gh api "repos/Luis85/agentic-workflow/contents/.claude-plugin/plugin.json?ref=dist%2Fclaude-plugin" --jq '.name'
 ```
-/plugin marketplace add Luis85/agentic-workflow@dist/claude-plugin
-```
 
-If this resolves and shows the plugin, the orphan branch approach is valid before updating marketplace.json.
+Expected output: `plugin.json`. A 404 means Task 3's layout fix is not yet applied.
+
+Note: do **not** use `/plugin marketplace add` — that command expects `.claude-plugin/marketplace.json`, which the bundle branch intentionally does not contain (it uses `plugin.json`). Using it produces a false negative and can block PR-B unnecessarily.
 
 ### Task 3: Simplify orphan branch layout to plugin root
 
@@ -168,7 +170,8 @@ gh workflow run publish-claude-plugin.yml
 Wait ~60 seconds, then verify the orphan branch layout:
 
 ```bash
-gh api repos/Luis85/agentic-workflow/git/trees/dist/claude-plugin --jq '.tree[].path' 2>&1 | head -20
+tree_sha=$(gh api "repos/Luis85/agentic-workflow/branches/dist%2Fclaude-plugin" --jq '.commit.commit.tree.sha')
+gh api "repos/Luis85/agentic-workflow/git/trees/${tree_sha}" --jq '.tree[].path' | head -20
 ```
 
 Expected: top-level entries like `.claude-plugin`, `agents`, `skills`, `commands`, `README.md` — NOT `claude-plugin/`.
