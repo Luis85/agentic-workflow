@@ -83,14 +83,14 @@ gh workflow run release.yml \
 ## `release:plugin` Detail
 
 **Pre-flight:**
-1. `npm run build:claude-plugin -- --check` — bundle drift gate; fails if committed bundle is out of sync with canonical sources
+1. `npm run build:claude-plugin` — regenerate the plugin bundle locally (bundle is gitignored after PR-B; `--check` always fails on a clean checkout because there is no committed bundle to diff against)
 2. `assertGhAuth()`
 
-**Dispatch:** `gh workflow run "Publish claude-plugin bundle"`
+**Dispatch:** `gh workflow run publish-claude-plugin.yml --ref main`
 
 **Watch:** same `dispatchAndWatch` pattern.
 
-**Note:** The workflow auto-fires on every push to `main`. This command provides an explicit on-demand trigger and, more importantly, the pre-flight bundle check that the auto-trigger skips.
+**Note:** The workflow auto-fires on every push to `main`. This command provides an explicit on-demand trigger when an out-of-band plugin update is needed without a code push.
 
 ---
 
@@ -189,6 +189,7 @@ on:
       - 'docs/glossary/**'
       - 'docs/specorator-product/**'
       - 'docs/backlog/**'
+      - 'issues/**'
   workflow_dispatch:
   workflow_call:
 ```

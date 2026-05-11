@@ -57,6 +57,7 @@ on:
       - 'docs/glossary/**'
       - 'docs/specorator-product/**'
       - 'docs/backlog/**'
+      - 'issues/**'
   workflow_dispatch:
   workflow_call:
 ```
@@ -120,15 +121,17 @@ Open `https://code.claude.com/docs/en/plugin-marketplaces` in a browser and conf
 
 If the docs show a different key name (e.g., `branch` instead of `ref`, or `path` is required), use that instead throughout Task 3 and Task 4.
 
-- [ ] **Step 2: Smoke-test the branch layout**
+- [ ] **Step 2: Smoke-test the current branch layout (pre-migration)**
 
-Verify the orphan branch root contains `plugin.json` at the expected path using the GitHub API:
+Check what currently lives at the orphan branch root before Task 3 rewrites it:
 
 ```bash
 gh api "repos/Luis85/agentic-workflow/contents/.claude-plugin/plugin.json?ref=dist%2Fclaude-plugin" --jq '.name'
 ```
 
-Expected output: `plugin.json`. A 404 means Task 3's layout fix is not yet applied.
+**Pre-migration expected output: 404.** At this point `plugin.json` is nested under `claude-plugin/specorator/` (not at the branch root). A 404 here confirms migration is needed and is the correct pre-Task-3 state. If `plugin.json` is unexpectedly returned, Task 3's layout fix may already have been applied — skip ahead.
+
+After Task 3 has been dispatched and the workflow has finished, re-run this command to confirm migration succeeded. Expected output after Task 3: `plugin.json`.
 
 Note: do **not** use `/plugin marketplace add` — that command expects `.claude-plugin/marketplace.json`, which the bundle branch intentionally does not contain (it uses `plugin.json`). Using it produces a false negative and can block PR-B unnecessarily.
 
@@ -330,7 +333,7 @@ Expected: all checks pass. If `check:claude-plugin` fails because it can no long
 - [ ] **Step 6: Commit and open PR**
 
 ```bash
-git add .claude-plugin/marketplace.json .gitignore docs/adr/0043-plugin-distribution-orphan-branch.md scripts/check-claude-plugin.ts
+git add .github/workflows/publish-claude-plugin.yml .claude-plugin/marketplace.json .gitignore docs/adr/0043-plugin-distribution-orphan-branch.md scripts/check-claude-plugin.ts
 git commit -m "feat(plugin): distribute bundle via dist/claude-plugin orphan branch (ADR-0043)"
 gh pr create --title "feat(plugin): migrate plugin distribution to orphan branch (ADR-0043)" --body "Switches marketplace source from relative path to git-subdir on dist/claude-plugin. Gitignores the bundle from main. Existing users need one /plugin marketplace update."
 ```
@@ -479,7 +482,7 @@ export function assertTagOnOrigin(version: string): void {
 export function getExistingRunIds(workflowFile: string, limit = 10): Set<string> {
   const result = spawnSync(
     "gh",
-    ["run", "list", "--workflow", workflowFile, "--limit", String(limit), "--json", "databaseId"],
+    ["run", "list", "--workflow", workflowFile, "--event", "workflow_dispatch", "--limit", String(limit), "--json", "databaseId"],
     { stdio: "pipe", encoding: "utf8", windowsHide: true },
   );
   if (result.status !== 0) return new Set();
@@ -512,6 +515,7 @@ export function dispatchAndWatch(
 
   console.log(`release: dispatching ${workflowFile}...`);
   const before = getExistingRunIds(workflowFile);
+  const dispatchedAt = new Date().toISOString();
 
   const dispatch = spawnSync("gh", ["workflow", "run", workflowFile, "--ref", "main", ...fieldArgs], {
     stdio: "inherit",
@@ -522,7 +526,7 @@ export function dispatchAndWatch(
     process.exit(2);
   }
 
-  const runId = waitForNewRunId(workflowFile, before);
+  const runId = waitForNewRunId(workflowFile, before, dispatchedAt);
   console.log(`release: run ${runId} started — watching...`);
 
   const watch = spawnSync("gh", ["run", "watch", runId, "--exit-status"], {
@@ -546,19 +550,19 @@ function sleep(ms: number): void {
   });
 }
 
-function waitForNewRunId(workflowFile: string, before: Set<string>): string {
+function waitForNewRunId(workflowFile: string, before: Set<string>, dispatchedAt: string): string {
   const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     sleep(2_000);
     const result = spawnSync(
       "gh",
-      ["run", "list", "--workflow", workflowFile, "--limit", "5", "--json", "databaseId,status"],
+      ["run", "list", "--workflow", workflowFile, "--event", "workflow_dispatch", "--limit", "5", "--json", "databaseId,status,createdAt"],
       { stdio: "pipe", encoding: "utf8", windowsHide: true },
     );
     if (result.status !== 0) continue;
     try {
-      const runs = JSON.parse(result.stdout.trim()) as Array<{ databaseId: string; status: string }>;
-      const newRun = runs.find((r) => !before.has(String(r.databaseId)));
+      const runs = JSON.parse(result.stdout.trim()) as Array<{ databaseId: string; status: string; createdAt: string }>;
+      const newRun = runs.find((r) => !before.has(String(r.databaseId)) && r.createdAt >= dispatchedAt);
       if (newRun) return String(newRun.databaseId);
     } catch {
       // retry
