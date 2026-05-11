@@ -48,7 +48,7 @@ Expected: all tasks pass (exit 0).
 
 ```bash
 git add .npmrc
-git commit -m "chore: cap Node heap to 512 MB via .npmrc"
+git commit -m "chore: cap Node heap to 512 MB via .npmrc (#493)"
 ```
 
 ---
@@ -240,7 +240,7 @@ Expected: all 7 tests pass.
 
 ```bash
 git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts scripts/verify-json.ts
-git commit -m "refactor(verify): extract ciOnlyCheckTasks for CI-only checks"
+git commit -m "refactor(verify): extract ciOnlyCheckTasks for CI-only checks (#493)"
 ```
 
 ---
@@ -271,7 +271,7 @@ Expected: runs all tasks (same as current `npm run verify` but with 5 extra chec
 
 ```bash
 git add scripts/verify-ci.ts
-git commit -m "feat(verify): add verify-ci script for full CI gate"
+git commit -m "feat(verify): add verify-ci script for full CI gate (#493)"
 ```
 
 ---
@@ -329,7 +329,7 @@ Expected: `valid`
 ```bash
 npm install
 git add package.json package-lock.json
-git commit -m "feat(dx): add verify:ci script and simple-git-hooks pre-commit/pre-push"
+git commit -m "feat(dx): add verify:ci script and simple-git-hooks pre-commit/pre-push (#493)"
 ```
 
 ---
@@ -402,7 +402,7 @@ Expected: exit 0. If it reports `script:verify-ci` as unregistered, the entry is
 
 ```bash
 git add tools/automation-registry.yml
-git commit -m "chore(registry): register verify:ci in automation registry"
+git commit -m "chore(registry): register verify:ci in automation registry (#493)"
 ```
 
 ---
@@ -432,7 +432,7 @@ Replace with:
 
 ```bash
 git add .github/workflows/verify.yml
-git commit -m "ci: run verify:ci (full gate + CI-only checks) in workflow"
+git commit -m "ci: run verify:ci (full gate + CI-only checks) in workflow (#493)"
 ```
 
 ---
@@ -462,7 +462,7 @@ After the existing five-stage table, add:
 
 ```bash
 git add docs/verify-gate.md
-git commit -m "docs(verify): document local/CI gate split and verify:ci"
+git commit -m "docs(verify): document local/CI gate split and verify:ci (#493)"
 ```
 
 ---
