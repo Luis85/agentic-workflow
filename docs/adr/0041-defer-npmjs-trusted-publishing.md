@@ -1,7 +1,7 @@
 ---
 id: ADR-0041
 title: Defer npmjs.com Trusted Publishing — fall back to NPM_TOKEN
-status: accepted
+status: superseded
 date: 2026-05-09
 deciders:
   - maintainer
@@ -10,7 +10,7 @@ consulted:
 informed:
   - template adopters
 supersedes: []
-superseded-by: []
+superseded-by: [ADR-0044]
 tags: [release, distribution, security]
 ---
 
@@ -18,7 +18,7 @@ tags: [release, distribution, security]
 
 ## Status
 
-Accepted
+Superseded by [ADR-0044](0044-restore-npmjs-trusted-publishing.md) on 2026-05-10. npmjs.com Trusted Publisher was activated against `release.yml`; the OIDC + `--provenance` path is restored beginning with the v0.8.0 release dispatch. Tracking issue #411 closed.
 
 ## Context
 
