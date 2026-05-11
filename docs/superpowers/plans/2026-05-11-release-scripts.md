@@ -51,7 +51,6 @@ on:
     paths:
       - 'sites/**'
       - 'specs/**'
-      - 'issues/**'
       - 'docs/specorator.md'
       - 'docs/user-manuals/**'
       - 'docs/adr/**'
