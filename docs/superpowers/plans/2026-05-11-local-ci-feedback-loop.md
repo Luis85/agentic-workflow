@@ -311,10 +311,11 @@ node -e "require('./package.json'); console.log('valid')"
 
 Expected: `valid`
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Install, update lockfile, and commit**
 
 ```bash
-git add package.json
+npm install
+git add package.json npm-shrinkwrap.json
 git commit -m "feat(dx): add verify:ci script and simple-git-hooks pre-commit/pre-push"
 ```
 
