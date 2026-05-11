@@ -291,17 +291,26 @@ function readLocalFiles(): LocalFile[] {
     const text = fs.readFileSync(full, "utf8");
     const fm = extractFrontmatter(text);
     if (!fm) continue;
+    let frontmatter: ReturnType<typeof parseBacklogFrontmatter>;
     try {
-      const frontmatter = parseBacklogFrontmatter(fm.raw);
-      out.push({
-        filePath: full,
-        slug: entry.replace(/\.md$/, ""),
-        frontmatter,
-        body: fm.body,
-      });
-    } catch {
-      // ignored — check:backlog will report it
+      frontmatter = parseBacklogFrontmatter(fm.raw);
+    } catch (err: unknown) {
+      // A corrupted local file must abort the sync rather than being silently
+      // dropped. If we proceed without it, planBacklogSync treats that record
+      // as missing and may overwrite it on the next run, destroying Specorator-
+      // owned fields (feature_slug, stage, roadmap_status).
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(
+        `sync:backlog: failed to parse frontmatter in ${full}: ${msg}`,
+      );
+      process.exit(1);
     }
+    out.push({
+      filePath: full,
+      slug: entry.replace(/\.md$/, ""),
+      frontmatter,
+      body: fm.body,
+    });
   }
   return out;
 }
