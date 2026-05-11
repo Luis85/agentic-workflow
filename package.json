@@ -1,6 +1,6 @@
 {
   "name": "specorator",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Specorator — template for spec-driven, agentic software development. The workflow is the deliverable.",
   "keywords": [
     "agents",
@@ -112,7 +112,7 @@
     "node": ">=20.6"
   },
   "dependencies": {
-    "@octokit/rest": "^21.1.1",
+    "@octokit/rest": "^22.0.1",
     "tsx": "^4.20.6"
   },
   "devDependencies": {

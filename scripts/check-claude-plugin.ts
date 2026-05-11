@@ -1,6 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
 import { failIfErrors, parseSimpleYaml, readText, repoRoot } from "./lib/repo.js";
+
+const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
 type PluginManifest = {
   name?: unknown;
@@ -31,21 +35,77 @@ const errors: string[] = [];
 checkMarketplace();
 checkPluginReadme();
 
-// Generated-output checks (per ADR-0043) are conditional on the file being
-// present. The bundle is gitignored on develop/main and produced by the CI
+// Generated-output checks (per ADR-0043) gate as a single all-or-nothing
+// group. The bundle is gitignored on develop/main and produced by the CI
 // publish workflow; a clean checkout validates without a prior local
 // `npm run build:claude-plugin`. When a contributor has built the bundle
-// locally (e.g. for `claude --plugin-dir` smoke-test), the same checks run
-// and catch shape regressions.
-checkPluginManifest();
-checkPluginMcpJson();
-checkGeneratedDirectories();
+// locally (e.g. for `claude --plugin-dir` smoke-test), the full shape is
+// required — partial bundles (e.g. someone deleted `agents/` after a
+// build) fail closed instead of silently passing (Codex P2 on PR #478).
+const generatedPaths = collectGeneratedPaths();
+const presentCount = generatedPaths.filter((p) => fs.existsSync(p.path)).length;
+if (presentCount > 0 && presentCount < generatedPaths.length) {
+  for (const p of generatedPaths) {
+    if (!fs.existsSync(p.path)) {
+      errors.push(`${p.label} missing — partial bundle detected; run npm run build:claude-plugin to refresh, or delete the bundle entirely`);
+    }
+  }
+} else if (presentCount === generatedPaths.length) {
+  checkPluginManifest();
+  checkPluginMcpJson();
+  checkGeneratedDirectories();
+  // Bundle is fully built — also verify it has not drifted from canonical
+  // .claude/{agents,skills,commands}/ + .mcp.json sources. Per ADR-0043 the
+  // verify gate does not require a built bundle, so the drift check no
+  // longer runs unconditionally from the package.json `check:claude-plugin`
+  // script. But when a contributor HAS built the bundle locally (e.g. for
+  // `claude --plugin-dir` smoke-test), shape-only validation lets stale or
+  // hand-edited bundles pass even though they will diverge from what the CI
+  // publish workflow rebuilds (Codex P2 on PR #478). Run the byte-level
+  // comparison here only when the full bundle is present.
+  checkBundleDrift();
+}
 
 failIfErrors(errors, "check:claude-plugin");
 
-function checkPluginManifest(): void {
-  if (!fs.existsSync(manifestPath)) return;
+function checkBundleDrift(): void {
+  // Resolve the build script via the same `repoRoot` the structural checks
+  // use (honours `SPECORATOR_ROOT` for the test harness). Leave `cwd`
+  // unset so node + tsx resolve against the parent process's cwd — that
+  // is the actual install root in both production and the test harness,
+  // which is where `node_modules/tsx` lives. `SPECORATOR_ROOT` propagates
+  // through `env` so the spawned build-claude-plugin reads sources from
+  // the fixture rather than the real repo.
+  // Resolve the build script via this file's on-disk location, not via
+  // `repoRoot`. `repoRoot` honours `SPECORATOR_ROOT` and points at the
+  // test fixture; the actual `build-claude-plugin.ts` always sits next to
+  // this file in the real install.
+  const buildScript = path.join(scriptsDir, "build-claude-plugin.ts");
+  const result = spawnSync(process.execPath, ["--import", "tsx", buildScript, "--check"], {
+    encoding: "utf8",
+    env: process.env,
+    windowsHide: true,
+  });
+  if (result.status === 0) return;
+  const message = (result.stderr || result.stdout || "").trim();
+  if (message) {
+    errors.push(`claude-plugin/specorator/ has drifted from canonical .claude sources; run npm run build:claude-plugin to refresh:\n${message}`);
+  } else {
+    errors.push("claude-plugin/specorator/ has drifted from canonical .claude sources; run npm run build:claude-plugin to refresh");
+  }
+}
 
+function collectGeneratedPaths(): Array<{ path: string; label: string }> {
+  return [
+    { path: manifestPath, label: "claude-plugin/specorator/.claude-plugin/plugin.json" },
+    { path: path.join(pluginRoot, ".mcp.json"), label: "claude-plugin/specorator/.mcp.json" },
+    { path: path.join(pluginRoot, "agents"), label: "claude-plugin/specorator/agents/" },
+    { path: path.join(pluginRoot, "skills"), label: "claude-plugin/specorator/skills/" },
+    { path: path.join(pluginRoot, "commands"), label: "claude-plugin/specorator/commands/" },
+  ];
+}
+
+function checkPluginManifest(): void {
   const manifest = readJson<PluginManifest>(manifestPath, "plugin manifest");
   if (!manifest) return;
 
@@ -126,7 +186,6 @@ function checkPluginReadme(): void {
 
 function checkPluginMcpJson(): void {
   const mcpPath = path.join(pluginRoot, ".mcp.json");
-  if (!fs.existsSync(mcpPath)) return;
   const parsed = readJson<{ mcpServers?: unknown }>(mcpPath, "plugin .mcp.json");
   if (!parsed) return;
   if (!parsed.mcpServers || typeof parsed.mcpServers !== "object") {
@@ -137,7 +196,6 @@ function checkPluginMcpJson(): void {
 function checkGeneratedDirectories(): void {
   for (const rel of ["agents", "skills", "commands"]) {
     const dir = path.join(pluginRoot, rel);
-    if (!fs.existsSync(dir)) continue;
     if (!fs.statSync(dir).isDirectory()) {
       errors.push(`claude-plugin/specorator/${rel} exists but is not a directory`);
       continue;

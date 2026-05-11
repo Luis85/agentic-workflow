@@ -106,31 +106,31 @@ test("build:claude-plugin --check reports plugin manifest drift when version is 
 test("check:claude-plugin validates manifest, marketplace, and generated directories", () => {
   const root = makeFixtureRoot();
   try {
-    write(root, ".claude-plugin/marketplace.json", JSON.stringify(marketplaceFixture()));
-    write(
-      root,
-      "claude-plugin/specorator/.claude-plugin/plugin.json",
-      JSON.stringify({
-        name: "specorator",
-        version: "0.6.0",
-        description: "Spec-driven workflow.",
-        repository: "https://github.com/Luis85/agentic-workflow",
-        license: "MIT",
-      }),
-    );
-    write(
-      root,
-      "claude-plugin/specorator/README.md",
-      ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
-    );
-    write(root, "claude-plugin/specorator/agents/dev.md", "# Dev\n");
-    write(root, "claude-plugin/specorator/skills/verify/SKILL.md", "# Verify\n");
-    write(root, "claude-plugin/specorator/commands/spec/start.md", "# Start\n");
-    write(root, "claude-plugin/specorator/.mcp.json", mcpFixture);
+    seedCheckFixture(root);
+    expect(runScript(buildScript, root).status).toBe(0);
 
     const result = runScript(checkScript, root);
-    expect(result.status).toBe(0);
+    expect(result.status, `stdout:\n${result.stdout}\nstderr:\n${result.stderr}`).toBe(0);
     expect(result.stdout).toContain("check:claude-plugin: ok");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("check:claude-plugin rejects a drifted bundle (Codex P2 on PR #478)", () => {
+  const root = makeFixtureRoot();
+  try {
+    seedCheckFixture(root);
+    expect(runScript(buildScript, root).status).toBe(0);
+    // Hand-edit one generated file so the bundle drifts from canonical
+    // sources. The all-or-nothing presence gate accepts this (all 5
+    // generated paths still present), but the byte-level drift check
+    // re-runs build:claude-plugin --check and surfaces the divergence.
+    write(root, "claude-plugin/specorator/agents/dev.md", "# Dev (hand-edited)\n");
+
+    const result = runScript(checkScript, root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("drifted from canonical .claude sources");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -149,6 +149,43 @@ test("check:claude-plugin passes on a clean checkout with no generated bundle (A
     const result = runScript(checkScript, root);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("check:claude-plugin: ok");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("check:claude-plugin rejects a partial bundle (ADR-0043)", () => {
+  const root = makeFixtureRoot();
+  try {
+    write(root, ".claude-plugin/marketplace.json", JSON.stringify(marketplaceFixture()));
+    write(
+      root,
+      "claude-plugin/specorator/README.md",
+      ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
+    );
+    // Three of five generated artifacts present, two missing — a partial
+    // bundle that the conditional-presence gate (Codex P2 on PR #478) must
+    // reject rather than silently pass.
+    write(
+      root,
+      "claude-plugin/specorator/.claude-plugin/plugin.json",
+      JSON.stringify({
+        name: "specorator",
+        version: "0.6.0",
+        description: "Spec-driven workflow.",
+        repository: "https://github.com/Luis85/agentic-workflow",
+        license: "MIT",
+      }),
+    );
+    write(root, "claude-plugin/specorator/.mcp.json", mcpFixture);
+    write(root, "claude-plugin/specorator/agents/dev.md", "# Dev\n");
+    // skills/ and commands/ deliberately omitted.
+
+    const result = runScript(checkScript, root);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("partial bundle detected");
+    expect(result.stderr).toContain("skills");
+    expect(result.stderr).toContain("commands");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -178,6 +215,25 @@ test("check:claude-plugin rejects a marketplace source that is not git-subdir (A
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+function seedCheckFixture(root: string): void {
+  // Canonical sources — what build:claude-plugin reads.
+  write(root, "package.json", JSON.stringify({ name: "fixture", version: "9.9.9" }));
+  write(root, ".claude/agents/dev.md", "# Dev\n");
+  write(root, ".claude/skills/verify/SKILL.md", "# Verify\n");
+  write(root, ".claude/commands/spec/start.md", "# Start\n");
+  write(root, ".mcp.json", mcpFixture);
+  // Plugin-shape committed files that build:claude-plugin does NOT touch.
+  write(root, ".claude-plugin/marketplace.json", JSON.stringify(marketplaceFixture()));
+  write(
+    root,
+    "claude-plugin/specorator/README.md",
+    ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
+  );
+  // Placeholder plugin.json so build:claude-plugin's compareManifest sees the
+  // generated tree's parent dir already exists.
+  write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
+}
 
 function marketplaceFixture() {
   return {
