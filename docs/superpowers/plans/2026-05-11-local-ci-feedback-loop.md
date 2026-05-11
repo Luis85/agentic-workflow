@@ -371,9 +371,9 @@ In `tools/automation-registry.yml`, find the `script:verify-changed` entry (arou
     path: scripts/verify-ci.ts
     purpose: Run the full CI gate — all local checks plus CI-only drift-detection checks (links, obsidian, sites-tokens, claude-plugin).
     read_only: true
-    safe_to_run_locally: false
+    safe_to_run_locally: true
     emits_json: false
-    used_by: [ci]
+    used_by: [ci, local]
     rerun_command: npm run verify:ci
 ```
 
