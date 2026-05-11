@@ -215,7 +215,20 @@ export const contentCheckTasks = [...checkTasks, ...ciOnlyCheckTasks].filter((ta
 
 `workflowCheckTasks` and `fastCheckTasks` filter from `checkTasks` only — leave them unchanged.
 
-- [ ] **Step 3: Run the tests — confirm they now pass**
+- [ ] **Step 3: Update `scripts/verify-json.ts` to include `ciOnlyCheckTasks`**
+
+`verify-json.ts` currently imports only `checkTasks`. After this extraction it must also include `ciOnlyCheckTasks` so the full-gate JSON output (used by `self-check` and CI machine-readable parsing) continues to report all checks.
+
+Change the file to:
+
+```typescript
+import { checkTasks, ciOnlyCheckTasks } from "./lib/tasks.js";
+import { runNodeTasksJson } from "./lib/runner.js";
+
+runNodeTasksJson([...checkTasks, ...ciOnlyCheckTasks], { heading: "verify" });
+```
+
+- [ ] **Step 4: Run the tests — confirm they now pass**
 
 ```bash
 npm run test:scripts -- tests/scripts/tasks.test.ts
@@ -223,10 +236,10 @@ npm run test:scripts -- tests/scripts/tasks.test.ts
 
 Expected: all 7 tests pass.
 
-- [ ] **Step 4: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts
+git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts scripts/verify-json.ts
 git commit -m "refactor(verify): extract ciOnlyCheckTasks for CI-only checks"
 ```
 
@@ -315,7 +328,7 @@ Expected: `valid`
 
 ```bash
 npm install
-git add package.json npm-shrinkwrap.json
+git add package.json package-lock.json
 git commit -m "feat(dx): add verify:ci script and simple-git-hooks pre-commit/pre-push"
 ```
 
