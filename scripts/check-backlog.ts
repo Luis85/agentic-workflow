@@ -50,11 +50,30 @@ if (fs.existsSync(backlogDir)) {
     for (const e of fmErrors) {
       errors.push(`${entry}: ${e}`);
     }
-    if (parsed.feature_slug) {
-      featureSlugsReferenced.add(parsed.feature_slug);
-      const specPath = path.join(specsDir, parsed.feature_slug);
-      if (!fs.existsSync(specPath)) {
-        warnings.push(`${entry}: feature_slug "${parsed.feature_slug}" has no specs/${parsed.feature_slug}/ directory`);
+    // Warn when filename number prefix drifts from frontmatter.number (skip 0000-*.md placeholders).
+    const numberPrefix = parseInt(entry, 10);
+    if (
+      !isNaN(numberPrefix) &&
+      numberPrefix !== 0 &&
+      parsed.number !== null &&
+      parsed.number !== 0 &&
+      numberPrefix !== parsed.number
+    ) {
+      warnings.push(
+        `${entry}: filename number ${numberPrefix} does not match frontmatter number ${parsed.number}`,
+      );
+    }
+    if (parsed.feature_slug != null) {
+      if (typeof parsed.feature_slug !== "string") {
+        errors.push(`${entry}: feature_slug must be a string or null`);
+      } else {
+        featureSlugsReferenced.add(parsed.feature_slug);
+        const specPath = path.join(specsDir, parsed.feature_slug);
+        if (!fs.existsSync(specPath)) {
+          warnings.push(
+            `${entry}: feature_slug "${parsed.feature_slug}" has no specs/${parsed.feature_slug}/ directory`,
+          );
+        }
       }
     }
   }

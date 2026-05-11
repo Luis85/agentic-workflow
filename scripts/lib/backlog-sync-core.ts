@@ -75,12 +75,20 @@ export interface PlanInput {
   placeholderHints?: ReadonlyArray<PlaceholderHint>;
 }
 
-function deriveRoadmapStatus(state: "open" | "closed", labels: string[]): RoadmapStatus {
+function deriveRoadmapStatus(
+  state: "open" | "closed",
+  labels: string[],
+  stateReason: string | null,
+  merged?: boolean,
+): RoadmapStatus {
   const set = new Set(labels.map((l) => l.toLowerCase()));
   if (set.has("shipped") || set.has("released")) return "shipped";
   if (set.has("in-review") || set.has("review")) return "in-review";
   if (set.has("in-progress") || set.has("wip")) return "in-progress";
-  if (state === "closed") return "cancelled";
+  if (state === "closed") {
+    if (merged === true || stateReason?.toLowerCase() === "completed") return "shipped";
+    return "cancelled";
+  }
   return "planned";
 }
 
@@ -100,7 +108,7 @@ function buildNextFrontmatter(
   );
 
   const roadmap_status: RoadmapStatus =
-    prev?.roadmap_status ?? deriveRoadmapStatus(gh.state, gh.labels);
+    prev?.roadmap_status ?? deriveRoadmapStatus(gh.state, gh.labels, gh.state_reason, gh.merged);
 
   const aliases = prev?.aliases?.includes(gh.title)
     ? prev.aliases
