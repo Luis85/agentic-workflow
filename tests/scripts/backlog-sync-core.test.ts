@@ -142,6 +142,24 @@ test("planBacklogSync respects type_locked: true", () => {
   expect(plan[0].nextFrontmatter.type).toBe("prd");
 });
 
+test("planBacklogSync throws on duplicate backlog numbers in local files", () => {
+  const local1: LocalFile = {
+    filePath: "335-some-issue.md",
+    slug: "335-some-issue",
+    frontmatter: { ...buildBaseFrontmatter(ghIssue), number: 335 },
+    body: "",
+  };
+  const local2: LocalFile = {
+    filePath: "335-some-issue-duplicate.md",
+    slug: "335-some-issue-duplicate",
+    frontmatter: { ...buildBaseFrontmatter(ghIssue), number: 335 },
+    body: "",
+  };
+  expect(() =>
+    planBacklogSync({ ghItems: [], localFiles: [local1, local2], config: cfg }),
+  ).toThrow(/Duplicate backlog number 335/);
+});
+
 test("planBacklogSync renames 0000-<slug>.md to <real>-<slug>.md on first match", () => {
   const placeholder: LocalFile = {
     filePath: "0000-sample-issue.md",

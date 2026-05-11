@@ -291,7 +291,7 @@ function readLocalFiles(): LocalFile[] {
   if (!fs.existsSync(dir)) return [];
   const out: LocalFile[] = [];
   for (const entry of fs.readdirSync(dir)) {
-    if (!entry.endsWith(".md") || entry === "README.md") continue;
+    if (!entry.endsWith(".md") || entry === "README.md" || entry.startsWith(".")) continue;
     const full = path.join(dir, entry);
     const text = fs.readFileSync(full, "utf8");
     const fm = extractFrontmatter(text);

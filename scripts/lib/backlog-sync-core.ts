@@ -184,6 +184,12 @@ export function planBacklogSync(input: PlanInput): SyncAction[] {
   const placeholders: LocalFile[] = [];
   for (const lf of localFiles) {
     if (lf.frontmatter.number !== null && lf.frontmatter.number > 0) {
+      const collision = localByNumber.get(lf.frontmatter.number);
+      if (collision) {
+        throw new Error(
+          `Duplicate backlog number ${lf.frontmatter.number}: "${collision.filePath}" and "${lf.filePath}"`,
+        );
+      }
       localByNumber.set(lf.frontmatter.number, lf);
     } else {
       placeholders.push(lf);
