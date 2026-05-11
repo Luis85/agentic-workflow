@@ -53,6 +53,7 @@ on:
       - 'docs/adr/**'
       - 'docs/glossary/**'
       - 'docs/specorator-product/**'
+      - 'docs/backlog/**'
   workflow_dispatch:
   workflow_call:
 ```
