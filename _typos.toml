@@ -31,6 +31,7 @@ wrk = "wrk"          # HTTP load-testing tool
 # Intentional non-words used in prose
 mis = "mis"          # used in compound forms ("mis-typed")
 criticals = "criticals"  # plural informal noun for critical findings
+caf = "caf"          # substring of slug-derive test fixture "caf-r-sum" (slugifies "café — résumé")
 
 [files]
 extend-exclude = [
@@ -40,8 +41,7 @@ extend-exclude = [
   "package-lock.json",
   "*.svg",
   "docs/scripts/**",
-  "docs/issues/[0-9][0-9][0-9][0-9][0-9][0-9].md",
-  "docs/pull-requests/**",
+  "docs/backlog/**",
   "graph/**",
   "github-archive/**",
 ]

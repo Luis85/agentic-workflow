@@ -1,42 +1,45 @@
 ---
-issue_number: null
-title: "<Human-readable feature title>"
-feature_slug: <feature-slug>
-type: feature
-roadmap_status: planned
-stage: idea
-github_url: null
+number: null
+kind: issue
+type: issue
+type_locked: false
+title: "<title>"
+aliases:
+  - "<title>"
+state: open
+state_reason: null
+url: null
+author: null
 labels: []
 milestone: null
 assignees: []
-created_at: YYYY-MM-DD
-updated_at: YYYY-MM-DD
+created_at: "<today>"
+updated_at: "<today>"
+closed_at: null
+comments_count: 0
+events_count: 0
+locked: false
+feature_slug: <slug>
+stage: idea
+roadmap_status: planned
+draft: null
+merged: null
+merged_at: null
+merge_commit_sha: null
+base_ref: null
+head_ref: null
+review_count: null
+review_comments_count: null
+commit_count: null
+changed_files: null
+additions: null
+deletions: null
+tags:
+  - "kind/issue"
+  - "type/issue"
+  - "status/planned"
 ---
 
-# <Human-readable feature title>
+# <title>
 
-> Issue for `specs/<feature-slug>/`. Created by `/spec:start`.
-
-## Summary
-
-<!-- One-paragraph description of the feature or fix. Matches the intent captured in specs/<feature-slug>/idea.md. -->
-
-## Acceptance criteria
-
-<!-- High-level acceptance criteria. Detailed EARS-formatted requirements live in specs/<feature-slug>/requirements.md. -->
-
-- [ ] …
-
-## Links
-
-- Spec folder: `specs/<feature-slug>/`
-- Workflow state: `specs/<feature-slug>/workflow-state.md`
-- GitHub: <!-- fill after gh issue create -->
-
-## Changelog
-
-<!-- Append entries as the issue progresses. -->
-
-| Date | Stage | Event |
-|---|---|---|
-| YYYY-MM-DD | idea | Issue created by `/spec:start` |
+<body placeholder>

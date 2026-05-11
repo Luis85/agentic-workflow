@@ -17,8 +17,7 @@ graphify-out/
 # Generated references and synchronized archives are too noisy for the
 # committed contributor map, especially with graphify's Markdown extraction.
 docs/scripts/
-docs/issues/[0-9][0-9][0-9][0-9][0-9][0-9].md
-docs/pull-requests/
+docs/backlog/
 
 # Keep the committed map focused on the live template surface. Detailed
 # lifecycle artifacts, test suites, and examples remain searchable in git.
