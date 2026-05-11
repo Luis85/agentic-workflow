@@ -182,9 +182,14 @@ on:
     branches: [main]
     paths:
       - 'sites/**'
+      - 'specs/**'
+      - 'issues/**'
+      - 'docs/specorator.md'
+      - 'docs/user-manuals/**'
       - 'docs/adr/**'
       - 'docs/glossary/**'
-      - 'issues/**'
+      - 'docs/specorator-product/**'
+      - 'docs/backlog/**'
   workflow_dispatch:
   workflow_call:
 ```
