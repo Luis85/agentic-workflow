@@ -51,6 +51,8 @@ on:
     paths:
       - 'sites/**'
       - 'specs/**'
+      - 'docs/specorator.md'
+      - 'docs/user-manuals/**'
       - 'docs/adr/**'
       - 'docs/glossary/**'
       - 'docs/specorator-product/**'
@@ -165,7 +167,7 @@ Expected: actionlint passes on the modified workflow.
 - [ ] **Step 3: Manually dispatch the workflow to rebuild the orphan branch**
 
 ```bash
-gh workflow run publish-claude-plugin.yml
+gh workflow run publish-claude-plugin.yml --ref main
 ```
 
 Wait ~60 seconds, then verify the orphan branch layout:
@@ -328,7 +330,7 @@ Expected: all checks pass. If `check:claude-plugin` fails because it can no long
 - [ ] **Step 6: Commit and open PR**
 
 ```bash
-git add .claude-plugin/marketplace.json .gitignore docs/adr/0043-plugin-distribution-orphan-branch.md
+git add .claude-plugin/marketplace.json .gitignore docs/adr/0043-plugin-distribution-orphan-branch.md scripts/check-claude-plugin.ts
 git commit -m "feat(plugin): distribute bundle via dist/claude-plugin orphan branch (ADR-0043)"
 gh pr create --title "feat(plugin): migrate plugin distribution to orphan branch (ADR-0043)" --body "Switches marketplace source from relative path to git-subdir on dist/claude-plugin. Gitignores the bundle from main. Existing users need one /plugin marketplace update."
 ```
