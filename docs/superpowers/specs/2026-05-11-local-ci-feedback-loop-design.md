@@ -59,11 +59,11 @@ Add to `package.json`:
   "pre-push": "npm run verify:changed"
 },
 "scripts": {
-  "prepare": "simple-git-hooks || true"
+  "prepare": "simple-git-hooks || node -e \"\""
 }
 ```
 
-Run `npm install` once to activate hooks. The `|| true` makes the prepare step non-fatal in CI environments where `.git` may be absent.
+Run `npm install` once to activate hooks. The `|| node -e ""` fallback makes the prepare step non-fatal in environments where `.git` may be absent; `node -e ""` exits 0 on all platforms (unlike `|| true`, which is POSIX-only and fails on Windows `cmd.exe`).
 
 **Windows:** `simple-git-hooks` writes POSIX shell scripts; Git Bash on Windows executes them. No extra setup needed.
 
