@@ -71,6 +71,7 @@ interface RawGhListItem {
   updatedAt: string;
   closedAt?: string | null;
   comments?: number;
+  locked?: boolean;
 }
 
 function ghJson<T>(args: string[]): T {
@@ -118,6 +119,7 @@ interface RestIssue {
   assignees?: ({ login?: string | null } | null)[];
   body?: string | null;
   comments?: number;
+  locked?: boolean;
   created_at: string;
   updated_at: string;
   closed_at?: string | null;
@@ -135,6 +137,7 @@ interface RestPull {
   assignees?: ({ login?: string | null } | null)[];
   body?: string | null;
   comments?: number;
+  locked?: boolean;
   draft?: boolean;
   merged_at?: string | null;
   merge_commit_sha?: string | null;
@@ -189,6 +192,7 @@ function fetchAllIssues(repoSlug: string): RawGhListItem[] {
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
       comments: it.comments ?? 0,
+      locked: it.locked ?? false,
     });
   }
   return issues;
@@ -226,6 +230,7 @@ function fetchAllPrs(repoSlug: string): RawGhPrItem[] {
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
       comments: it.comments ?? 0,
+      locked: it.locked ?? false,
       isDraft: it.draft ?? false,
       mergedAt: it.merged_at ?? null,
       ...(it.merge_commit_sha ? { mergeCommit: { oid: it.merge_commit_sha } } : {}),
@@ -261,7 +266,7 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
       ? raw.comments.length
       : (raw.comments ?? 0),
     events_count: 0,
-    locked: false,
+    locked: raw.locked ?? false,
   };
   if (kind === "pull-request") {
     const pr = raw as RawGhPrItem;
