@@ -218,7 +218,7 @@ jobs:
       # does not opt into npmjs.com trusted publishing (#387).
       - name: Generate tarball provenance attestation
         if: ${{ ! inputs.dry_run }}
-        uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a # v3
+        uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
         with:
           subject-path: ${{ steps.pack.outputs.tarball }}
 
