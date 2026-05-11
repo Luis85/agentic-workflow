@@ -160,6 +160,31 @@ test("planBacklogSync throws on duplicate backlog numbers in local files", () =>
   ).toThrow(/Duplicate backlog number 335/);
 });
 
+test("planBacklogSync renames placeholder when hint slug carries raw filename prefix", () => {
+  // Callers may forward lf.slug directly (e.g. "0000-sample-issue") without
+  // stripping the number prefix first. planBacklogSync must normalise before
+  // comparing so the hint still matches the title-derived slug.
+  const placeholder: LocalFile = {
+    filePath: "0000-sample-issue.md",
+    slug: "0000-sample-issue",
+    frontmatter: {
+      ...buildBaseFrontmatter(ghIssue),
+      number: null,
+      feature_slug: null,
+    },
+    body: "",
+  };
+  const plan = planBacklogSync({
+    ghItems: [ghIssue],
+    localFiles: [placeholder],
+    config: cfg,
+    placeholderHints: [{ slug: "0000-sample-issue", featureSlug: null }],
+  });
+  expect(plan[0].action).toBe("rename");
+  if (plan[0].action !== "rename") return;
+  expect(plan[0].targetSlug).toBe("100-sample-issue");
+});
+
 test("planBacklogSync renames 0000-<slug>.md to <real>-<slug>.md on first match", () => {
   const placeholder: LocalFile = {
     filePath: "0000-sample-issue.md",

@@ -202,9 +202,11 @@ export function planBacklogSync(input: PlanInput): SyncAction[] {
     const titleSlug = deriveSlug(gh.title);
 
     // 1. Try to match a placeholder file by feature_slug or by derived slug.
+    // Strip any leading number prefix (e.g. "0000-") from h.slug so callers can
+    // forward the raw filename slug without a separate normalization step.
     const placeholderHint = placeholderHints.find(
       (h) =>
-        h.slug === titleSlug ||
+        h.slug.replace(/^\d+-/, '') === titleSlug ||
         (h.featureSlug &&
           new RegExp(`(?<![a-zA-Z0-9-])${h.featureSlug}(?![a-zA-Z0-9-])`).test(gh.body)),
     );
