@@ -80,4 +80,4 @@ v0.8.0 release cycle, 2026-05-10:
 - Run 25640962728 — npmjs.com TP Environment set to `release`; v0.8.0-rc.1 published end-to-end with sigstore provenance.
 - Run 25641268853 — v0.8.0 final dispatched; `latest` dist-tag moved to 0.8.0.
 
-Underlying ADRs: [ADR-0020](../../docs/adr/0020-v05-release-branch-strategy.md), [ADR-0040](../../docs/adr/0040-migrate-npm-publication-to-npmjs-com.md), [ADR-0044](../../docs/adr/0044-restore-npmjs-trusted-publishing.md).
+Underlying ADRs: [ADR-0020](../../docs/adr/0020-v05-release-branch-strategy.md), [ADR-0040](../../docs/adr/0040-migrate-npm-publication-to-npmjs-com.md), [ADR-0041](../../docs/adr/0041-defer-npmjs-trusted-publishing.md) (deferred; v0.8.0 restored TP end-to-end).
