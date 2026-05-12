@@ -11,13 +11,13 @@ Push a real branch, open a draft PR, request a Codex review, respond to the feed
 
 ## Steps
 
-1. **Create a topic branch** from your integration branch. Detect it (defaults to `main` if `origin/HEAD` is not set):
+1. **Create a topic branch** from your integration branch. Detect it — set `INTEGRATION` to match your project's branching shape (`develop` for Shape B, `main` for Shape A; see `docs/branching.md`):
    ```bash
    INTEGRATION=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
-   INTEGRATION=${INTEGRATION:-main}
+   INTEGRATION=${INTEGRATION:-develop}  # default is Shape B; change to main for Shape A
    git switch "$INTEGRATION"
    git pull --ff-only
-   git switch -c feat/<scope>/<short-description>
+   git switch -c feat/<short-description>
    ```
 
 2. **Make a small, real change.** For example: fix a typo in a docs file, add a placeholder test, or update a template. The change does not need to be complete — it just needs to exist.
@@ -30,7 +30,7 @@ Push a real branch, open a draft PR, request a Codex review, respond to the feed
 
 4. **Push and open a draft PR**:
    ```bash
-   git push -u origin feat/<scope>/<short-description>
+   git push -u origin feat/<short-description>
    gh pr create --draft --title "feat(<scope>): <what it does>" --body "Closes #<issue-number>"
    ```
 
@@ -44,7 +44,7 @@ Push a real branch, open a draft PR, request a Codex review, respond to the feed
 
 ## Acceptance criteria
 
-- [ ] Branch follows the `feat/<scope>/<description>` naming convention.
+- [ ] Branch follows the `feat/<short-description>` naming convention (valid prefixes: `feat/`, `fix/`, `refactor/`, `chore/`, `docs/`).
 - [ ] Draft PR exists and references the parent issue.
 - [ ] At least one Codex review was requested.
 - [ ] At least one review finding was addressed (either with a code change or a reasoned reply).
