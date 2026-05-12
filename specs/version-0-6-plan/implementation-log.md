@@ -48,6 +48,26 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Deviation from spec:** PR-D hook packs (T-V06-008/T-V06-009) slips to v0.7.
 - **Notes:** To protect the v1.0 timeline, v0.6 keeps PR-B golden-path proof, PR-C thin adapter set, PR-E QA/reviewer security path, PR-F adoption profiles, and PR-G ISO watch item. PR-D remains valuable but is optional automation hardening and should not block v0.6, PR-H positioning, PR-I release readiness, or v1.0 readiness. T-V06-012 no longer depends on T-V06-009; hook-pack positioning waits for v0.7.
 
+### 2026-05-12 - T-V06-003 - Define golden-path demo contract
+
+- **Files changed:** `docs/golden-path-contract.md` (new)
+- **Commit:** PR #176.
+- **Spec reference:** SPEC-V06-002 (REQ-V06-002, NFR-V06-005)
+- **Owner:** analyst
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Contract defines demo subject (glossary-term / Tracer Bullet), plugin-first install path, expected artifacts shape, EVIDENCE.md schema, validation scope, and success criteria. CLAR-V06-003 resolution noted inline — fully automated CI demo deferred.
+
+### 2026-05-12 - T-V06-004 - Execute and record golden-path evidence
+
+- **Files changed:** `examples/glossary-term/` (new — 13 lifecycle artifacts + EVIDENCE.md); `examples/cli-todo/EVIDENCE.md` (new — required to satisfy the new EVIDENCE.md check for existing examples); `docs/glossary/tracer-bullet.md` (new); `docs/tutorials/first-feature.md` (removed desk caveat); `examples/README.md` (added glossary-term entry); `scripts/lib/spec-state.ts` (added examplesEvidenceDiagnostics); `scripts/check-spec-state.ts` (extended to check EVIDENCE.md); `docs/scripts/lib/spec-state/` (regenerated via fix:script-docs)
+- **Commit:** PR #176.
+- **Spec reference:** SPEC-V06-002 (REQ-V06-002, NFR-V06-005)
+- **Owner:** qa
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Artifacts produced as maintainer-run desk-validated evidence following the contract. CLAR-V06-003 scope respected. Deterministic check (EVIDENCE.md present per example dir with workflow-state.md) added to check-spec-state. Tutorial "No live run yet" caveat removed.
+
 ## Deviations summary
 
 | Date | Task | Deviation | Reason | ADR |

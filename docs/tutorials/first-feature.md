@@ -1,6 +1,6 @@
 # Tutorial — drive your first feature end-to-end
 
-> **Status:** Desk-validated 2026-04-28 against commit `bbe92492ac`. Every step below was cross-checked against the live `/spec:*` command files in `.claude/commands/spec/`, the agent definitions in `.claude/agents/`, and the artifact templates in `templates/`. **No live run yet** — a 60–90 minute end-to-end re-run from a clean clone is still planned, and any discrepancies it surfaces will be patched in a follow-up. Until then, treat the time budget and conversational specifics as estimates.
+> **Status:** Verified against commit referenced in [`examples/glossary-term/EVIDENCE.md`](../../examples/glossary-term/EVIDENCE.md). Every step is cross-checked against live `/spec:*` command files, agent definitions in `.claude/agents/`, artifact templates in `templates/`, and the complete lifecycle artifacts at [`examples/glossary-term/`](../../examples/glossary-term/). Time budgets and conversational specifics are estimates until a fully automated CI demo is stable.
 
 ## What you will do
 

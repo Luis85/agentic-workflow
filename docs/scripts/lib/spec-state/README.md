@@ -19,5 +19,6 @@ entry_point: true
 ## Functions
 
 - [examplesCoverageDiagnostics](functions/examplesCoverageDiagnostics.md)
+- [examplesEvidenceDiagnostics](functions/examplesEvidenceDiagnostics.md)
 - [parseStageProgressTable](functions/parseStageProgressTable.md)
 - [specStateDiagnosticsForText](functions/specStateDiagnosticsForText.md)

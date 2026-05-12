@@ -69,6 +69,17 @@ export function examplesCoverageDiagnostics(missingSubdirs: string[]): string[] 
 }
 
 /**
+ * Emit a diagnostic for each example subdirectory that has a workflow-state.md
+ * but is missing an EVIDENCE.md file.
+ *
+ * @param missingSubdirs - Repository-relative paths of example subdirectories that lack EVIDENCE.md.
+ * @returns Diagnostic messages, one per missing path.
+ */
+export function examplesEvidenceDiagnostics(missingSubdirs: string[]): string[] {
+  return missingSubdirs.map((subdir) => `${subdir} missing EVIDENCE.md`);
+}
+
+/**
  * Extract artifact-status pairs from the Stage progress Markdown table.
  *
  * @param body - Markdown body after the YAML frontmatter.
