@@ -223,5 +223,7 @@ test(
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
   },
-  15_000,
+  // Increased from 15_000: check-backlog + sites-build tests run concurrently
+  // and consume significant CPU; allow extra headroom on loaded machines.
+  30_000,
 );

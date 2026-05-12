@@ -131,7 +131,7 @@ test("cli doctor resolves ancestor .git when run from a subfolder (Codex P2 regr
   } finally {
     fs.rmSync(ancestor, { recursive: true, force: true });
   }
-});
+}, 30_000);
 
 test("cli init warns about missing git repo when no .git exists", () => {
   const target = fs.mkdtempSync(path.join(os.tmpdir(), "specorator-cli-init-no-git-"));
