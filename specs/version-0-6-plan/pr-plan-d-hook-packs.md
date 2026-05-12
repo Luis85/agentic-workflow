@@ -1,6 +1,6 @@
 # PR-D — Hook packs
 
-> Implementer brief for the v0.6 hook-packs slice. Branch: `feat/v06-hook-packs`. Tracking issue: [#91](https://github.com/Luis85/agentic-workflow/issues/91). Milestone: v0.6.
+> Implementer brief for the hook-packs slice (implemented in the v0.8 cycle). Branch: `feat/v06-hook-packs`. Tracking issue: [#91](https://github.com/Luis85/agentic-workflow/issues/91). Originally targeted v0.6, deferred to v0.7, completed in v0.8 cycle.
 
 ## Tasks
 

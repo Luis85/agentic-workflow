@@ -19,7 +19,7 @@
     "PreToolUse": [
       {
         "_comment": "Pack 1 — Worktree guard: advisory warning when editing non-trivial files outside a worktree.",
-        "matcher": "Edit,Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
@@ -52,7 +52,7 @@
     "PostToolUse": [
       {
         "_comment": "Pack 3 — Markdown guard: advisory frontmatter check after editing artifact .md files.",
-        "matcher": "Edit,Write",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",

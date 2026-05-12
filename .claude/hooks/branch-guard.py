@@ -50,7 +50,8 @@ def main():
     if branch in PROTECTED_BRANCHES:
         print(
             f"[branch-guard] Commit on {branch!r} blocked. "
-            "Use a topic branch. See docs/branching.md."
+            "Use a topic branch. See docs/branching.md.",
+            file=sys.stderr,
         )
         sys.exit(2)
 
