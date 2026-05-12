@@ -257,13 +257,40 @@ return allCheckTasks.filter((task) => selected.has(task.name));
 
 No other changes to `changed-checks.ts` are needed — the routing rules (`isContentSurface`, `isObsidianAsset`, etc.) stay as-is. CI-only checks appearing in a targeted `verify:changed` run is intentional: they fire only when their specific file surface is touched, keeping the push gate targeted rather than exhaustive.
 
-- [ ] **Step 5: Confirm `changed-checks.test.ts` still passes (no expectation changes needed)**
+- [ ] **Step 5: Update `changed-checks.test.ts` expectations for the new task order, then confirm tests pass**
 
+Moving `check:links` and `check:obsidian` to `ciOnlyCheckTasks` changes the order returned by `tasksForChangedFiles` — those tasks now appear after all remaining `checkTasks` entries in `allCheckTasks`. Four `toEqual` assertions need updated arrays in `tests/scripts/changed-checks.test.ts`:
+
+**"changed Markdown selects content checks"** — `docs/quality-framework.md`:
+```typescript
+// before:  ["check:links", "check:frontmatter", "check:obsidian"]
+["check:frontmatter", "check:links", "check:obsidian"]
+```
+
+**"changed spec artifacts select spec and traceability checks"** — `specs/example/workflow-state.md`:
+```typescript
+// before:  ["check:links", "check:frontmatter", "check:obsidian", "check:specs", "check:traceability"]
+["check:frontmatter", "check:specs", "check:traceability", "check:links", "check:obsidian"]
+```
+
+**"workflow contract files select workflow-docs checks"** — first `toEqual` (`.codex/instructions.md`):
+```typescript
+// before:  ["check:automation-registry", "check:links", "check:workflow-docs", "check:frontmatter", "check:obsidian"]
+["check:automation-registry", "check:workflow-docs", "check:frontmatter", "check:links", "check:obsidian"]
+```
+
+**"changed agent artifacts select agent and automation checks"** — `.claude/skills/verify/SKILL.md`:
+```typescript
+// before:  ["check:automation-registry", "check:agents", "check:links", "check:workflow-docs", "check:frontmatter", "check:obsidian"]
+["check:automation-registry", "check:agents", "check:workflow-docs", "check:frontmatter", "check:links", "check:obsidian"]
+```
+
+Then confirm:
 ```bash
 npm run test:scripts -- tests/scripts/changed-checks.test.ts
 ```
 
-Expected: all tests pass. The tests expect `check:links` and `check:obsidian` for content changes — those still appear because `allCheckTasks` includes `ciOnlyCheckTasks`.
+Expected: all tests pass.
 
 - [ ] **Step 6: Run the task array tests — confirm they now pass**
 
