@@ -1,6 +1,5 @@
 ---
 description: Specorator project conventions and workflow rules for Cursor and editor-agents
-globs:
 alwaysApply: true
 ---
 
