@@ -7,7 +7,7 @@ title: "v0.5.2 — Immutable-releases probe: map HTTP 404 to disabled (state-mac
 aliases:
   - "v0.5.2 — Immutable-releases probe: map HTTP 404 to disabled (state-machine completeness)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/244
 author: Luis85
 labels:

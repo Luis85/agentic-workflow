@@ -7,7 +7,7 @@ title: "docs(P3): document meta-feature skip convention"
 aliases:
   - "docs(P3): document meta-feature skip convention"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/212
 author: Luis85
 labels:

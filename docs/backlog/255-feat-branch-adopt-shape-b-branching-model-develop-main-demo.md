@@ -7,7 +7,7 @@ title: "feat(branch): adopt Shape B branching model (develop/main/demo)"
 aliases:
   - "feat(branch): adopt Shape B branching model (develop/main/demo)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/255
 author: Luis85
 labels:

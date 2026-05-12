@@ -7,7 +7,7 @@ title: "docs(product): define Specorator product ladder"
 aliases:
   - "docs(product): define Specorator product ladder"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/347
 author: Luis85
 labels:

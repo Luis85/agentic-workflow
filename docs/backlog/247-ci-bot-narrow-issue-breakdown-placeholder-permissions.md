@@ -7,7 +7,7 @@ title: "ci(bot): narrow issue-breakdown placeholder permissions"
 aliases:
   - "ci(bot): narrow issue-breakdown placeholder permissions"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/247
 author: Luis85
 labels:

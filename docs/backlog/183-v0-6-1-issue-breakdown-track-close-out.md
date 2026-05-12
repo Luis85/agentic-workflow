@@ -8,7 +8,7 @@ aliases:
   - "feat: Issue-breakdown track close-out"
   - v0.6.1 — Issue-breakdown track close-out
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/183
 author: Luis85
 labels:

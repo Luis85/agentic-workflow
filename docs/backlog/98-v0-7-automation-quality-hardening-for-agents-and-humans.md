@@ -8,7 +8,7 @@ aliases:
   - "feat: Automation quality hardening for agents and humans"
   - v0.7 — Automation quality hardening for agents and humans
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/98
 author: Luis85
 labels:

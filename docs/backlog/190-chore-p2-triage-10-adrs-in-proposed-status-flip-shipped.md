@@ -7,7 +7,7 @@ title: "chore(P2): Triage 10 ADRs in proposed status — flip shipped tracks to 
 aliases:
   - "chore(P2): Triage 10 ADRs in proposed status — flip shipped tracks to accepted"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/190
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "chore(P1): File ADR for Specorator vs agentic-workflow naming contract"
 aliases:
   - "chore(P1): File ADR for Specorator vs agentic-workflow naming contract"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/186
 author: Luis85
 labels:
