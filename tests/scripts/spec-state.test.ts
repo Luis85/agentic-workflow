@@ -316,6 +316,62 @@ test("evidenceFrontmatterDiagnostics does not report present keys as missing", (
   expect(diags.some((d) => d.includes("missing required key"))).toBe(false);
 });
 
+test("evidenceFrontmatterDiagnostics rejects non-ISO date", () => {
+  const text = validEvidence.replace("date: 2026-05-12", "date: tomorrow");
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} date must use YYYY-MM-DD`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts ISO date", () => {
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence);
+  expect(diags.some((d) => d.includes("date must"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects short commit SHA", () => {
+  const text = validEvidence.replace(
+    "commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5",
+    "commit: abc",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commit must be a 40-char hex SHA or "pending"`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts pending commit", () => {
+  const text = validEvidence.replace(
+    "commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5",
+    "commit: pending",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commit must"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands block scalar", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty caveats block scalar", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: |",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalars", () => {
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence);
+  expect(diags.some((d) => d.includes("must not be empty"))).toBe(false);
+});
+
 function completeWorkflowText(): string {
   return cleanText
     .replace("current_stage: idea", "current_stage: learning")

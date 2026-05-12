@@ -104,7 +104,35 @@ export function evidenceFrontmatterDiagnostics(rel: string, text: string): strin
       errors.push(`${rel} missing required key: ${key}`);
     }
   }
+
+  const dateMatch = /^date:[ \t]+(\S+)/m.exec(frontmatter.raw);
+  if (dateMatch && !/^\d{4}-\d{2}-\d{2}$/.test(dateMatch[1])) {
+    errors.push(`${rel} date must use YYYY-MM-DD`);
+  }
+
+  const commitMatch = /^commit:[ \t]+(\S+)/m.exec(frontmatter.raw);
+  if (commitMatch && !/^([0-9a-f]{40}|pending)$/.test(commitMatch[1])) {
+    errors.push(`${rel} commit must be a 40-char hex SHA or "pending"`);
+  }
+
+  for (const key of ["commands", "caveats"] as const) {
+    if (new RegExp(`^${key}:`, "m").test(frontmatter.raw) && !evidenceFieldHasContent(frontmatter.raw, key)) {
+      errors.push(`${rel} ${key} must not be empty`);
+    }
+  }
+
   return errors;
+}
+
+function evidenceFieldHasContent(raw: string, key: string): boolean {
+  const blockMatch = new RegExp(`^${key}:[ \\t]*[|>][ \\t]*$`, "m").exec(raw);
+  if (blockMatch) {
+    const after = raw.slice(blockMatch.index + blockMatch[0].length);
+    const nextTopLevelKey = /\n[a-zA-Z]/.exec(after);
+    const block = nextTopLevelKey ? after.slice(0, nextTopLevelKey.index) : after;
+    return /\n[ \t]+\S/.test(block);
+  }
+  return new RegExp(`^${key}:[ \\t]+\\S`, "m").test(raw);
 }
 
 /**

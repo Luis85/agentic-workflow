@@ -18,6 +18,7 @@ entry_point: true
 
 ## Functions
 
+- [evidenceFrontmatterDiagnostics](functions/evidenceFrontmatterDiagnostics.md)
 - [examplesCoverageDiagnostics](functions/examplesCoverageDiagnostics.md)
 - [examplesEvidenceDiagnostics](functions/examplesEvidenceDiagnostics.md)
 - [parseStageProgressTable](functions/parseStageProgressTable.md)
