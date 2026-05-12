@@ -14,11 +14,13 @@ These instructions adapt the shared repo rules in `AGENTS.md` to Codex's operati
 
 Before changing files, read:
 
-1. `AGENTS.md`
+1. `AGENTS.md` — canonical source of truth for all workflow rules, agent roles, and conventions
 2. `memory/constitution.md`
 3. `.claude/memory/MEMORY.md`
 4. The relevant workflow doc under `docs/`
 5. The relevant Codex workflow under `.codex/workflows/`
+
+This folder is the Codex-specific adapter layer. It extends but does not override `AGENTS.md`. See [`docs/adapters.md`](../docs/adapters.md) for the full adapter inventory and drift policy.
 
 Load scoped steering docs from `docs/steering/` only when they matter to the task.
 

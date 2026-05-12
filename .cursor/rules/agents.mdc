@@ -1,0 +1,30 @@
+---
+description: Specorator project conventions and workflow rules for Cursor and editor-agents
+globs:
+alwaysApply: true
+---
+
+# Specorator — project context
+
+This repository is **Specorator**, a template for spec-driven, agentic software development. The workflow itself is the deliverable.
+
+## Source of truth
+
+[`AGENTS.md`](../../AGENTS.md) is the single source of truth for workflow rules, agent roles, operating conventions, and repository layout. Read it first for any non-trivial change.
+
+Supporting context (in load order):
+
+1. `AGENTS.md` — project conventions, agent classes, operating rules
+2. `memory/constitution.md` — governing principles
+3. `docs/specorator.md` — full lifecycle workflow definition
+4. `specs/<feature>/workflow-state.md` — active feature state
+
+## Key conventions
+
+- All implementation derives from specs under `specs/<slug>/`. Read the relevant spec before writing code.
+- Commit messages: imperative, reference task IDs — `feat(area): add T-AREA-NNN description`.
+- One concern per branch; `npm run verify` green before push; no direct commits to `main` or `develop`.
+
+## Adapter note
+
+This rule is a thin pointer. It does not duplicate `AGENTS.md`. When `AGENTS.md` *Tool-specific notes* changes, sync this file. See [`docs/adapters.md`](../../docs/adapters.md).

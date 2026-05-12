@@ -101,7 +101,7 @@ For Claude Code users the plugin (Layer 2) is the adapter. For non-Claude tools,
 
 ## Architecture decisions
 
-- [ADR-0028](../../docs/adr/0028-claude-baseline-as-canonical-source.md) — Claude baseline is the canonical source; all adapters derive from it.
+- [ADR-0028](../../docs/adr/0028-claude-baseline-as-canonical-source-for-adapters.md) — Claude baseline is the canonical source; all adapters derive from it.
 - [ADR-0029](../../docs/adr/0029-adapter-pipeline-additive-only.md) — Adapter pipeline is additive-only; no adapter may override or remove canonical content.
 
 ## Workflow refs
