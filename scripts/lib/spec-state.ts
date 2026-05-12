@@ -79,6 +79,34 @@ export function examplesEvidenceDiagnostics(missingSubdirs: string[]): string[] 
   return missingSubdirs.map((subdir) => `${subdir} missing EVIDENCE.md`);
 }
 
+const EVIDENCE_REQUIRED_KEYS = ["date", "commit", "commands", "caveats"] as const;
+
+/**
+ * Validate the frontmatter of an EVIDENCE.md file against the golden-path contract schema.
+ *
+ * Required keys: date, commit, commands, caveats (docs/golden-path-contract.md §Evidence-note schema).
+ * Uses regex key-presence checks to handle block-scalar values (|) that the simple YAML parser
+ * does not fully reconstruct.
+ *
+ * @param rel - Repository-relative path of the EVIDENCE.md file, used as diagnostic prefix.
+ * @param text - Raw file contents.
+ * @returns Diagnostic messages, one per failure.
+ */
+export function evidenceFrontmatterDiagnostics(rel: string, text: string): string[] {
+  const errors: string[] = [];
+  const frontmatter = extractFrontmatter(text);
+  if (!frontmatter) {
+    errors.push(`${rel} is missing YAML frontmatter`);
+    return errors;
+  }
+  for (const key of EVIDENCE_REQUIRED_KEYS) {
+    if (!new RegExp(`^${key}:`, "m").test(frontmatter.raw)) {
+      errors.push(`${rel} missing required key: ${key}`);
+    }
+  }
+  return errors;
+}
+
 /**
  * Extract artifact-status pairs from the Stage progress Markdown table.
  *

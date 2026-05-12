@@ -1,5 +1,6 @@
 import { test, expect } from "vitest";
 import {
+  evidenceFrontmatterDiagnostics,
   examplesCoverageDiagnostics,
   parseStageProgressTable,
   specStateDiagnosticsForText,
@@ -271,6 +272,48 @@ test("parseStageProgressTable extracts artifact-status pairs", () => {
   expect(table.get("idea.md")).toBe("complete");
   expect(table.get("test-plan.md")).toBe("pending");
   expect(table.get("test-report.md")).toBe("pending");
+});
+
+const EVIDENCE_REL = "examples/glossary-term/EVIDENCE.md";
+
+const validEvidence = `---
+date: 2026-05-12
+commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5
+commands: |
+  /spec:start glossary-term DOCS
+  /spec:idea
+caveats: |
+  Desk-validated; CI validates artifacts deterministically.
+---
+
+# Evidence
+`;
+
+test("evidenceFrontmatterDiagnostics passes with all required keys present", () => {
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence)).toEqual([]);
+});
+
+test("evidenceFrontmatterDiagnostics reports missing frontmatter", () => {
+  const text = "# Evidence\nno frontmatter\n";
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} is missing YAML frontmatter`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics reports each missing required key", () => {
+  const text = `---
+date: 2026-05-12
+commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5
+---
+`;
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags).toContain(`${EVIDENCE_REL} missing required key: commands`);
+  expect(diags).toContain(`${EVIDENCE_REL} missing required key: caveats`);
+});
+
+test("evidenceFrontmatterDiagnostics does not report present keys as missing", () => {
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence);
+  expect(diags.some((d) => d.includes("missing required key"))).toBe(false);
 });
 
 function completeWorkflowText(): string {
