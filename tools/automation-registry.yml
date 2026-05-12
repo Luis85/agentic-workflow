@@ -720,6 +720,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow sync-backlog.yml
+  - id: workflow:ci-backlog-pass
+    kind: workflow
+    path: .github/workflows/ci-backlog-pass.yml
+    purpose: Pass-through CI for backlog-only PRs. Fires on docs/backlog/** changes to satisfy required status checks (Verify, spell check, scan for committed secrets) that are skipped by paths-ignore in the main CI workflows.
+    read_only: true
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow ci-backlog-pass.yml
   - id: workflow:publish-claude-plugin
     kind: workflow
     path: .github/workflows/publish-claude-plugin.yml
