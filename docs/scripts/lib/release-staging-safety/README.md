@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/release-staging-safety"
 description: "Entry point for generated API reference for the lib/release-staging-safety script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/release-staging-safety
+[specorator](../../modules.md) / lib/release-staging-safety
 
 # lib/release-staging-safety
 

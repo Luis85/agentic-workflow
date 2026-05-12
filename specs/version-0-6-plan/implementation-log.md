@@ -48,6 +48,20 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Deviation from spec:** PR-D hook packs (T-V06-008/T-V06-009) slips to v0.7.
 - **Notes:** To protect the v1.0 timeline, v0.6 keeps PR-B golden-path proof, PR-C thin adapter set, PR-E QA/reviewer security path, PR-F adoption profiles, and PR-G ISO watch item. PR-D remains valuable but is optional automation hardening and should not block v0.6, PR-H positioning, PR-I release readiness, or v1.0 readiness. T-V06-012 no longer depends on T-V06-009; hook-pack positioning waits for v0.7.
 
+### 2026-05-09 - Release published - v0.6.2
+
+- **Tag:** `v0.6.2` at `b006bbbf703cf14b1b51bdb4ca49850ddaf882f6` (PR #400 merge commit on `main`).
+- **GitHub Release:** https://github.com/Luis85/agentic-workflow/releases/tag/v0.6.2 (asset `luis85-agentic-workflow-0.6.2.tgz`, sha256 `f57ede4f2403a21ae66db59e7f0b2b6f0361ba897010af3f28bc550038ac9d46`, 936947 bytes).
+- **GitHub Package:** `@luis85/agentic-workflow@0.6.2` published to `https://npm.pkg.github.com` by the workflow's `Publish to GitHub Packages` step.
+- **Provenance:** `actions/attest-build-provenance` ran against the packed tarball before Release creation; `gh attestation verify` against the downloaded `.tgz` returned exit 0.
+- **Promotion path:** PR #399 (`develop` → `main`) closed in favor of PR #400 (`release/v0.6.2` → `main`) per ADR-0020 release-branch strategy. PR #399's Conventional Commits PR-title check failed on type `release:`; PR #400 used `chore(release):` and stayed green throughout.
+- **Workflow runs:** dry-run https://github.com/Luis85/agentic-workflow/actions/runs/25583679389 (green Layer 1 + Layer 2); stable publish https://github.com/Luis85/agentic-workflow/actions/runs/25583701449 (green confirm gate, attestation, Release create, package publish).
+- **Waiver:** `RELEASE_QUALITY_WAIVER` applied for the local Layer 1 pre-flight only — three `RELEASE_READINESS_QUALITY` findings (4 open blockers, 2 open clarifications, maturity level 1 < minimum 3) are inherited template-development state, unchanged from v0.6.1, and reflect ongoing v0.6 plan in-progress work rather than v0.6.2 regressions. The workflow runner's gate accepted the same signals via the repo `RELEASE_*` variables (no operator waiver needed in CI).
+- **Operator:** mendezluis0815@gmail.com via `gh workflow run release.yml`.
+- **Annotations:** `RELEASE_READINESS_IMMUTABLE_PROBE_DENIED` (informational) — workflow `GITHUB_TOKEN` lacked scope to query `repos/{owner}/{repo}/immutable-releases`. Verified manually before dispatch via local `gh api`: `{"enabled":false,"enforced_by_owner":false}` — Immutable Releases setting disabled, tag-burn risk avoided.
+- **Rollback:** none required.
+- **Follow-up:** v0.6 plan stays Stage 7 (Implementation) — v0.6.2 is a patch ship from the in-progress v0.6 plan, not a Stage 10 close. v0.6 plan retrospective triggers when the plan completes, not per patch release.
+
 ### 2026-05-12 - T-V06-005 - Design cross-tool adapter inventory
 
 - **Files changed:** `docs/adapters.md` (new); `specs/version-0-6-plan/pr-plan-c-cross-tool-adapters.md` (broken ADR link fixed)

@@ -24,6 +24,8 @@ This folder is the Codex-specific adapter layer. It extends but does not overrid
 
 Load scoped steering docs from `docs/steering/` only when they matter to the task.
 
+For architecture-improvement work — reducing coupling, refactoring shallow modules, or improving testability / AI-navigability — also read `.claude/skills/improve-codebase-architecture/SKILL.md` before proposing edits (skip if the skill is not available in the installed plugin version). Treat it as a practice guide: surface deepening opportunities first, then make implementation changes only after a candidate is selected.
+
 ## GitHub access
 
 When GitHub access is available, Codex should open the pull request itself. Do not stop after pushing a branch unless the human explicitly asked for branch-only work.

@@ -164,10 +164,11 @@ export function collectQualityMetrics(options: QualityMetricOptions = {}): Quali
   const checklistItems = [...checklistText.matchAll(checklistItemPattern)].length;
   const checklistGaps = [...checklistText.matchAll(checklistGapPattern)].length;
 
-  const activeBlockers = workflows
+  const nonSupersededWorkflows = workflows.filter((workflow) => workflow.status !== "superseded");
+  const activeBlockers = nonSupersededWorkflows
     .filter((workflow) => workflow.blockers > 0 || workflow.status === "blocked")
     .map((workflow) => `${workflow.feature} (${workflow.path})`);
-  const openClarifications = workflows
+  const openClarifications = nonSupersededWorkflows
     .filter((workflow) => workflow.openClarifications > 0)
     .map((workflow) => `${workflow.feature} (${workflow.path})`);
   const maturity = assessMaturity({
@@ -494,9 +495,10 @@ export function assessMaturity(input: MaturityInput): MaturityAssessment {
   const gaps: string[] = [];
   const workflowStateCount = input.workflowStateFiles?.length ?? input.workflows.length;
   const unreadableWorkflowStates = input.unreadableWorkflowStates ?? [];
+  const aggregatedWorkflows = input.workflows.filter((workflow) => workflow.status !== "superseded");
   const doneWorkflows = input.workflows.filter((workflow) => workflow.status === "done");
-  const averageStageScore = average(input.workflows.map((workflow) => workflow.stageScore));
-  const averageTraceability = average(input.workflows.map((workflow) => workflow.requirementCoverage));
+  const averageStageScore = average(aggregatedWorkflows.map((workflow) => workflow.stageScore));
+  const averageTraceability = average(aggregatedWorkflows.map((workflow) => workflow.requirementCoverage));
   let level = 0;
 
   if (input.workflows.length === 0) {

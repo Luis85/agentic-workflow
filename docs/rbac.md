@@ -99,6 +99,7 @@ Workflows declare least-privilege `permissions:` blocks. Current state (cross-re
 | [`pages.yml`](../.github/workflows/pages.yml) | push to `main`, manual | top-level `{}`; deploy job `contents: read` + `pages: write` + `id-token: write` | OIDC for Pages deployment. |
 | [`release.yml`](../.github/workflows/release.yml) | manual `workflow_dispatch` | `contents: write` + `packages: write` | GitHub Release + npm publish; pinned by `RELEASE_READINESS_WORKFLOW_PERMISSIONS` in `scripts/lib/release-readiness.ts` (T-V05-007). |
 | [`issue-breakdown-bot.yml`](../.github/workflows/issue-breakdown-bot.yml) | issue label `breakdown-me` | top-level `contents: read`; placeholder job `issues: write`; decompose job `contents: write` + `issues: write` + `pull-requests: write` | Decompose job gated by `vars.ISSUE_BREAKDOWN_BOT_ENABLED == 'true'`. |
+| [`sync-backlog.yml`](../.github/workflows/sync-backlog.yml) | daily schedule + manual dispatch | `contents: write` + `issues: read` + `pull-requests: write` | Exports GitHub Issues / PRs to `docs/backlog/`, pushes `automation/github-archive-sync`, opens or updates a PR, and requests auto-merge. |
 
 The release workflow's permission shape is **self-validated** at runtime by `npm run check:release-readiness` against the constant in `scripts/lib/release-readiness.ts`. Adopters changing the release flow must update both.
 
@@ -110,7 +111,7 @@ The release workflow's permission shape is **self-validated** at runtime by `npm
 | Build | OIDC-authenticated upload + deploy | `id-token: write` on the deploy job; no PAT. |
 | Custom domain | Optional | Set the `CNAME` file under `sites/` if used. |
 
-The product page lives at [`sites/index.html`](../sites/index.html); see [`docs/sink.md`](sink.md) ownership row.
+The product page lives at `sites/src/pages/index.astro` (Astro static site, built into `sites/dist/` per [ADR-0037](adr/0037-adopt-astro-for-product-page.md)); see [`docs/sink.md`](sink.md) ownership row.
 
 ### GitHub Packages (npm registry)
 
@@ -133,6 +134,7 @@ Default Specorator surfaces require **no custom secrets**. Tokens used are `secr
 | Name | Type | Used by | Notes |
 |---|---|---|---|
 | `ANTHROPIC_API_KEY` | secret | `issue-breakdown-bot.yml` decompose job, any locally wired Claude Code action | Only required when `ISSUE_BREAKDOWN_BOT_ENABLED=true`. |
+| `SYNC_BOT_TOKEN` | environment secret (`github-archive-sync`) | `sync-backlog.yml` | Optional. Fine-grained token for archive PR creation / auto-merge when required checks must be triggered by a non-`GITHUB_TOKEN` actor. Falls back to `GITHUB_TOKEN`. |
 | `ISSUE_BREAKDOWN_BOT_ENABLED` | repository variable | `issue-breakdown-bot.yml` job-level `if:` | Boolean gate; default off ships the placeholder job only. |
 | `RELEASE_CI_STATUS`, `RELEASE_VALIDATION_STATUS`, `RELEASE_QUALITY_WAIVER` | repository variables | `release.yml` Layer 1 readiness | Adopter-controlled release-readiness signals; see [`docs/release-readiness-guide.md`](release-readiness-guide.md). |
 | `GH_TOKEN` (per-bot env) | secret or repo-level | Operational bots when run outside Actions | See [§ Operational bots](#operational-bots) for the auth contract. |
@@ -283,7 +285,9 @@ When any of these skills writes during an active feature, the active `specs/<slu
 
 ## Part 3 — Threat model
 
-Three failure modes the doc and the enforcement layers exist to prevent.
+A full control-plane threat model — trust boundaries, named threat surfaces (local permissions, memory files, prompt instructions, GitHub mutation paths, operational bots, GitHub Actions), risk × mitigation map, gaps, and regression checks — lives in [`docs/agentic-control-plane-threat-model.md`](agentic-control-plane-threat-model.md). Read that document when triaging a permission diff or evaluating a new control-plane change.
+
+This section retains a quick summary of the three structural failure modes the RBAC declarations exist to prevent:
 
 | Failure | What it looks like | Mitigation |
 |---|---|---|
@@ -327,6 +331,7 @@ A `scripts/check-rbac.ts` that diffs declared agents and workflow permissions ag
 
 ## Cross-references
 
+- [`docs/agentic-control-plane-threat-model.md`](agentic-control-plane-threat-model.md) — full threat model: trust boundaries, named surfaces, risk map, gaps, regression checks.
 - [`docs/branching.md`](branching.md) — branching model the deny rules assume.
 - [`docs/verify-gate.md`](verify-gate.md) — local + CI gate before push.
 - [`docs/security-ci.md`](security-ci.md) — workflow security scans (actionlint, zizmor, gitleaks).

@@ -1,0 +1,51 @@
+---
+/**
+ * ProofGrid — three-up stat block (per design.md Part B §B.2).
+ *
+ * Each row is a value + label pair. Values render in `var(--ink)` at the
+ * canonical `.proof-value` weight (defined in colors_and_type.css);
+ * labels in `var(--muted)`.
+ *
+ * Content is supplied by the caller — no copy is hardcoded inside this
+ * component, so the page consumer (`index.astro`) traces every label/value
+ * back to a repository artifact (AGENTS.md table counts, memory/constitution.md
+ * articles, etc.).
+ */
+interface ProofItem {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  items: ProofItem[];
+}
+
+const { items } = Astro.props;
+---
+<dl class="proof-grid">
+  {items.map((item) => (
+    <div class="proof-grid__row">
+      <dt class="proof-value">{item.value}</dt>
+      <dd class="proof-grid__label">{item.label}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--gap-card);
+    margin: 0;
+    padding: 0;
+  }
+  .proof-grid__row {
+    margin: 0;
+  }
+  .proof-grid__label {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-sm);
+    line-height: var(--leading-snug);
+  }
+</style>

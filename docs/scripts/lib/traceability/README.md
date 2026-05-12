@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/traceability"
 description: "Entry point for generated API reference for the lib/traceability script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/traceability
+[specorator](../../modules.md) / lib/traceability
 
 # lib/traceability
 

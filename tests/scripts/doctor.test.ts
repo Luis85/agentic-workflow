@@ -1,14 +1,52 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import {
   branchReadinessCheck,
   dependencyReadinessCheck,
+  projectAnchorCheck,
   workflowReadinessChecks,
   worktreeHygieneCheck,
 } from "../../scripts/lib/doctor.js";
+
+test("projectAnchorCheck fails when neither .git nor package.json is found", () => {
+  const root = tempRepo();
+  try {
+    expect(projectAnchorCheck(root)).toMatchObject({
+      name: "project anchor",
+      status: "fail",
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("projectAnchorCheck warns when package.json exists but .git does not", () => {
+  const root = tempRepo();
+  try {
+    fs.writeFileSync(path.join(root, "package.json"), "{}\n", "utf8");
+    expect(projectAnchorCheck(root)).toMatchObject({
+      name: "project anchor",
+      status: "warn",
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("projectAnchorCheck passes when .git exists", () => {
+  const root = tempRepo();
+  try {
+    fs.mkdirSync(path.join(root, ".git"));
+    expect(projectAnchorCheck(root)).toMatchObject({
+      name: "project anchor",
+      status: "pass",
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test("dependencyReadinessCheck points lockfile installs at npm ci", () => {
   const root = tempRepo();
@@ -20,7 +58,7 @@ test("dependencyReadinessCheck points lockfile installs at npm ci", () => {
     });
     fs.writeFileSync(path.join(root, "package-lock.json"), "{}\n", "utf8");
 
-    assert.deepEqual(dependencyReadinessCheck(root), {
+    expect(dependencyReadinessCheck(root)).toEqual({
       name: "dependencies",
       status: "warn",
       detail: "node_modules missing; package-lock.json present",
@@ -42,7 +80,7 @@ test("dependencyReadinessCheck passes when node_modules and lockfile are both pr
     fs.writeFileSync(path.join(root, "package-lock.json"), "{}\n", "utf8");
     fs.mkdirSync(path.join(root, "node_modules"));
 
-    assert.deepEqual(dependencyReadinessCheck(root), {
+    expect(dependencyReadinessCheck(root)).toEqual({
       name: "dependencies",
       status: "pass",
       detail: "node_modules and package-lock.json present",
@@ -61,7 +99,7 @@ test("dependencyReadinessCheck warns when dependencies lack a lockfile", () => {
       },
     });
 
-    assert.deepEqual(dependencyReadinessCheck(root), {
+    expect(dependencyReadinessCheck(root)).toEqual({
       name: "dependencies",
       status: "warn",
       detail: "package-lock.json missing",
@@ -92,7 +130,7 @@ test("workflowReadinessChecks validates verify and Pages workflow contracts", ()
       "utf8",
     );
 
-    assert.deepEqual(workflowReadinessChecks(root), [
+    expect(workflowReadinessChecks(root)).toEqual([
       {
         name: "verify workflow",
         status: "pass",
@@ -117,13 +155,10 @@ test("workflowReadinessChecks reports missing workflow contract markers", () => 
     fs.writeFileSync(path.join(workflowDir, "verify.yml"), "steps:\n  - run: npm test\n", "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(
-      results[0].detail,
-      ".github/workflows/verify.yml missing pull_request:, push:, actions/checkout, actions/setup-node, cache: npm, npm ci, npm run verify, push trigger covers main branch, actions/checkout SHA-pinned, actions/setup-node SHA-pinned",
-    );
-    assert.equal(results[1].status, "fail");
-    assert.equal(results[1].detail, ".github/workflows/pages.yml missing");
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing pull_request:, push:, actions/checkout, actions/setup-node, cache: npm, npm ci, npm run verify, push trigger covers main branch, actions/checkout SHA-pinned, actions/setup-node SHA-pinned");
+    expect(results[1].status).toBe("fail");
+    expect(results[1].detail).toBe(".github/workflows/pages.yml missing");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -142,8 +177,8 @@ test("workflowReadinessChecks fails when verify.yml lacks the pull_request trigg
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(results[0].detail, ".github/workflows/verify.yml missing pull_request:");
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing pull_request:");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -162,11 +197,8 @@ test("workflowReadinessChecks fails when verify.yml push trigger does not cover 
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(
-      results[0].detail,
-      ".github/workflows/verify.yml missing push trigger covers main branch",
-    );
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing push trigger covers main branch");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -200,11 +232,8 @@ test("workflowReadinessChecks fails when verify.yml lacks a push trigger entirel
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(
-      results[0].detail,
-      ".github/workflows/verify.yml missing push:, push trigger covers main branch",
-    );
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing push:, push trigger covers main branch");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -239,11 +268,8 @@ test("workflowReadinessChecks fails when push: is empty and main only appears un
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(
-      results[0].detail,
-      ".github/workflows/verify.yml missing push trigger covers main branch",
-    );
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing push trigger covers main branch");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -277,8 +303,8 @@ test("workflowReadinessChecks accepts inline flow form `branches: [main]` for th
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "pass");
-    assert.equal(results[0].detail, ".github/workflows/verify.yml ready");
+    expect(results[0].status).toBe("pass");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml ready");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -300,8 +326,8 @@ test("workflowReadinessChecks fails when actions/checkout is not SHA-pinned in v
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(results[0].detail, ".github/workflows/verify.yml missing actions/checkout SHA-pinned");
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing actions/checkout SHA-pinned");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -323,8 +349,8 @@ test("workflowReadinessChecks fails when actions/setup-node is not SHA-pinned in
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(results[0].detail, ".github/workflows/verify.yml missing actions/setup-node SHA-pinned");
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing actions/setup-node SHA-pinned");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -363,11 +389,8 @@ test("workflowReadinessChecks fails when verify job is unpinned even if another 
     fs.writeFileSync(path.join(workflowDir, "pages.yml"), validPagesWorkflow(), "utf8");
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[0].status, "fail");
-    assert.equal(
-      results[0].detail,
-      ".github/workflows/verify.yml missing actions/checkout SHA-pinned, actions/setup-node SHA-pinned",
-    );
+    expect(results[0].status).toBe("fail");
+    expect(results[0].detail).toBe(".github/workflows/verify.yml missing actions/checkout SHA-pinned, actions/setup-node SHA-pinned");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -405,80 +428,68 @@ test("workflowReadinessChecks requires checkout before uploading Pages artifacts
     );
 
     const results = workflowReadinessChecks(root);
-    assert.equal(results[1].status, "fail");
-    assert.equal(results[1].detail, ".github/workflows/pages.yml missing actions/checkout");
+    expect(results[1].status).toBe("fail");
+    expect(results[1].detail).toBe(".github/workflows/pages.yml missing actions/checkout");
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
 
 test("branchReadinessCheck passes a clean tracked branch", () => {
-  assert.deepEqual(
-    branchReadinessCheck({
+  expect(branchReadinessCheck({
       branchName: "feat/example",
       upstreamName: "origin/feat/example",
       ahead: 0,
       behind: 0,
-    }),
-    {
+    })).toEqual({
       name: "branch",
       status: "pass",
       detail: "feat/example -> origin/feat/example",
-    },
-  );
+    });
 });
 
 test("branchReadinessCheck warns when a branch is behind upstream", () => {
-  assert.deepEqual(
-    branchReadinessCheck({
+  expect(branchReadinessCheck({
       branchName: "main",
       upstreamName: "origin/main",
       ahead: 0,
       behind: 3,
-    }),
-    {
+    })).toEqual({
       name: "branch",
       status: "warn",
       detail: "main -> origin/main; behind 3",
       hint: "run git pull --ff-only",
-    },
-  );
+    });
 });
 
 test("branchReadinessCheck warns when a topic branch is ahead", () => {
   // Topic-branch ahead path (line 147 in doctor.ts) — distinct from integration-branch ahead,
   // which fails. Topic ahead is the normal "ready to push" state and should warn, not fail.
-  assert.deepEqual(
-    branchReadinessCheck({
+  expect(branchReadinessCheck({
       branchName: "feat/example",
       upstreamName: "origin/feat/example",
       ahead: 2,
       behind: 0,
-    }),
-    {
+    })).toEqual({
       name: "branch",
       status: "warn",
       detail: "feat/example -> origin/feat/example; ahead 2",
       hint: "push or review local commits before handing off the branch",
-    },
-  );
+    });
 });
 
 test("branchReadinessCheck fails when an integration branch is ahead", () => {
-  assert.deepEqual(
-    branchReadinessCheck({
+  expect(branchReadinessCheck({
       branchName: "develop",
       upstreamName: "origin/develop",
       ahead: 1,
       behind: 0,
-    }),
-    {
+    })).toEqual({
       name: "branch",
       status: "fail",
       detail: "develop -> origin/develop; ahead 1",
       hint: "preserve any work on a topic branch, then reset develop only after confirming it is safe",
-    },
-  );
+    });
 });
 
 test("worktreeHygieneCheck warns for unregistered .worktrees directories", () => {
@@ -489,10 +500,10 @@ test("worktreeHygieneCheck warns for unregistered .worktrees directories", () =>
     currentBranch: "feat/current",
   });
 
-  assert.equal(result.status, "warn");
-  assert.equal(result.detail, "2 registered; 1 hygiene warning(s)");
-  assert.match(result.hint || "", /\.worktrees\/stale-empty is not registered \(branch unknown; merge state unknown\)/);
-  assert.match(result.hint || "", /git worktree prune/);
+  expect(result.status).toBe("warn");
+  expect(result.detail).toBe("2 registered; 1 hygiene warning(s)");
+  expect(result.hint || "").toMatch(/\.worktrees\/stale-empty is not registered \(branch unknown; merge state unknown\)/);
+  expect(result.hint || "").toMatch(/git worktree prune/);
 });
 
 test("worktreeHygieneCheck warns for merged local branches and registered stale worktrees", () => {
@@ -506,11 +517,11 @@ test("worktreeHygieneCheck warns for merged local branches and registered stale 
     currentBranch: "feat/current",
   });
 
-  assert.equal(result.status, "warn");
-  assert.equal(result.detail, "2 registered; 2 hygiene warning(s)");
-  assert.match(result.hint || "", /\.worktrees\/old uses feat\/old, already merged into origin\/main/);
-  assert.match(result.hint || "", /feat\/other is already merged into origin\/main/);
-  assert.match(result.hint || "", /git worktree prune/);
+  expect(result.status).toBe("warn");
+  expect(result.detail).toBe("2 registered; 2 hygiene warning(s)");
+  expect(result.hint || "").toMatch(/\.worktrees\/old uses feat\/old, already merged into origin\/main/);
+  expect(result.hint || "").toMatch(/feat\/other is already merged into origin\/main/);
+  expect(result.hint || "").toMatch(/git worktree prune/);
 });
 
 function tempRepo(): string {

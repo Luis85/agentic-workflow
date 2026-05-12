@@ -2,7 +2,6 @@
 name: portfolio-manager
 description: Use when managing a portfolio of programs and projects at the X (6-monthly strategic), Y (monthly tactical), or Z (daily operational) cycle cadence defined in P5 Express. Produces portfolio-definition.md, portfolio-roadmap.md, portfolio-progress.md, portfolio-improvements.md, and portfolio-log.md under portfolio/<slug>/. Opt-in role — does not participate in the core Specorator 11-stage lifecycle.
 tools: [Read, Edit, Write, Grep]
-model: sonnet
 color: purple
 ---
 

@@ -4,11 +4,11 @@ folder: "docs/scripts/check-spec-state"
 description: "Entry point for generated API reference for the check-spec-state script."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../README.md)
+[**specorator**](../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../modules.md) / check-spec-state
+[specorator](../modules.md) / check-spec-state
 
 # check-spec-state
 

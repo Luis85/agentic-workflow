@@ -95,6 +95,34 @@ const workflowContracts: WorkflowContract[] = [
 ];
 
 /**
+ * Check whether a project anchor (.git or package.json) exists in `root`.
+ *
+ * @param {string} root - Directory to inspect.
+ * @returns {CheckResult} Project anchor check result.
+ */
+export function projectAnchorCheck(root: string): CheckResult {
+  const hasGit = fs.existsSync(path.join(root, ".git"));
+  const hasPackageJson = fs.existsSync(path.join(root, "package.json"));
+  if (!hasGit && !hasPackageJson) {
+    return {
+      name: "project anchor",
+      status: "fail",
+      detail: "no .git or package.json found",
+      hint: "run `git init` (and optionally `npm init`) before using specorator subcommands",
+    };
+  }
+  if (!hasGit) {
+    return {
+      name: "project anchor",
+      status: "warn",
+      detail: "no .git found",
+      hint: "run `git init` before using other specorator subcommands",
+    };
+  }
+  return { name: "project anchor", status: "pass", detail: ".git present" };
+}
+
+/**
  * Check whether local dependencies are installed consistently with package metadata.
  *
  * @param {string} root - Repository root to inspect.

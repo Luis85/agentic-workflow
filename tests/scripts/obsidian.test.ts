@@ -1,10 +1,8 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { fixObsidianFrontmatter, fixObsidianFrontmatterBlock, obsidianDiagnosticsForFrontmatter } from "../../scripts/lib/obsidian.js";
 
 test("obsidian frontmatter accepts readable repository YAML", () => {
-  assert.deepEqual(
-    obsidianDiagnosticsForFrontmatter(
+  expect(obsidianDiagnosticsForFrontmatter(
       "specs/example/workflow-state.md",
       [
         "feature: example",
@@ -14,14 +12,11 @@ test("obsidian frontmatter accepts readable repository YAML", () => {
         "  requirements.md: in-progress",
         "tags: [workflow, quality]",
       ].join("\n"),
-    ),
-    [],
-  );
+    )).toEqual([]);
 });
 
 test("obsidian frontmatter rejects duplicate and malformed properties", () => {
-  assert.deepEqual(
-    obsidianDiagnosticsForFrontmatter(
+  expect(obsidianDiagnosticsForFrontmatter(
       "docs/example.md",
       [
         "title: Example",
@@ -36,8 +31,7 @@ test("obsidian frontmatter rejects duplicate and malformed properties", () => {
         "  - task # [[Comment Link]]",
         "apostrophe_links: [don't [[Apostrophe Link]]]",
       ].join("\n"),
-    ),
-    [
+    )).toEqual([
       {
         code: "OBS_PROPERTY_DUPLICATE",
         path: "docs/example.md",
@@ -80,12 +74,11 @@ test("obsidian frontmatter rejects duplicate and malformed properties", () => {
         line: 12,
         message: "internal links in list property values must be quoted for Obsidian Properties",
       },
-    ],
-  );
+    ]);
 });
 
 test("obsidian frontmatter rejects JSON-style metadata", () => {
-  assert.deepEqual(obsidianDiagnosticsForFrontmatter("docs/example.md", '{"title":"Example"}'), [
+  expect(obsidianDiagnosticsForFrontmatter("docs/example.md", '{"title":"Example"}')).toEqual([
     {
       code: "OBS_FRONTMATTER_JSON",
       path: "docs/example.md",
@@ -96,8 +89,7 @@ test("obsidian frontmatter rejects JSON-style metadata", () => {
 });
 
 test("fixObsidianFrontmatterBlock quotes scalar wikilinks and preserves comments", () => {
-  assert.equal(
-    fixObsidianFrontmatterBlock(
+  expect(fixObsidianFrontmatterBlock(
       [
         "title: Example",
         "related: [[Some Note]] # human context",
@@ -109,8 +101,7 @@ test("fixObsidianFrontmatterBlock quotes scalar wikilinks and preserves comments
         "nested:",
         "  link: [[Nested Note]]",
       ].join("\n"),
-    ),
-    [
+    )).toBe([
       "title: Example",
       "related: \"[[Some Note]]\" # human context",
       "aliases: [trace, \"[[Inline Link]]\", \"[[Already safe]\"]]",
@@ -120,17 +111,16 @@ test("fixObsidianFrontmatterBlock quotes scalar wikilinks and preserves comments
       "  - task # [[Comment Link]]",
       "nested:",
       "  link: [[Nested Note]]",
-    ].join("\n"),
-  );
+    ].join("\n"));
 });
 
 test("fixObsidianFrontmatter rewrites only valid frontmatter blocks", () => {
-  assert.deepEqual(fixObsidianFrontmatter("---\nlink: [[Note]]\n---\n# Body\n"), {
+  expect(fixObsidianFrontmatter("---\nlink: [[Note]]\n---\n# Body\n")).toEqual({
     text: "---\nlink: \"[[Note]]\"\n---\n# Body\n",
     changed: true,
   });
 
-  assert.deepEqual(fixObsidianFrontmatter("# Body\nlink: [[Note]]\n"), {
+  expect(fixObsidianFrontmatter("# Body\nlink: [[Note]]\n")).toEqual({
     text: "# Body\nlink: [[Note]]\n",
     changed: false,
   });
@@ -139,14 +129,14 @@ test("fixObsidianFrontmatter rewrites only valid frontmatter blocks", () => {
 test("fixObsidianFrontmatter preserves CRLF when no metadata changes", () => {
   const text = "---\r\ntitle: Example\r\n---\r\n# Body\r\n";
 
-  assert.deepEqual(fixObsidianFrontmatter(text), {
+  expect(fixObsidianFrontmatter(text)).toEqual({
     text,
     changed: false,
   });
 });
 
 test("fixObsidianFrontmatter preserves CRLF when repairing metadata", () => {
-  assert.deepEqual(fixObsidianFrontmatter("---\r\nlink: [[Note]]\r\n---\r\n# Body\r\n"), {
+  expect(fixObsidianFrontmatter("---\r\nlink: [[Note]]\r\n---\r\n# Body\r\n")).toEqual({
     text: "---\r\nlink: \"[[Note]]\"\r\n---\r\n# Body\r\n",
     changed: true,
   });

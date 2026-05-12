@@ -46,11 +46,22 @@ What this plan validates, and what it doesn't.
 
 ## Test inventory
 
-| Test ID | Requirement | Type | Description | Owner |
+<!--
+TEST-* IDs MUST go in a NON-LEADING column.
+
+`spec.md` is the canonical source of TEST-* definitions (its `## Test scenarios` table
+defines them with TEST IDs in the first column). This file only references those IDs.
+
+If you put `TEST-<AREA>-NNN` in the first column of a table here, `specorator check:traceability`
+treats the row as a NEW definition and reports a collision against `spec.md`. Keep the
+first column as the REQ/NFR/Group ID and place the TEST ID in a later column.
+-->
+
+| REQ ID | Test ID | Type | Description | Owner |
 |---|---|---|---|---|
-| TEST-<AREA>-001 | REQ-<AREA>-001 | unit | Happy path: … | qa |
-| TEST-<AREA>-002 | REQ-<AREA>-001 | integration | Edge: … | qa |
-| TEST-<AREA>-003 | REQ-<AREA>-002 | e2e | Full flow: … | qa |
+| REQ-<AREA>-001 | TEST-<AREA>-001 | unit | Happy path: … | qa |
+| REQ-<AREA>-001 | TEST-<AREA>-002 | integration | Edge: … | qa |
+| REQ-<AREA>-002 | TEST-<AREA>-003 | e2e | Full flow: … | qa |
 
 ## Non-functional checks
 

@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/doctor](../README.md) / dependencyReadinessCheck
+[specorator](../../../modules.md) / [lib/doctor](../README.md) / dependencyReadinessCheck
 
 # Function: dependencyReadinessCheck()
 

@@ -30,6 +30,19 @@ inputs:
 |---|---|---|---|
 | #<n> |  |  |  |
 
+## Issue mirror review
+
+| Check | Command or source | Result | Notes |
+|---|---|---|---|
+| Sync dry-run | `npm run sync:issues -- --dry-run --json` *(project-specific — define if using issue mirror)* | pending | Advisory; skip with reason when `gh` access, local mirror records, or the script are unavailable. |
+| Drift check | `npm run check:issues` *(project-specific — define if using issue mirror)* | pending | Advisory; warnings such as missing linked issue files are review evidence, not universal verify failures. |
+
+### Issue mirror limitations
+
+- [ ] PRV-ISSUE-001 — Stale or missing local issue records:
+- [ ] PRV-ISSUE-002 — GitHub access, authentication, or availability limits:
+- [ ] PRV-ISSUE-003 — Issue mirror evidence excluded from required local verify gates:
+
 ## CI and verification review
 
 | Check | Pattern | Evidence | Notes |
@@ -50,4 +63,5 @@ inputs:
 
 - [ ] Every claim links to a source path, commit, issue, PR, or command summary.
 - [ ] Evidence and inference are separated.
+- [ ] Issue mirror sync/drift commands are summarized or explicitly skipped with a reason.
 - [ ] Unknowns are named instead of filled by guesswork.

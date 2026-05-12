@@ -1,0 +1,58 @@
+{
+  "name": "issue-workflows",
+  "version": "1.0.0",
+  "description": "Issue Breakdown and Issue Draft tracks — decompose features into draft PRs and maintain living PRD issue bodies.",
+  "capabilities": [
+    "issue:breakdown",
+    "issue:draft"
+  ],
+  "agents": [
+    ".claude/agents/issue-breakdown.md",
+    ".claude/agents/issue-draft.md"
+  ],
+  "skills": [
+    ".claude/skills/issue-breakdown",
+    ".claude/skills/issue-draft",
+    ".claude/skills/issue-pr-sync"
+  ],
+  "commands": [".claude/commands/issue"],
+  "inputs": [
+    "GitHub issue number and completed specs/<slug>/tasks.md (breakdown)",
+    "GitHub issue number and completed specs/<slug>/idea.md (draft)"
+  ],
+  "outputs": [
+    "Draft PR body and branch (issue:draft)",
+    "Issue PRD sentinel block (issue:draft, updated by stages 2-6)",
+    "specs/<slug>/issue-breakdown-log.md (breakdown)"
+  ],
+  "quality_gates": [
+    "issue:breakdown only runs after tasks.md is complete (Stage 6)",
+    "issue:draft only runs after idea.md is complete (Stage 1)",
+    "issue-pr-sync is non-fatal — sync failures do not block stage completion"
+  ],
+  "mcp_tools": [
+    {
+      "name": "run_issue_command",
+      "description": "Execute a named Issue Workflow command.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": ["breakdown", "draft"],
+            "description": "The issue workflow command to execute."
+          },
+          "issue_number": {
+            "type": "integer",
+            "description": "The GitHub issue number."
+          },
+          "feature_slug": {
+            "type": "string",
+            "description": "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
+          }
+        },
+        "required": ["command", "issue_number", "feature_slug"]
+      }
+    }
+  ]
+}

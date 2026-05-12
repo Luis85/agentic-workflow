@@ -101,7 +101,7 @@ gh auth login
 |---|---|---|---|
 | [`verify.yml`](.github/workflows/verify.yml) | Node + npm | every PR + push to `main` | Mirrors `npm run verify` |
 | [`pr-title.yml`](.github/workflows/pr-title.yml) | — | PR opened / edited / reopened / synchronize | Enforces Conventional Commits in PR titles |
-| [`pages.yml`](.github/workflows/pages.yml) | — | push to `main` + manual `workflow_dispatch` | Deploys [`sites/`](sites/) to GitHub Pages |
+| [`pages.yml`](.github/workflows/pages.yml) | — | push to `main` + manual `workflow_dispatch` | Deploys `sites/dist/` (Astro build output) to GitHub Pages |
 | [`gitleaks.yml`](.github/workflows/gitleaks.yml) | gitleaks | every PR + push to `main` + weekly cron | Secret scanning |
 | [`typos.yml`](.github/workflows/typos.yml) | typos | every PR + push to `main` | Typo scan |
 | [`actionlint.yml`](.github/workflows/actionlint.yml) | actionlint | PR + push to `main`, only when `.github/workflows/**` or `.github/actions/**` change | Workflow file linter |

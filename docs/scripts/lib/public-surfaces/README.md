@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/public-surfaces"
 description: "Entry point for generated API reference for the lib/public-surfaces script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/public-surfaces
+[specorator](../../modules.md) / lib/public-surfaces
 
 # lib/public-surfaces
 

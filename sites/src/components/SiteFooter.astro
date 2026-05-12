@@ -1,0 +1,60 @@
+---
+/**
+ * SiteFooter — closing band per design.md Part B §B.2.
+ *
+ * Static text blocks. Copy ("Specorator", repo URL, MIT license) traces to
+ * `package.json` (root) and `AGENTS.md`. Visual rules use `var(--surface-2)`
+ * / `var(--ink)` / `var(--muted)` only.
+ */
+interface Props {
+  productName: string;
+  repoUrl?: string;
+}
+
+const {
+  productName,
+  repoUrl = "https://github.com/Luis85/agentic-workflow",
+} = Astro.props;
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer" role="contentinfo">
+  <div class="site-footer__inner">
+    <p class="site-footer__brand">
+      <strong>{productName}</strong> · spec-driven, agentic software development
+    </p>
+    <p class="site-footer__meta">
+      &copy; {year} · MIT licensed · <a href={repoUrl} class="site-footer__link" rel="noopener">github.com/Luis85/agentic-workflow</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--surface-2);
+    border-top: 1px solid var(--line-soft);
+    padding: var(--gap-panel) var(--gutter-page);
+  }
+  .site-footer__inner {
+    display: grid;
+    gap: 8px;
+  }
+  .site-footer__brand {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body);
+  }
+  .site-footer__meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-sm);
+  }
+  .site-footer__link {
+    color: var(--accent-strong);
+    text-decoration: underline;
+  }
+  .site-footer__link:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+</style>

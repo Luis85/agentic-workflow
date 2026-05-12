@@ -2,7 +2,6 @@
 name: ui-designer
 description: Use for the UI portion of stage 4 (Design). Produces key screen / state inventory, component selection, design tokens, and microcopy in design.md (Part B — UI). Does not redesign flows.
 tools: [Read, Edit, Write]
-model: sonnet
 color: pink
 ---
 

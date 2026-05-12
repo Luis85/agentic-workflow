@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import {
   stubifyDoc,
   STUB_FRONTMATTER_KEYS,
@@ -37,58 +36,51 @@ Run \`npm run verify\` before push.
 test("stubifyDoc emits frontmatter with all required keys", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
   for (const key of STUB_FRONTMATTER_KEYS) {
-    assert.match(
-      result.text,
-      new RegExp(`^${key}:`, "m"),
-      `expected frontmatter key \`${key}\``,
-    );
+    expect(result.text, `expected frontmatter key \`${key}\``).toMatch(new RegExp(`^${key}:`, "m"));
   }
 });
 
 test("stubifyDoc preserves frontmatter title when present", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.match(result.text, /^title: ['"]?Branching model['"]?$/m);
+  expect(result.text).toMatch(/^title: ['"]?Branching model['"]?$/m);
 });
 
 test("stubifyDoc derives folder from the path", () => {
   const result = stubifyDoc({ path: "docs/glossary/agent.md", text: "# Agent\n\nlong content\n" });
-  assert.match(result.text, /^folder: ['"]?docs\/glossary['"]?$/m);
+  expect(result.text).toMatch(/^folder: ['"]?docs\/glossary['"]?$/m);
 });
 
 test("stubifyDoc folder for a top-level docs/ doc", () => {
   const result = stubifyDoc({ path: "docs/specorator.md", text: "# Specorator\n\nbody\n" });
-  assert.match(result.text, /^folder: ['"]?docs['"]?$/m);
+  expect(result.text).toMatch(/^folder: ['"]?docs['"]?$/m);
 });
 
 test("stubifyDoc emits a top-level `# ` heading", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.match(result.text, /^# Branching model$/m);
+  expect(result.text).toMatch(/^# Branching model$/m);
 });
 
 test("stubifyDoc emits the TODO stub marker", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.ok(
-    result.text.includes(STUB_TODO_MARKER),
-    `expected stub TODO marker \`${STUB_TODO_MARKER}\``,
-  );
+  expect(result.text.includes(STUB_TODO_MARKER)).toBeTruthy();
 });
 
 test("stubifyDoc preserves `## ` section headings", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.match(result.text, /^## The branches$/m);
-  assert.match(result.text, /^## Verify gate$/m);
+  expect(result.text).toMatch(/^## The branches$/m);
+  expect(result.text).toMatch(/^## Verify gate$/m);
 });
 
 test("stubifyDoc replaces section bodies with TODO markers", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
   // Original built-up body is gone
-  assert.doesNotMatch(result.text, /A small, opinionated model/);
-  assert.doesNotMatch(result.text, /Pick \*\*one\*\* of the two shapes/);
+  expect(result.text).not.toMatch(/A small, opinionated model/);
+  expect(result.text).not.toMatch(/Pick \*\*one\*\* of the two shapes/);
 });
 
 test("stubifyDoc drops `### ` and deeper headings", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.doesNotMatch(result.text, /^### Shape A/m);
+  expect(result.text).not.toMatch(/^### Shape A/m);
 });
 
 test("stubifyDoc ignores `# ` lines inside fenced code blocks", () => {
@@ -102,13 +94,13 @@ test("stubifyDoc ignores `# ` lines inside fenced code blocks", () => {
 `;
   const result = stubifyDoc({ path: "docs/sample.md", text });
   // Title is from the real `# `, not from the code-block line.
-  assert.match(result.text, /^title: ['"]?Real heading['"]?$/m);
+  expect(result.text).toMatch(/^title: ['"]?Real heading['"]?$/m);
 });
 
 test("stubifyDoc derives title from first `# ` heading when no frontmatter", () => {
   const text = "# Verify gate\n\nbody content\n";
   const result = stubifyDoc({ path: "docs/verify-gate.md", text });
-  assert.match(result.text, /^title: ['"]?Verify gate['"]?$/m);
+  expect(result.text).toMatch(/^title: ['"]?Verify gate['"]?$/m);
 });
 
 test("stubifyDoc falls back to filename-derived title", () => {
@@ -117,26 +109,23 @@ test("stubifyDoc falls back to filename-derived title", () => {
     path: "docs/some-other-page.md",
     text,
   });
-  assert.match(result.text, /^title: ['"]?Some other page['"]?$/m);
+  expect(result.text).toMatch(/^title: ['"]?Some other page['"]?$/m);
 });
 
 test("stubifyDoc preserves frontmatter description when present", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.match(
-    result.text,
-    /^description: ['"]?How topic branches integrate\.['"]?$/m,
-  );
+  expect(result.text).toMatch(/^description: ['"]?How topic branches integrate\.['"]?$/m);
 });
 
 test("stubifyDoc synthesises description when missing", () => {
   const text = "# Verify gate\n\nbody\n";
   const result = stubifyDoc({ path: "docs/verify-gate.md", text });
-  assert.match(result.text, /^description: /m);
+  expect(result.text).toMatch(/^description: /m);
 });
 
 test("stubifyDoc emits `entry_point: false` by default", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.match(result.text, /^entry_point: false$/m);
+  expect(result.text).toMatch(/^entry_point: false$/m);
 });
 
 test("stubifyDoc preserves explicit `entry_point: true` from frontmatter", () => {
@@ -152,12 +141,12 @@ entry_point: true
 content
 `;
   const result = stubifyDoc({ path: "docs/adr/README.md", text });
-  assert.match(result.text, /^entry_point: true$/m);
+  expect(result.text).toMatch(/^entry_point: true$/m);
 });
 
 test("stubifyDoc appends the stub trailer", () => {
   const result = stubifyDoc({ path: "docs/branching.md", text: BUILT_UP_DOC });
-  assert.match(result.text, /## How to use this stub/);
+  expect(result.text).toMatch(/## How to use this stub/);
 });
 
 test("stubifyDoc handles a doc with no `## ` sections", () => {
@@ -168,16 +157,16 @@ A single paragraph entry.
   const result = stubifyDoc({ path: "docs/glossary/agent.md", text });
   // Still emits the frontmatter, top heading, intent TODO, trailer.
   for (const key of STUB_FRONTMATTER_KEYS) {
-    assert.match(result.text, new RegExp(`^${key}:`, "m"));
+    expect(result.text).toMatch(new RegExp(`^${key}:`, "m"));
   }
-  assert.match(result.text, /^# Glossary entry$/m);
-  assert.ok(result.text.includes(STUB_TODO_MARKER));
+  expect(result.text).toMatch(/^# Glossary entry$/m);
+  expect(result.text.includes(STUB_TODO_MARKER)).toBeTruthy();
 });
 
 test("stubifyDoc handles CRLF line endings", () => {
   const text = "---\r\ntitle: Branching\r\nfolder: docs\r\ndescription: x\r\nentry_point: false\r\n---\r\n\r\n# Branching\r\n\r\nbuilt-up content\r\n\r\n## Section\r\n\r\nbuilt-up section content\r\n";
   const result = stubifyDoc({ path: "docs/branching.md", text });
-  assert.match(result.text, /^# Branching$/m);
-  assert.match(result.text, /^## Section$/m);
-  assert.ok(result.text.includes(STUB_TODO_MARKER));
+  expect(result.text).toMatch(/^# Branching$/m);
+  expect(result.text).toMatch(/^## Section$/m);
+  expect(result.text.includes(STUB_TODO_MARKER)).toBeTruthy();
 });
