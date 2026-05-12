@@ -497,9 +497,10 @@ export function getExistingRunIds(workflowFile: string, limit = 10): Set<string>
 /**
  * Dispatch a GitHub Actions workflow and block until it completes.
  *
- * Polls `gh run list` every 2 seconds for up to 30 seconds to find the
- * newly created run, then calls `gh run watch --exit-status` to stream
- * progress and exit with the run's result code.
+ * Polls `gh run list` every 2 seconds for up to `RELEASE_RUN_POLL_TIMEOUT_MS`
+ * milliseconds (default 90 000 ms) to find the newly created run, then calls
+ * `gh run watch --exit-status` to stream progress and exit with the run's
+ * result code.
  *
  * @param workflowFile - Filename of the workflow, e.g. "release.yml"
  * @param fields - Key/value pairs passed as `--field key=value` to `gh workflow run`
@@ -551,7 +552,8 @@ function sleep(ms: number): void {
 }
 
 function waitForNewRunId(workflowFile: string, before: Set<string>, dispatchedAt: string): string {
-  const deadline = Date.now() + 30_000;
+  const timeoutMs = Number(process.env.RELEASE_RUN_POLL_TIMEOUT_MS ?? 90_000);
+  const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     sleep(2_000);
     const result = spawnSync(
@@ -568,7 +570,7 @@ function waitForNewRunId(workflowFile: string, before: Set<string>, dispatchedAt
       // retry
     }
   }
-  console.error(`release: timed out waiting for ${workflowFile} run to appear (30s). Check GitHub Actions UI.`);
+  console.error(`release: timed out waiting for ${workflowFile} run to appear (${timeoutMs / 1000}s). Set RELEASE_RUN_POLL_TIMEOUT_MS to increase. Check GitHub Actions UI.`);
   process.exit(2);
 }
 ```
