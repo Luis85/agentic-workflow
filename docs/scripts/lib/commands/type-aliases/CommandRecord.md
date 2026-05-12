@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/commands](../README.md) / CommandRecord
+[specorator](../../../modules.md) / [lib/commands](../README.md) / CommandRecord
 
 # Type Alias: CommandRecord
 

@@ -1,0 +1,62 @@
+{
+  "name": "discovery",
+  "version": "1.0.0",
+  "description": "Discovery Track — 5-phase ideation and validation sprint before Stage 1.",
+  "capabilities": [
+    "discovery:start",
+    "discovery:frame",
+    "discovery:diverge",
+    "discovery:converge",
+    "discovery:prototype",
+    "discovery:validate",
+    "discovery:handoff"
+  ],
+  "agents": [
+    ".claude/agents/critic.md",
+    ".claude/agents/divergent-thinker.md",
+    ".claude/agents/facilitator.md",
+    ".claude/agents/game-designer.md",
+    ".claude/agents/product-strategist.md",
+    ".claude/agents/prototyper.md",
+    ".claude/agents/user-researcher.md"
+  ],
+  "skills": [".claude/skills/discovery-sprint"],
+  "commands": [".claude/commands/discovery"],
+  "inputs": [
+    "blank-page opportunity or problem framing from humans"
+  ],
+  "outputs": [
+    "discovery/<sprint>/frame.md",
+    "discovery/<sprint>/divergence.md",
+    "discovery/<sprint>/convergence.md",
+    "discovery/<sprint>/prototype.md",
+    "discovery/<sprint>/validation.md",
+    "discovery/<sprint>/chosen-brief.md"
+  ],
+  "quality_gates": [
+    "Frame phase output accepted by human Decider before Diverge",
+    "At least one concept survives Validate before handoff",
+    "chosen-brief.md is the only permitted handoff to /spec:idea"
+  ],
+  "mcp_tools": [
+    {
+      "name": "run_discovery_phase",
+      "description": "Execute a named Discovery Track phase for a given sprint slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": ["start", "frame", "diverge", "converge", "prototype", "validate", "handoff"],
+            "description": "The discovery phase to execute."
+          },
+          "sprint_slug": {
+            "type": "string",
+            "description": "The kebab-case slug of the discovery sprint (used as discovery/<sprint_slug>/)."
+          }
+        },
+        "required": ["phase", "sprint_slug"]
+      }
+    }
+  ]
+}

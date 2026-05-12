@@ -1,0 +1,20 @@
+---
+/**
+ * SkipLink — off-screen "Skip to main content" link rendered as the first
+ * tabbable element on the page (per design.md Part A §A.5 keyboard contract
+ * and NFR-SITE-003 / WCAG 2.4.1).
+ *
+ * The visual treatment lives in `sites/src/styles/global.css` under
+ * `.skip-link` (which references `var(--ink)` and `var(--on-ink)`) so this
+ * component carries no inline visual rules — only structure.
+ */
+interface Props {
+  /** Anchor target; defaults to `#main-content` (matches BaseLayout). */
+  target?: string;
+  /** Anchor copy; defaults to "Skip to main content". */
+  label?: string;
+}
+
+const { target = "#main-content", label = "Skip to main content" } = Astro.props;
+---
+<a class="skip-link" href={target}>{label}</a>

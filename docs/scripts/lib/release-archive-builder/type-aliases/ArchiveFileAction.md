@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-archive-builder](../README.md) / ArchiveFileAction
+[specorator](../../../modules.md) / [lib/release-archive-builder](../README.md) / ArchiveFileAction
 
 # Type Alias: ArchiveFileAction
 

@@ -38,9 +38,11 @@
       "Bash(git push origin main:*)",
       "Bash(git push origin develop:*)",
       "Bash(git push origin demo:*)",
+      "Bash(git push origin product-page:*)",
       "Bash(git push -u origin main:*)",
       "Bash(git push -u origin develop:*)",
       "Bash(git push -u origin demo:*)",
+      "Bash(git push -u origin product-page:*)",
       "Bash(git push --force:*)",
       "Bash(git push --force-with-lease:*)",
       "Bash(git push -f:*)",
@@ -57,18 +59,23 @@
       "Bash(git reset --hard origin/main:*)",
       "Bash(git reset --hard origin/develop:*)",
       "Bash(git reset --hard origin/demo:*)",
+      "Bash(git reset --hard origin/product-page:*)",
       "Bash(git reset --hard main:*)",
       "Bash(git reset --hard develop:*)",
       "Bash(git reset --hard demo:*)",
+      "Bash(git reset --hard product-page:*)",
       "Bash(git checkout main:*)",
       "Bash(git checkout develop:*)",
       "Bash(git checkout demo:*)",
+      "Bash(git checkout product-page:*)",
       "Bash(git branch -D main:*)",
       "Bash(git branch -D develop:*)",
       "Bash(git branch -D demo:*)",
+      "Bash(git branch -D product-page:*)",
       "Bash(git branch -d main:*)",
       "Bash(git branch -d develop:*)",
       "Bash(git branch -d demo:*)",
+      "Bash(git branch -d product-page:*)",
       "Bash(rm -rf /:*)",
       "Bash(rm -rf /*)",
       "Bash(rm -rf ~:*)",
@@ -110,6 +117,7 @@
   },
   "_comment": "Baseline permissions for projects using this workflow. Tighten by adding repo-specific allow/deny rules; do not loosen any deny rule without an ADR. See docs/branching.md for the branching model these rules assume. Permission rules are prefix matches against the literal command string — keep deny rules at the top of any new entries you add and verify that whitespace / short-flag aliases (-n for --no-verify, -f for --force) are also covered.",
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true
-  }
+    "specorator@specorator-marketplace": false
+  },
+  "ignorePaths": [".claude/worktrees"]
 }

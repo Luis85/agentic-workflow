@@ -1,7 +1,7 @@
 ---
 id: ADR-0013
 title: Add Obsidian as an opt-in UI layer
-status: proposed
+status: accepted
 date: 2026-04-29
 deciders:
   - human maintainer
@@ -19,7 +19,7 @@ tags: [workflow, documentation, obsidian, ui-layer]
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 

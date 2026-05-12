@@ -75,6 +75,22 @@ updated: 2026-04-26
 
 Per-item entries inside the document use marked-up headings (e.g. `### REQ-AUTH-001 — <title>`); their cross-links to upstream items go in inline `Satisfies:` / `Depends on:` / `Links:` fields under the heading, not in YAML frontmatter.
 
+## Accepted prefixes per field
+
+`scripts/check-traceability.ts` enforces a fixed set of prefixes for the `Satisfies`, `Depends on`, and `Requirement` fields on per-item headings. Mismatched prefixes raise a named error (`BAD_SATISFIES_PREFIX`, `BAD_DEPENDS_ON_PREFIX`, `BAD_REQUIREMENT_PREFIX`) that names the offending token and points at the right home, instead of a generic "references unknown" message.
+
+| Section | Field | Accepted prefixes | Rationale |
+|---|---|---|---|
+| `### SPEC-…` (in `spec.md`) | `Satisfies` | `REQ-*`, `NFR-*` | Spec items are the design-time bridge between requirements and tasks; they must trace to the PRD's per-item REQ/NFR entries, never to other spec items or tests. |
+| `### T-…` (in `tasks.md`) | `Satisfies` | `REQ-*`, `NFR-*`, `SPEC-*` | Tasks satisfy requirements (or NFRs when no spec slice exists) and the spec items that decompose them. **`TEST-*` IDs are not accepted here** — they describe verification, not what the task is for. Reference test IDs in prose, or wire them up via the `spec.md` TEST table column convention. |
+| `### T-…` (in `tasks.md`) | `Depends on` | `T-*` | Task-to-task ordering only. |
+| `### TEST-…` (in `test-plan.md` / `test-report.md`) | `Requirement` | `REQ-*`, `NFR-*` | Tests cover requirements directly; SPEC- and T- references live in prose or in the spec.md TEST table. |
+| any | `Links` | (any) | Free-form cross-link; not validated. |
+
+REQ / NFR `Satisfies` fields (in `requirements.md`) are not prefix-restricted by the validator and conventionally point at upstream `PRD-*`, `IDEA-*`, or `RESEARCH-*` IDs.
+
+The `BAD_<FIELD>_PREFIX` error is raised on the **token's** prefix, not on registry resolution, so an unknown ID of the wrong kind still produces the helpful named error rather than a generic "references unknown" message.
+
 ## Traceability matrix (RTM)
 
 Lives at `specs/<feature>/traceability.md`. Generated mechanically by walking the artifacts and parsing both surfaces above (frontmatter + marked-up body entries). Template at [`templates/traceability-template.md`](../templates/traceability-template.md).

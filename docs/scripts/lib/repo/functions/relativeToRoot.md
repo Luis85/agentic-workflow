@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/repo](../README.md) / relativeToRoot
+[specorator](../../../modules.md) / [lib/repo](../README.md) / relativeToRoot
 
 # Function: relativeToRoot()
 

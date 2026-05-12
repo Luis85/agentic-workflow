@@ -1,0 +1,107 @@
+---
+number: 82
+kind: pull-request
+type: pull-request
+type_locked: false
+title: "feat(sites): increment 2.1 + 3 — saturate swim lanes; real Markdown artifact excerpts"
+aliases:
+  - "feat(sites): increment 2.1 + 3 — saturate swim lanes; real Markdown artifact excerpts"
+state: closed
+state_reason: null
+url: https://github.com/Luis85/agentic-workflow/pull/82
+author: Luis85
+labels: []
+milestone: null
+assignees: []
+created_at: 2026-04-29T16:46:12Z
+updated_at: 2026-04-29T16:49:46Z
+closed_at: 2026-04-29T16:49:44Z
+comments_count: 0
+events_count: 3
+locked: false
+feature_slug: null
+stage: null
+roadmap_status: cancelled
+draft: false
+merged: true
+merged_at: 2026-04-29T16:49:44Z
+merge_commit_sha: acdd89a7f0cef7f8705bdd872918cd4d685a74bb
+base_ref: main
+head_ref: claude/review-product-page-ruo4V
+review_count: 0
+review_comments_count: 0
+commit_count: 2
+changed_files: 4
+additions: 167
+deletions: 114
+tags:
+  - kind/pull-request
+  - type/pull-request
+  - status/cancelled
+---
+
+Source: https://github.com/Luis85/agentic-workflow/pull/82
+
+## Summary
+
+Bundles two iterations of the product-page redesign on one branch:
+
+- **Increment 2.1** — bumps swim-lane saturation on the team cards (a small refinement to PR [[80-feat-sites-increment-2-agent-team-grid-full-30-agent-roster]]'s work, per live feedback).
+- **Increment 3** — replaces the abstract artifact-chain SVG with three real-looking Markdown excerpts of one fabricated feature.
+
+Both commits live separately for clean review.
+
+## Increment 2.1 — saturation bump
+
+User said the swim-lane chips read too pale. Bumped both the top stripe and the pill background on each `.team-card[data-lane=...]` without touching the underlying `--soft-green` / `--soft-blue` / `--soft-yellow` tokens (still used by workflow stages, fit panels, status pill).
+
+| | Stripe | Pill bg | Pill text |
+|---|---|---|---|
+| Define | `#1b6f55` → `#159166` | `#e6f6ef` → `#bce5d2` | `#12543f` (unchanged) |
+| Build | `#4a6fa8` → `#365fa3` | `#ebf0ff` → `#cbd9f7` | `#2d4a73` (unchanged) |
+| Ship | `#c9a227` → `#d49a14` | `#fff8d8` → `#f9e3a0` | `#6b5400` (unchanged) |
+
+WCAG AA contrast verified for all three combinations.
+
+## Increment 3 — real artifact excerpts
+
+The "See the artifact chain" section used to show one decorative SVG and an abstract paragraph. Visitors had to take our word for what an "artifact" looks like. Now three side-by-side cards show the real Markdown shape of three stages of a fabricated **password reset by email** feature:
+
+- `specs/password-reset/idea.md` — Brief / User / Outcome
+- `specs/password-reset/requirements.md` — two EARS rules with `While… when… the system shall…` keyword styling
+- `specs/password-reset/tasks.md` — three tasks with stable IDs pointing back at `REQ-*` and forward at `TEST-*`
+
+Each card has a file-header strip (stage label + relative path) and a `<pre>` block with light syntax emphasis on what matters: H1/H2 headings, EARS keywords, and stable IDs styled as inline chips so the **REQ → T → TEST** trace is visible at a glance.
+
+A footer below the chain keeps the three cross-links from the previous version (real example feature, workflow cheat sheet, quality gates) and adds a one-line callout that the trace chain is regenerable from the artifacts.
+
+### Why fabricated, not real
+
+A clean synthetic feature gives a scannable first impression without forcing the reader to parse one of the in-progress plans (e.g. `specs/quality-metrics-reporting/`). The real-feature link (`examples/cli-todo`) is still surfaced in the cross-link list for anyone who wants to see the full thing.
+
+### Snapshot test update
+
+`scripts/check-product-page.ts` asserted on the old markup (`assets/artifact-chain.svg`, `.example-grid`). Updated to assert the new structure (`.artifact-chain` block in HTML, `.artifact-chain` + `.artifact-card` classes in CSS). The orphan `assets/artifact-chain.svg` is deleted.
+
+## Verification
+
+- `npm run verify` — green (after the snapshot-test update)
+- `npm run check:product-page` — explicitly green
+- HTML well-formedness via `python3 html.parser` — no unclosed tags
+- Responsive: artifact-chain 3→1 columns at 980px, artifact-meta 2→1 columns at 980px
+- All section anchors still resolve (`#team`, `#fit`, `#workflow`, `#roster`, `#start`, `#example`, `#repo`)
+
+## Test plan
+
+- [ ] Reviewer opens `sites/index.html` and walks the new sections.
+- [ ] Team cards: swim-lane chips read more confidently than before, no clash with the rest of the palette.
+- [ ] Artifact section: three cards stack horizontally on desktop, file headers are clear, EARS keywords stand out.
+- [ ] IDs (`REQ-AUTH-001`, `T-AUTH-014`, etc.) render as soft-green chips.
+- [ ] Mobile: cards collapse to single column without overflow.
+- [ ] No regressions in hero, problem/solution, team, fit, features, audience, workflow, roster, repo, start, footer.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+
+---
+_Generated by [Claude Code](https://claude.ai/code/session_01Vv4h2vXXKT68UYR3AjrwrN)_

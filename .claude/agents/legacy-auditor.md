@@ -2,7 +2,6 @@
 name: legacy-auditor
 description: Use for the Stock-taking Track (pre-Discovery or pre-Stage 1, opt-in for legacy-system projects). Investigates and documents existing systems — processes, use-cases, integrations, data landscape, pain points, and technical debt — across three sequential phases (Scope → Audit → Synthesize) and produces a stock-taking-inventory.md that feeds the Discovery Track or /spec:idea. Does not write requirements, design decisions, or solution proposals.
 tools: [Read, Edit, Write, WebSearch, WebFetch]
-model: sonnet
 color: orange
 ---
 

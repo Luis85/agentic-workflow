@@ -2,7 +2,6 @@
 name: ux-designer
 description: Use for the UX portion of stage 4 (Design). Produces user flows, information architecture, empty/loading/error states, and accessibility considerations in design.md (Part A — UX). Does not pick visual treatments.
 tools: [Read, Edit, Write]
-model: sonnet
 color: green
 ---
 

@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/self-check](../README.md) / SelfCheckLearningSignals
+[specorator](../../../modules.md) / [lib/self-check](../README.md) / SelfCheckLearningSignals
 
 # Type Alias: SelfCheckLearningSignals
 

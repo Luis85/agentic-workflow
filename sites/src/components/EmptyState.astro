@@ -1,0 +1,53 @@
+---
+/**
+ * EmptyState — `role="status"` block for zero-results / zero-entry surfaces
+ * (per design.md Part B §B.2 / Part A §Empty states).
+ *
+ * Used by:
+ *   - Tracker filter zero-results (T-SITE-026 / FilterGroup).
+ *   - Defensive `<section id="info-hub">` empty branch (T-SITE-021).
+ *   - Tracker no-files defensive branch (T-SITE-023).
+ *
+ * Visual rules use `--surface` / `--line` / `--muted` from the brand-token
+ * bridge — no hex literals.
+ */
+interface Props {
+  /** Sentence-case message text. */
+  message: string;
+  /** Optional additional sentence rendered as a `--muted` paragraph. */
+  detail?: string;
+  /** Accessible label for the status container. */
+  ariaLabel: string;
+}
+
+const { message, detail, ariaLabel } = Astro.props;
+---
+<div class="empty-state" role="status" aria-label={ariaLabel}>
+  <p class="empty-state__message">{message}</p>
+  {detail ? <p class="empty-state__detail">{detail}</p> : null}
+  <slot />
+</div>
+
+<style>
+  .empty-state {
+    padding: var(--gap-panel) var(--gutter-page);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    color: var(--ink);
+    display: grid;
+    gap: 6px;
+    text-align: center;
+  }
+  .empty-state__message {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+  }
+  .empty-state__detail {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-sm);
+  }
+</style>

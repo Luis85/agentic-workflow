@@ -3,7 +3,8 @@ import type { SpawnSyncOptions } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const result = spawnNpm(["run", "docs:scripts"], {
+const typedocArgs = ["--options", "typedoc.json", ...process.argv.slice(2)];
+const result = spawnTypedoc(typedocArgs, {
   stdio: "inherit",
   windowsHide: true,
 });
@@ -19,16 +20,35 @@ if (result.signal) {
 }
 
 if (result.status === 0) {
-  addReadmeFrontmatter(path.resolve("docs/scripts"));
+  const outputDir = outputDirFromArgs(typedocArgs);
+  addReadmeFrontmatter(outputDir);
+  printStagingHint(outputDir);
 }
 
 process.exit(result.status ?? 1);
 
-function spawnNpm(args: string[], options: SpawnSyncOptions) {
-  if (process.env.npm_execpath) {
-    return spawnSync(process.execPath, [process.env.npm_execpath, ...args], options);
-  }
-  return spawnSync(process.platform === "win32" ? "npm.cmd" : "npm", args, options);
+function printStagingHint(outputDir: string): void {
+  const regenerated = walkMarkdownFiles(outputDir).map((file) => toPosix(path.relative(process.cwd(), file)));
+  console.log("");
+  console.log(`fix:script-docs: regenerated ${regenerated.length} file(s) under docs/scripts/`);
+  for (const rel of regenerated) console.log(`  ${rel}`);
+  console.log("");
+  console.log("Staging hint: git add docs/scripts/");
+  console.log("  (folder-level — the top-level index AND per-script pages regenerate together; staging only one will fail check:script-docs).");
+}
+
+function spawnTypedoc(args: string[], options: SpawnSyncOptions) {
+  return spawnSync(process.execPath, [path.resolve("node_modules/typedoc/bin/typedoc"), ...args], options);
+}
+
+function outputDirFromArgs(args: string[]): string {
+  const outIndex = args.findIndex((arg) => arg === "--out");
+  if (outIndex !== -1 && args[outIndex + 1]) return path.resolve(args[outIndex + 1]);
+
+  const outEquals = args.find((arg) => arg.startsWith("--out="));
+  if (outEquals) return path.resolve(outEquals.slice("--out=".length));
+
+  return path.resolve("docs/scripts");
 }
 
 function addReadmeFrontmatter(root: string): void {

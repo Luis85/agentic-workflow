@@ -5,6 +5,7 @@ import {
   CheckResult,
   branchReadinessCheck,
   dependencyReadinessCheck,
+  projectAnchorCheck,
   workflowReadinessChecks,
   worktreeHygieneCheck,
 } from "./lib/doctor.js";
@@ -18,6 +19,14 @@ type CheckCommandOptions = {
   required?: boolean;
   validate?: (output: string) => Omit<CheckResult, "name"> | null;
 };
+
+// Project anchor must exist before git-dependent checks can run meaningfully.
+const anchorResult = projectAnchorCheck(repoRoot);
+printResult(anchorResult);
+if (anchorResult.status === "fail") {
+  console.error("doctor: project anchor missing — fix above before running other checks");
+  process.exit(1);
+}
 
 const checks: Check[] = [
   checkCommand("Node", "node", ["--version"], { required: true, validate: validateNodeVersion }),

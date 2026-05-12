@@ -2,7 +2,6 @@
 name: game-designer
 description: Use during Discovery Track phases Diverge and Prototype as the consulted specialist for experience and engagement design. Applies MDA framework, Schell's Lenses, core-loop analysis, and player-motivation models (Bartle, Self-Determination Theory) to product concepts. Useful for any product whose value depends on engagement, habit, or felt experience — not just games.
 tools: [Read, Edit, Write]
-model: sonnet
 color: orange
 ---
 

@@ -4,7 +4,7 @@ folder: "docs/scripts"
 description: "Entry point for generated TypeDoc reference for repository scripts."
 entry_point: true
 ---
-**@luis85/agentic-workflow**
+**specorator**
 
 ***
 
@@ -194,10 +194,21 @@ npm run typecheck:scripts
 Run the script unit tests:
 
 ```bash
+# Full suite (verify-gate equivalent):
 npm run test:scripts
+
+# Single file:
+npm run test:scripts -- tests/scripts/<file>.test.ts
+
+# Filter by test-name substring or regex:
+npm run test:scripts -- -t "<pattern>"
+
+# Opt-in text + lcov coverage report:
+npm run test:scripts:coverage
 ```
 
-The test runner discovers `tests/scripts/**/*.test.ts` automatically, so new script tests do not need a package script edit.
+`scripts/test-scripts.ts` is a thin forwarder to Vitest's CLI: it spawns `vitest run` with any extra arguments forwarded verbatim. The test runner discovers `tests/scripts/**/*.test.ts` automatically via `vitest.config.ts`, so new script tests do not need a package script edit.
+Coverage is available through `npm run test:scripts:coverage`; it writes text output to the terminal and lcov data under `coverage/`. Coverage is opt-in and does not run in `verify`.
 
 ## Machine-readable diagnostics
 
@@ -248,11 +259,13 @@ Generate Markdown script docs:
 npm run docs:scripts
 ```
 
-The generated files live in `docs/scripts/` and are checked in. Use the repair command when script comments or exported helpers change:
+The generated files live in `docs/scripts/` and are checked in. `docs:scripts` runs TypeDoc and reapplies the repository README frontmatter required by the docs checks. The repair command is an alias for the same generator when script comments or exported helpers change:
 
 ```bash
 npm run fix:script-docs
 ```
+
+`docs:scripts` and `fix:script-docs` regenerate the top-level `docs/scripts/README.md` index AND every per-script `docs/scripts/<name>/README.md`. They drift together, so always stage at the folder level — `git add docs/scripts/` — never per-file. Staging only one page leaves the other out of sync and `check:script-docs` fails at the verify gate. The generator prints an explicit staging hint after each run, and the check repeats it on failure.
 
 ## Generated Repairs
 

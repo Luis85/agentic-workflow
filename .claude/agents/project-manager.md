@@ -2,7 +2,6 @@
 name: project-manager
 description: Use for the Project Manager Track (opt-in, service-provider context). Owns all project-level governance: project-description.md, deliverables-map.md, followup-register.md, health-register.md, weekly-log.md, status-report.md, and project-closure.md. Based on P3.Express. Does not write requirements, design code, or edit specs/ or discovery/ artifacts.
 tools: [Read, Edit, Write, WebSearch, WebFetch]
-model: sonnet
 color: blue
 ---
 
