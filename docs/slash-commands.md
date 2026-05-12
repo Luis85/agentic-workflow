@@ -28,7 +28,7 @@ Claude Code users can invoke these commands directly. Non-Claude users should tr
 /glossary:new
 
 # Issue Breakdown Track:
-/issue:breakdown  /issue:draft
+/issue:breakdown  /issue:draft      /issue:tackle
 
 # Portfolio Track:
 /portfolio:start  /portfolio:x      /portfolio:y
@@ -71,7 +71,8 @@ Claude Code users can invoke these commands directly. Non-Claude users should tr
 
 # Specorator Improvements:
 /specorator:add-script    /specorator:add-tooling   /specorator:add-workflow
-/specorator:update
+/specorator:init          /specorator:onboard       /specorator:update
+/specorator:welcome
 
 # Stock-taking Track:
 /stock-taking:audit       /stock-taking:handoff     /stock-taking:scope

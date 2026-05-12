@@ -1,0 +1,109 @@
+---
+/**
+ * UserManualSection — product-page bridge to Markdown user manuals.
+ *
+ * Loads `docs/user-manuals/*.md` through the `userManuals` collection so the
+ * public page points at the same source that Obsidian users read.
+ */
+import { getCollection } from "astro:content";
+import { assertCollectionNonEmpty } from "../content/guards.ts";
+
+const REPO_FILE_BASE = "https://github.com/Luis85/agentic-workflow/blob/main";
+
+const manualEntries = await getCollection("userManuals");
+assertCollectionNonEmpty("userManuals", manualEntries);
+
+const manuals = manualEntries
+  .map((entry) => ({
+    title: entry.data.title,
+    description: entry.data.description,
+    audience: entry.data.audience,
+    status: entry.data.status,
+    lastReviewed: entry.data.last_reviewed,
+    url: `${REPO_FILE_BASE}/${entry.data.source_path}`,
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title, "en"));
+---
+<div class="user-manuals" aria-labelledby="user-manuals-heading">
+  <header class="user-manuals__header">
+    <p class="eyebrow">User manuals</p>
+    <h2 id="user-manuals-heading" class="h2 specorator">Install, initialize, and use Specorator.</h2>
+    <p class="user-manuals__kicker">
+      Human-facing manuals are sourced from Markdown, with Obsidian-safe
+      frontmatter and stable repository links.
+    </p>
+  </header>
+  <div class="user-manuals__grid">
+    {manuals.map((manual) => (
+      <article class="user-manuals__card">
+        <div class="user-manuals__meta">
+          <span>{manual.audience}</span>
+          <span>{manual.status}</span>
+        </div>
+        <h3 class="h3 specorator">{manual.title}</h3>
+        <p>{manual.description}</p>
+        <a class="user-manuals__link" href={manual.url} rel="noopener">Read manual</a>
+        <p class="user-manuals__reviewed">Reviewed {manual.lastReviewed}</p>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .user-manuals {
+    display: grid;
+    gap: var(--gap-panel);
+    padding: var(--gutter-section) var(--gutter-page);
+    background: var(--paper);
+  }
+  .user-manuals__header {
+    display: grid;
+    gap: 8px;
+    max-width: 64ch;
+  }
+  .user-manuals__kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-lg);
+    line-height: var(--leading-snug);
+  }
+  .user-manuals__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .user-manuals__card {
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+  .user-manuals__card p {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: var(--leading-snug);
+  }
+  .user-manuals__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: var(--muted);
+    font-size: var(--fs-caption);
+    text-transform: uppercase;
+  }
+  .user-manuals__link {
+    width: fit-content;
+    color: var(--accent-strong);
+    font-weight: var(--fw-strong);
+    text-decoration: none;
+  }
+  .user-manuals__link:hover,
+  .user-manuals__link:focus-visible {
+    text-decoration: underline;
+  }
+  .user-manuals__reviewed {
+    font-size: var(--fs-caption);
+  }
+</style>

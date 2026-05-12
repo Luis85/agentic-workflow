@@ -30,7 +30,7 @@ One command per workflow phase. Subdirectories namespace commands (`spec/specify
 /glossary:new
 
 # Issue Breakdown Track:
-/issue:breakdown  /issue:draft
+/issue:breakdown  /issue:draft      /issue:tackle
 
 # Portfolio Track:
 /portfolio:start  /portfolio:x      /portfolio:y
@@ -73,7 +73,8 @@ One command per workflow phase. Subdirectories namespace commands (`spec/specify
 
 # Specorator Improvements:
 /specorator:add-script    /specorator:add-tooling   /specorator:add-workflow
-/specorator:update
+/specorator:init          /specorator:onboard       /specorator:update
+/specorator:welcome
 
 # Stock-taking Track:
 /stock-taking:audit       /stock-taking:handoff     /stock-taking:scope

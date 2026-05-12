@@ -1,0 +1,109 @@
+---
+/**
+ * Specorator product page — single static route.
+ *
+ * Composes the four content sections per design.md Part A:
+ *   - <section id="landing">       (Batch D — T-SITE-015 / T-SITE-017)
+ *   - <section id="product-tour">  (Batch E — T-SITE-019)
+ *   - <section id="info-hub">      (Batch F — T-SITE-021)
+ *   - <section id="feature-tracker"> (Batch G — T-SITE-023)
+ *
+ * Copy traces to a repo artifact for every literal — see in-line comments.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HeroSection from "../components/HeroSection.astro";
+import TourSection from "../components/TourSection.astro";
+import InfoHubSection from "../components/InfoHubSection.astro";
+import UserManualSection from "../components/UserManualSection.astro";
+import TrackerSection from "../components/TrackerSection.astro";
+import { siteAssetHref } from "../lib/site-base.ts";
+// Source-of-truth: repo root `package.json`. Vite inlines the JSON at
+// build time so the status pill always reflects the published release
+// instead of a hardcoded literal.
+import rootPkg from "../../../package.json";
+
+const versionLabel = `v${(rootPkg as { version: string }).version}`;
+
+// Tagline & lead trace to memory/constitution.md (Article I) and
+// AGENTS.md §"Project" — "template for spec-driven, agentic software
+// development". The product page restates these without paraphrasing.
+const productName = "Specorator";
+const tagline = "SPEC-DRIVEN, AGENTIC DEVELOPMENT";
+const lead =
+  "A repository-native operating system for building with AI agents: specs first, role-scoped handoffs, quality gates, and traceable Markdown artifacts from idea to release.";
+
+// CTA links to the canonical workflow guide (docs/specorator.md is the
+// authoritative methodology source per AGENTS.md §"Read these first").
+const cta = {
+  label: "Read the workflow",
+  href: "https://github.com/Luis85/agentic-workflow/blob/main/docs/specorator.md",
+};
+
+const secondaryCta = {
+  label: "Start from README",
+  href: "https://github.com/Luis85/agentic-workflow#readme",
+};
+
+const status = { label: `${versionLabel} · Active` };
+
+// ProofGrid values trace to repo facts:
+//   - "11 stages" = the lifecycle stage count enumerated in
+//     AGENTS.md §"Read these first" point 5 and docs/specorator.md.
+//   - "10 articles" = the article count in memory/constitution.md.
+//   - "14 tracks" = the agent-class count in AGENTS.md §"Agent classes" table.
+const proof = [
+  { value: "11", label: "Lifecycle stages" },
+  { value: "10", label: "Constitution articles" },
+  { value: "14", label: "Agent tracks" },
+];
+
+const workflowVisual = {
+  src: siteAssetHref("assets/specorator-workflow.svg"),
+  alt: "Specorator workflow map showing discovery, lifecycle stages, quality gates, traceability, and PR discipline.",
+};
+---
+<BaseLayout title="Specorator — spec-driven, agentic software development">
+  <section id="landing" aria-labelledby="landing-heading">
+    <span id="landing-heading" class="visually-hidden">{productName}</span>
+    <HeroSection
+      productName={productName}
+      tagline={tagline}
+      lead={lead}
+      cta={cta}
+      secondaryCta={secondaryCta}
+      status={status}
+      proof={proof}
+      visual={workflowVisual}
+    />
+  </section>
+
+  <section id="product-tour" aria-labelledby="product-tour-heading">
+    <TourSection />
+  </section>
+
+  <section id="feature-tracker" aria-labelledby="feature-tracker-heading">
+    <TrackerSection />
+  </section>
+
+  <section id="user-manuals" aria-labelledby="user-manuals-heading">
+    <UserManualSection />
+  </section>
+
+  <section id="info-hub" aria-labelledby="info-hub-heading">
+    <InfoHubSection />
+  </section>
+</BaseLayout>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

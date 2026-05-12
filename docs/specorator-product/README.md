@@ -28,6 +28,7 @@ T-V06-001 chooses the additive split from the v0.6 design:
 | File | Use when |
 |---|---|
 | [`product.md`](product.md) | Framing roadmap, positioning, scope, personas, and success metrics. |
+| [`site-vision.md`](site-vision.md) | Defining the repo-driven Astro product website vision, route model, conversion goals, and follow-up slices. |
 | [`ux.md`](ux.md) | Changing docs IA, product-page UX, onboarding, examples, or content patterns. |
 | [`tech.md`](tech.md) | Changing scripts, repository layout, package distribution, adapters, or automation. |
 | [`quality.md`](quality.md) | Planning tests, verify-gate changes, review standards, or quality metrics. |

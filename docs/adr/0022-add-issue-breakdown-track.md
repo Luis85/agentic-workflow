@@ -1,7 +1,7 @@
 ---
 id: ADR-0022
 title: Adopt issue-breakdown track for parallelising post-tasks issue work
-status: proposed
+status: accepted
 date: 2026-05-02
 deciders:
   - Luis Mendez
@@ -18,7 +18,7 @@ tags: [workflow, github, parallelisation]
 
 ## Status
 
-Proposed
+Accepted
 
 ## Context
 

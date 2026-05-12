@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -31,59 +30,56 @@ test("quality metrics CLI honors npm_config_feature from npm bare --feature form
   });
   const metrics = JSON.parse(output);
 
-  assert.equal(metrics.scope, "feature:quality-assurance-workflow");
-  assert.equal(metrics.summary.workflowCount, 1);
+  expect(metrics.scope).toBe("feature:quality-assurance-workflow");
+  expect(metrics.summary.workflowCount).toBe(1);
 });
 
 test("collectQualityMetrics reports repository workflow KPIs", () => {
   const metrics = collectQualityMetrics({ feature: "quality-assurance-workflow" });
-  assert.equal(metrics.scope, "feature:quality-assurance-workflow");
-  assert.equal(metrics.summary.workflowCount, 1);
-  assert.equal(metrics.workflows[0].feature, "quality-assurance-workflow");
-  assert.equal(metrics.workflows[0].counts.requirements > 0, true);
-  assert.equal(metrics.workflows[0].testCoverage > 0, true);
+  expect(metrics.scope).toBe("feature:quality-assurance-workflow");
+  expect(metrics.summary.workflowCount).toBe(1);
+  expect(metrics.workflows[0].feature).toBe("quality-assurance-workflow");
+  expect(metrics.workflows[0].counts.requirements > 0).toBe(true);
+  expect(metrics.workflows[0].testCoverage > 0).toBe(true);
 });
 
 test("renderQualityMetrics includes the headline KPIs and attention signals", () => {
   const metrics = collectQualityMetrics({ feature: "quality-assurance-workflow" });
   const report = renderQualityMetrics(metrics);
-  assert.match(report, /^# Quality metrics/m);
-  assert.match(report, /Overall workflow score/);
-  assert.match(report, /Maturity assessment/);
-  assert.match(report, /Stage score/);
-  assert.match(report, /Workflow deliverables/);
-  assert.match(report, /Attention signals/);
+  expect(report).toMatch(/^# Quality metrics/m);
+  expect(report).toMatch(/Overall workflow score/);
+  expect(report).toMatch(/Maturity assessment/);
+  expect(report).toMatch(/Stage score/);
+  expect(report).toMatch(/Workflow deliverables/);
+  expect(report).toMatch(/Attention signals/);
 });
 
 test("collectQualityMetrics scores active workflows by current stage", () => {
   const metrics = collectQualityMetrics({ feature: "version-0-5-plan" });
   const workflow = metrics.workflows[0];
-  assert.equal(workflow.status, "done");
+  expect(workflow.status).toBe("done");
   // v0.5 is at Stage 11 (learning) with retrospective.md complete; status is
   // done after closeout. Expectations track the live `current_stage` so this
   // test must be updated when the feature advances.
-  assert.equal(workflow.currentStage, "learning");
-  assert.equal(workflow.testCoverageExpected, true);
-  assert.equal(workflow.testCoverage > 0, true);
-  assert.equal(workflow.earsCoverage, 100);
-  assert.equal(workflow.artifactCompletion, 100);
-  assert.equal(workflow.stageScore >= 95, true);
+  expect(workflow.currentStage).toBe("learning");
+  expect(workflow.testCoverageExpected).toBe(true);
+  expect(workflow.testCoverage > 0).toBe(true);
+  expect(workflow.earsCoverage).toBe(100);
+  expect(workflow.artifactCompletion).toBe(100);
+  expect(workflow.stageScore >= 95).toBe(true);
 });
 
 test("collectQualityMetrics treats done workflows as fully expected", () => {
   const metrics = collectQualityMetrics({ feature: "improve-specorator-tooling" });
   const workflow = metrics.workflows[0];
-  assert.equal(workflow.status, "done");
-  assert.equal(workflow.testCoverageExpected, true);
-  assert.equal(workflow.earsExpected, true);
+  expect(workflow.status).toBe("done");
+  expect(workflow.testCoverageExpected).toBe(true);
+  expect(workflow.earsExpected).toBe(true);
   // Expected artifacts for a done workflow include every canonical artifact regardless of currentStage.
-  assert.equal(workflow.expectedArtifactPresence, 100);
-  assert.equal(workflow.expectedArtifactCompletion, 100);
+  expect(workflow.expectedArtifactPresence).toBe(100);
+  expect(workflow.expectedArtifactCompletion).toBe(100);
   // A done workflow should not surface itself as an active blocker.
-  assert.equal(
-    metrics.signals.activeBlockers.some((signal) => signal.includes("improve-specorator-tooling")),
-    false,
-  );
+  expect(metrics.signals.activeBlockers.some((signal) => signal.includes("improve-specorator-tooling"))).toBe(false);
 });
 
 test("collectQualityMetrics counts skipped canonical artifacts as expected-complete", () => {
@@ -93,9 +89,9 @@ test("collectQualityMetrics counts skipped canonical artifacts as expected-compl
   // Expected stage artifacts at requirements stage = idea + research + requirements.
   // idea is skipped, research is complete, requirements is in-progress.
   // skipped and complete are both counted by completeArtifactsFor; in-progress is not.
-  assert.equal(workflow.status, "active");
-  assert.equal(workflow.counts.artifactsExpectedForStage, 3);
-  assert.equal(workflow.counts.artifactsCompleteForStage, 2);
+  expect(workflow.status).toBe("active");
+  expect(workflow.counts.artifactsExpectedForStage).toBe(3);
+  expect(workflow.counts.artifactsCompleteForStage).toBe(2);
 });
 
 test("collectQualityMetrics surfaces open clarifications in workflow counts and signals", () => {
@@ -156,11 +152,8 @@ artifacts:
 
     const metrics = collectQualityMetrics({ feature });
     const workflow = metrics.workflows[0];
-    assert.equal(workflow.openClarifications, 1);
-    assert.equal(
-      metrics.signals.openClarifications.some((signal) => signal.includes(feature)),
-      true,
-    );
+    expect(workflow.openClarifications).toBe(1);
+    expect(metrics.signals.openClarifications.some((signal) => signal.includes(feature))).toBe(true);
   } finally {
     fs.rmSync(fixtureDir, { recursive: true, force: true });
   }
@@ -169,11 +162,8 @@ artifacts:
 test("collectQualityMetrics ignores resolved clarification checklist items", () => {
   const metrics = collectQualityMetrics({ feature: "cli-todo" });
   const workflow = metrics.workflows[0];
-  assert.equal(workflow.openClarifications, 0);
-  assert.equal(
-    metrics.signals.openClarifications.some((signal) => signal.includes("cli-todo")),
-    false,
-  );
+  expect(workflow.openClarifications).toBe(0);
+  expect(metrics.signals.openClarifications.some((signal) => signal.includes("cli-todo"))).toBe(false);
 });
 
 test("expectedArtifactsForStage and traceabilityExpectation handle the blocked status", () => {
@@ -182,8 +172,8 @@ test("expectedArtifactsForStage and traceabilityExpectation handle the blocked s
   // because blocked status only signals a gate, not progress past it.
   const blockedExpected = expectedArtifactsForStage("specification", "blocked");
   const activeExpected = expectedArtifactsForStage("specification", "active");
-  assert.deepEqual(blockedExpected, activeExpected);
-  assert.deepEqual(traceabilityExpectation("specification", "blocked"), {
+  expect(blockedExpected).toEqual(activeExpected);
+  expect(traceabilityExpectation("specification", "blocked")).toEqual({
     specs: true,
     tasks: false,
     tests: false,
@@ -195,10 +185,10 @@ test("expectedArtifactsForStage with status done returns every canonical artifac
   // even if currentStage frozen at an early value.
   const idea = expectedArtifactsForStage("idea", "done");
   const learning = expectedArtifactsForStage("learning", "done");
-  assert.deepEqual(idea, learning);
-  assert.equal(idea.includes("retrospective.md"), true);
+  expect(idea).toEqual(learning);
+  expect(idea.includes("retrospective.md")).toBe(true);
   // traceabilityExpectation echoes the same shape for done.
-  assert.deepEqual(traceabilityExpectation("idea", "done"), {
+  expect(traceabilityExpectation("idea", "done")).toEqual({
     specs: true,
     tasks: true,
     tests: true,
@@ -206,37 +196,31 @@ test("expectedArtifactsForStage with status done returns every canonical artifac
 });
 
 test("completeCanonicalArtifacts ignores non-lifecycle workflow-state keys", () => {
-  assert.equal(
-    completeCanonicalArtifacts({
+  expect(completeCanonicalArtifacts({
       "idea.md": "complete",
       "research.md": "skipped",
       "custom-report.md": "complete",
-    }),
-    2,
-  );
+    })).toBe(2);
 });
 
 test("stage-aware helpers derive expected artifacts and traceability links", () => {
-  assert.deepEqual(expectedArtifactsForStage("requirements", "active"), [
+  expect(expectedArtifactsForStage("requirements", "active")).toEqual([
     "idea.md",
     "research.md",
     "requirements.md",
   ]);
-  assert.deepEqual(traceabilityExpectation("implementation", "active"), {
+  expect(traceabilityExpectation("implementation", "active")).toEqual({
     specs: true,
     tasks: true,
     tests: false,
   });
-  assert.equal(
-    stageTraceabilityCoverage({
+  expect(stageTraceabilityCoverage({
       requirements: ["REQ-QMR-001"],
       requirementsWithSpec: ["REQ-QMR-001"],
       requirementsWithTasks: ["REQ-QMR-001"],
       requirementsWithTests: [],
       expectation: traceabilityExpectation("implementation", "active"),
-    }),
-    100,
-  );
+    })).toBe(100);
 });
 
 test("assessMaturity reports evidence-backed level and gaps", () => {
@@ -247,9 +231,9 @@ test("assessMaturity reports evidence-backed level and gaps", () => {
     checklistGaps: 0,
     qualityReviews: 0,
   });
-  assert.equal(assessment.level, 4);
-  assert.equal(assessment.name, "Verified");
-  assert.match(assessment.gaps.join("\n"), /No clean QA review evidence/);
+  expect(assessment.level).toBe(4);
+  expect(assessment.name).toBe("Verified");
+  expect(assessment.gaps.join("\n")).toMatch(/No clean QA review evidence/);
 });
 
 test("assessMaturity distinguishes unreadable workflow states from missing workflows", () => {
@@ -261,10 +245,68 @@ test("assessMaturity distinguishes unreadable workflow states from missing workf
     checklistGaps: 0,
     qualityReviews: 0,
   });
-  assert.equal(assessment.level, 0);
-  assert.match(assessment.evidence.join("\n"), /1 workflow state file/);
-  assert.match(assessment.gaps.join("\n"), /could not be read as workflow evidence/);
-  assert.match(assessment.nextStep, /Fix workflow-state.md YAML frontmatter/);
+  expect(assessment.level).toBe(0);
+  expect(assessment.evidence.join("\n")).toMatch(/1 workflow state file/);
+  expect(assessment.gaps.join("\n")).toMatch(/could not be read as workflow evidence/);
+  expect(assessment.nextStep).toMatch(/Fix workflow-state.md YAML frontmatter/);
+});
+
+test("assessMaturity excludes superseded workflows from stage and traceability averages", () => {
+  const liveWorkflow = {
+    feature: "live",
+    area: "LIV",
+    path: "specs/live/workflow-state.md",
+    status: "active",
+    currentStage: "design",
+    stageScore: 90,
+    artifactCompletion: 90,
+    artifactPresence: 90,
+    expectedArtifactCompletion: 90,
+    expectedArtifactPresence: 90,
+    frontmatterCoverage: 100,
+    requirementCoverage: 95,
+    stageTraceabilityCoverage: 95,
+    testCoverage: 0,
+    testCoverageExpected: false,
+    earsCoverage: 100,
+    earsExpected: true,
+    openClarifications: 0,
+    blockers: 0,
+    counts: {
+      artifactsExpected: 11,
+      artifactsExpectedForStage: 4,
+      artifactsComplete: 4,
+      artifactsCompleteForStage: 4,
+      artifactsPresent: 4,
+      artifactsPresentForStage: 4,
+      artifactsWithFrontmatter: 4,
+      requirements: 1,
+      requirementsWithSpec: 1,
+      requirementsWithTasks: 0,
+      requirementsWithTests: 0,
+      tests: 0,
+    },
+  };
+  const supersededWorkflow = {
+    ...liveWorkflow,
+    feature: "ghost",
+    area: "GHO",
+    path: "specs/ghost/workflow-state.md",
+    status: "superseded",
+    stageScore: 10,
+    requirementCoverage: 10,
+    blockers: 5,
+    openClarifications: 5,
+  };
+  const assessment = assessMaturity({
+    workflows: [liveWorkflow, supersededWorkflow],
+    missingFrontmatter: [],
+    checklistGaps: 0,
+    qualityReviews: 0,
+  });
+  // Without the filter, average(stageScore) would be (90+10)/2 = 50, blocking level 2.
+  // With the filter, only the live workflow contributes: 90 ≥ 80 → level reaches 2+.
+  expect(assessment.level).toBeGreaterThanOrEqual(2);
 });
 
 test("compareQualityMetrics reports trend deltas against a baseline", () => {
@@ -281,19 +323,16 @@ test("compareQualityMetrics reports trend deltas against a baseline", () => {
   current.signals.openClarifications = [];
 
   const trend = compareQualityMetrics(current, previous, "quality/metrics/feature-quality-metrics-reporting/baseline.json");
-  assert.equal(trend.deltas.find((delta) => delta.metric === "Overall workflow score")?.delta, 10);
-  assert.equal(trend.deltas.find((delta) => delta.metric === "Maturity level")?.delta, 1);
-  assert.match(renderQualityTrend(trend), /Quality trend/);
-  assert.match(renderQualityTrend(trend), /Overall workflow score changed by \+10.0%/);
+  expect(trend.deltas.find((delta) => delta.metric === "Overall workflow score")?.delta).toBe(10);
+  expect(trend.deltas.find((delta) => delta.metric === "Maturity level")?.delta).toBe(1);
+  expect(renderQualityTrend(trend)).toMatch(/Quality trend/);
+  expect(renderQualityTrend(trend)).toMatch(/Overall workflow score changed by \+10.0%/);
 });
 
 test("qualityMetricsSnapshotPath uses a filesystem-safe scoped timestamp", () => {
   const metrics = collectQualityMetrics({ feature: "quality-metrics-reporting" });
   metrics.generatedAt = "2026-04-02T03:04:05.678Z";
-  assert.match(
-    qualityMetricsSnapshotPath(metrics).replace(/\\/g, "/"),
-    /quality\/metrics\/feature-quality-metrics-reporting\/2026-04-02T03-04-05-678Z\.json$/,
-  );
+  expect(qualityMetricsSnapshotPath(metrics).replace(/\\/g, "/")).toMatch(/quality\/metrics\/feature-quality-metrics-reporting\/2026-04-02T03-04-05-678Z\.json$/);
 });
 
 test("latestQualityMetricsSnapshot ignores non-snapshot JSON files", () => {
@@ -310,8 +349,8 @@ test("latestQualityMetricsSnapshot ignores non-snapshot JSON files", () => {
     fs.writeFileSync(snapshotPath, `${JSON.stringify(metrics)}\n`);
 
     const snapshot = latestQualityMetricsSnapshot(metrics);
-    assert.equal(snapshot?.path.replace(/\\/g, "/").endsWith("2026-04-02T03-04-05-678Z.json"), true);
-    assert.equal(snapshot?.metrics?.generatedAt, "2026-04-02T03:04:05.678Z");
+    expect(snapshot?.path.replace(/\\/g, "/").endsWith("2026-04-02T03-04-05-678Z.json")).toBe(true);
+    expect(snapshot?.metrics?.generatedAt).toBe("2026-04-02T03:04:05.678Z");
   } finally {
     fs.rmSync(snapshotDirectory, { recursive: true, force: true });
   }
@@ -332,16 +371,16 @@ test("latestQualityMetricsSnapshot reports malformed latest snapshots without th
     fs.writeFileSync(malformedPath, "{");
 
     const snapshot = latestQualityMetricsSnapshot(metrics);
-    assert.equal(snapshot?.path.replace(/\\/g, "/").endsWith("2026-04-03T03-04-05-678Z.json"), true);
-    assert.match(snapshot?.error ?? "", /JSON/);
-    assert.match(renderQualityTrendError(snapshot!), /could not be read/);
+    expect(snapshot?.path.replace(/\\/g, "/").endsWith("2026-04-03T03-04-05-678Z.json")).toBe(true);
+    expect(snapshot?.error ?? "").toMatch(/JSON/);
+    expect(renderQualityTrendError(snapshot!)).toMatch(/could not be read/);
   } finally {
     fs.rmSync(snapshotDirectory, { recursive: true, force: true });
   }
 });
 
 test("rtmLinksFromRow preserves blank interior cells", () => {
-  assert.deepEqual(markdownTableCells("| REQ-QMR-001 | SPEC-QMR-001 |  | `src/file.ts` | TEST-QMR-001 | pass |"), [
+  expect(markdownTableCells("| REQ-QMR-001 | SPEC-QMR-001 |  | `src/file.ts` | TEST-QMR-001 | pass |")).toEqual([
     "REQ-QMR-001",
     "SPEC-QMR-001",
     "",
@@ -350,7 +389,7 @@ test("rtmLinksFromRow preserves blank interior cells", () => {
     "pass",
   ]);
 
-  assert.deepEqual(rtmLinksFromRow("| REQ-QMR-001 | SPEC-QMR-001 |  | `src/file.ts` | TEST-QMR-001 | pass |"), {
+  expect(rtmLinksFromRow("| REQ-QMR-001 | SPEC-QMR-001 |  | `src/file.ts` | TEST-QMR-001 | pass |")).toEqual({
     reqId: "REQ-QMR-001",
     specIds: ["SPEC-QMR-001"],
     taskIds: [],

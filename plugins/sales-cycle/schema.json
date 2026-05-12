@@ -1,0 +1,57 @@
+{
+  "name": "sales-cycle",
+  "version": "1.0.0",
+  "description": "Sales Cycle Track — 5-phase commercial workflow from inbound lead to signed order.",
+  "capabilities": [
+    "sales:start",
+    "sales:qualify",
+    "sales:scope",
+    "sales:estimate",
+    "sales:propose",
+    "sales:order"
+  ],
+  "agents": [
+    ".claude/agents/estimator.md",
+    ".claude/agents/proposal-writer.md",
+    ".claude/agents/sales-qualifier.md",
+    ".claude/agents/scoping-facilitator.md"
+  ],
+  "skills": [".claude/skills/sales-cycle"],
+  "commands": [".claude/commands/sales"],
+  "inputs": [
+    "inbound lead, RFP, or client brief"
+  ],
+  "outputs": [
+    "sales/<deal>/qualification.md",
+    "sales/<deal>/scope.md",
+    "sales/<deal>/estimation.md",
+    "sales/<deal>/proposal.md",
+    "sales/<deal>/order.md"
+  ],
+  "quality_gates": [
+    "BANT/MEDDIC scoring complete before go/no-go in Phase 1",
+    "Human sign-off required before order.md is marked accepted",
+    "order.md is the only permitted handoff to /discovery:start or /spec:start"
+  ],
+  "mcp_tools": [
+    {
+      "name": "run_sales_phase",
+      "description": "Execute a named Sales Cycle phase for a given deal slug.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": ["start", "qualify", "scope", "estimate", "propose", "order"],
+            "description": "The sales cycle phase to execute."
+          },
+          "deal_slug": {
+            "type": "string",
+            "description": "The kebab-case slug of the deal (used as sales/<deal_slug>/)."
+          }
+        },
+        "required": ["phase", "deal_slug"]
+      }
+    }
+  ]
+}

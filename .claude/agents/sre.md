@@ -2,7 +2,6 @@
 name: sre
 description: Use for operational concerns post-release — observability tuning, incident response, capacity, runbooks. May contribute to design.md when operability is at stake. Does not modify product code without an originating task.
 tools: [Read, Edit, Write, Bash, Grep]
-model: sonnet
 color: blue
 ---
 

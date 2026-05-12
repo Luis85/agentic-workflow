@@ -1,0 +1,109 @@
+---
+number: 6
+kind: pull-request
+type: pull-request
+type_locked: false
+title: Add Discovery Track — pre-stage ideation and design sprint
+aliases:
+  - Add Discovery Track — pre-stage ideation and design sprint
+state: closed
+state_reason: null
+url: https://github.com/Luis85/agentic-workflow/pull/6
+author: Luis85
+labels: []
+milestone: null
+assignees: []
+created_at: 2026-04-27T08:59:35Z
+updated_at: 2026-04-27T20:48:21Z
+closed_at: 2026-04-27T19:19:33Z
+comments_count: 0
+events_count: 6
+locked: false
+feature_slug: null
+stage: null
+roadmap_status: cancelled
+draft: false
+merged: true
+merged_at: 2026-04-27T19:19:33Z
+merge_commit_sha: 8c412275e3e1fe06a8c7e03cdac05f69bb788b62
+base_ref: main
+head_ref: claude/add-ideation-brainstorming-fhn6m
+review_count: 3
+review_comments_count: 4
+commit_count: 3
+changed_files: 36
+additions: 2017
+deletions: 18
+tags:
+  - kind/pull-request
+  - type/pull-request
+  - status/cancelled
+---
+
+Source: https://github.com/Luis85/agentic-workflow/pull/6
+
+## Summary
+
+Adds an **opt-in Discovery Track** that runs *before* `/spec:idea` when a team arrives with a blank page rather than a brief. Modelled on the Google Design Sprint, the Double Diamond, MDA framework + Schell's Lenses (game design), Jobs-to-be-Done, and the Riskiest Assumption Test. Output is a `chosen-brief.md` that seeds Stage 1; sprint verdicts are `go` / `no-go` / `pivot`.
+
+The vision per the request: every team has AI agents that either *consult* the human specialist or *take over* the role if no specialist is available.
+
+## How it fits
+
+```
+[Discovery Track] -.brief.-> Idea → Research → … → Retro
+   (opt-in)
+```
+
+- **Five phases** — Frame → Diverge → Converge → Prototype → Validate, plus a Handoff that writes `chosen-brief.md` (0..N per sprint).
+- **Seven specialist agents** — `facilitator` orchestrates `product-strategist`, `user-researcher`, `game-designer`, `divergent-thinker`, `critic`, `prototyper`. Each shadows a recognisable human role.
+- **Sink** — `discovery/<sprint-slug>/` parallel to `specs/`. The handoff is the only link between the trees.
+- **Skip when a brief exists** — teams with a defined feature go straight to `/spec:start` + `/spec:idea`.
+
+## Methodologies cited (with primary sources in `docs/discovery-track.md` and ADR-0005)
+
+- Knapp et al. — *Sprint* (5-day Google Design Sprint)
+- AJ&Smart — Design Sprint 2.0 (4-day variant), Lightning Decision Jam
+- Design Council — Double Diamond
+- Hunicke, LeBlanc, Zubek — MDA framework
+- Schell — *The Art of Game Design: A Book of Lenses*
+- Christensen / Ulwick — Jobs to be Done (switch interviews + ODI)
+- Torres — Continuous Discovery / Opportunity Solution Tree
+- Maurya — Lean Canvas
+- Ellis — North Star Metric
+- Higham — Riskiest Assumption Test
+- Stanford d.school / IDEO — How Might We
+- Bartle's player taxonomy + Self-Determination Theory (Ryan, Rigby, Przybylski)
+
+## What's in the diff
+
+| Path | What |
+|---|---|
+| `docs/adr/0005-add-discovery-track-before-stage-1.md` | The architectural decision (Article II, VI compliance) |
+| `docs/discovery-track.md` | Full methodology + phase quality gates + method library |
+| `templates/discovery-*-template.md` (×7) | Phase artifact templates |
+| `.claude/agents/{facilitator,product-strategist,user-researcher,game-designer,divergent-thinker,critic,prototyper}.md` | The 7 new agents |
+| `.claude/commands/discovery/{start,frame,diverge,converge,prototype,validate,handoff}.md` | The 7 new slash commands |
+| `.claude/skills/discovery-sprint/SKILL.md` | Conversational entry, parallel to `orchestrate` |
+| `docs/spec-kit.md`, `docs/sink.md`, `docs/workflow-overview.md` | Hook the new track into the existing kit |
+| `AGENTS.md`, `CLAUDE.md`, `README.md` | Entry points updated |
+| `.claude/agents/README.md`, `.claude/skills/README.md`, `.claude/commands/README.md` | Catalogs updated |
+| `.claude/agents/orchestrator.md`, `.claude/skills/orchestrate/SKILL.md` | Detect blank-page case, recommend Discovery Track |
+| `.claude/memory/MEMORY.md`, `docs/adr/README.md` | Index updates |
+
+37 files changed, +2016 / -18.
+
+## Test plan
+
+- [ ] Sanity-read `docs/discovery-track.md` end-to-end; verify the 5 phases, owners, consulted specialists, and quality gates match `ADR-0005`.
+- [ ] Verify each of the 7 agent prompts has narrow scope, narrow tools, and clear "do not" boundaries (per `.claude/agents/README.md` conventions).
+- [ ] Verify each `/discovery:*` slash command spawns the `facilitator` and references the right template + phase.
+- [ ] Verify `discovery-sprint` skill correctly defers to `/orchestrate` when the user already has a brief.
+- [ ] Verify `orchestrate` skill detects the blank-page case and recommends `discovery-sprint`.
+- [ ] Spot-check a dry-run of `/discovery:start q2-retention-discovery` against the new template.
+- [ ] Confirm sink layout (`docs/sink.md`) lists `discovery/<sprint-slug>/` and the chosen-brief handoff path.
+
+https://claude.ai/code/session_01De2Sy4TrerLptaQyfVU6zq
+
+---
+_Generated by [Claude Code](https://claude.ai/code/session_01De2Sy4TrerLptaQyfVU6zq)_

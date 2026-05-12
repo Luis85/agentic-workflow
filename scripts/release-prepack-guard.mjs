@@ -1,5 +1,5 @@
 // Prepack guard — refuses `npm pack` / `npm publish` of
-// `@luis85/agentic-workflow` from the repo root.
+// `specorator` from the repo root.
 //
 // Background: top-level `.npmignore` cannot remove paths that
 // `package.json#files` explicitly includes, so bare `npm pack` from the repo
@@ -19,7 +19,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const PACKAGE_NAME = "@luis85/agentic-workflow";
+const PACKAGE_NAME = "specorator";
 const STAGING_MARKER_FILE = ".release-staging-marker";
 
 const cwd = process.cwd();

@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/commands](../README.md) / renderCommandInventory
+[specorator](../../../modules.md) / [lib/commands](../README.md) / renderCommandInventory
 
 # Function: renderCommandInventory()
 

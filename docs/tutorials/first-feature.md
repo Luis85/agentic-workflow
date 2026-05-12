@@ -303,7 +303,7 @@ Where to go from here:
 If you want to throw away your scratch branch and start fresh:
 
 ```bash
-git checkout main
+git switch -
 git branch -D tutorial/first-feature
 rm -rf specs/glossary-term docs/glossary/tracer-bullet.md
 ```

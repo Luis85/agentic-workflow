@@ -1,0 +1,53 @@
+---
+/**
+ * TourSection — the product-tour wrapper for `<section id="product-tour">`.
+ *
+ * Reads lifecycle stage data from `docs/specorator.md` §3 via
+ * `loadLifecycleStages()`; never hardcodes stage names. Renders one
+ * `StageRail` (Lifecycle, 11 stages) per design.md Part B §B.2.
+ *
+ * Section eyebrow / heading / kicker copy traces to design.md Part B §B.4
+ * "Product tour section" microcopy block — the strings here mirror it
+ * verbatim.
+ */
+import StageRail from "./StageRail.astro";
+import { loadLifecycleStages } from "../content/loaders/lifecycle-stages.ts";
+
+const lifecycleStages = await loadLifecycleStages();
+---
+<div class="tour" aria-labelledby="product-tour-heading">
+  <header class="tour__header">
+    <p class="eyebrow">Workflow</p>
+    <h2 id="product-tour-heading" class="h2 specorator">Two tracks, one source of truth.</h2>
+    <p class="tour__kicker">
+      Discovery creates the brief. The lifecycle turns it into tested,
+      reviewed, releasable work.
+    </p>
+  </header>
+  <StageRail
+    label="Lifecycle"
+    meta={`${lifecycleStages.length} stages`}
+    stages={lifecycleStages}
+    id="lifecycle-rail"
+  />
+</div>
+
+<style>
+  .tour {
+    display: grid;
+    gap: var(--gap-panel);
+    padding: var(--gutter-section) var(--gutter-page);
+    background: var(--surface-2);
+  }
+  .tour__header {
+    display: grid;
+    gap: 8px;
+    max-width: 64ch;
+  }
+  .tour__kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-lg);
+    line-height: var(--leading-snug);
+  }
+</style>

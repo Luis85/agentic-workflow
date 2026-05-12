@@ -17,3 +17,9 @@ Claude Code is the first-class runtime for Specorator commands, agents, and skil
 | Gemini | [`gemini.md`](gemini.md) | You want long-context review and planning over repository Markdown. |
 
 Every guide covers Stage 1-3 entry, specialist-role invocation, artifact locations, and `npm run verify`.
+
+## Practice Skills
+
+Claude Code stores reusable skills under [`.claude/skills/`](../../.claude/skills/README.md). Other tools do not execute those skills automatically, but they can still use them by loading the relevant `SKILL.md` as binding context.
+
+For architecture refactoring or testability work, load [`.claude/skills/improve-codebase-architecture/SKILL.md`](../../.claude/skills/improve-codebase-architecture/SKILL.md) and its companion files before asking the tool to propose refactors. The skill produces candidate deepening opportunities first; implementation belongs in a separate scoped task or PR.
