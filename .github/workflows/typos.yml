@@ -2,9 +2,13 @@ name: typos
 
 on:
   pull_request:
+    paths-ignore:
+      - 'docs/backlog/**'
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/backlog/**'
 
 # Cancel superseded runs on rapid pushes — saves minutes and reflects the
 # latest tree state.

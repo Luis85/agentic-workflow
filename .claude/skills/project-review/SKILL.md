@@ -34,7 +34,7 @@ The workflow is evidence-first: review artifacts and history, capture learnings,
 ## Evidence rules
 
 - Prefer primary repo evidence: committed artifacts, commit SHAs, PRs, issues, CI runs, release tags, and command summaries.
-- Treat `npm run check:issues` and `npm run sync:issues -- --dry-run --json` as advisory issue mirror evidence unless the reviewed project explicitly makes those checks required gates.
+- Treat `npm run check:backlog` and `npm run sync:backlog -- --dry-run --json` as advisory issue mirror evidence unless the reviewed project explicitly makes those checks required gates.
 - Report missing `gh` access, skipped sync, stale local records, and missing issue files as review limitations or risks instead of silently filling gaps.
 - Label inferences explicitly.
 - Keep unknowns visible in the relevant artifact.
