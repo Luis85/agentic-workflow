@@ -15,6 +15,10 @@ description: "How to use Specorator with GitHub Copilot and explicit repository 
 
 Tell Copilot which role contract to follow, for example: "Use `.claude/agents/analyst.md` for Stage 1" or "Use `.claude/agents/pm.md` for Stage 3." Review each artifact before moving forward.
 
+## Practice Skills
+
+Reference `.claude/skills/<name>/SKILL.md` when a task needs a reusable practice. For architecture improvement, reference `.claude/skills/improve-codebase-architecture/SKILL.md` and ask Copilot to propose deepening opportunities before generating a patch.
+
 ## Artifacts
 
 Commit only repository artifacts: `specs/<feature>/idea.md`, `research.md`, `requirements.md`, and `workflow-state.md`. Use issue or PR comments for transient discussion.

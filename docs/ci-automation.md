@@ -7,7 +7,7 @@ entry_point: false
 
 # CI automation
 
-Companion to [`verify-gate.md`](verify-gate.md) and [`security-ci.md`](security-ci.md). Documents the workflows that automate routine hygiene the [`verify`](verify-gate.md) gate is intentionally too narrow to enforce: convention checks against PR metadata, spell checks across docs, and dependency bump automation. The security companion owns the [automation posture map](security-ci.md#automation-posture-map) and the [repository settings checklist](security-ci.md#repository-settings-checklist) so adopters can configure GitHub settings and committed workflows from one place.
+Companion to [`verify-gate.md`](verify-gate.md), [`security-ci.md`](security-ci.md), and [`automation-contract.md`](automation-contract.md). Documents the workflows that automate routine hygiene the [`verify`](verify-gate.md) gate is intentionally too narrow to enforce: convention checks against PR metadata, spell checks across docs, and dependency bump automation. The security companion owns the [automation posture map](security-ci.md#automation-posture-map) and the [repository settings checklist](security-ci.md#repository-settings-checklist) so adopters can configure GitHub settings and committed workflows from one place.
 
 | Workflow | File | Trigger | What it does |
 | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Companion to [`verify-gate.md`](verify-gate.md) and [`security-ci.md`](security-
 | **typos** | [`.github/workflows/typos.yml`](../.github/workflows/typos.yml) | PR + push to `main` | Spell-check across the repo. Allowlist in [`_typos.toml`](../_typos.toml). |
 | **dependabot** | [`.github/dependabot.yml`](../.github/dependabot.yml) | Weekly (Monday 06:00 UTC) | Opens PRs for new versions of pinned GitHub Actions and npm dev-dependencies. Groups patches and minors to keep PR volume low. |
 | **dependency-review** | [`.github/workflows/dependency-review.yml`](../.github/workflows/dependency-review.yml) | PRs touching dependency or workflow files | Blocks PRs that introduce high/critical vulnerable npm packages or GitHub Actions dependencies. See [`security-ci.md`](security-ci.md#dependency-review-policy). |
+| **sync-backlog** | [`.github/workflows/sync-backlog.yml`](../.github/workflows/sync-backlog.yml) | Daily schedule + manual dispatch | Exports GitHub Issues and Pull Requests into `docs/backlog/` Markdown files, opens or updates an archive PR against `develop`, and requests auto-merge. |
 
 ## Why these automation gates
 
@@ -22,6 +23,7 @@ Companion to [`verify-gate.md`](verify-gate.md) and [`security-ci.md`](security-
 - **typos** targets a Markdown-heavy repo where prose drift accumulates faster than code drift. Fast (< 5s) and config-driven.
 - **dependabot** closes the loop on the [SHA-pin policy](security-ci.md#action-pinning) — without an automated bumper, pinning is a maintenance burden that ages out the codebase.
 - **dependency-review** adds PR-diff vulnerability feedback before a lockfile or workflow dependency change reaches `main`.
+- **sync-backlog** keeps a repository-owned Markdown backup of the GitHub collaboration record so migration away from GitHub is not blocked on live API access. It captures issue bodies, PR bodies, comments, issue events, reviews, review comments, and raw JSON snapshots.
 
 The upstream `main` ruleset requires the always-running PR checks (`Verify`, PR title, typos, and gitleaks). Path-triggered checks remain merge-blocking when they run, but are not global required checks because GitHub does not create them for unrelated PRs.
 
@@ -62,7 +64,7 @@ Planning work is not a separate PR type. A PR that adds or updates plans, specs,
 
 - `extend-ignore-re` skips ALL-CAPS hyphenated identifiers (trace IDs like `T-AUTH-014`, implementation-log keys like `IMPL-LOG-IST-001`) and ADR numbers.
 - `extend-words` allowlists project-specific terms (`Specorator`, `arc42`), domain abbreviations (`RTO`, `IST`, `ND`), tool names (`wrk`), and intentional non-words used in prose (`mis` in `mis-typed`, `criticals` in `no criticals`).
-- `extend-exclude` skips generated content (`docs/scripts/**`), lock files, SVGs, and example trees.
+- `extend-exclude` skips generated content (`docs/scripts/**`, generated GitHub archive records), lock files, SVGs, and example trees.
 
 The repo intentionally mixes British and American spellings across documents (e.g. `behaviour` in some ADRs, `synthesize` in others). Default typos behaviour is permissive on US/UK splits, so we do **not** lock a `locale`. If a project that adopts the template wants strict locale enforcement, add `[default] locale = "en-us"` (or `"en-gb"`) and run a one-shot rewrite.
 
@@ -92,11 +94,20 @@ Dependabot does not accept semver-keyed cooldowns for the github-actions ecosyst
 
 The cooldown defends against the "compromised release window" supply-chain attack, where a hostile version is published and yanked within hours of release. By the time Dependabot proposes the bump, the ecosystem has had time to react.
 
+## GitHub archive sync
+
+`npm run sync:backlog` writes generated issue records and PR records under `docs/backlog/`. Files use stable zero-padded issue / PR numbers (`000123.md`) rather than titles so renames do not leave stale duplicates. Each file has frontmatter for queryable metadata and Markdown sections for the GitHub body, conversation comments, issue events, PR reviews, review comments, and the raw API payload.
+
+The scheduled workflow never pushes directly to `develop`. It prepares or updates the `automation/github-archive-sync` branch, commits generated archive changes, opens or updates a PR, and requests `gh pr merge --auto --squash --delete-branch`. The job runs in the `github-archive-sync` environment so repositories can protect the optional token separately from general CI. If the repository requires checks triggered by a non-`GITHUB_TOKEN` actor, add a fine-grained `SYNC_BOT_TOKEN` secret with `Contents: write`, `Pull requests: write`, `Issues: read`, and repository metadata read access; otherwise the fallback `GITHUB_TOKEN` can leave the PR open for manual merge.
+
 ## Local equivalents
 
 ```bash
 # typos
 typos --config _typos.toml
+
+# GitHub archive export
+npm run sync:backlog -- --dry-run
 
 # Conventional Commits PR-title check has no local equivalent — read
 # the allowed type list above and pick the matching type before opening
@@ -108,6 +119,6 @@ typos --config _typos.toml
 1. Replace the README badge URLs with your own repo coordinates (or remove the row).
 2. Update `dependabot.yml` `directory:` if `package.json` is not at repo root.
 3. Enable Dependabot alerts in the repository security settings.
-4. Reproduce the required-check policy from [`branching.md`](branching.md#required-ruleset-for-develop-main-demo) and [`security-ci.md`](security-ci.md#repository-settings-checklist) on the integration branch.
+4. Reproduce the required-check policy from [`branching.md`](branching.md#required-ruleset-for-develop-main-demo-product-page) and [`security-ci.md`](security-ci.md#repository-settings-checklist) on the integration branch.
 5. Decide whether to require `dependency review`, `actionlint`, and `zizmor static analysis` through path-scoped rulesets.
 6. Decide whether to lock a `locale` in `_typos.toml`. The template stays unlocked because it mixes en-us and en-gb spellings; a real product probably picks one.

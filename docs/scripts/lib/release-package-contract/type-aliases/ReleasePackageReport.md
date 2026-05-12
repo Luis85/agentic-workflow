@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-package-contract](../README.md) / ReleasePackageReport
+[specorator](../../../modules.md) / [lib/release-package-contract](../README.md) / ReleasePackageReport
 
 # Type Alias: ReleasePackageReport
 

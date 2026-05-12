@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/quality-metrics](../README.md) / completeArtifactsFor
+[specorator](../../../modules.md) / [lib/quality-metrics](../README.md) / completeArtifactsFor
 
 # Function: completeArtifactsFor()
 

@@ -25,7 +25,7 @@ Repo = **template for spec-driven, agentic software development**. Defines workf
 - **EARS for requirements.** Functional requirements use EARS notation — map 1:1 to tests. See [`docs/ears-notation.md`](docs/ears-notation.md).
 - **ADRs for irreversible decisions.** Architecturally load-bearing → ADR in `docs/adr/`. Use `templates/adr-template.md`. ADR bodies are immutable; supersede to change.
 - **Update workflow state.** Hand off a stage → update `specs/<feature>/workflow-state.md`.
-- **Keep a product page alive.** Public page at `sites/index.html`; prefer GitHub Pages. Update in the same PR as user-visible changes.
+- **Keep a product page alive.** Public page at `sites/src/pages/index.astro` (Astro static site, built into `sites/dist/`); prefer GitHub Pages. Update in the same PR as user-visible changes.
 - **Consult `inputs/` at intake.** Every conductor's scope phase lists `inputs/` and asks the user which items are relevant. Never auto-extract zips or archives — extraction is always a confirmed step. See [`docs/inputs-ingestion.md`](docs/inputs-ingestion.md) and [ADR-0017](docs/adr/0017-adopt-inputs-folder-as-canonical-ingestion-zone.md).
 - **Escalate ambiguity.** No guessing. Ask the human or open a `clarifications` block.
 - **Template-self changes use `/specorator:update` first.** Keywords: new track, skill, workflow, update template.
@@ -60,17 +60,21 @@ Track taxonomy frozen in [`ADR-0026`](docs/adr/0026-freeze-v1-workflow-track-tax
 | **Project review** *(opt-in)* | `.claude/skills/project-review/SKILL.md` | Evidence-backed project history review. Captures learnings, proposes improvements, opens an issue, and creates the first draft PR from its own worktree. State lives `quality/<slug>/`. | [`docs/project-review-workflow.md`](docs/project-review-workflow.md) |
 | **Issue-breakdown** *(opt-in)* | `.claude/agents/issue-breakdown.md` | Post-tasks. Issue → draft PRs. Appends log + hand-off. | [`docs/issue-breakdown-track.md`](docs/issue-breakdown-track.md) |
 | **Issue-draft** *(opt-in)* | `.claude/agents/issue-draft.md` | Post-Stage-1. Early draft PR from `idea.md`; living-PRD issue body. | [`docs/issue-draft-track.md`](docs/issue-draft-track.md) |
+| **Issue-tackle** *(opt-in)* | `.claude/skills/tackle-issue/SKILL.md` | Triage-first conductor. Scans issue/PR for open tasks, proposes path, creates worktree, guides execution, opens PR. Triggers on "tackle issue #N" or `/issue:tackle`. | [`docs/issue-tackle-track.md`](docs/issue-tackle-track.md) |
 | **Design** *(opt-in)* | `.claude/agents/design-lead.md` | Brand-aware surface creation. State lives `designs/<slug>/`. | [`docs/design-track.md`](docs/design-track.md) ([ADR-0019](docs/adr/0019-add-design-track.md)) |
 | **Specorator improvement** *(companion)* | `.claude/skills/specorator-improvement/SKILL.md` | Improve this template's scripts, tooling, workflows, docs, agents, skills, templates, state, or operations. | [`docs/specorator.md`](docs/specorator.md#15-improving-specorator-itself) |
 | **Operational bots** | `agents/operational/` | Scheduled routines (review-bot, docs-review-bot, plan-recon-bot, dep-triage-bot, actions-bump-bot). `PROMPT.md` + `README.md` per bot. | — |
 
 Skills (`.claude/skills/`) = reusable how-tos any agent invokes. Conductor skills are the conversational entry points — see [`.claude/skills/README.md`](.claude/skills/README.md).
 
+Architecture refactor trigger: when the user asks to improve architecture, reduce coupling, refactor shallow modules, or make code more testable / AI-navigable, read [`.claude/skills/improve-codebase-architecture/SKILL.md`](.claude/skills/improve-codebase-architecture/SKILL.md) before proposing edits.
+
 ## Tool-specific notes
 
 - **Claude Code.** Subagents, commands, skills, memory under `.claude/`; permissions in `.claude/settings.json`. `CLAUDE.md` imports this file plus constitution + memory index.
 - **Codex.** Primary context = this file. Codex specifics in [`.codex/`](.codex/README.md).
 - **Cursor / Aider.** Primary context = this file. `.cursor/rules/` optional.
+- **Plugins.** `plugins/` is the external capability contract layer adopted by [ADR-0036](docs/adr/0036-adopt-plugin-manifest-standard.md): 12 versioned plugin groups, each with `manifest.md` and `schema.json`, used by downstream MCP tooling and external agents. Keep manifests and schemas in sync when a capability surface changes.
 - **All tools.** Templates in `templates/` are framework-agnostic Markdown.
 
 ## When the harness gets in your way

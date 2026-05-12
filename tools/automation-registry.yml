@@ -10,6 +10,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run doctor
+  - id: script:init-project
+    kind: script
+    command: npm run init:project
+    path: scripts/init-project.ts
+    purpose: Create a safe Specorator project shell in a new or existing project directory without overwriting existing files.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run init:project -- --dry-run
   - id: script:self-check
     kind: script
     command: npm run self-check
@@ -120,6 +130,16 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run graph:update
+  - id: script:build-claude-plugin
+    kind: script
+    command: npm run build:claude-plugin
+    path: scripts/build-claude-plugin.ts
+    purpose: Refresh the installable Claude Code plugin package from canonical .claude assets.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run build:claude-plugin
   - id: script:typecheck-scripts
     kind: check
     command: npm run typecheck:scripts
@@ -129,11 +149,21 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run typecheck:scripts
+  - id: script:typecheck-sites-tests
+    kind: check
+    command: npm run typecheck:sites-tests
+    path: scripts/typecheck-sites-tests.ts
+    purpose: Typecheck the sites-coupled test files; skips when sites/ is absent so the verify gate stays green during a removability dry-run (REQ-SITE-019, REQ-SITE-020).
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run typecheck:sites-tests
   - id: script:test
     kind: check
     command: npm run test
     path: scripts/test-scripts.ts
-    purpose: Standard npm test idiom alias delegating to test:scripts.
+    purpose: Standard npm test idiom alias delegating to test:scripts (Vitest-backed).
     read_only: true
     safe_to_run_locally: true
     emits_json: false
@@ -143,12 +173,22 @@ entries:
     kind: check
     command: npm run test:scripts
     path: scripts/test-scripts.ts
-    purpose: Run repository script unit tests.
+    purpose: Run repository script unit tests via Vitest (file-path or -t name filter forwarded).
     read_only: true
     safe_to_run_locally: true
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run test:scripts
+  - id: script:test-scripts-coverage
+    kind: check
+    command: npm run test:scripts:coverage
+    path: scripts/test-scripts.ts
+    purpose: Run repository script unit tests via Vitest with opt-in text and lcov coverage reporting.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run test:scripts:coverage
   - id: check:fast
     kind: check
     command: npm run check:fast
@@ -289,6 +329,16 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run check:workflow-docs
+  - id: check:claude-plugin
+    kind: check
+    command: npm run check:claude-plugin
+    path: scripts/check-claude-plugin.ts
+    purpose: Validate the Claude Code plugin package manifest, marketplace entry, generated folders, and source sync.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:claude-plugin
   - id: check:frontmatter
     kind: check
     command: npm run check:frontmatter
@@ -319,16 +369,16 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run check:obsidian-assets
-  - id: check:issues
+  - id: check:backlog
     kind: check
-    command: npm run check:issues
-    path: scripts/check-issues.ts
-    purpose: Warn when specs/ directories have no linked issues/ file; hard-fail on malformed issue frontmatter. Warn-only for missing links (not in verify). Requires --json for machine output.
+    command: npm run check:backlog
+    path: scripts/check-backlog.ts
+    purpose: Validate docs/backlog/ entries — frontmatter schema, required fields, and referential integrity. Replaces check:issues.
     read_only: true
     safe_to_run_locally: true
     emits_json: true
-    used_by: [human, agent]
-    rerun_command: npm run check:issues
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:backlog
   - id: check:index-bleed
     kind: check
     command: npm run check:index-bleed
@@ -399,16 +449,16 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run check:release-readiness -- --version <X.Y.Z> [--archive <dir>]
-  - id: script:sync-issues
+  - id: script:sync-backlog
     kind: script
-    command: npm run sync:issues
-    path: scripts/sync-issues.ts
-    purpose: Pull-only GitHub Issues sync — fetches current label, milestone, assignee, and state from GitHub and updates issues/*.md frontmatter. Requires gh CLI authenticated. Does not push changes to GitHub.
+    command: npm run sync:backlog
+    path: scripts/sync-backlog.ts
+    purpose: Pull GitHub issues and PRs into docs/backlog/. Replaces sync:issues and sync:github-archive. Requires gh CLI authenticated. Does not push changes to GitHub.
     read_only: false
     safe_to_run_locally: true
     emits_json: true
-    used_by: [human, agent]
-    rerun_command: npm run sync:issues
+    used_by: [human, agent, ci]
+    rerun_command: npm run sync:backlog
   - id: build:release-archive
     kind: script
     command: npm run build:release-archive
@@ -488,16 +538,52 @@ entries:
     emits_json: false
     used_by: [human, agent]
     rerun_command: npm run fix:script-docs
-  - id: fix:sites-tokens
-    kind: fix
-    command: npm run fix:sites-tokens
-    path: scripts/fix-sites-tokens.ts
-    purpose: Mirror .claude/skills/specorator-design/colors_and_type.css into sites/colors_and_type.css so GitHub Pages can serve the tokens.
+  - id: sites:install
+    kind: script
+    command: npm run sites:install
+    purpose: Install npm dependencies for the Astro site under sites/ (root proxy for `npm --prefix sites install`).
     read_only: false
     safe_to_run_locally: true
     emits_json: false
     used_by: [human, agent]
-    rerun_command: npm run fix:sites-tokens
+    rerun_command: npm run sites:install
+  - id: sites:dev
+    kind: script
+    command: npm run sites:dev
+    purpose: Run the Astro dev server with hot-reload watching docs/adr/, docs/glossary/, and issues/ for the local product page.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run sites:dev
+  - id: sites:build
+    kind: script
+    command: npm run sites:build
+    purpose: Build the Astro static site into sites/dist/ for GitHub Pages deployment.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run sites:build
+  - id: sites:preview
+    kind: script
+    command: npm run sites:preview
+    purpose: Serve the built sites/dist/ output locally for pre-deploy verification.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run sites:preview
+  - id: script:snapshot
+    kind: script
+    command: npm run snapshot
+    path: scripts/snapshot.ts
+    purpose: Fetch open and closed GitHub issues into sites/src/data/issues.json for the feature tracker. Never fails CI; degradation paths exit 0 with stable stderr lines.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run snapshot
   - id: workflow:actionlint
     kind: workflow
     path: .github/workflows/actionlint.yml
@@ -555,7 +641,7 @@ entries:
   - id: workflow:release
     kind: workflow
     path: .github/workflows/release.yml
-    purpose: Manual GitHub Release workflow — composes Layer 1 readiness, `npm pack`, Layer 2 fresh-surface readiness (ADR-0021 / SPEC-V05-010), `gh release create`, `npm publish` to GitHub Packages, and `gh release upload` for the v0.5 release pipeline (T-V05-006 + T-V05-007).
+    purpose: Manual GitHub Release workflow — composes Layer 1 readiness, `npm pack`, Layer 2 fresh-surface readiness (ADR-0021 / SPEC-V05-010), tarball provenance attestation, `gh release create`, `npm publish` to GitHub Packages, and `gh release upload` for the v0.5 release pipeline (T-V05-006 + T-V05-007).
     read_only: false
     safe_to_run_locally: false
     emits_json: false
@@ -616,6 +702,33 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow codeql.yml
+  - id: workflow:smoke-test
+    kind: workflow
+    path: .github/workflows/smoke-test.yml
+    purpose: Pack the npm tarball, install it globally, and assert that specorator --version / init / quality:metrics / no-args all exit with recognized codes. Runs on PRs touching scripts/, package.json, or plugins/; also a workflow_call prerequisite for the release workflow.
+    read_only: true
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow smoke-test.yml
+  - id: workflow:sync-backlog
+    kind: workflow
+    path: .github/workflows/sync-backlog.yml
+    purpose: Scheduled GitHub Issues and Pull Requests backlog sync — runs sync:backlog, opens or updates a PR against develop, and requests auto-merge. Replaces sync-github-archive.yml.
+    read_only: false
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow sync-backlog.yml
+  - id: workflow:publish-claude-plugin
+    kind: workflow
+    path: .github/workflows/publish-claude-plugin.yml
+    purpose: Build the Claude Code plugin bundle from canonical .claude/{agents,skills,commands}/ + .mcp.json sources on every push to main, then force-push the staged tree to the orphan branch dist/claude-plugin (ADR-0043). Marketplace consumers resolve the bundle from that ref via the git-subdir source in .claude-plugin/marketplace.json.
+    read_only: false
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow publish-claude-plugin.yml
   - id: skill:arc42-baseline
     kind: skill
     path: .claude/skills/arc42-baseline/SKILL.md
@@ -697,6 +810,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/grill/SKILL.md
+  - id: skill:improve-codebase-architecture
+    kind: skill
+    path: .claude/skills/improve-codebase-architecture/SKILL.md
+    purpose: Agent-facing architecture review skill for finding deepening opportunities, reducing coupling, and improving testability.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/improve-codebase-architecture/SKILL.md
   - id: skill:issue-breakdown
     kind: skill
     path: .claude/skills/issue-breakdown/SKILL.md
@@ -715,6 +837,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/issue-draft/SKILL.md
+  - id: skill:tackle-issue
+    kind: skill
+    path: .claude/skills/tackle-issue/SKILL.md
+    purpose: Conductor for the issue-tackle workflow. Triage a GitHub issue or PR, scan for open tasks, propose a resolution plan, create an isolated worktree, guide execution through the appropriate lifecycle stages, and open a PR.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/tackle-issue/SKILL.md
   - id: skill:issue-pr-sync
     kind: skill
     path: .claude/skills/issue-pr-sync/SKILL.md
@@ -877,6 +1008,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/specorator-improvement/SKILL.md
+  - id: skill:specorator-onboard
+    kind: skill
+    path: .claude/skills/specorator-onboard/SKILL.md
+    purpose: Create the guided 5-issue onboarding series in the active GitHub repo. Idempotent — skips if series exists or prerequisites are missing.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/specorator-onboard/SKILL.md
   - id: skill:stock-taking
     kind: skill
     path: .claude/skills/stock-taking/SKILL.md

@@ -17,7 +17,7 @@
 - [ ] Path-triggered checks are green when applicable (`actionlint`, `zizmor`, dependency review)
 - [ ] Review threads are resolved before merge when present
 - [ ] Docs and steering files updated in this PR — no "I'll do it after"
-- [ ] Product page updated or explicitly marked unaffected (`sites/index.html`)
+- [ ] Product page updated or explicitly marked unaffected (`sites/src/`, Astro static site)
 - [ ] ADR filed if this is an irreversible architectural decision (`/adr:new "<title>"`)
 - [ ] `workflow-state.md` updated if a stage changed
 - [ ] Examples in `examples/` updated or noted as unaffected

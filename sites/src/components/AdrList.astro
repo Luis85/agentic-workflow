@@ -1,0 +1,49 @@
+---
+/**
+ * AdrList — `<ul>` of ADR rows for the info hub.
+ *
+ * Sort order is owned by the consumer (`InfoHubSection`); this component
+ * renders the supplied array verbatim. EmptyState is a defensive surface —
+ * the production build hard-fails before this branch fires (REQ-SITE-007
+ * via assertCollectionNonEmpty), but the empty-state markup keeps the
+ * component locally testable and provides a non-blocking fallback for
+ * downstream adopters who relax the guard.
+ */
+import AdrItem from "./AdrItem.astro";
+import EmptyState from "./EmptyState.astro";
+
+interface Adr {
+  id: string;
+  title: string;
+  status: string;
+  slug: string;
+  url: string;
+}
+
+interface Props {
+  entries: Adr[];
+}
+
+const { entries } = Astro.props;
+---
+{entries.length > 0 ? (
+  <ul class="adr-list" role="list">
+    {entries.map((adr) => (
+      <AdrItem id={adr.id} title={adr.title} status={adr.status} url={adr.url} />
+    ))}
+  </ul>
+) : (
+  <EmptyState
+    message="No architecture decisions recorded yet."
+    detail="ADRs are sourced from docs/adr/*.md in the repository."
+    ariaLabel="Architecture decisions — no items"
+  />
+)}
+
+<style>
+  .adr-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+</style>

@@ -1,11 +1,11 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-readiness](../README.md) / EXPECTED\_PACKAGE\_REGISTRY
+[specorator](../../../modules.md) / [lib/release-readiness](../README.md) / EXPECTED\_PACKAGE\_REGISTRY
 
 # Variable: EXPECTED\_PACKAGE\_REGISTRY
 
-> `const` **EXPECTED\_PACKAGE\_REGISTRY**: `"https://npm.pkg.github.com"` = `"https://npm.pkg.github.com"`
+> `const` **EXPECTED\_PACKAGE\_REGISTRY**: `"https://registry.npmjs.org"` = `"https://registry.npmjs.org"`
 
-Expected `package.json#publishConfig.registry` per package contract §2.
+Expected `package.json#publishConfig.registry` per ADR-0040 (migrated from `https://npm.pkg.github.com`).

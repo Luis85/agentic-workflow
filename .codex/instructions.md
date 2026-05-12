@@ -22,6 +22,8 @@ Before changing files, read:
 
 Load scoped steering docs from `docs/steering/` only when they matter to the task.
 
+For architecture-improvement work — reducing coupling, refactoring shallow modules, or improving testability / AI-navigability — also read `.claude/skills/improve-codebase-architecture/SKILL.md` before proposing edits. Treat it as a practice guide: surface deepening opportunities first, then make implementation changes only after a candidate is selected.
+
 ## GitHub access
 
 When GitHub access is available, Codex should open the pull request itself. Do not stop after pushing a branch unless the human explicitly asked for branch-only work.

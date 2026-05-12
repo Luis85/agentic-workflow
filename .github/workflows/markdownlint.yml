@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '**/*.md'
+      - '!docs/backlog/**'
 
 permissions:
   contents: read

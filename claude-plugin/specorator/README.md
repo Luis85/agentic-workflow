@@ -1,0 +1,75 @@
+---
+title: "Specorator Claude Code Plugin"
+folder: "claude-plugin/specorator"
+description: "Installable Claude Code plugin package generated from Specorator's canonical agents, skills, and slash commands."
+entry_point: true
+---
+
+# Specorator Claude Code Plugin
+
+This directory is the installable Claude Code plugin package for Specorator.
+
+The canonical source remains the repository's `.claude/` directory. Run:
+
+```bash
+npm run build:claude-plugin
+```
+
+to refresh this package from:
+
+- `.claude/agents/`
+- `.claude/skills/`
+- `.claude/commands/`
+
+The build step also rewrites `.claude-plugin/plugin.json`. The `version` field is derived from the repository's `package.json#version`; do not edit `plugin.json` by hand.
+
+Run:
+
+```bash
+npm run check:claude-plugin
+```
+
+to verify that the package manifest, marketplace entry, and generated Claude assets are present and in sync. This check is part of `npm run verify`, so drift fails the local gate before push.
+
+## Install paths
+
+The canonical install is two one-line commands — npm CLI plus Claude Code plugin:
+
+```bash
+npm install -g specorator
+```
+
+```text
+/plugin marketplace add Luis85/agentic-workflow
+/plugin install specorator@specorator-marketplace
+/reload-plugins
+/specorator:welcome
+```
+
+The CLI is on npmjs.com (public, no auth, no `.npmrc` config) per [ADR-0040](../../docs/adr/0040-migrate-npm-publication-to-npmjs-com.md). The plugin marketplace pulls from the GitHub repository directly; no clone required.
+
+Contributors iterating on the plugin source can install from a local checkout instead. Add the repository as a local marketplace:
+
+```text
+/plugin marketplace add ./path/to/agentic-workflow
+/plugin install specorator@specorator-marketplace
+/reload-plugins
+/specorator:welcome
+```
+
+Or smoke-test the plugin directly without marketplace install:
+
+```bash
+claude --plugin-dir ./claude-plugin/specorator
+```
+
+Installing the plugin makes the reusable Claude layer available. Claude Code does not currently expose a documented plugin post-install hook for running project setup automatically, so `/specorator:welcome` is the first-run guide. It dry-runs initialization, summarizes the report, and recommends the next workflow entry point.
+
+To create durable project files in the folder opened in Claude Code, run:
+
+```text
+/specorator:init --dry-run
+/specorator:init
+```
+
+The initializer is non-destructive by default. Existing files are skipped and listed in `.specorator/install-report-*.md` so established projects can merge Specorator guidance intentionally.

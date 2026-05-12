@@ -2,7 +2,6 @@
 name: issue-breakdown
 description: Use for the issue-breakdown track. Decomposes a GitHub issue + completed tasks.md into vertical-slice draft PRs. Reads specs/<slug>/, edits the parent issue body, opens draft PRs via gh. Does not modify code, requirements, or design artifacts.
 tools: [Read, Edit, Write, Bash, Grep, Glob]
-model: sonnet
 color: cyan
 ---
 

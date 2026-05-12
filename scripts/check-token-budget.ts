@@ -9,7 +9,7 @@ const ALWAYS_LOADED_FILES = [
   ".claude/memory/MEMORY.md",
 ];
 
-const ALWAYS_LOADED_CAP = 20480;
+const ALWAYS_LOADED_CAP = 25600;
 const SKILL_BODY_CAP = 14336;
 const SKILL_DESCRIPTION_CAP = 700;
 

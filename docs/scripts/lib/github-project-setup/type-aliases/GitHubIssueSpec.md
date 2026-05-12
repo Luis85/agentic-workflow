@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/github-project-setup](../README.md) / GitHubIssueSpec
+[specorator](../../../modules.md) / [lib/github-project-setup](../README.md) / GitHubIssueSpec
 
 # Type Alias: GitHubIssueSpec
 

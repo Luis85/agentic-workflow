@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/changed-checks](../README.md) / trackedDiffFilter
+[specorator](../../../modules.md) / [lib/changed-checks](../README.md) / trackedDiffFilter
 
 # Variable: trackedDiffFilter
 

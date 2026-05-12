@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/runner](../README.md) / runNodeTasksJson
+[specorator](../../../modules.md) / [lib/runner](../README.md) / runNodeTasksJson
 
 # Function: runNodeTasksJson()
 
