@@ -62,6 +62,16 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Rollback:** none required.
 - **Follow-up:** v0.6 plan stays Stage 7 (Implementation) — v0.6.2 is a patch ship from the in-progress v0.6 plan, not a Stage 10 close. v0.6 plan retrospective triggers when the plan completes, not per patch release.
 
+### 2026-05-12 - T-V06-010 - Add agentic security review path
+
+- **Files changed:** `docs/agentic-security-review.md` (new); `templates/agentic-security-findings.md` (new); `.claude/skills/agentic-security-review/SKILL.md` (new); `docs/quality-assurance-track.md`; `AGENTS.md`; `CLAUDE.md`; `specs/version-0-6-plan/pr-plan-e-agentic-security.md`
+- **Commit:** PR #179 - feat/v06-agentic-security
+- **Spec reference:** SPEC-V06-005 (REQ-V06-007, REQ-V06-008, NFR-V06-003, NFR-V06-005)
+- **Owner:** reviewer
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** CLAR-V06-002 resolved as QA/reviewer extension (ADR-0026). Delivered as opt-in skill invocable from Stage 9 and QA track; no new track or state-bearing workflow. Risk categories match design.md: goal hijacking, tool misuse, excessive agency, memory poisoning, secrets exposure, handoff failures, observability. Public-facing language states limits — internal risk reduction only, no certification claims.
+
 ## Deviations summary
 
 | Date | Task | Deviation | Reason | ADR |

@@ -34,9 +34,9 @@ Add an OWASP-aligned review path for risks unique to autonomous tool-using agent
 | TEST-V06-007 | Reviewer runs the agentic security review path | Findings cover OWASP-aligned agent risks + human authorization boundaries |
 | TEST-V06-008 | Public docs describe security controls | Claims limited to internal risk reduction; no certification language |
 
-## CLAR resolution required (BLOCKING)
+## CLAR resolution
 
-**CLAR-V06-002** — Confirm whether the agentic security review is a new optional track, a QA checklist extension, or both. **Resolve in #91 before T-V06-010 begins.** The answer drives doc location, skill structure, and whether new track scaffolding is needed.
+**CLAR-V06-002** — resolved 2026-05-02 per [ADR-0026](../../docs/adr/0026-freeze-v1-workflow-track-taxonomy.md): agentic security = QA/reviewer extension, not a new track. T-V06-010 proceeds as QA-extension path.
 
 ## Review categories (per design.md)
 
@@ -50,13 +50,12 @@ Add an OWASP-aligned review path for risks unique to autonomous tool-using agent
 
 ## Implementation outline
 
-1. Resolve CLAR-V06-002 → land doc structure choice.
-2. Land `docs/agentic-security-review.md` with risk taxonomy + checklist + findings template.
-3. If track: scaffold `quality/<slug>/` style folder under chosen path, register state file, add new `.claude/skills/agentic-security-review/SKILL.md`.
-4. If QA-extension: add section to `docs/quality-framework.md` or `docs/quality-assurance-track.md` referencing the same checklist.
-5. Either way: provide a finding-record template (`templates/agentic-security-findings.md`) capturing finding, mitigation, residual risk, follow-up.
-6. Wire into AGENTS.md and CLAUDE.md as opt-in path.
-7. Update README + product page section *only* via PR-H (positioning) — do not duplicate here.
+1. Land `docs/agentic-security-review.md` with all 7 risk categories, OWASP-aligned checklists, and opt-in invocation guidance.
+2. Land `templates/agentic-security-findings.md` — finding-record template with fields: risk category, evidence, severity, mitigation, residual risk, follow-up.
+3. Land `.claude/skills/agentic-security-review/SKILL.md` — opt-in skill invocable from Stage 9 (review) and the QA track.
+4. Add cross-link section to `docs/quality-assurance-track.md` referencing the new path.
+5. Add pointer entries to `AGENTS.md` and `CLAUDE.md` (one line each).
+6. Append Stage 7 entry to `specs/version-0-6-plan/implementation-log.md`.
 
 ## Files of interest
 
@@ -69,12 +68,12 @@ Add an OWASP-aligned review path for risks unique to autonomous tool-using agent
 
 ## Definition of Done
 
-- [ ] CLAR-V06-002 resolved on #91
+- [x] CLAR-V06-002 resolved — QA/reviewer extension (ADR-0026)
 - [ ] T-V06-010 review path doc landed with all 7 risk categories
 - [ ] Finding-record template landed
 - [ ] Public-facing language states limits + avoids certification claims
 - [ ] Path wired as opt-in (no default-path change)
-- [ ] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7 (file is pending — first task to land creates it)
+- [ ] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7
 - [ ] `npm run verify` green
 - [ ] PR title matches `feat(v06): ...`
 
