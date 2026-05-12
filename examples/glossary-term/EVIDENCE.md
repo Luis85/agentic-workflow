@@ -1,6 +1,6 @@
 ---
 date: 2026-05-12
-commit: pending
+commit: 2858af75a379fe682c65383a1184fc1f006d7c1f
 commands: |
   /spec:start glossary-term DOCS
   /spec:idea
