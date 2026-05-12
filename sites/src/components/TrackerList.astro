@@ -1,0 +1,59 @@
+---
+/**
+ * TrackerList — semantic `<ul>` of TrackerItem rows.
+ *
+ * `aria-live="polite"` per design.md Part A §Focus order: when the
+ * client-side filter island (T-SITE-026) re-renders the list, screen
+ * readers announce the new count. `role="list"` is added defensively
+ * because Tailwind's preflight resets `<ul>` list semantics.
+ */
+import TrackerItem from "./TrackerItem.astro";
+import EmptyState from "./EmptyState.astro";
+
+interface TrackerEntry {
+  issue_number: number;
+  title: string;
+  feature_slug: string;
+  type: string;
+  roadmap_status: string;
+  stage: string | null;
+  github_url: string;
+  labels: string[];
+}
+
+interface Props {
+  entries: TrackerEntry[];
+}
+
+const { entries } = Astro.props;
+---
+{entries.length > 0 ? (
+  <ul class="tracker-list" role="list" aria-live="polite" data-tracker-list>
+    {entries.map((entry) => (
+      <TrackerItem
+        issueNumber={entry.issue_number}
+        title={entry.title}
+        featureSlug={entry.feature_slug}
+        type={entry.type}
+        roadmapStatus={entry.roadmap_status}
+        stage={entry.stage}
+        url={entry.github_url}
+        labels={entry.labels}
+      />
+    ))}
+  </ul>
+) : (
+  <EmptyState
+    message="No features tracked yet."
+    detail="Features are sourced from issues/*.md in the repository. Add a file to see it here."
+    ariaLabel="Feature tracker — no items"
+  />
+)}
+
+<style>
+  .tracker-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

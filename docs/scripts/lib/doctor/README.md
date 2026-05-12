@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/doctor"
 description: "Entry point for generated API reference for the lib/doctor script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/doctor
+[specorator](../../modules.md) / lib/doctor
 
 # lib/doctor
 
@@ -23,5 +23,6 @@ entry_point: true
 
 - [branchReadinessCheck](functions/branchReadinessCheck.md)
 - [dependencyReadinessCheck](functions/dependencyReadinessCheck.md)
+- [projectAnchorCheck](functions/projectAnchorCheck.md)
 - [workflowReadinessChecks](functions/workflowReadinessChecks.md)
 - [worktreeHygieneCheck](functions/worktreeHygieneCheck.md)

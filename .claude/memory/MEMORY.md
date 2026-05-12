@@ -10,7 +10,7 @@ One-line pointers into `.claude/memory/`. Read first. See [`README.md`](./README
 
 - **Discovery before idea** — no brief → run Discovery Track, get `chosen-brief.md`. See [`docs/discovery-track.md`](../../docs/discovery-track.md).
 - **Project Manager Track** — opt-in for client engagements (P3.Express). See [`docs/project-track.md`](../../docs/project-track.md).
-- **Portfolio Track** — opt-in for multi-feature/program work; never modifies `specs/`. See [`docs/portfolio-track.md`](../../docs/portfolio-track.md).
+- **Portfolio Track** — opt-in for multi-feature/program work. See [`docs/portfolio-track.md`](../../docs/portfolio-track.md).
 - **Branch per concern** — one PR, one concern; cut fresh from integration. See [`feedback_pr_hygiene.md`](./feedback_pr_hygiene.md).
 - **No direct commits on `main` / `develop`** — every change via topic branch + merged PR. See [`feedback_no_main_commits.md`](./feedback_no_main_commits.md).
 - **Verify before push** — gate green locally; never `--no-verify`. See [`feedback_verify_gate.md`](./feedback_verify_gate.md).
@@ -22,8 +22,10 @@ One-line pointers into `.claude/memory/`. Read first. See [`README.md`](./README
 - **Autonomous merge** — only after green review + green CI + clean mergeable. See [`feedback_autonomous_merge.md`](./feedback_autonomous_merge.md).
 - **PR title CI** — title metadata must use the allowed Conventional Commit type before handoff. See [`feedback_pr_title_ci.md`](./feedback_pr_title_ci.md).
 - **Memory edits are docs-only** — no changeset, no bundling with code. See [`feedback_memory_edits.md`](./feedback_memory_edits.md).
-- **Token-budget review** — quarterly or pre-release: `/token-review` runs the audit + emits a per-area cleanup plan. See [`token-budget-review`](../skills/token-budget-review/SKILL.md).
-- **Inputs ingestion** — work packages land in `inputs/`; every conductor consults it at intake; no auto-extract. See [`docs/inputs-ingestion.md`](../../docs/inputs-ingestion.md) ([ADR-0017](../../docs/adr/0017-adopt-inputs-folder-as-canonical-ingestion-zone.md)).
+- **No premature draft PRs** — open PRs only when the slice is actively in flight; not as speculative breakdown. See [`feedback_no_premature_draft_prs.md`](./feedback_no_premature_draft_prs.md).
+- **Token-budget review** — run `/token-review` quarterly or pre-release; emits per-area cleanup plan. See [`token-budget-review`](../skills/token-budget-review/SKILL.md).
+- **Inputs ingestion** — land work packages in `inputs/`; consult at intake; no auto-extract. See [`docs/inputs-ingestion.md`](../../docs/inputs-ingestion.md).
+- **Release dispatch** — 4 gotchas (default-branch ref, prerelease `--tag`, job-perm equality, TP Environment field). See [`feedback_release_dispatch.md`](./feedback_release_dispatch.md).
 
 ## How this index is maintained
 

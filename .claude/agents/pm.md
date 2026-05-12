@@ -2,7 +2,6 @@
 name: pm
 description: Use for stage 3 (Requirements). Produces requirements.md (PRD) with EARS-formatted functional requirements, NFRs, success metrics, and release criteria. Does not design solutions.
 tools: [Read, Edit, Write]
-model: sonnet
 color: purple
 ---
 

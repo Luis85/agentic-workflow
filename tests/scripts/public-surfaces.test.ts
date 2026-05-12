@@ -1,5 +1,4 @@
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -12,7 +11,7 @@ import {
 test("public surface inventory derives version, agents, and skills from disk", () => {
   const root = createFixture();
   try {
-    assert.deepEqual(publicSurfaceInventory(root), {
+    expect(publicSurfaceInventory(root)).toEqual({
       version: "0.5.0",
       agents: ["analyst", "brand-reviewer"],
       skills: ["orchestrate", "verify"],
@@ -25,7 +24,7 @@ test("public surface inventory derives version, agents, and skills from disk", (
 test("public surface diagnostics pass when public copy matches source data", () => {
   const root = createFixture();
   try {
-    assert.deepEqual(publicSurfaceDiagnostics(root), []);
+    expect(publicSurfaceDiagnostics(root)).toEqual([]);
   } finally {
     cleanup(root);
   }
@@ -41,12 +40,12 @@ test("public surface diagnostics reject version and roster drift", () => {
     const diagnostics = publicSurfaceDiagnostics(root);
     const codes = new Set(diagnostics.map((diagnostic) => diagnostic.code));
 
-    assert.ok(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.ReadmeVersion));
-    assert.ok(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.ChangelogVersion));
-    assert.ok(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteVersion));
-    assert.ok(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteAgents));
-    assert.ok(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteSkills));
-    assert.ok(diagnostics.some((diagnostic) => /brand-reviewer/.test(diagnostic.message)));
+    expect(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.ReadmeVersion)).toBeTruthy();
+    expect(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.ChangelogVersion)).toBeTruthy();
+    expect(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteVersion)).toBeTruthy();
+    expect(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteAgents)).toBeTruthy();
+    expect(codes.has(PUBLIC_SURFACE_DIAGNOSTIC_CODES.SiteSkills)).toBeTruthy();
+    expect(diagnostics.some((diagnostic) => /brand-reviewer/.test(diagnostic.message))).toBeTruthy();
   } finally {
     cleanup(root);
   }

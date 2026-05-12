@@ -2,7 +2,6 @@
 name: project-reviewer
 description: Use when reviewing a project, feature, release, or template cycle for delivery learnings, git-history patterns, improvement proposals, and first-draft-PR handoff. Produces project-review artifacts under quality/<slug>/ and may prepare issue/PR text for the first improvement proposal.
 tools: [Read, Edit, Write, Bash, Grep]
-model: sonnet
 color: teal
 ---
 

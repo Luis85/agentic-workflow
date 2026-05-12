@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-readiness](../README.md) / EXPECTED\_PACKAGE\_REPOSITORY
+[specorator](../../../modules.md) / [lib/release-readiness](../README.md) / EXPECTED\_PACKAGE\_REPOSITORY
 
 # Variable: EXPECTED\_PACKAGE\_REPOSITORY
 

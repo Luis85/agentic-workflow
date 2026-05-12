@@ -30,17 +30,19 @@ export const RELEASE_READINESS_DIAGNOSTIC_CODES = {
   WorkflowMissing: "RELEASE_READINESS_WORKFLOW_MISSING",
   WorkflowPermissions: "RELEASE_READINESS_WORKFLOW_PERMISSIONS",
   Quality: "RELEASE_READINESS_QUALITY",
+  PluginVersion: "RELEASE_READINESS_PLUGIN_VERSION_MISMATCH",
+  PluginManifestMissing: "RELEASE_READINESS_PLUGIN_MANIFEST_MISSING",
 } as const;
 
 /**
- * Expected `package.json#name` per `specs/version-0-5-plan/package-contract.md` §2.
+ * Expected `package.json#name` per ADR-0040 (migrated from `@luis85/agentic-workflow` on GitHub Packages).
  */
-export const EXPECTED_PACKAGE_NAME = "@luis85/agentic-workflow";
+export const EXPECTED_PACKAGE_NAME = "specorator";
 
 /**
- * Expected `package.json#publishConfig.registry` per package contract §2.
+ * Expected `package.json#publishConfig.registry` per ADR-0040 (migrated from `https://npm.pkg.github.com`).
  */
-export const EXPECTED_PACKAGE_REGISTRY = "https://npm.pkg.github.com";
+export const EXPECTED_PACKAGE_REGISTRY = "https://registry.npmjs.org";
 
 /**
  * Expected `package.json#repository` URL per package contract §2.
@@ -49,18 +51,26 @@ export const EXPECTED_PACKAGE_REPOSITORY = "https://github.com/Luis85/agentic-wo
 
 /**
  * Least-privilege workflow permissions allowed on the manual release workflow
- * per ADR-0020 / SPEC-V05-002 / NFR-V05-001.
+ * per ADR-0020 / ADR-0040 / SPEC-V05-002 / NFR-V05-001.
  *
  * The set is exhaustive — any other key (for example `actions: write`,
- * `id-token: write`, `pull-requests: write`) is a violation, and any value
- * other than the one below for a permitted key is a violation. The check
- * applies to both the workflow-level `permissions:` block and any
+ * `pull-requests: write`, or `packages: write`) is a violation, and any
+ * value other than the one below for a permitted key is a violation. The
+ * check applies to both the workflow-level `permissions:` block and any
  * `jobs.<job>.permissions` block so a compliant top-level cannot be widened
- * by a job override (Codex round-3 P1 on PR #158).
+ * by a job override (Codex round-3 P1 on PR #158). `attestations: write` and
+ * `id-token: write` are required so the release workflow can sign and persist
+ * a build-provenance attestation for the packed GitHub Release tarball asset
+ * (#387). The same `id-token: write` permission also mints the OIDC token
+ * consumed by `npm publish --provenance` for npmjs.com Trusted Publishing
+ * (ADR-0044, restoring ADR-0040 after the ADR-0041 NPM_TOKEN fallback used
+ * for v0.7.0 / v0.7.1; #411 closed). `packages: write` is no longer required
+ * because GitHub Packages publication has been removed (ADR-0040).
  */
 export const REQUIRED_WORKFLOW_PERMISSIONS: Readonly<Record<string, string>> = {
   contents: "write",
-  packages: "write",
+  attestations: "write",
+  "id-token": "write",
 };
 
 /**
@@ -74,9 +84,11 @@ export const REQUIRED_WORKFLOW_PERMISSIONS: Readonly<Record<string, string>> = {
  */
 export const EXPECTED_PACKAGE_FILES: readonly string[] = [
   ".claude/",
+  ".claude-plugin/",
   ".codex/",
   ".github/",
   "agents/",
+  "claude-plugin/",
   "docs/",
   "examples/",
   "memory/",
@@ -386,6 +398,7 @@ export function checkReleaseReadiness(opts: ReleaseReadinessOptions): ReleaseRea
   const pkg = readPackageJson(opts.repoRoot, packageJsonPath);
 
   diagnostics.push(...checkVersionAlignment(pkg, opts.version, packageJsonPath));
+  diagnostics.push(...checkPluginManifest(opts.repoRoot, opts.version));
   if (opts.git) diagnostics.push(...checkTagOnMainHistory(opts.git, opts.version));
   diagnostics.push(...checkChangelog(opts.repoRoot, changelogPath, opts.version));
   diagnostics.push(...checkReleaseNotesConfig(opts.repoRoot, releaseNotesPath));
@@ -461,6 +474,42 @@ function checkVersionAlignment(
   return [];
 }
 
+function checkPluginManifest(repoRoot: string, version: string): Diagnostic[] {
+  const relPath = "claude-plugin/specorator/.claude-plugin/plugin.json";
+  const full = path.join(repoRoot, relPath);
+  if (!fs.existsSync(full)) {
+    return [
+      {
+        code: RELEASE_READINESS_DIAGNOSTIC_CODES.PluginManifestMissing,
+        path: relPath,
+        message: `\`${relPath}\` does not exist; run npm run build:claude-plugin`,
+      },
+    ];
+  }
+  let parsed: { version?: unknown };
+  try {
+    parsed = JSON.parse(fs.readFileSync(full, "utf8"));
+  } catch (err) {
+    return [
+      {
+        code: RELEASE_READINESS_DIAGNOSTIC_CODES.PluginManifestMissing,
+        path: relPath,
+        message: `failed to parse \`${relPath}\`: ${(err as Error).message}`,
+      },
+    ];
+  }
+  if (parsed.version !== version) {
+    return [
+      {
+        code: RELEASE_READINESS_DIAGNOSTIC_CODES.PluginVersion,
+        path: relPath,
+        message: `\`${relPath}\` version is \`${String(parsed.version)}\` but release version is \`${version}\` — run npm run build:claude-plugin to refresh the manifest`,
+      },
+    ];
+  }
+  return [];
+}
+
 function checkTagOnMainHistory(git: GitInterface, version: string): Diagnostic[] {
   const tagRef = `v${version}`;
   const tagSha = git.resolveRef(tagRef);
@@ -472,12 +521,21 @@ function checkTagOnMainHistory(git: GitInterface, version: string): Diagnostic[]
       },
     ];
   }
-  const mainSha = git.resolveRef("refs/heads/main") ?? git.resolveRef("main");
+  // The release workflow checks out the dispatched ref (the `v<version>` tag),
+  // so `refs/heads/main` is absent from the runner's local branches even with
+  // `fetch-depth: 0`. Fall back to `refs/remotes/origin/main`, which the
+  // workflow checkout still populates. Bare `main` is a last resort for
+  // non-CI shells where `git config push.default` may resolve it locally.
+  const mainSha =
+    git.resolveRef("refs/heads/main") ??
+    git.resolveRef("refs/remotes/origin/main") ??
+    git.resolveRef("main");
   if (!mainSha) {
     return [
       {
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.TagNotAtMain,
-        message: "could not resolve `refs/heads/main`; tag readiness cannot be verified",
+        message:
+          "could not resolve `main` (tried `refs/heads/main`, `refs/remotes/origin/main`, `main`); tag readiness cannot be verified",
       },
     ];
   }
@@ -488,7 +546,10 @@ function checkTagOnMainHistory(git: GitInterface, version: string): Diagnostic[]
   // full reachability) keeps the rule "tag is on main proper" — a tag on
   // a feature-branch tip merged via a PR is reachable but lives on the
   // second-parent edge, which we still reject.
-  const chain = git.firstParentChain("refs/heads/main") ?? git.firstParentChain("main");
+  const chain =
+    git.firstParentChain("refs/heads/main") ??
+    git.firstParentChain("refs/remotes/origin/main") ??
+    git.firstParentChain("main");
   if (!chain) {
     return [
       {
@@ -737,7 +798,7 @@ function diagnosticsForPermissions(
       {
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
         path: relPath,
-        message: `${location === "permissions" ? "top-level " : ""}\`${location}:\` block missing — must declare exactly { contents: write, packages: write } (REQ-V05-002 / NFR-V05-001)`,
+        message: `${location === "permissions" ? "top-level " : ""}\`${location}:\` block missing — must declare exactly { contents: write, attestations: write, id-token: write } (REQ-V05-002 / NFR-V05-001 / ADR-0040 / #387)`,
       },
     ];
   }
@@ -746,7 +807,7 @@ function diagnosticsForPermissions(
       {
         code: RELEASE_READINESS_DIAGNOSTIC_CODES.WorkflowPermissions,
         path: relPath,
-        message: `\`${location}: ${permissions}\` is broader than least-privilege — must be { contents: write, packages: write } (REQ-V05-002 / NFR-V05-001)`,
+        message: `\`${location}: ${permissions}\` is broader than least-privilege — must be { contents: write, attestations: write, id-token: write } (REQ-V05-002 / NFR-V05-001 / ADR-0040 / #387)`,
       },
     ];
   }

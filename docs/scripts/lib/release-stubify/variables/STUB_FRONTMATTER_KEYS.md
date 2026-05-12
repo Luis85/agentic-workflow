@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-stubify](../README.md) / STUB\_FRONTMATTER\_KEYS
+[specorator](../../../modules.md) / [lib/release-stubify](../README.md) / STUB\_FRONTMATTER\_KEYS
 
 # Variable: STUB\_FRONTMATTER\_KEYS
 

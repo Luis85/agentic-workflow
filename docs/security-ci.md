@@ -48,7 +48,7 @@ This map keeps deferred candidates separate from checks that already exist so ad
 | PR-title lint | [`ci-automation.md`](ci-automation.md#pr-title-rules), [`.github/workflows/pr-title.yml`](../.github/workflows/pr-title.yml) | Required on every PR. |
 | Spell check | [`ci-automation.md`](ci-automation.md#typos-config), [`.github/workflows/typos.yml`](../.github/workflows/typos.yml) | Required on every PR. |
 | Dependabot version updates | [`ci-automation.md`](ci-automation.md#dependabot-policy), [`.github/dependabot.yml`](../.github/dependabot.yml) | Bumps pinned GitHub Actions and npm dev dependencies. |
-| Supply-chain posture (Scorecard) | `.github/workflows/scorecard.yml` | Weekly + push to main. Uploads SARIF as an artifact for every repo and to code scanning on public repos. Initial findings are advisory — triage via Security tab. |
+| Supply-chain posture (Scorecard) | `.github/workflows/scorecard.yml` | Weekly + push to the default branch (`develop` in this upstream repo). Uploads SARIF as an artifact for every repo and to code scanning on public repos. Initial findings are advisory — triage via Security tab. |
 | Dependabot alerts | GitHub repository settings | Alerts on vulnerable dependencies introduced to the repo. Security update PRs are opt-in. |
 | Markdown lint (advisory) | `.github/workflows/markdownlint.yml` | PR-triggered, changed files only, non-blocking. Promotion plan: `docs/markdownlint-rollout.md`. |
 
@@ -93,7 +93,7 @@ Use this checklist after creating a downstream repository or auditing this upstr
 
 | Setting | Required posture | Source |
 | --- | --- | --- |
-| Integration-branch ruleset | Protect `main` for Shape A, or `develop`, `main`, and `demo` for Shape B; block deletion and non-fast-forward updates; require PRs; require up-to-date branches; require resolved review threads. | [`branching.md#required-ruleset-for-develop-main-demo`](branching.md#required-ruleset-for-develop-main-demo) |
+| Integration-branch ruleset | Protect `main` for Shape A, or `develop`, `main`, `demo`, and `product-page` for Shape B; block deletion and non-fast-forward updates; require PRs; require up-to-date branches; require resolved review threads. | [`branching.md#required-ruleset-for-develop-main-demo-product-page`](branching.md#required-ruleset-for-develop-main-demo-product-page) |
 | Always-running required checks | Require `Verify`, `Conventional Commits PR title`, `spell check`, and `scan for committed secrets`. | This document and [`ci-automation.md`](ci-automation.md#why-these-automation-gates) |
 | Path-triggered checks | Require `actionlint`, `zizmor static analysis`, and `dependency review` only with path-scoped rulesets when supported; otherwise treat them as merge-blocking whenever they run. | [Required status checks](#required-status-checks) |
 | Dependabot alerts | Enable repository-level Dependabot alerts so new advisories against already-merged dependencies surface outside PR review. | [`ci-automation.md#dependabot-policy`](ci-automation.md#dependabot-policy) |
@@ -101,7 +101,57 @@ Use this checklist after creating a downstream repository or auditing this upstr
 | Code scanning | Enable code scanning visibility. Both `zizmor` and `codeql` publish SARIF to the Security tab. | [Automation posture map](#automation-posture-map) |
 | Secret scanning | Enable GitHub secret scanning when the account plan supports it; keep `gitleaks` as the committed CI safety net. | [Workflow table](#security-ci-gates) |
 | GitHub Pages | Enable Pages for the product page workflow if the project publishes `sites/index.html`. | [`rbac.md#github-pages`](rbac.md#github-pages) |
-| CODEOWNERS | Replace placeholder owners in [`.github/CODEOWNERS`](../.github/CODEOWNERS) with real users or teams for a live repository, or document that the file is template-only. | [`branching.md`](branching.md#required-ruleset-for-develop-main-demo) |
+| CODEOWNERS | Replace placeholder owners in [`.github/CODEOWNERS`](../.github/CODEOWNERS) with real users or teams for a live repository, or document that the file is template-only. | [`branching.md`](branching.md#required-ruleset-for-develop-main-demo-product-page) |
+
+### Settings evidence record
+
+Project reviews and security posture checks should record dated evidence for the settings above. Store the evidence in the review artifact that requested it, usually `quality/<review-slug>/history-review.md` or `quality/<review-slug>/findings.md`; do not commit screenshots or raw API payloads unless a maintainer explicitly wants that audit bundle in the repository.
+
+For each checked setting, record:
+
+| Field | What to record |
+| --- | --- |
+| Date | UTC date when the setting was inspected. |
+| Actor/tool | Human reviewer, Codex, Claude Code, `gh`, browser UI, or other tool. |
+| Repository | `owner/name` and branch model shape under review. |
+| Setting | The checklist row being inspected. |
+| Source | API command, workflow URL, UI path, or screenshot filename if stored out of repo. |
+| Observed posture | Short factual summary, including rule names and required checks where applicable. |
+| Result | `matches`, `partial`, `missing`, `not visible to token`, or `not applicable`, plus a linked follow-up issue for anything unresolved. |
+
+Use `gh api` where the token can inspect the setting:
+
+```bash
+# Rulesets, required checks, bypass actors, and target refs.
+gh api repos/OWNER/REPO/rulesets --jq '.[] | {name, target, enforcement, conditions, bypass_actors, rules}'
+
+# Repository security and vulnerability settings visible to the token.
+gh api repos/OWNER/REPO --jq '{visibility, default_branch, has_vulnerability_alerts, security_and_analysis}'
+
+# Pages source, custom domain, and build type when Pages is enabled.
+gh api repos/OWNER/REPO/pages --jq '{status, html_url, source, build_type, cname}'
+
+# Repository variables used by release readiness and operational bots.
+gh variable list --repo OWNER/REPO
+
+# Secret names only; values are never retrievable.
+gh secret list --repo OWNER/REPO
+
+# Recent code-scanning analyses, including CodeQL and uploaded SARIF tools.
+gh api repos/OWNER/REPO/code-scanning/analyses --paginate --jq '.[] | {tool: .tool.name, category, ref, commit_sha, created_at}' | head -20
+```
+
+Some settings remain manual because GitHub does not expose them consistently to every token or plan:
+
+| Setting | Manual evidence expectation |
+| --- | --- |
+| Secret scanning availability and push protection | Security -> Secret scanning UI summary, or note `not visible to token` with the account plan if unavailable. |
+| Dependabot alerts and security updates | Security -> Dependabot UI summary when `has_vulnerability_alerts` or `security_and_analysis` is absent from the API response. |
+| Maintainer 2FA or organization security policy | Organization/user security settings, recorded as maintainer-attested if the reviewer cannot inspect them. |
+| Branch ruleset bypass actor identity | Ruleset UI confirmation when API output redacts or abbreviates actor details. |
+| Pages environment allow-list and deployment approvals | Environments -> `github-pages` UI summary when environment APIs are unavailable to the token. |
+
+If a setting is manual-only, record the UI path and the reviewer who inspected it. If the reviewer cannot inspect it, record `not visible to token` and file a follow-up rather than inferring the posture from workflow YAML.
 
 ## Dependency review policy
 

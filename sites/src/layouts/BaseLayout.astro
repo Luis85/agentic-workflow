@@ -1,0 +1,60 @@
+---
+/**
+ * BaseLayout — root HTML shell for every Specorator product-page route.
+ *
+ * Renders document chrome + accessibility skip-link target + the sticky
+ * SiteHeader and SiteFooter. Content sections slot into
+ * `<main id="main-content">`.
+ *
+ * Imports the single token-bridge stylesheet (sites/src/styles/global.css)
+ * which carries the `@theme inline` Tailwind v4 bridge over the canonical
+ * brand tokens at `.claude/skills/specorator-design/colors_and_type.css`.
+ */
+import "../styles/global.css";
+import SkipLink from "../components/SkipLink.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { siteAssetHref } from "../lib/site-base.ts";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Brand name surfaced in SiteHeader / SiteFooter. */
+  productName?: string;
+}
+
+const {
+  title = "Specorator",
+  description = "Spec-driven, agentic software development.",
+  productName = "Specorator",
+} = Astro.props;
+
+const faviconHref = siteAssetHref("assets/favicon.svg");
+const legacyFaviconHref = siteAssetHref("favicon.ico");
+const canonicalHref = Astro.url.toString();
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="icon" sizes="64x64" href={legacyFaviconHref} />
+    <link rel="shortcut icon" type="image/svg+xml" href={faviconHref} />
+    <link rel="canonical" href={canonicalHref} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalHref} />
+  </head>
+  <body>
+    <SkipLink />
+    <SiteHeader productName={productName} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <SiteFooter productName={productName} />
+  </body>
+</html>

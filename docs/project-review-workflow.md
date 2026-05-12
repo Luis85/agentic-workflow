@@ -31,6 +31,7 @@ Not for:
 - Local git repository with fetchable history.
 - Relevant artifacts under `specs/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `docs/`, and `.github/`.
 - Optional linked GitHub issues, PRs, CI runs, and review comments when GitHub access is available.
+- Optional local issue mirror records under `issues/`, with advisory sync and drift evidence when the review scope includes feature or roadmap tracking.
 - Optional source packages from `inputs/`, surfaced through the canonical intake gate.
 
 ## Outputs
@@ -83,12 +84,19 @@ Create `review-plan.md` from `templates/project-review-plan-template.md`. The pl
 - artifact paths to inspect,
 - git ranges and branch references,
 - GitHub issues, PRs, labels, and CI checks to inspect when available,
+- local issue mirror evidence to inspect when the scope depends on `issues/` records,
 - review questions,
 - excluded areas,
 - intended tracking issue title, and
 - criteria for selecting the first draft PR proposal.
 
 Quality gate: evidence sources are specific enough that another reviewer can repeat the review.
+
+Issue mirror evidence is advisory review evidence, not a universal verify gate. When the review scope depends on feature issue tracking, the plan should name:
+
+- `npm run sync:issues -- --dry-run --json` when `gh` is available and the reviewer can safely compare local mirror records with GitHub without writing changes.
+- `npm run check:issues` to inspect malformed local issue records and specs without linked issue files.
+- Any known reason these commands are skipped, such as missing GitHub access, no local `issues/` records in scope, or a downstream project that has not adopted ADR-0031.
 
 ### Inspect
 
@@ -98,11 +106,15 @@ Create `history-review.md` from `templates/project-review-history-template.md`. 
 
 - commit history shape, branch hygiene, revert/fixup patterns, and release tags;
 - merged PR cadence, review feedback, reopened conversations, and CI failures;
+- issue mirror sync and drift evidence when `issues/` records are part of the scope;
 - workflow-state drift, skipped artifacts, blocked stages, and overdue handoffs;
 - docs, templates, scripts, and automation touched repeatedly;
-- prior retrospectives, QA reviews, and issue-breakdown logs.
+- prior retrospectives, QA reviews, and issue-breakdown logs;
+- operational bot alignment: run `npm run check:agents` to surface `OP_AGENT_SECTION`, `OP_AGENT_NAME`, and `OP_AGENT_README_REF` drift; confirm each bot's `## Dry-run mode` section names `DRY_RUN` and its `PROMPT.md` heading matches the bot directory (evidence captured by `tests/scripts/operational-bot-dryrun.test.ts`).
 
 Quality gate: every claim links to a source path, commit, issue, PR, or command result summary. Unknowns stay visible.
+
+Record issue mirror limitations explicitly. `npm run check:issues` is local and offline-safe, but it is advisory and intentionally outside `npm run verify`; warnings such as specs without linked issue files do not block local verification by themselves. `npm run sync:issues -- --dry-run --json` depends on the `gh` CLI, authentication, and current GitHub availability; a skipped or failed sync check should be reported as review risk, not treated as a failed project verification gate unless the reviewed project has made issue sync a local requirement.
 
 ### Synthesize
 

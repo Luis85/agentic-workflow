@@ -22,7 +22,13 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   ├── traceability.md                      # ID scheme REQ → SPEC → T → code → TEST
 │   ├── ears-notation.md                     # EARS reference
 │   ├── sink.md                              # this file
+│   ├── automation-contract.md               # single entry point for automation contract (humans + agents)
+│   ├── agentic-control-plane-threat-model.md  # trust boundaries, threat surfaces, mitigations, and gaps for the agentic control plane
 │   ├── inputs-ingestion.md                  # cross-track contract for inputs/ ingestion folder (per ADR-0017)
+│   ├── proof-loop.md                        # proof asset — one real feature traced idea→PR with IDs + verify command
+│   ├── user-manuals/                        # end-user manuals with Obsidian-safe metadata and Astro product-page cards
+│   │   ├── README.md                        # manual index and metadata contract
+│   │   └── claude-plugin.md                 # Claude Code plugin user manual
 │   ├── steering/                            # persistent scoped context
 │   │   ├── product.md
 │   │   ├── tech.md
@@ -38,6 +44,15 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │   └── <name>.md
 │   ├── glossary/                            # one file per term (per ADR-0010)
 │   │   └── <slug>.md                        # docs/glossary/<slug>.md, e.g. quality-gate.md
+│   ├── backlog/                             # Obsidian-compatible mirror of every GitHub issue and PR with Specorator roadmap overlay (sync:backlog + agents)
+│   │   ├── README.md                        # entry point: naming rules, schema, sync and drift-check commands
+│   │   └── <number>-<slug>.md               # one file per issue or PR; sync-owned fields + Specorator-owned fields
+│   ├── onboarding/                          # guided onboarding task files (owned by /specorator:onboard)
+│   │   ├── 01-create-your-first-issue.md    # frontmatter: title, status, step, created, github_issue (if created)
+│   │   ├── 02-triage-classify-and-prioritise.md
+│   │   ├── 03-break-the-issue-down.md
+│   │   ├── 04-open-a-pr-and-enter-the-feedback-loop.md
+│   │   └── 05-accept-and-merge-the-pr.md
 │   ├── obsidian/                            # optional Obsidian vault UI layer
 │   │   ├── README.md                        # setup guide and manual acceptance checklist
 │   │   ├── bases/                           # committed .base query definitions
@@ -49,7 +64,13 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │       └── lifecycle.canvas
 │   └── UBIQUITOUS_LANGUAGE.md               # deprecated by ADR-0010; kept for forks on earlier template versions (LAZY)
 ├── templates/                               # blank artifacts; stages copy + fill
-│   └── *-template.md
+│   ├── *-template.md
+│   └── onboarding/                          # source bodies for /specorator:onboard (not live files — templates only)
+│       ├── 01-create-your-first-issue.md
+│       ├── 02-triage-classify-and-prioritise.md
+│       ├── 03-break-the-issue-down.md
+│       ├── 04-open-a-pr-and-enter-the-feedback-loop.md
+│       └── 05-accept-and-merge-the-pr.md
 ├── scaffolding/                             # one folder per source-led project onboarding engagement
 │   └── <project-slug>/
 │       ├── scaffolding-state.md             # engagement state machine, owned by /scaffold:* commands
@@ -160,15 +181,29 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │       ├── idea.md, research.md, …          # same artifact set as specs/<slug>/
 │       └── adr/                             # project-local ADRs for the example (NOT docs/adr/)
 │           └── NNNN-<slug>.md               # project-local sequence, e.g. ADR-CLI-0001
+├── plugins/                                 # capability contract layer — 12 plugin groups (per ADR-0036)
+│   ├── README.md                            # entry point: plugin registry, format, MCP integration path
+│   └── <group-name>/                        # one folder per plugin group (mirrors ADR-0026 track taxonomy)
+│       ├── manifest.md                      # human-readable: name, version, capabilities, agents, skills, commands, mcp_tools
+│       └── schema.json                      # machine-readable: MCP tool schemas for Specorator MCP Server
+├── .claude-plugin/
+│   └── marketplace.json                      # Claude Code plugin marketplace entry for local/repo installs
+├── claude-plugin/
+│   └── specorator/                           # installable Claude Code plugin package
+│       ├── .claude-plugin/plugin.json        # Claude Code plugin manifest
+│       ├── README.md                         # package contract and install test guidance
+│       ├── agents/                           # generated from .claude/agents via npm run build:claude-plugin
+│       ├── skills/                           # generated from .claude/skills via npm run build:claude-plugin
+│       └── commands/                         # generated from .claude/commands via npm run build:claude-plugin
+├── tools/
+│   └── automation-registry.yml              # machine-readable catalogue of all automation surfaces (scripts, checks, CI, skills, operational agents)
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
-├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
-│   ├── README.md                            # entry point: naming rules, schema, sync and drift-check commands
-│   └── <number>-<slug>.md                   # one file per issue; number = GitHub issue number (0 = placeholder)
-├── sites/                                   # public product page (directly openable static entrypoint)
-│   ├── index.html
-│   ├── styles.css                           # optional
-│   └── assets/                              # optional visuals and media
+├── sites/                                   # Astro static site (built into sites/dist/) deployed to GitHub Pages
+│   ├── astro.config.ts                      # Astro 6 config — base path, vite fs.allow, content roots (per ADR-0037)
+│   ├── src/                                 # Astro pages, layouts, components, content collections, scripts
+│   │   └── data/                            # gitignored — populated by `npm run snapshot` (ADR-0039)
+│   └── dist/                                # build output uploaded to Pages by .github/workflows/pages.yml
 └── .claude/
     ├── agents/                              # subagent definitions (specialists)
     ├── commands/                            # slash commands (entry points per stage)
@@ -199,7 +234,9 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `memory/constitution.md` | Human (amended by ADR) | Append-only after amendments |
 | `docs/specorator.md`, `docs/quality-framework.md`, `docs/traceability.md`, `docs/ears-notation.md` | Human | Versioned (v0.1, v0.2…) |
 | `docs/sink.md` | Human | Versioned alongside specorator |
+| `docs/user-manuals/*.md` | Human (template maintainer) | Living user manuals; keep frontmatter flat for Obsidian and update the Astro-facing metadata in the same PR as user-visible plugin changes. |
 | `docs/rbac.md` | Human (template maintainer) | Living — updated in the same PR as any change to `.claude/settings.json` allow/deny, `.claude/agents/*` `tools:` frontmatter, `.github/workflows/*` `permissions:` blocks, `package.json#publishConfig`, branch protection on `main` / `develop`, or operational-bot auth contract. See [`docs/rbac.md`](rbac.md) §Maintenance. |
+| `docs/agentic-control-plane-threat-model.md` | Human (template maintainer) | Living — updated when new threat surfaces, gaps, or mitigations are identified. Review whenever `settings.json`, `agents/operational/`, or GitHub mutation paths change. |
 | `docs/steering/*` | Human | Updated as project evolves |
 | `docs/adr/NNNN-*.md` | Architect / any agent that flags | **Immutable from creation** per ADR-0001: only YAML `status` (proposed → accepted → deprecated → superseded) and `supersedes` / `superseded-by` pointers may change. Body (Context, Decision, Alternatives, Consequences) is frozen on creation. To revise rationale, supersede via new ADR. |
 | `docs/CONTEXT.md`, `docs/CONTEXT-MAP.md`, `docs/contexts/*.md` | `domain-context` skill | Additive, agent-updated |
@@ -209,6 +246,7 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `docs/obsidian/bases/*.base` | Repo maintainers | Living query assets; validated by `check:obsidian-assets` |
 | `docs/obsidian/canvas/*.canvas` | Repo maintainers | Living JSON Canvas assets; validated by `check:obsidian-assets` |
 | `templates/*-template.md` | Human | Versioned; updates propagate to new features only |
+| `templates/onboarding/*.md` | Human | Onboarding issue bodies; read by `/specorator:onboard`; do not auto-generate |
 | `scaffolding/<project>/scaffolding-state.md` | `/scaffold:start`, then `/scaffold:*` commands on transition | Engagement state machine; project-scaffolder-owned |
 | `scaffolding/<project>/intake.md` | `project-scaffolder` | Written once in Phase 1; records source pointers, adoption context, desired outputs |
 | `scaffolding/<project>/source-inventory.md` | `project-scaffolder` | Written once in Phase 1; rates source reliability and coverage |
@@ -268,7 +306,16 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `portfolio/<slug>/portfolio-progress.md` | Y cycle (Y4) | Replaced each Y run; history in git |
 | `portfolio/<slug>/portfolio-improvements.md` | Y cycle (Y3, Y4) | Replaced each Y run; history in git |
 | `portfolio/<slug>/portfolio-log.md` | Z cycle (Z3) | **Append-only** — never edit previous entries |
-| `sites/index.html`, `sites/**/*` | `product-page` skill / `product-page-designer` | Living public product page; updated with product positioning and user-visible changes |
+| `plugins/README.md` | Human (template maintainer) | Updated when group taxonomy or manifest format changes; add new group row for each ADR-approved group |
+| `plugins/<group>/manifest.md` | Template maintainer + plugin author | Versioned; increment `version` when capability surface changes |
+| `plugins/<group>/schema.json` | Template maintainer + plugin author | Versioned alongside `manifest.md`; must stay in sync |
+| `.claude-plugin/marketplace.json` | Template maintainer | Claude Code marketplace pointer for the installable Specorator plugin package |
+| `.mcp.json` | Template maintainer | Project-scoped MCP server registry shared with all collaborators; per-user secrets stay outside the file. See [`mcp-servers.md`](mcp-servers.md) |
+| `claude-plugin/specorator/.claude-plugin/plugin.json` | Template maintainer | Versioned Claude Code plugin manifest; update with package identity/version changes |
+| `claude-plugin/specorator/README.md` | Template maintainer | Versioned package contract and install-test guide |
+| `claude-plugin/specorator/agents/**`, `claude-plugin/specorator/skills/**`, `claude-plugin/specorator/commands/**` | `build:claude-plugin` | Generated copies of `.claude/agents`, `.claude/skills`, and `.claude/commands`; do not edit by hand |
+| `claude-plugin/specorator/.mcp.json` | `build:claude-plugin` | Generated copy of root `.mcp.json` so plugin installs ship the MCP server registry; do not edit by hand |
+| `sites/src/**/*`, `sites/astro.config.ts`, `sites/public/**/*` | Lifecycle agents updating user-visible content (per ADR-0037) | Living public product page (Astro static site); rebuilt by `npm run sites:build`; updated alongside product positioning and user-visible changes. `sites/dist/` is build output (gitignored), `sites/src/data/` is snapshot output (gitignored, per ADR-0039) |
 | `.github/workflows/pages.yml` | `product-page` skill / `product-page-designer` | GitHub Pages deployment workflow when Pages is the selected host |
 | `.github/workflows/verify.yml` | Repo maintainers | Composite verify gate — see [`verify-gate.md`](verify-gate.md) |
 | `.github/workflows/actionlint.yml` | Repo maintainers | Workflow YAML lint — see [`security-ci.md`](security-ci.md) |
@@ -278,6 +325,8 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `.github/workflows/typos.yml` | Repo maintainers | Spell check — see [`ci-automation.md`](ci-automation.md) |
 | `.github/dependabot.yml` | Repo maintainers | Auto-bump pinned action SHAs and npm devDeps — see [`ci-automation.md`](ci-automation.md) |
 | `_typos.toml` | Repo maintainers | Spell-check allowlist + ignore-regex patterns |
+| `docs/automation-contract.md` | Repo maintainers | Single entry point for the automation contract — cross-references `tools/automation-registry.yml`, `verify-gate.md`, `ci-automation.md`, and `agents/operational/README.md`. Updated in the same PR as any change to those pages that alters what to run, when, or why. |
+| `tools/automation-registry.yml` | Repo maintainers + `npm run automation:registry:discover` | Machine-readable catalogue of every automation surface. Validated by `npm run check:automation-registry`. Updated whenever a new script, check, fixer, workflow, skill, or operational agent is added. |
 | `specs/<slug>/arc42-questionnaire.md` | `arc42-baseline` skill | Created lazily on opt-in; canonical input to `design.md` Part C |
 | `specs/<slug>/design-alt-*.md`, `design-comparison.md` | `design-twice` skill | Created lazily on opt-in |
 | `.claude/skills/<name>/SKILL.md` | Skill author | Versioned in repo |
@@ -397,9 +446,26 @@ When a team needs to manage **multiple parallel features** or operates as a **se
 
 A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle commands populate the five management documents. The portfolio track is **read-only on the `specs/` side** — it never modifies spec artifacts.
 
+## Plugin registry sub-tree
+
+`plugins/` is the **capability contract layer** — it exposes Specorator's skills, agents, and commands as 12 discoverable, versionable plugin groups. Adopted by [ADR-0036](adr/0036-adopt-plugin-manifest-standard.md).
+
+- **Permanent, ships populated.** Unlike the intake folders, `plugins/` ships fully populated in the release package. Every adopter receives the same 12 plugin groups and their manifests.
+- **Additive only.** Plugin manifests reference `.claude/` files by relative path; they never copy or replace them. The existing `.claude/` structure is unchanged.
+- **Two artifacts per group.** `manifest.md` (human-readable YAML frontmatter + prose) and `schema.json` (machine-readable MCP tool schemas). Both must stay in sync when a group's capability surface changes.
+- **MCP integration.** The Specorator MCP Server (issue #316) reads `plugins/*/schema.json` at startup to register capabilities as MCP tools. See `plugins/README.md` for the integration path.
+
+## Claude plugin package sub-tree
+
+`claude-plugin/specorator/` is the installable Claude Code plugin package. It is generated from the canonical `.claude/` implementation layer so users can install the reusable Specorator agents, skills, and slash commands without copying the whole template first.
+
+- **Source of truth stays `.claude/`.** Run `npm run build:claude-plugin` after changing `.claude/agents`, `.claude/skills`, or `.claude/commands`.
+- **Drift is checked for package work.** `npm run check:claude-plugin` validates the package manifest, marketplace entry, generated folders, and byte-for-byte sync with the source directories. It is intentionally standalone rather than part of the default `npm run verify` gate so downstream projects initialized without plugin packaging files can still pass their normal verification.
+- **Different from `plugins/`.** `plugins/` is the MCP-oriented capability contract layer; `claude-plugin/specorator/` is a concrete Claude Code installation package.
+
 ## Released package shape
 
-The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `scaffolding/`, `stock-taking/`, `sales/`, `issues/`) each ship **empty** in the released Specorator template package — only their top-level `README.md` ships, no per-feature / per-deal / per-engagement state. ADRs (`docs/adr/[0-9][0-9][0-9][0-9]-*.md`) do not ship. `docs/` pages ship as stubs. Source of truth: [ADR-0021](adr/0021-release-package-fresh-surface.md). Methodology: [`docs/release-package-contents.md`](release-package-contents.md).
+The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `scaffolding/`, `stock-taking/`, `sales/`, `docs/backlog/`) each ship **empty** in the released Specorator template package — only their top-level `README.md` ships, no per-feature / per-deal / per-engagement state. ADRs (`docs/adr/[0-9][0-9][0-9][0-9]-*.md`) do not ship. `docs/` pages ship as stubs. Source of truth: [ADR-0021](adr/0021-release-package-fresh-surface.md). Methodology: [`docs/release-package-contents.md`](release-package-contents.md).
 
 **Maintenance rule.** Any new intake folder added to the layout above must also be added to the enumeration in `docs/release-package-contents.md` and `scripts/lib/release-package-contract.ts` (the `INTAKE_FOLDERS` array) in the same PR. The release readiness check uses the documented enumeration as its checklist; an un-enumerated folder will leak into the released archive.
 
@@ -416,18 +482,19 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 |---|---|---|
 | `inputs/README.md` | Human (template maintainer) | Updated when convention or retention rules change |
 | `inputs/<file>` or `inputs/<folder>/` | Human (work-package contributor) | Append-on-drop, delete-on-consumption |
-| `issues/README.md` | Human (template maintainer) | Updated when schema or sync conventions change |
-| `issues/<number>-<slug>.md` | `/spec:start` (create); agents (stage/roadmap_status updates); `sync:issues` (GitHub pull) | Living — frontmatter updated as the feature progresses; body is append-oriented; files persist as historical record after shipping or cancellation |
+| `docs/backlog/README.md` | Human (template maintainer) | Updated when schema or sync conventions change |
+| `docs/backlog/<number>-<slug>.md` | `sync:backlog` (cron, on develop); agents (Specorator-owned fields on create/stage advance) | Living — sync-owned fields refreshed from GitHub; Specorator-owned fields (roadmap_status, stage, etc.) updated as feature progresses; files persist as historical record after shipping or cancellation. Field ownership documented in `scripts/lib/backlog-frontmatter.ts`. Replaces ADR-0031's `issues/`, plus the archive folders `docs/issues/` and `docs/pull-requests/`. |
 
-## Issues sub-tree
+## Backlog sub-tree
 
-`issues/` is the **canonical local mirror of feature issue tracking** — one Markdown file per issue, with structured frontmatter that maps to GitHub Issues and exposes roadmap status across the Specorator lifecycle. Adopted by [ADR-0031](adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md).
+`docs/backlog/` is the **canonical Obsidian-compatible mirror of every GitHub issue and PR**, with structured frontmatter that maps to GitHub and exposes Specorator roadmap state. It supersedes ADR-0031's `issues/` root folder and the `sync-github-archive` archive folders (`docs/issues/`, `docs/pull-requests/`).
 
-- **Created at `/spec:start`.** Every feature bootstrapped with `/spec:start` gets an `issues/0-<slug>.md` file. If `gh` is available, the command pushes the issue to GitHub and backfills the real issue number and URL.
-- **Living roadmap state.** `roadmap_status` (`planned | in-progress | in-review | shipped | cancelled`) and `stage` are updated as the feature progresses. Agents advancing `workflow-state.md` should mirror changes here.
-- **Pull-synced from GitHub.** `npm run sync:issues` fetches current label, milestone, assignee, and state from GitHub Issues and updates local frontmatter. Does not create new local files from GitHub-only issues.
-- **Drift check.** `npm run check:issues` warns for specs without a linked issue and hard-fails on malformed frontmatter. Not included in `npm run verify` (offline-safe by design, per ADR-0031 §6).
-- **Permanent record.** Issue files persist after shipping or cancellation. Set `roadmap_status: shipped` or `roadmap_status: cancelled` to archive.
+- **Created at `/spec:start`.** Every feature bootstrapped with `/spec:start` gets a `docs/backlog/0-<slug>.md` file. If `gh` is available, the command pushes the issue to GitHub and backfills the real issue number and URL.
+- **Living roadmap state.** `roadmap_status` (`planned | in-progress | in-review | shipped | cancelled`) and `stage` are Specorator-owned fields updated as the feature progresses. Agents advancing `workflow-state.md` should mirror changes here.
+- **Full-mirror sync from GitHub.** `npm run sync:backlog` (run by cron on develop) fetches issues and PRs from GitHub and upserts files in `docs/backlog/`. Creates new local files for GitHub-only items; does not delete files for items no longer on GitHub.
+- **Partitioned ownership.** Sync-owned fields (GitHub API fields: `title`, `state`, `labels`, `assignees`, `milestone`, `body`, etc.) are overwritten each sync run. Specorator-owned fields (`roadmap_status`, `stage`, `spec`, and Obsidian-display fields) are preserved. The full partition is documented in `scripts/lib/backlog-frontmatter.ts`.
+- **Drift check.** `npm run check:backlog` warns for specs without a linked backlog file and hard-fails on malformed frontmatter. Not included in `npm run verify` (offline-safe by design).
+- **Permanent record.** Backlog files persist after shipping or cancellation. Set `roadmap_status: shipped` or `roadmap_status: cancelled` to archive.
 
 ## Examples sub-tree
 
@@ -459,7 +526,7 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 These skills append to cross-workflow files:
 
 - `record-decision` → `docs/adr/NNNN-<slug>.md` (via `/adr:new`).
-- `product-page` → `sites/index.html`, supporting `sites/` assets, and optionally `.github/workflows/pages.yml`.
+- `product-page` → `sites/src/` (Astro pages, components, content collections), `sites/public/` assets, and optionally `.github/workflows/pages.yml`.
 - `domain-context` → `docs/CONTEXT.md` (or `CONTEXT-MAP.md` + `contexts/<name>.md`).
 - `new-glossary-entry` → `docs/glossary/<slug>.md` (via `/glossary:new`). Per [ADR-0010](adr/0010-shard-glossary-into-one-file-per-term.md), supersedes the deprecated `ubiquitous-language` → `docs/UBIQUITOUS_LANGUAGE.md` flow.
 - `quality-assurance` → `quality/<review>/quality-state.md`, `quality-plan.md`, `checklists/*.md`, `quality-review.md`, and `improvement-plan.md`.

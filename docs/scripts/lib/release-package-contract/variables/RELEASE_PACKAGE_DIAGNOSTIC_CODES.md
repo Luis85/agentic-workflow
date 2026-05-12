@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-package-contract](../README.md) / RELEASE\_PACKAGE\_DIAGNOSTIC\_CODES
+[specorator](../../../modules.md) / [lib/release-package-contract](../README.md) / RELEASE\_PACKAGE\_DIAGNOSTIC\_CODES
 
 # Variable: RELEASE\_PACKAGE\_DIAGNOSTIC\_CODES
 

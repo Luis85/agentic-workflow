@@ -1,13 +1,16 @@
 name: Release
 
-# Manual GitHub Release workflow for v0.5 (T-V05-006 + T-V05-007).
+# Manual GitHub Release workflow.
 #
 # Composes `npm run check:release-readiness` (Layer 1 — release metadata),
 # `npm pack` to materialise a candidate archive, `npm run
 # check:release-package-contents` (Layer 2 — fresh-surface contract per
-# ADR-0021 / SPEC-V05-010), `gh release create` for the canonical `vX.Y.Z`
-# tag on `main` per ADR-0020, `npm publish` to GitHub Packages, and
-# `gh release upload` to attach the package tarball as a release asset.
+# ADR-0021 / SPEC-V05-010), `actions/attest-build-provenance` for the
+# workflow-built tarball, `gh release create` for the canonical `vX.Y.Z` tag
+# on `main` per ADR-0020, `npm publish --provenance` to npmjs.com via
+# Trusted Publishing (ADR-0044 restoring ADR-0040 after the ADR-0041
+# NPM_TOKEN fallback used for v0.7.0 / v0.7.1), and `gh release upload` to
+# attach the package tarball as a release asset.
 #
 # Inputs and the confirm gate satisfy SPEC-V05-002 (explicit publish
 # authorisation), SPEC-V05-003 (GitHub Release publication), SPEC-V05-004
@@ -42,35 +45,58 @@ on:
         required: false
         default: ''
       publish_package:
-        description: 'Publish the package to GitHub Packages on this run (SPEC-V05-004). Defaults to false so candidate runs — `dry_run`, `draft`, `prerelease`, or a release intended for review only — do not push the npm package. The package publish step is gated on `! dry_run && publish_package`; the GitHub Release create + asset upload run on `! dry_run` regardless.'
+        description: 'Publish the package to npmjs.com on this run (SPEC-V05-004). Defaults to false so candidate runs — `dry_run`, `draft`, `prerelease`, or a release intended for review only — do not push the npm package. The package publish step is gated on `! dry_run && publish_package`; the GitHub Release create + asset upload run on `! dry_run` regardless.'
         type: boolean
         required: false
         default: false
 
-# Least-privilege workflow permissions per ADR-0020 / SPEC-V05-002 / NFR-V05-001.
-# `RELEASE_READINESS_WORKFLOW_PERMISSIONS` (PR #158, scripts/lib/release-readiness.ts)
-# enforces the top-level block as exactly { contents: write, packages: write };
-# job-level overrides may only narrow, never widen. The single `release` job
-# below uses both: `contents: write` for `gh release create` + `gh release
-# upload`, and `packages: write` for `npm publish` to GitHub Packages.
-#
-# zizmor's `excessive-permissions` and `undocumented-permissions` lints prefer
-# top-level `{}` with job-scoped writes. For a single-job workflow that uses
-# both writes, top-level == job-level effectively, and the spec requires the
-# top-level declaration so the readiness check can self-validate the workflow
-# file (REQ-V05-002 / NFR-V05-001). Documented exception, suppressed inline.
+# Least-privilege workflow permissions per ADR-0020 / ADR-0040 / ADR-0044 /
+# SPEC-V05-002 / NFR-V05-001. `REQUIRED_WORKFLOW_PERMISSIONS`
+# (scripts/lib/release-readiness.ts) enforces the top-level block as exactly
+# { contents: write, attestations: write, id-token: write }; job-level
+# overrides may only narrow, never widen. `contents: write` for
+# `gh release create` + upload, `attestations: write` to persist GitHub
+# Release tarball attestations, `id-token: write` is now load-bearing for
+# both attestation paths: it mints the OIDC token consumed by `npm publish
+# --provenance` (ADR-0044) and the OIDC token consumed by
+# `actions/attest-build-provenance` (Release tarball asset).
+# zizmor: suppressed inline.
 permissions: # zizmor: ignore[excessive-permissions,undocumented-permissions]
   contents: write # zizmor: ignore[excessive-permissions]
-  packages: write # zizmor: ignore[excessive-permissions]
+  attestations: write # zizmor: ignore[excessive-permissions]
+  id-token: write # zizmor: ignore[excessive-permissions]
 
 concurrency:
   group: release-${{ inputs.version }}
   cancel-in-progress: false
 
 jobs:
+  smoke:
+    name: Smoke test (release gate)
+    uses: ./.github/workflows/smoke-test.yml
+    # No job-level `permissions:` block — `scripts/lib/release-readiness.ts`
+    # `diagnosticsForPermissions` enforces strict equality between job-level
+    # and top-level permission values (line ~852: "is `<actual>` but must be
+    # `<expected>`"). A `contents: read` override here failed Layer 1
+    # readiness on the v0.8.0-rc.1 dispatch (run 25639883562). The smoke job
+    # therefore inherits the top-level `{ contents: write, attestations:
+    # write, id-token: write }` block. The reusable smoke-test workflow is
+    # read-only in practice (npm pack + install + CLI smoke); the inherited
+    # write scopes are unused.
+
   release:
     name: Manual GitHub Release
+    needs: smoke
     runs-on: ubuntu-latest
+    # Deployment environment matches the npmjs.com Trusted Publisher
+    # configuration (workflow=`release.yml`, environment=`release`) so the
+    # OIDC token minted by GitHub for this job authenticates the npm
+    # publish step. The environment also lets the operator add
+    # required-reviewer / wait-timer protection rules without changing
+    # the workflow. URL points at the just-published GitHub Release page.
+    environment:
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/v${{ inputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -78,21 +104,32 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # `registry-url` + `scope` write `~/.npmrc` so the `npm publish` step
-      # below authenticates against GitHub Packages using `NODE_AUTH_TOKEN`
-      # (T-V05-007 / SPEC-V05-004). The scope `@luis85` matches
-      # `package-contract.md` §2 and `EXPECTED_PACKAGE_NAME` in
-      # `scripts/lib/release-readiness.ts`.
+      # `registry-url` writes `~/.npmrc` so `npm publish` resolves the
+      # registry to npmjs.com. The `scope` field is unnecessary because the
+      # package is unscoped (`specorator`), per ADR-0040. No
+      # `NODE_AUTH_TOKEN` is set — Trusted Publishing (ADR-0044) supplies
+      # the auth token via OIDC at the publish step.
       - name: Setup Node
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: 24
           cache: npm
-          registry-url: 'https://npm.pkg.github.com'
-          scope: '@luis85'
+          registry-url: 'https://registry.npmjs.org'
 
       - name: Install dependencies
         run: npm ci
+
+      # Step 3b — build the Claude Code plugin bundle. Per ADR-0043 the bundle
+      # is gitignored on develop/main and published to the orphan branch
+      # `dist/claude-plugin` by `.github/workflows/publish-claude-plugin.yml`.
+      # The release pipeline still ships the bundle inside the npm tarball
+      # (Layer 1 readiness validates `claude-plugin/specorator/.claude-plugin/
+      # plugin.json#version`; `npm run build:release-archive` stages the bundle
+      # tree into `.release-staging/`), so we rebuild it here from canonical
+      # `.claude/{agents,skills,commands}/` + `.mcp.json` sources before the
+      # readiness gate runs.
+      - name: Build claude-plugin bundle
+        run: npm run build:claude-plugin
 
       # Step 4 — Layer 1 readiness (release metadata only). The CLI reads
       # version + quality signals from the env mapping below, so no
@@ -172,6 +209,18 @@ jobs:
             echo "::error::confirm input does not match version — refusing to publish (SPEC-V05-002)" >&2
             exit 1
           fi
+
+      # Step 8b — generate GitHub artifact attestation for the workflow-built
+      # tarball after both readiness layers pass and after the explicit
+      # non-dry-run confirm gate, but before the Release is created or the
+      # package is published. This attests only the GitHub Release tarball
+      # asset; it does not change the npmjs.com publish path and
+      # does not opt into npmjs.com trusted publishing (#387).
+      - name: Generate tarball provenance attestation
+        if: ${{ ! inputs.dry_run }}
+        uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
+        with:
+          subject-path: ${{ steps.pack.outputs.tarball }}
 
       # Step 9a — non-dry-run: create the GitHub Release and attach the
       # candidate tarball in one call, OR promote-in-place if a Release for
@@ -299,68 +348,74 @@ jobs:
             --jq '.body' \
             || echo '(generate-notes preview unavailable; readiness diagnostics above remain authoritative)'
 
-      # Step 10 — publish the package to GitHub Packages. `actions/setup-node`
-      # wrote `~/.npmrc` with the `@luis85` scope mapped to npm.pkg.github.com;
-      # `NODE_AUTH_TOKEN` provides the credential. The pre-flight check
-      # short-circuits before `npm publish` if `package.json` drifted from
-      # `INPUT_VERSION` between Layer 1 readiness and now (defence-in-depth
-      # against tag-race / late-merge). Visibility is inherited from the
-      # repository on GitHub Packages — `--access` is unnecessary for the
-      # `@luis85` scope on a public repo.
+      # Step 10 — publish the package to npmjs.com via npmjs.com Trusted
+      # Publishing (ADR-0044, restoring ADR-0040 after the ADR-0041
+      # NPM_TOKEN fallback used for v0.7.0 / v0.7.1). The publisher is
+      # pre-registered on npmjs.com against this workflow file
+      # (`release.yml`) on the `release` deployment environment; the
+      # OIDC token minted via `id-token: write` authenticates the
+      # publish. `actions/setup-node` wrote `~/.npmrc` pointing at
+      # `https://registry.npmjs.org`; no `NODE_AUTH_TOKEN` is read.
+      # `npm publish --provenance` mints a sigstore provenance
+      # statement that ships with the tarball and is visible on the
+      # npmjs.com package page under `Provenance`. Tracking issue
+      # #411 closed when Trusted Publishing was activated on
+      # 2026-05-10.
       #
-      # The step is gated on `! dry_run && publish_package` so candidate runs
-      # (draft / pre-release / non-package release) do not publish a stable
-      # package version (SPEC-V05-009). The operator opts in by setting
+      # The pre-flight check short-circuits before `npm publish` if
+      # `package.json` drifted from `INPUT_VERSION` between Layer 1
+      # readiness and now (defence-in-depth against tag-race / late-merge).
+      #
+      # The step is gated on `! dry_run && publish_package` so candidate
+      # runs (draft / pre-release / non-package release) do not publish a
+      # stable package version. The operator opts in by setting
       # `publish_package: true` alongside `dry_run: false` and a matching
-      # `confirm` input; the asset upload in step 11 still runs on
-      # `! dry_run` so a draft Release can carry the tarball for reviewer
-      # inspection without an irreversible npm publish.
+      # `confirm` input.
       #
-      # zizmor's `use-trusted-publishing` audit suggests OIDC trusted
-      # publishing instead of a token. GitHub Packages does not currently
-      # support OIDC trusted publishing for npm — the documented credential is
-      # `GITHUB_TOKEN` plus the `packages: write` permission already declared
-      # at the workflow level. The audit is suppressed at the step boundary;
-      # revisit when GitHub Packages adds OIDC support.
-      - name: Publish to GitHub Packages # zizmor: ignore[use-trusted-publishing]
+      # Idempotency: when a previous run published successfully but failed
+      # in step 11 (asset upload), rerunning the workflow with the same
+      # inputs would otherwise die here with `EPUBLISHCONFLICT` — `npm
+      # publish` is not repeatable for the same `name@version`. Query the
+      # registry first and branch on the result:
+      #   - exit 0 + version present → already published, skip npm publish
+      #     so step 11 gets a chance to recover the asset upload.
+      #   - npm E404 → version genuinely not published, proceed.
+      #   - any other failure (transient registry / auth / DNS) → fail
+      #     closed.
+      - name: Publish to npmjs.com
         if: ${{ ! inputs.dry_run && inputs.publish_package }}
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
           TARBALL: ${{ steps.pack.outputs.tarball }}
         run: |
           actual="$(node -p "require('./package.json').name + '@' + require('./package.json').version")"
-          expected="@luis85/agentic-workflow@${INPUT_VERSION}"
+          expected="specorator@${INPUT_VERSION}"
           if [ "$actual" != "$expected" ]; then
-            echo "::error::package.json identity (${actual}) does not match expected (${expected}) — refusing to publish (T-V05-007)" >&2
+            echo "::error::package.json identity (${actual}) does not match expected (${expected}) — refusing to publish (ADR-0040)" >&2
             exit 1
           fi
-          # Idempotency check (NFR-V05-005, Codex P1 on PR #160 rounds 3-4).
-          # When a previous run published successfully but failed in step 11
-          # (asset upload), rerunning the workflow with the same inputs would
-          # otherwise die here with `EPUBLISHCONFLICT` — `npm publish` is not
-          # repeatable for the same `name@version`. Query the registry first
-          # and branch on the result:
-          #   - exit 0 + version present → already published, skip npm publish
-          #     so step 11 gets a chance to recover the asset upload.
-          #   - npm E404 → version genuinely not published, proceed.
-          #   - any other failure (transient registry / auth / DNS) → fail
-          #     closed; do NOT fall through to `npm publish`, otherwise we'd
-          #     still hit `EPUBLISHCONFLICT` on a real conflict that the view
-          #     could not confirm (Codex round-4 P1 on PR #160).
+          # Pre-release versions must publish under a non-`latest` dist-tag.
+          # `npm publish` refuses to default a prerelease to `latest` and
+          # exits with "You must specify a tag using --tag when publishing
+          # a prerelease version." `inputs.prerelease == true` → publish
+          # under `next`; stable releases → default `latest` (no `--tag`).
+          publish_args=("--provenance")
+          if [ "${INPUT_PRERELEASE}" = "true" ]; then
+            publish_args+=("--tag" "next")
+          fi
           set +e
-          view_output="$(npm view "@luis85/agentic-workflow@${INPUT_VERSION}" version --json 2>&1)"
+          view_output="$(npm view "specorator@${INPUT_VERSION}" version --json 2>&1)"
           view_exit=$?
           set -e
           if [ "$view_exit" -eq 0 ] && echo "$view_output" | grep -q "\"${INPUT_VERSION}\""; then
-            echo "::notice::version ${INPUT_VERSION} already published to GitHub Packages — skipping npm publish (idempotent rerun, NFR-V05-005)"
+            echo "::notice::version ${INPUT_VERSION} already published to npmjs.com — skipping npm publish (idempotent rerun, NFR-V05-005)"
           elif echo "$view_output" | grep -qE "\"code\": *\"E404\"|E404|code E404|404 Not Found"; then
             # Publish the byte-identical tarball produced in step 5 so the
             # published archive equals the GitHub Release asset uploaded in
-            # step 11 (T-V05-013) and reflects the build-time transform
-            # (numbered ADRs filtered, shipping docs stubified). Publishing
-            # from the codebase form here would bypass the transform.
-            npm publish "${TARBALL}"
+            # step 11 (T-V05-013). `--provenance` mints a sigstore provenance
+            # statement via the OIDC token (ADR-0044, restoring ADR-0040).
+            npm publish "${publish_args[@]}" "${TARBALL}"
           else
             echo "::error::npm view failed with a non-404 error — refusing to publish so EPUBLISHCONFLICT cannot mask a real failure" >&2
             echo "$view_output" >&2

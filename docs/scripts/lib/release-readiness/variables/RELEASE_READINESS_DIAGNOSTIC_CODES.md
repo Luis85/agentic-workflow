@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-readiness](../README.md) / RELEASE\_READINESS\_DIAGNOSTIC\_CODES
+[specorator](../../../modules.md) / [lib/release-readiness](../README.md) / RELEASE\_READINESS\_DIAGNOSTIC\_CODES
 
 # Variable: RELEASE\_READINESS\_DIAGNOSTIC\_CODES
 
@@ -40,6 +40,14 @@ downstream T-V05-006 can rely on a single stable namespace per assertion.
 ### PkgRepository
 
 > `readonly` **PkgRepository**: `"RELEASE_READINESS_PKG_REPOSITORY"` = `"RELEASE_READINESS_PKG_REPOSITORY"`
+
+### PluginManifestMissing
+
+> `readonly` **PluginManifestMissing**: `"RELEASE_READINESS_PLUGIN_MANIFEST_MISSING"` = `"RELEASE_READINESS_PLUGIN_MANIFEST_MISSING"`
+
+### PluginVersion
+
+> `readonly` **PluginVersion**: `"RELEASE_READINESS_PLUGIN_VERSION_MISMATCH"` = `"RELEASE_READINESS_PLUGIN_VERSION_MISMATCH"`
 
 ### Quality
 

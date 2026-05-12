@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-staging-safety](../README.md) / assertSafeOutDir
+[specorator](../../../modules.md) / [lib/release-staging-safety](../README.md) / assertSafeOutDir
 
 # Function: assertSafeOutDir()
 
