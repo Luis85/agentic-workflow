@@ -372,6 +372,45 @@ test("evidenceFrontmatterDiagnostics accepts non-empty block scalars", () => {
   expect(diags.some((d) => d.includes("must not be empty"))).toBe(false);
 });
 
+test("evidenceFrontmatterDiagnostics rejects empty commands with strip chomping (|-)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |-",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands with keep chomping (|+)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |+",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands with folded strip (>-)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: >-",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with chomping indicator", () => {
+  const text = validEvidence.replace(
+    "commands: |",
+    "commands: |-",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
+});
+
 function completeWorkflowText(): string {
   return cleanText
     .replace("current_stage: idea", "current_stage: learning")

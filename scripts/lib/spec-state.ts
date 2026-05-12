@@ -125,7 +125,7 @@ export function evidenceFrontmatterDiagnostics(rel: string, text: string): strin
 }
 
 function evidenceFieldHasContent(raw: string, key: string): boolean {
-  const blockMatch = new RegExp(`^${key}:[ \\t]*[|>][ \\t]*$`, "m").exec(raw);
+  const blockMatch = new RegExp(`^${key}:[ \\t]*[|>][-+]?[ \\t]*$`, "m").exec(raw);
   if (blockMatch) {
     const after = raw.slice(blockMatch.index + blockMatch[0].length);
     const nextTopLevelKey = /\n[a-zA-Z]/.exec(after);
