@@ -1134,3 +1134,58 @@ entries:
     emits_json: false
     used_by: [agent, human]
     rerun_command: open agents/operational/review-bot/PROMPT.md
+  - id: hook:worktree-guard
+    kind: hook
+    path: .claude/hooks/worktree-guard.py
+    event: PreToolUse
+    matcher: "Edit,Write"
+    purpose: Advisory warning when Claude edits a non-trivial file outside a .worktrees/<slug>/ working directory. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/worktree-guard.py
+  - id: hook:branch-guard
+    kind: hook
+    path: .claude/hooks/branch-guard.py
+    event: PreToolUse
+    matcher: Bash
+    purpose: Blocks git commit on main or develop. Script version of the inline guard already in .claude/settings.json. Opt-in — use this form for easier testing or customisation. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/branch-guard.py
+  - id: hook:markdown-guard
+    kind: hook
+    path: .claude/hooks/markdown-guard.py
+    event: PostToolUse
+    matcher: "Edit,Write"
+    purpose: Advisory frontmatter check after editing artifact .md files. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/markdown-guard.py
+  - id: hook:secret-guard
+    kind: hook
+    path: .claude/hooks/secret-guard.py
+    event: PreToolUse
+    matcher: Bash
+    purpose: Advisory warning when a Bash command contains secret-like or destructive patterns. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/secret-guard.py
+  - id: hook:handoff-context
+    kind: hook
+    path: .claude/hooks/handoff-context.sh
+    event: SessionStart
+    matcher: "*"
+    purpose: Surfaces active workflow states at session start. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent, human]
+    rerun_command: bash .claude/hooks/handoff-context.sh

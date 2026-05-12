@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_comment": "Example hook pack wiring. Copy relevant blocks into ~/.claude/settings.json (global) or .claude/settings.local.json (project-local, gitignored). Do NOT add to the committed .claude/settings.json unless you want hooks active for all contributors. See docs/hooks.md for each pack's contract, disable instructions, and false-positive remediation.",
+
+  "hooks": {
+    "SessionStart": [
+      {
+        "_comment": "Pack 5 — Handoff context: surface active workflow state at session start.",
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/handoff-context.sh"
+          }
+        ]
+      }
+    ],
+
+    "PreToolUse": [
+      {
+        "_comment": "Pack 1 — Worktree guard: advisory warning when editing non-trivial files outside a worktree.",
+        "matcher": "Edit,Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/worktree-guard.py"
+          }
+        ]
+      },
+      {
+        "_comment": "Pack 2 — Branch guard (script version): blocks git commit on main/develop. The inline version in .claude/settings.json is already active by default; use this only if you want the extractable script form.",
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/branch-guard.py"
+          }
+        ]
+      },
+      {
+        "_comment": "Pack 4 — Secret / risky guard: advisory warning on secret-like or destructive Bash patterns.",
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/secret-guard.py"
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "_comment": "Pack 3 — Markdown guard: advisory frontmatter check after editing artifact .md files.",
+        "matcher": "Edit,Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/markdown-guard.py"
+          }
+        ]
+      }
+    ]
+  }
+}
