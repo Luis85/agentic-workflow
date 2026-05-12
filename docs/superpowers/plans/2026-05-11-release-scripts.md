@@ -646,8 +646,8 @@ function main(): void {
   const prerelease = forcePrerelease || isPrerelease(version);
   console.log(`release:npm: version=${version} prerelease=${prerelease} dry-run=${dryRun}`);
 
-  // 2. Verify tag exists on origin
-  if (!dryRun) assertTagOnOrigin(version);
+  // 2. Verify tag exists on origin (runs in dry-run too — dry-run is a readiness gate)
+  assertTagOnOrigin(version);
 
   // 3. Run Layer 1 release readiness check
   console.log("release:npm: running check:release-readiness...");
