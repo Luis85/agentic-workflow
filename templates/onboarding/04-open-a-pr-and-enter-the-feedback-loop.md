@@ -14,7 +14,9 @@ Push a real branch, open a draft PR, request a Codex review, respond to the feed
 1. **Create a topic branch** from your integration branch. Detect it — set `INTEGRATION` to match your project's branching shape (`develop` for Shape B, `main` for Shape A; see `docs/branching.md`):
    ```bash
    INTEGRATION=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
-   INTEGRATION=${INTEGRATION:-develop}  # default is Shape B; change to main for Shape A
+   if [ -z "$INTEGRATION" ]; then
+     git show-ref --quiet refs/remotes/origin/develop && INTEGRATION=develop || INTEGRATION=main
+   fi
    git switch "$INTEGRATION"
    git pull --ff-only
    git switch -c feat/<short-description>
