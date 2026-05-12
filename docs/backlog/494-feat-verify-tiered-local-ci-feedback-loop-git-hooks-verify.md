@@ -6,7 +6,7 @@ type_locked: false
 title: "feat(verify): tiered local/CI feedback loop — git hooks + verify:ci split"
 aliases:
   - "feat(verify): tiered local/CI feedback loop — git hooks + verify:ci split"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/494
 author: Luis85
@@ -18,8 +18,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-11T14:43:32Z
-updated_at: 2026-05-11T21:56:10Z
-closed_at: null
+updated_at: 2026-05-12T15:17:08Z
+closed_at: 2026-05-12T15:09:48Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -27,9 +27,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: c4cc43fedce7489aa4c834a9ea7cfa8cfa59ca4a
+merged: true
+merged_at: 2026-05-12T15:09:48Z
+merge_commit_sha: e2e82d2962c1c0a707f45e692ed638863550eb07
 base_ref: develop
 head_ref: feat/local-ci-feedback-loop
 review_count: null

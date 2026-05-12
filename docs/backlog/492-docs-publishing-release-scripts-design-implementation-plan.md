@@ -6,7 +6,7 @@ type_locked: false
 title: "docs(publishing): release scripts design + implementation plan"
 aliases:
   - "docs(publishing): release scripts design + implementation plan"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/492
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-11T13:06:50Z
-updated_at: 2026-05-11T21:56:16Z
-closed_at: null
+updated_at: 2026-05-12T14:02:00Z
+closed_at: 2026-05-12T14:01:57Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 5eac65404fb6f7e8b9246462f6f47bcccea48b0f
+merged: true
+merged_at: 2026-05-12T14:01:57Z
+merge_commit_sha: 223a9fd407ca820bc82067c695f94b967e97d73c
 base_ref: develop
 head_ref: docs/publishing-audit-and-release-scripts-plan
 review_count: null
