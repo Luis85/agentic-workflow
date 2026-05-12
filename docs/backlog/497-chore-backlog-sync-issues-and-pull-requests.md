@@ -6,7 +6,7 @@ type_locked: false
 title: "chore(backlog): sync issues and pull requests"
 aliases:
   - "chore(backlog): sync issues and pull requests"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/497
 author: github-actions[bot]
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-12T06:22:22Z
-updated_at: 2026-05-12T15:16:38Z
-closed_at: null
+updated_at: 2026-05-12T21:07:56Z
+closed_at: 2026-05-12T21:07:56Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: ae2a14d11f1fa0ec6750087604beef009e64d39d
+merge_commit_sha: c2c6e3091a218c97a565d8791d6a121a18d73377
 base_ref: develop
 head_ref: automation/backlog-sync
 review_count: null

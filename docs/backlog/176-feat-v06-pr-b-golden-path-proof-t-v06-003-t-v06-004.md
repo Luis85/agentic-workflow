@@ -3,8 +3,9 @@ number: 176
 kind: pull-request
 type: pull-request
 type_locked: false
-title: "feat: golden-path proof"
+title: "feat(v06): golden-path proof — contract, evidence, deterministic check"
 aliases:
+  - "feat(v06): golden-path proof — contract, evidence, deterministic check"
   - "feat: golden-path proof"
   - "feat(v06): PR-B golden-path proof (T-V06-003 + T-V06-004)"
 state: open
@@ -16,7 +17,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:35:25Z
-updated_at: 2026-05-10T21:04:46Z
+updated_at: 2026-05-12T21:07:22Z
 closed_at: null
 comments_count: 0
 events_count: 2
@@ -27,7 +28,7 @@ roadmap_status: planned
 draft: true
 merged: false
 merged_at: null
-merge_commit_sha: 56646aab99d5d3fda827aec369727df0a4387599
+merge_commit_sha: d867ca17ddcb84dfb6ab4ec3a8ec47c164209d46
 base_ref: develop
 head_ref: feat/v06-golden-path
 review_count: 0
@@ -45,7 +46,7 @@ tags:
 
 Source: https://github.com/Luis85/agentic-workflow/pull/176
 
-## Status — READY FOR PICKUP
+## Status — IN REVIEW
 
 - **Slice:** PR-B golden-path proof (v0.6)
 - **Tracking issue:** [[91-v0-6-productization-cross-tool-adapters-live-proof-hooks]] · **Milestone:** v0.6
@@ -97,14 +98,14 @@ Replace desk-only tutorial caveat with verified golden-path demo (contract + exe
 
 ## Definition of Done
 
-- [ ] T-V06-003 contract doc landed
-- [ ] T-V06-004 example folder + `EVIDENCE.md` landed
-- [ ] Demo entry path is plugin-first (Layer 1 + Layer 2 install)
-- [ ] Deterministic check passes against the example
-- [ ] Tutorial caveat removed
-- [ ] Stage 7 entry appended to `implementation-log.md`
-- [ ] `npm run verify` green
-- [ ] PR title `feat(v06): ...` (Conventional Commits PR-title CI)
+- [x] T-V06-003 contract doc landed
+- [x] T-V06-004 example folder + `EVIDENCE.md` landed
+- [x] Demo entry path is plugin-first (Layer 1 + Layer 2 install)
+- [x] Deterministic check passes against the example
+- [x] Tutorial caveat removed
+- [x] Stage 7 entry appended to `implementation-log.md`
+- [x] `npm run verify` green
+- [x] PR title `feat(v06): ...` (Conventional Commits PR-title CI)
 
 ## Coordination
 
