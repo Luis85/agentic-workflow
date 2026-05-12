@@ -303,7 +303,7 @@ Expected: all 7 tests pass.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts scripts/verify-json.ts scripts/lib/changed-checks.ts
+git add scripts/lib/tasks.ts tests/scripts/tasks.test.ts scripts/verify-json.ts scripts/lib/changed-checks.ts tests/scripts/changed-checks.test.ts
 git commit -m "refactor(verify): extract ciOnlyCheckTasks, fix changed-checks pool (T-LOCALCI-003, #493)"
 ```
 
