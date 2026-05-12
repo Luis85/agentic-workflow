@@ -11,8 +11,8 @@ Repo = **template for spec-driven, agentic software development**. Defines workf
 ## Read these first
 
 1. **`memory/constitution.md`** — governing principles. Override only with explicit human approval.
-2. **`.claude/memory/MEMORY.md`** — operational memory: workflow rules + project state, indexed.
-3. **`docs/specorator.md`** — full workflow definition.
+2. **`.claude/memory/MEMORY.md`** — operational memory: workflow rules + project state, indexed. *(agent-local, not committed to repo — load if present; skip if absent)*
+3. **`docs/specorator.md`** — full workflow definition. *(scaffold stub in fresh `specorator init` installs — defer to plugin CLAUDE.md §Specorator workflow if not yet populated)*
 4. **`docs/specorator-product/`** — Specorator's own product steering for template-improvement work. Use `docs/steering/` as downstream project steering templates.
 5. **Current feature's `specs/<feature>/workflow-state.md`** — active stage + what's already produced.
 
