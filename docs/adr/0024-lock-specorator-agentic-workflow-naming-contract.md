@@ -10,7 +10,7 @@ consulted:
 informed:
   - template adopters
 supersedes: []
-superseded-by: []
+superseded-by: [ADR-0040]
 tags: [identity, distribution, product]
 ---
 

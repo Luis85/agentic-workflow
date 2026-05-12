@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / [graphify-run](../README.md) / runGraphifyWrapper
+[specorator](../../modules.md) / [graphify-run](../README.md) / runGraphifyWrapper
 
 # Function: runGraphifyWrapper()
 

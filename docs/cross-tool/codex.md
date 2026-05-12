@@ -15,6 +15,10 @@ description: "How to use Specorator with Codex while preserving worktrees, artif
 
 Use role names from `.claude/agents/` as explicit instructions: "act as analyst for Stage 1", "act as pm for requirements", or "act as reviewer for this PR". Codex should follow the role scope even though it does not launch Claude subagents.
 
+## Practice Skills
+
+For recurring practices, point Codex at the matching `.claude/skills/<name>/SKILL.md` file. For architecture improvement, include `.claude/skills/improve-codebase-architecture/SKILL.md` and ask Codex to present deepening opportunities before editing code.
+
 ## Artifacts
 
 Write feature work under `specs/<feature>/`. Keep task IDs, requirement IDs, tests, ADRs, and workflow-state status synchronized.

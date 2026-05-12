@@ -47,6 +47,19 @@ const ignoredDirs = new Set([
   "coverage",
 ]);
 
+function isIgnoredGeneratedFile(filePath: string): boolean {
+  const relative = relativeToRoot(filePath);
+  // Legacy generated directories (superseded by docs/backlog/).
+  if (/^docs\/issues\/\d{6}\.md$/.test(relative) || /^docs\/pull-requests\/\d{6}\.md$/.test(relative)) return true;
+  // docs/backlog/ contains GitHub-issue and PR body archives. Their bodies may
+  // contain links to renamed files, old workflows, or Obsidian wikilinks that
+  // are valid in the Obsidian vault but not resolvable on disk. Exclude the
+  // entire folder from link-checking; content is synced from GitHub, not
+  // authored here, so rewriting links would lose history.
+  if (/^docs\/backlog\//.test(relative)) return true;
+  return false;
+}
+
 /**
  * Parsed frontmatter from a Markdown document.
  *
@@ -123,7 +136,7 @@ export function walkFiles(startDir: string, predicate: (filePath: string) => boo
         if (!ignoredDirs.has(entry.name)) walk(full);
         continue;
       }
-      if (entry.isFile() && predicate(full)) results.push(full);
+      if (entry.isFile() && !isIgnoredGeneratedFile(full) && predicate(full)) results.push(full);
     }
   }
 

@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/release-stubify](../README.md) / STUB\_TODO\_MARKER
+[specorator](../../../modules.md) / [lib/release-stubify](../README.md) / STUB\_TODO\_MARKER
 
 # Variable: STUB\_TODO\_MARKER
 

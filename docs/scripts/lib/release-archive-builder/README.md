@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/release-archive-builder"
 description: "Entry point for generated API reference for the lib/release-archive-builder script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/release-archive-builder
+[specorator](../../modules.md) / lib/release-archive-builder
 
 # lib/release-archive-builder
 

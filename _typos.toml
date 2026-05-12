@@ -8,6 +8,12 @@ extend-ignore-re = [
   "ADR-\\d{4}",
 ]
 
+[default.extend-identifiers]
+# Specific git commit SHAs cited in implementation logs that `typos` misreads
+# as English suffixes (e.g. `2a45afe` -> `afe`). Add the full SHA, not the
+# misread suffix, so the allow-list stays narrow.
+"2a45afe" = "2a45afe"
+
 [default.extend-words]
 # Project-specific terms — keep verbatim
 specorator = "specorator"
@@ -25,6 +31,7 @@ wrk = "wrk"          # HTTP load-testing tool
 # Intentional non-words used in prose
 mis = "mis"          # used in compound forms ("mis-typed")
 criticals = "criticals"  # plural informal noun for critical findings
+caf = "caf"          # substring of slug-derive test fixture "caf-r-sum" (slugifies "café — résumé")
 
 [files]
 extend-exclude = [
@@ -34,4 +41,7 @@ extend-exclude = [
   "package-lock.json",
   "*.svg",
   "docs/scripts/**",
+  "docs/backlog/**",
+  "graph/**",
+  "github-archive/**",
 ]

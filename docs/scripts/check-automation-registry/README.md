@@ -4,10 +4,10 @@ folder: "docs/scripts/check-automation-registry"
 description: "Entry point for generated API reference for the check-automation-registry script."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../README.md)
+[**specorator**](../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../modules.md) / check-automation-registry
+[specorator](../modules.md) / check-automation-registry
 
 # check-automation-registry

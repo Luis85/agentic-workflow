@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/automation-registry"
 description: "Entry point for generated API reference for the lib/automation-registry script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/automation-registry
+[specorator](../../modules.md) / lib/automation-registry
 
 # lib/automation-registry
 

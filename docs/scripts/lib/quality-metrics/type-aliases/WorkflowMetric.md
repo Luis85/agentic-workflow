@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/quality-metrics](../README.md) / WorkflowMetric
+[specorator](../../../modules.md) / [lib/quality-metrics](../README.md) / WorkflowMetric
 
 # Type Alias: WorkflowMetric
 

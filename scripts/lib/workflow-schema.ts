@@ -14,7 +14,7 @@ export const workflowStages = new Set([
   "learning",
 ]);
 
-export const workflowStatuses = new Set(["active", "blocked", "paused", "done"]);
+export const workflowStatuses = new Set(["active", "blocked", "paused", "done", "superseded"]);
 
 export const stageArtifacts = [
   ["idea", ["idea.md"]],

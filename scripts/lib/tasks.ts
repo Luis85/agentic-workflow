@@ -24,6 +24,11 @@ export const checkTasks = [
     command: ["npm", "run", "typecheck:scripts"],
   },
   {
+    name: "typecheck:sites-tests",
+    label: "Sites-coupled test types",
+    command: ["npm", "run", "typecheck:sites-tests"],
+  },
+  {
     name: "test:scripts",
     label: "Script unit tests",
     command: ["npm", "run", "test:scripts"],
@@ -127,6 +132,11 @@ export const checkTasks = [
     label: "Token budget caps",
     script: "scripts/check-token-budget.ts",
   },
+  {
+    name: "check:claude-plugin",
+    label: "Claude Code plugin package",
+    command: ["npm", "run", "check:claude-plugin"],
+  },
 ];
 
 /**
@@ -157,6 +167,7 @@ export const contentCheckTasks = checkTasks.filter((task) =>
     "check:frontmatter",
     "check:obsidian",
     "check:obsidian-assets",
+    "check:claude-plugin",
   ].includes(task.name),
 );
 
@@ -201,10 +212,5 @@ export const fixTasks = [
     name: "fix:script-docs",
     label: "Generated script docs",
     script: "scripts/fix-script-docs.ts",
-  },
-  {
-    name: "fix:sites-tokens",
-    label: "Sites tokens mirror",
-    script: "scripts/fix-sites-tokens.ts",
   },
 ];

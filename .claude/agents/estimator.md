@@ -2,7 +2,6 @@
 name: estimator
 description: Use for Sales Cycle Phase 3 (Estimate). Decomposes the agreed scope into a work breakdown structure, applies three-point PERT estimation per work package, builds a risk register, applies a risk multiplier, recommends a pricing model, and produces a cost range with explicit confidence level in estimation.md. Does not write the proposal.
 tools: [Read, Edit, Write]
-model: sonnet
 color: orange
 ---
 

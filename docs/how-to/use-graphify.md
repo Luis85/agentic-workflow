@@ -29,13 +29,13 @@ Install graphify from PyPI. The package name is `graphifyy`; the terminal comman
 python -m pip install --user --upgrade graphifyy
 ```
 
-Use `graphifyy` 0.7.6 or newer. This integration was smoke-tested with the current PyPI package, `graphifyy` 0.7.7, after the upstream `v0.7.6` GitHub release. The wrapper still uses the supported command shape:
+Use `graphifyy` 0.7.10 or newer. This integration was smoke-tested with the current PyPI package, `graphifyy` 0.7.10, matching the upstream `v0.7.10` GitHub release. The wrapper still uses the supported command shape:
 
 ```bash
 GRAPHIFY_OUT=graph GRAPHIFY_NO_TIPS=1 graphify update .
 ```
 
-The newer 0.7.x line records graph freshness metadata, writes a manifest after full rebuilds, supports a graph merge driver through `graphify hook install`, and fixes several update/cluster-only edge cases.
+The newer 0.7.x line records graph freshness metadata, writes a manifest after full rebuilds, supports a graph merge driver through `graphify hook install`, adds richer TypeScript/TSX and Markdown extraction, and includes security hardening for generated graph content and local hooks.
 
 ## Verify Install
 
@@ -61,7 +61,7 @@ npm run graph:update
 
 The wrapper sets `GRAPHIFY_OUT=graph` and then calls `graphify update .`. The full rebuild adds `--force`; the incremental command leaves graphify's normal update behavior intact.
 
-The repository includes [`.graphifyignore`](../../.graphifyignore), which keeps generated graph artifacts, worktrees, dependency folders, and local staging directories out of the graph. This prevents the graph from ingesting itself and keeps repeated rebuilds stable. Local run state such as `graph/cache/`, `graph/manifest.json`, and `graph/cost.json` is intentionally gitignored.
+The repository includes [`.graphifyignore`](../../.graphifyignore), which keeps generated graph artifacts, worktrees, dependency folders, local staging directories, generated script API references, synchronized GitHub archives, high-volume lifecycle artifacts, examples, and tests out of the committed graph. This prevents the graph from ingesting itself and keeps repeated rebuilds stable and browsable after Graphify's richer Markdown extraction. Local run state such as `graph/cache/`, `graph/manifest.json`, and `graph/cost.json` is intentionally gitignored.
 
 ## Optional Git Hooks
 
@@ -95,6 +95,15 @@ See also: docs/how-to/use-graphify.md
 On macOS or Linux, ensure `python -m site --user-base` plus `/bin` is in `PATH`. On Windows, ensure the Python `Scripts` directory under the user site is in `Path`, then restart PowerShell.
 
 If graphify prints `warning: skill is from graphify ... Run 'graphify install' to update.`, the graph rebuild still succeeded. That warning refers to the assistant skill installed in your home directory, not this repository. Run `graphify install` only if you want graphify to update that global assistant integration.
+
+If you use Graphify's assistant skill locally, upgrade it after upgrading the package:
+
+```bash
+graphify install --platform codex
+graphify install --platform claude
+```
+
+Do not run `graphify codex install` in this repository unless you also adapt the generated instructions to this template's custom `GRAPHIFY_OUT=graph` output directory. The stock command writes project instructions for Graphify's default `graphify-out/` directory.
 
 Do not run two graphify rebuilds in the same checkout at the same time; graphify owns the cache and manifest state under `graph/` while it is running. If the repository came from `git archive` rather than `git clone`, `.gitignore` is not active until the folder becomes a git worktree, so avoid committing `graph/cache/`, `graph/manifest.json`, or `graph/cost.json` from that extracted copy.
 

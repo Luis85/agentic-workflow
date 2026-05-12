@@ -4,11 +4,11 @@ folder: "docs/scripts/lib/commands"
 description: "Entry point for generated API reference for the lib/commands script helper module."
 entry_point: true
 ---
-[**@luis85/agentic-workflow**](../../README.md)
+[**specorator**](../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../modules.md) / lib/commands
+[specorator](../../modules.md) / lib/commands
 
 # lib/commands
 

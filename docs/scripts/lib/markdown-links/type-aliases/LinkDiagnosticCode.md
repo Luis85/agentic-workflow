@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/markdown-links](../README.md) / LinkDiagnosticCode
+[specorator](../../../modules.md) / [lib/markdown-links](../README.md) / LinkDiagnosticCode
 
 # Type Alias: LinkDiagnosticCode
 

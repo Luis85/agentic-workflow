@@ -1,0 +1,120 @@
+---
+/**
+ * InfoHubSection — the info-hub wrapper for `<section id="info-hub">`.
+ *
+ * Reads the `adrs` and `glossary` content collections via `getCollection`,
+ * fires `assertCollectionNonEmpty` per REQ-SITE-007, sorts (ADRs by
+ * `number` descending, glossary alphabetically by `term`), and delegates
+ * to `AdrList` / `GlossaryList` for the row markup.
+ *
+ * Outbound links resolve to the canonical GitHub file view per design.md
+ * Part A §Outbound links — the info hub is an index, not a viewer.
+ *
+ * Section eyebrow / heading / kicker copy traces to design.md Part B §B.4
+ * "Info hub section" microcopy block.
+ */
+import { getCollection } from "astro:content";
+import AdrList from "./AdrList.astro";
+import GlossaryList from "./GlossaryList.astro";
+import { assertCollectionNonEmpty } from "../content/guards.ts";
+
+const REPO_FILE_BASE = "https://github.com/Luis85/agentic-workflow/blob/main";
+
+const adrEntries = await getCollection("adrs");
+const glossaryEntries = await getCollection("glossary");
+assertCollectionNonEmpty("adrs", adrEntries);
+assertCollectionNonEmpty("glossary", glossaryEntries);
+
+// EC-017 / TEST-SITE-029 — non-blocking duplicate-id detection for ADRs.
+// Stable warning line per SPEC-SITE-001 §Errors so the verify-gate harness
+// can grep for it; both rows still render so reviewers see what collided.
+const adrIdToFiles = new Map<string, string[]>();
+for (const entry of adrEntries) {
+  const list = adrIdToFiles.get(entry.data.id) ?? [];
+  list.push(entry.id);
+  adrIdToFiles.set(entry.data.id, list);
+}
+for (const [id, files] of adrIdToFiles) {
+  if (files.length > 1) {
+    const [fileA, fileB] = files;
+    console.warn(
+      `[astro-product-page] adrs: duplicate id "${id}" in ${fileA} and ${fileB}`,
+    );
+  }
+}
+
+const adrs = adrEntries
+  .map((entry) => ({
+    id: entry.data.id,
+    title: entry.data.title,
+    status: entry.data.status,
+    slug: entry.data.slug,
+    number: entry.data.number,
+    url: `${REPO_FILE_BASE}/docs/adr/${String(entry.data.number).padStart(4, "0")}-${entry.data.slug}.md`,
+  }))
+  .sort((a, b) => b.number - a.number);
+
+const glossary = glossaryEntries
+  .map((entry) => ({
+    term: entry.data.term,
+    slug: entry.data.slug,
+    definition: entry.data.definition,
+    url: `${REPO_FILE_BASE}/docs/glossary/${entry.data.slug}.md`,
+  }))
+  .sort((a, b) => a.term.localeCompare(b.term, "en"));
+---
+<div class="info-hub" aria-labelledby="info-hub-heading">
+  <header class="info-hub__header">
+    <p class="eyebrow">Reference</p>
+    <h2 id="info-hub-heading" class="h2 specorator">Decisions and language.</h2>
+    <p class="info-hub__kicker">
+      Every architecture decision and glossary term, sourced from the
+      repository.
+    </p>
+  </header>
+  <div class="info-hub__columns">
+    <section class="info-hub__column" aria-labelledby="info-hub-adrs-heading">
+      <h3 id="info-hub-adrs-heading" class="h3 specorator">Architecture decisions</h3>
+      <AdrList entries={adrs} />
+    </section>
+    <section class="info-hub__column" aria-labelledby="info-hub-glossary-heading">
+      <h3 id="info-hub-glossary-heading" class="h3 specorator">Glossary</h3>
+      <GlossaryList entries={glossary} />
+    </section>
+  </div>
+</div>
+
+<style>
+  .info-hub {
+    display: grid;
+    gap: var(--gap-panel);
+    padding: var(--gutter-section) var(--gutter-page);
+    background: var(--surface-2);
+  }
+  .info-hub__header {
+    display: grid;
+    gap: 8px;
+    max-width: 64ch;
+  }
+  .info-hub__kicker {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-body-lg);
+    line-height: var(--leading-snug);
+  }
+  .info-hub__columns {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--gap-panel);
+    align-items: start;
+  }
+  .info-hub__column {
+    display: grid;
+    gap: 14px;
+  }
+  @media (max-width: 880px) {
+    .info-hub__columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 {
-  "name": "@luis85/agentic-workflow",
-  "version": "0.5.1",
+  "name": "specorator",
+  "version": "0.8.0",
   "description": "Specorator — template for spec-driven, agentic software development. The workflow is the deliverable.",
   "keywords": [
     "agents",
@@ -23,17 +23,20 @@
     "specorator": "./scripts/specorator-bin.mjs"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
+    "registry": "https://registry.npmjs.org",
     "access": "public"
   },
   "files": [
     ".claude/",
+    ".claude-plugin/",
     ".codex/",
     ".github/",
     "agents/",
+    "claude-plugin/",
     "docs/",
     "examples/",
     "memory/",
+    "plugins/",
     "scripts/",
     "sites/",
     "templates/",
@@ -45,6 +48,7 @@
   ],
   "scripts": {
     "doctor": "tsx scripts/doctor.ts",
+    "init:project": "tsx scripts/init-project.ts",
     "self-check": "tsx scripts/self-check.ts",
     "verify": "tsx scripts/verify.ts",
     "verify:json": "tsx scripts/verify-json.ts",
@@ -55,8 +59,10 @@
     "roadmap:digest": "tsx scripts/roadmap-digest.ts",
     "roadmap:evidence": "tsx scripts/roadmap-evidence.ts",
     "typecheck:scripts": "tsc --project tsconfig.scripts.json --noEmit",
+    "typecheck:sites-tests": "tsx scripts/typecheck-sites-tests.ts",
     "test": "npm run test:scripts --",
     "test:scripts": "tsx scripts/test-scripts.ts",
+    "test:scripts:coverage": "npm run test:scripts -- --coverage",
     "check:fast": "tsx scripts/check-fast.ts",
     "check:content": "tsx scripts/check-content.ts",
     "check:workflow": "tsx scripts/check-workflow.ts",
@@ -71,6 +77,7 @@
     "check:public-surfaces": "tsx scripts/check-public-surfaces.ts",
     "check:sites-tokens-mirror": "tsx scripts/check-sites-tokens-mirror.ts",
     "check:workflow-docs": "tsx scripts/check-workflow-docs.ts",
+    "check:claude-plugin": "tsx scripts/check-claude-plugin.ts",
     "check:frontmatter": "tsx scripts/check-frontmatter.ts",
     "check:obsidian": "tsx scripts/check-obsidian.ts",
     "check:obsidian-assets": "tsx scripts/check-obsidian-assets.ts",
@@ -78,34 +85,45 @@
     "check:roadmaps": "tsx scripts/check-roadmaps.ts",
     "check:traceability": "tsx scripts/check-traceability.ts",
     "check:token-budget": "tsx scripts/check-token-budget.ts",
-    "check:issues": "tsx scripts/check-issues.ts",
+    "check:backlog": "tsx scripts/check-backlog.ts",
+    "sync:backlog": "tsx scripts/sync-backlog.ts",
     "check:index-bleed": "tsx scripts/check-index-bleed.ts",
     "check:release-package-contents": "tsx scripts/check-release-package-contents.ts",
     "check:release-readiness": "tsx scripts/check-release-readiness.ts",
-    "sync:issues": "tsx scripts/sync-issues.ts",
     "build:release-archive": "tsx scripts/build-release-archive.ts",
+    "build:claude-plugin": "tsx scripts/build-claude-plugin.ts",
     "prepack": "node scripts/release-prepack-guard.mjs",
-    "docs:scripts": "typedoc --options typedoc.json",
+    "docs:scripts": "tsx scripts/fix-script-docs.ts",
     "fix": "tsx scripts/fix-generated.ts",
     "fix:obsidian": "tsx scripts/fix-obsidian.ts",
     "fix:adr-index": "tsx scripts/fix-adr-index.ts",
     "fix:commands": "tsx scripts/fix-command-docs.ts",
-    "fix:script-docs": "tsx scripts/fix-script-docs.ts",
-    "fix:sites-tokens": "tsx scripts/fix-sites-tokens.ts",
+    "fix:script-docs": "npm run docs:scripts --",
     "graph": "tsx scripts/graphify-run.ts",
-    "graph:update": "tsx scripts/graphify-run.ts --update"
+    "graph:update": "tsx scripts/graphify-run.ts --update",
+    "sites:install": "npm --prefix sites install",
+    "sites:dev": "npm --prefix sites run dev",
+    "sites:build": "npm --prefix sites run build",
+    "sites:preview": "npm --prefix sites run preview",
+    "snapshot": "tsx scripts/snapshot.ts"
   },
   "engines": {
     "node": ">=20.6"
   },
   "dependencies": {
+    "@octokit/rest": "^22.0.1",
     "tsx": "^4.20.6"
   },
   "devDependencies": {
+    "@types/jsdom": "^28.0.1",
     "@types/node": "^25.5.0",
+    "@vitest/coverage-v8": "^4.1.5",
+    "axe-core": "^4.11.4",
+    "jsdom": "^29.1.1",
     "typedoc": "^0.28.19",
     "typedoc-plugin-markdown": "^4.11.0",
     "typescript": "^6.0.2",
+    "vitest": "^4.1.5",
     "yaml": "^2.8.3"
   }
 }

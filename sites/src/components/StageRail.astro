@@ -1,0 +1,93 @@
+---
+/**
+ * StageRail — horizontally scrollable rail of `StagePill` items for one
+ * track (Lifecycle or Discovery), per design.md Part B §B.2 / §B.5.
+ *
+ * Renders an ordered list of stage pills the consumer supplies. The rail
+ * itself is purely structural — no copy is hardcoded here.
+ */
+import StagePill from "./StagePill.astro";
+
+interface Stage {
+  number: number;
+  name: string;
+  owner: string;
+  lane: "define" | "build" | "ship";
+}
+
+interface Props {
+  /** Track label rendered as the section eyebrow (e.g. "Lifecycle"). */
+  label: string;
+  /** Optional meta line under the label (e.g. "11 stages"). */
+  meta?: string;
+  stages: Stage[];
+  /** Optional id for the rail's container (used for aria-labelledby). */
+  id?: string;
+}
+
+const { label, meta, stages, id } = Astro.props;
+const headingId = id ? `${id}-heading` : undefined;
+---
+<div class="stage-rail" aria-labelledby={headingId}>
+  <header class="stage-rail__header">
+    <h3 class="stage-rail__label" id={headingId}>{label}</h3>
+    {meta ? <p class="stage-rail__meta">{meta}</p> : null}
+  </header>
+  <ol class="stage-rail__list" role="list">
+    {stages.map((stage) => (
+      <StagePill
+        number={stage.number}
+        name={stage.name}
+        owner={stage.owner}
+        lane={stage.lane}
+      />
+    ))}
+  </ol>
+</div>
+
+<style>
+  .stage-rail {
+    display: grid;
+    gap: 12px;
+  }
+  .stage-rail__header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .stage-rail__label {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--fs-h3-sm);
+    font-weight: var(--fw-x);
+    letter-spacing: var(--tracking-h3);
+  }
+  .stage-rail__meta {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    letter-spacing: var(--tracking-lane);
+    text-transform: uppercase;
+  }
+  .stage-rail__list {
+    margin: 0;
+    padding: 0 0 6px 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  /* Horizontal scroll on narrow viewports per Part B §B.5 (mobile pattern). */
+  @media (max-width: 720px) {
+    .stage-rail__list {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .stage-rail__list > * {
+      scroll-snap-align: start;
+      flex-shrink: 0;
+    }
+  }
+</style>

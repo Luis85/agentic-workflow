@@ -1,8 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import test from "node:test";
-import assert from "node:assert/strict";
+import { test, expect } from "vitest";
 import {
   discoverAutomationRegistryEntries,
   loadAutomationRegistry,
@@ -11,7 +10,7 @@ import {
 
 test("repository automation registry validates current automation surfaces", () => {
   const errors = validateAutomationRegistry(loadAutomationRegistry());
-  assert.deepEqual(errors, []);
+  expect(errors).toEqual([]);
 });
 
 test("automation registry reports missing package scripts and workflows", () => {
@@ -26,8 +25,8 @@ test("automation registry reports missing package scripts and workflows", () => 
     );
 
     const errors = validateAutomationRegistry({ version: 1, entries: [] }, root);
-    assert.equal(errors.some((error) => typeof error !== "string" && error.code === "AUTO_PACKAGE_SCRIPT"), true);
-    assert.equal(errors.some((error) => typeof error !== "string" && error.code === "AUTO_WORKFLOW"), true);
+    expect(errors.some((error) => typeof error !== "string" && error.code === "AUTO_PACKAGE_SCRIPT")).toBe(true);
+    expect(errors.some((error) => typeof error !== "string" && error.code === "AUTO_WORKFLOW")).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -58,9 +57,9 @@ test("automation registry reports invalid entry metadata", () => {
       root,
     );
     const codes = errors.filter((error) => typeof error !== "string").map((error) => error.code);
-    assert.equal(codes.includes("AUTO_FIELD"), true);
-    assert.equal(codes.includes("AUTO_USED_BY"), true);
-    assert.equal(codes.includes("AUTO_PATH"), true);
+    expect(codes.includes("AUTO_FIELD")).toBe(true);
+    expect(codes.includes("AUTO_USED_BY")).toBe(true);
+    expect(codes.includes("AUTO_PATH")).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -89,7 +88,7 @@ test("automation registry reports non-string paths without throwing", () => {
       },
       root,
     );
-    assert.equal(errors.some((error) => typeof error !== "string" && error.code === "AUTO_PATH"), true);
+    expect(errors.some((error) => typeof error !== "string" && error.code === "AUTO_PATH")).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -97,7 +96,7 @@ test("automation registry reports non-string paths without throwing", () => {
 
 test("automation registry reports non-object registry input without throwing", () => {
   const errors = validateAutomationRegistry(null as unknown as Parameters<typeof validateAutomationRegistry>[0]);
-  assert.deepEqual(errors, [
+  expect(errors).toEqual([
     {
       path: "tools/automation-registry.yml",
       code: "AUTO_REGISTRY",
@@ -124,12 +123,9 @@ test("automation registry discovery scaffolds missing entries", () => {
     );
 
     const discovery = discoverAutomationRegistryEntries({ version: 1, entries: [] }, root);
-    assert.deepEqual(
-      discovery.missing.map((entry) => entry.id),
-      ["check:sample", "workflow:verify", "skill:sample", "operational-agent:sample-bot"],
-    );
-    assert.equal(discovery.missing[0].path, "scripts/sample.ts");
-    assert.equal(discovery.missing.every((entry) => entry.purpose.startsWith("TODO:")), true);
+    expect(discovery.missing.map((entry) => entry.id)).toEqual(["check:sample", "workflow:verify", "skill:sample", "operational-agent:sample-bot"]);
+    expect(discovery.missing[0].path).toBe("scripts/sample.ts");
+    expect(discovery.missing.every((entry) => entry.purpose.startsWith("TODO:"))).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -158,7 +154,7 @@ test("automation registry rejects generated placeholder annotations", () => {
       },
       root,
     );
-    assert.equal(errors.some((error) => typeof error !== "string" && error.code === "AUTO_ANNOTATION"), true);
+    expect(errors.some((error) => typeof error !== "string" && error.code === "AUTO_ANNOTATION")).toBe(true);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -187,7 +183,7 @@ test("automation registry allows human-authored purposes that mention TODO", () 
       },
       root,
     );
-    assert.deepEqual(errors, []);
+    expect(errors).toEqual([]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

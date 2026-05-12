@@ -1,8 +1,8 @@
-[**@luis85/agentic-workflow**](../../../README.md)
+[**specorator**](../../../README.md)
 
 ***
 
-[@luis85/agentic-workflow](../../../modules.md) / [lib/workflow-schema](../README.md) / workflowStatuses
+[specorator](../../../modules.md) / [lib/workflow-schema](../README.md) / workflowStatuses
 
 # Variable: workflowStatuses
 

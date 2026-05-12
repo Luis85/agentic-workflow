@@ -1,0 +1,27 @@
+# Backlog sync configuration. Used by scripts/lib/backlog-config.ts.
+
+# Type inference priority: first label matched wins.
+type_priority:
+  - bug
+  - prd
+  - requirement
+  - task
+  - deliverable
+
+# Label aliases: any of these GitHub labels maps to the corresponding type.
+label_aliases:
+  bug:
+    - bug
+    - defect
+  prd:
+    - prd
+    - product-requirements
+  requirement:
+    - requirement
+    - req
+  task:
+    - task
+    - chore
+  deliverable:
+    - deliverable
+    - milestone-deliverable

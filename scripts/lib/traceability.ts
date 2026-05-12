@@ -8,6 +8,33 @@ import {
 
 const fieldPattern = /^-\s+\*\*(Satisfies|Depends on|Links|Requirement):\*\*\s+(.+)$/gim;
 
+/**
+ * Allowed kinds per (section.kind, fieldName) pair for the `Satisfies`,
+ * `Depends on`, and `Requirement` traceability fields. The validator uses these
+ * sets to emit named, fix-it errors when an author references the wrong kind of
+ * ID (e.g. a `TEST-*` ID in a task `Satisfies` field). `Links` is intentionally
+ * absent — it is free-form and accepts any ID kind.
+ */
+const allowedKindsByField: Record<string, Record<string, readonly string[]>> = {
+  SPEC: { Satisfies: ["REQ", "NFR"] },
+  T: { Satisfies: ["REQ", "NFR", "SPEC"], "Depends on": ["T"] },
+  TEST: { Requirement: ["REQ", "NFR"] },
+};
+
+/**
+ * Human-readable hint for where a misplaced ID kind belongs. Surfaces in the
+ * `BAD_<FIELD>_PREFIX` error messages so authors know how to fix the violation
+ * without consulting the docs.
+ */
+const wrongKindHints: Record<string, string> = {
+  TEST: "TEST-* IDs belong in test-plan.md / test-report.md headings or in the spec.md TEST table; reference them from prose, not from Satisfies/Depends on/Requirement",
+  PRD: "PRD-* is a document-level ID; reference its per-item REQ-* / NFR-* IDs instead",
+  SPECDOC: "SPECDOC-* is a document-level ID; reference its per-item SPEC-* IDs instead",
+  TASKS: "TASKS-* is a document-level ID; reference its per-item T-* IDs instead",
+  TESTPLAN: "TESTPLAN-* is a document-level ID; reference its per-item TEST-* IDs from prose instead",
+  TESTREPORT: "TESTREPORT-* is a document-level ID; reference its per-item TEST-* IDs from prose instead",
+};
+
 export type ArtifactRecord = {
   rel: string;
   artifact: string;
@@ -300,22 +327,50 @@ function validateReference(
   registry: Map<string, DefinitionRecord>,
   errors: string[],
 ): void {
+  const allowedKinds = allowedKindsByField[section.kind]?.[fieldName];
+  const tokenKind = extractKindFromId(id);
+
+  if (allowedKinds && tokenKind && !allowedKinds.includes(tokenKind)) {
+    errors.push(formatBadPrefixError(record, section, fieldName, id, tokenKind, allowedKinds));
+    return;
+  }
+
   const target = registry.get(id);
   if (!target) {
     errors.push(`${record.rel} ${section.id} ${fieldName} references unknown ${id}`);
     return;
   }
+}
 
-  if (section.kind === "SPEC" && fieldName === "Satisfies" && !["REQ", "NFR"].includes(target.kind)) {
-    errors.push(`${record.rel} ${section.id} Satisfies should reference REQ/NFR IDs, got ${id}`);
-  }
-  if (section.kind === "T" && fieldName === "Satisfies" && !["REQ", "NFR", "SPEC"].includes(target.kind)) {
-    errors.push(`${record.rel} ${section.id} Satisfies should reference REQ/NFR/SPEC IDs, got ${id}`);
-  }
-  if (section.kind === "T" && fieldName === "Depends on" && target.kind !== "T") {
-    errors.push(`${record.rel} ${section.id} Depends on should reference T IDs, got ${id}`);
-  }
-  if (section.kind === "TEST" && fieldName === "Requirement" && !["REQ", "NFR"].includes(target.kind)) {
-    errors.push(`${record.rel} ${section.id} Requirement should reference REQ/NFR IDs, got ${id}`);
-  }
+/**
+ * Extract the prefix kind (e.g. `TEST`, `REQ`, `IMPL-LOG`) from a traceability
+ * ID without re-running the registry lookup. Returns `undefined` when the
+ * token does not match the canonical `<KIND>-<AREA>-<NNN>` shape, in which
+ * case the caller falls through to the registry-based "references unknown"
+ * path.
+ */
+function extractKindFromId(id: string): string | undefined {
+  const match = id.match(traceabilityIdDefinitionPattern);
+  return match?.[1];
+}
+
+/**
+ * Build a `BAD_<FIELD>_PREFIX` error message naming the offending token, its
+ * prefix, the accepted prefixes for this field, and a one-line remediation
+ * hint when one is registered for the wrong kind. Authors can act on the
+ * message without re-reading docs/traceability.md.
+ */
+function formatBadPrefixError(
+  record: ArtifactRecord,
+  section: ItemSection,
+  fieldName: string,
+  id: string,
+  tokenKind: string,
+  allowedKinds: readonly string[],
+): string {
+  const errorName = `BAD_${fieldName.replace(/\s+/g, "_").toUpperCase()}_PREFIX`;
+  const allowedList = allowedKinds.map((kind) => `${kind}-*`).join(", ");
+  const hint = wrongKindHints[tokenKind];
+  const hintSuffix = hint ? `; ${hint}` : "";
+  return `${record.rel} ${section.id} ${errorName}: ${fieldName} only accepts ${allowedList}, got ${id} (prefix ${tokenKind}-)${hintSuffix}`;
 }

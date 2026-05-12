@@ -60,6 +60,7 @@ The canonical v1.0 track taxonomy is frozen in [ADR-0026](../../docs/adr/0026-fr
 | [`roadmap-management/`](roadmap-management/SKILL.md) | "roadmap", "product roadmap", "project roadmap", "stakeholder update", "communicate roadmap", "align the team" | Drive Roadmap Management Track. Maintain outcome roadmaps, delivery-plan signals, stakeholder maps, communication logs, roadmap decisions. |
 | [`portfolio-track/`](portfolio-track/SKILL.md) | "portfolio", "program", "multi-feature", "portfolio review" | Drive the Portfolio Track for P5 Express X/Y/Z cycles above individual specs. |
 | [`issue-breakdown/`](issue-breakdown/SKILL.md) | post-/spec:tasks; "break this issue down", "decompose issue", /issue:breakdown <n> | Decompose a GitHub issue into independent draft PRs by parsing tasks.md ## Parallelisable batches. |
+| [`tackle-issue/`](tackle-issue/SKILL.md) | "tackle issue #N", "resolve issue #N", "work on issue #N", "fix issue #N", "tackle PR #N", "resolve PR #N", /issue:tackle <n> | Triage a GitHub issue or PR, scan local `issues/` mirror and body checkboxes for open tasks, propose a resolution plan, create an isolated worktree, guide execution through the appropriate lifecycle stages, and open a PR. |
 
 ### Practice skills (used by stage agents)
 
@@ -68,6 +69,7 @@ The canonical v1.0 track taxonomy is frozen in [ADR-0026](../../docs/adr/0026-fr
 | [`grill/`](grill/SKILL.md) | "grill me", "interrogate this", any clarification gate | `analyst`, `pm`, `architect`, `/spec:clarify` |
 | [`design-twice/`](design-twice/SKILL.md) | "design it twice", non-trivial design choice | User or orchestrator, *before* `/spec:design` (stage 4); design agents read its synthesis as input |
 | [`arc42-baseline/`](arc42-baseline/SKILL.md) | "Arc42", "12-factor check", "fill the questionnaire", any architecture-significant feature | User or orchestrator, *before* `/spec:design` (stage 4); `architect` read answered questionnaire as canonical input for Part C; sections not applicable to project type marked N/A |
+| [`improve-codebase-architecture/`](improve-codebase-architecture/SKILL.md) | "improve architecture", "refactor shallow modules", "reduce coupling", "make this code easier to test" | `architect`, `dev`, or reviewer-style architecture pass; surfaces deepening opportunities before a dedicated refactor task or PR |
 | [`tracer-bullet/`](tracer-bullet/SKILL.md) | "vertical slice", "tracer bullet", "smallest possible commits" | `planner` (stage 6) |
 | [`tdd-cycle/`](tdd-cycle/SKILL.md) | "TDD", "red-green-refactor", "test first" | `dev` (stage 7) |
 | [`record-decision/`](record-decision/SKILL.md) | "file an ADR", "record a decision", any irreversible choice | `architect`, all stage agents on flag |
@@ -90,6 +92,7 @@ The canonical v1.0 track taxonomy is frozen in [ADR-0026](../../docs/adr/0026-fr
 | [`review-fix/`](review-fix/SKILL.md) | Turn automated‑review finding into isolated worktree + plan, ready for TDD. | `dev`, `reviewer` (with caveats — `reviewer` typically lack worktree authority; hand off to `dev`) |
 | [`quality-metrics/`](quality-metrics/SKILL.md) | Present deterministic project quality KPIs from workflow deliverables, traceability, docs, QA checklists, maturity, trend snapshots. | `/quality:status`; `qa`, `reviewer`, `release-manager`, `retrospective`, `orchestrator`; project/portfolio/roadmap agents via JSON handoff |
 | [`token-budget-review/`](token-budget-review/SKILL.md) | Audit prompt-budget consumption by area (always-loaded, skills, examples, docs, worktrees, templates, ops bots) and emit a per-area cleanup plan. | `/token-review`; quarterly housekeeping; pre-release. |
+| [`specorator-onboard/`](specorator-onboard/SKILL.md) | Create the 5-step guided onboarding series. Always writes local files to `onboarding/` with frontmatter; optionally creates GitHub issues when gh auth + remote are available. | `/specorator:onboard`; first install. |
 
 ## How to use
 

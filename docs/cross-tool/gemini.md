@@ -15,6 +15,10 @@ description: "How to use Specorator with Gemini for long-context planning and re
 
 Paste or attach the relevant `.claude/agents/<role>.md` file for the current stage. Treat the role file as binding scope, not background reading.
 
+## Practice Skills
+
+Paste or attach `.claude/skills/<name>/SKILL.md` for reusable practices. For architecture improvement, include `.claude/skills/improve-codebase-architecture/SKILL.md` and have Gemini list deepening opportunities before proposing implementation steps.
+
 ## Artifacts
 
 Move accepted output into `specs/<feature>/`. Do not let chat summaries become the source of truth; the repository artifact wins.

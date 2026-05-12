@@ -2,9 +2,11 @@
 feature: repo-adoption-track
 area: ADOPT
 current_stage: specification
-status: active
-last_updated: 2026-05-03
-last_agent: architect
+status: superseded
+superseded_date: 2026-05-10
+superseded_reason: Plugin packaging of @luis85/agentic-workflow + /specorator:init obsoleted the four-phase clone-and-PR adoption model. ADR-0030 withdrawn. See WITHDRAWAL note below.
+last_updated: 2026-05-10
+last_agent: human
 artifacts:
   idea.md: complete
   research.md: complete
@@ -22,6 +24,8 @@ artifacts:
 ---
 
 # Workflow state — repo-adoption-track
+
+> **WITHDRAWN 2026-05-10.** This feature is superseded by the plugin-packaging model. The Stages 1–4 artifacts (idea, research, requirements, design) and ADR-0030 are retained as historical record but are not actionable: their premise — that adoption requires a clone-and-PR pipeline into a foreign repo — was invalidated by the v0.6.x release of `@luis85/agentic-workflow` as a Claude Code plugin and the introduction of `/specorator:init` for in-place project shell creation. Re-scoping would require rewriting Stages 1–4 from scratch, not amending them. Plugin adoption work continues in #444 (audit) and #454 (adoption guide). Tracking issue #257 is closed. Do not run `/spec:specify` against this folder.
 
 ## Stage progress
 
