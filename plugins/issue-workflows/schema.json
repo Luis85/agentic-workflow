@@ -15,14 +15,16 @@
     ".claude/skills/issue-draft",
     ".claude/skills/issue-pr-sync"
   ],
-  "commands": [".claude/commands/issue"],
+  "commands": [
+    ".claude/commands/issue"
+  ],
   "inputs": [
     "GitHub issue number and completed specs/<slug>/tasks.md (breakdown)",
     "GitHub issue number and completed specs/<slug>/idea.md (draft)"
   ],
   "outputs": [
     "Draft PR body and branch (issue:draft)",
-    "Issue PRD sentinel block (issue:draft, updated by stages 2-6)",
+    "Issue PRD sentinel block (issue:draft, updated by stages 2–6)",
     "specs/<slug>/issue-breakdown-log.md (breakdown)"
   ],
   "quality_gates": [
@@ -39,7 +41,10 @@
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["breakdown", "draft"],
+            "enum": [
+              "breakdown",
+              "draft"
+            ],
             "description": "The issue workflow command to execute."
           },
           "issue_number": {
@@ -51,7 +56,11 @@
             "description": "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
           }
         },
-        "required": ["command", "issue_number", "feature_slug"]
+        "required": [
+          "command",
+          "issue_number",
+          "feature_slug"
+        ]
       }
     }
   ]

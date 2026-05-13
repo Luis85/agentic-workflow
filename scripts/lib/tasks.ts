@@ -137,6 +137,11 @@ export const checkTasks = [
     label: "Claude Code plugin package",
     command: ["npm", "run", "check:claude-plugin"],
   },
+  {
+    name: "check:schemas",
+    label: "Plugin schema freshness",
+    command: ["npm", "run", "check:schemas"],
+  },
 ];
 
 /**

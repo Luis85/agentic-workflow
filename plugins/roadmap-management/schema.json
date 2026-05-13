@@ -15,7 +15,9 @@
   "skills": [
     ".claude/skills/roadmap-management"
   ],
-  "commands": [".claude/commands/roadmap"],
+  "commands": [
+    ".claude/commands/roadmap"
+  ],
   "inputs": [
     "product strategy, delivery plan, and stakeholder context"
   ],
@@ -40,7 +42,13 @@
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["start", "shape", "align", "communicate", "review"],
+            "enum": [
+              "start",
+              "shape",
+              "align",
+              "communicate",
+              "review"
+            ],
             "description": "The roadmap management command to execute."
           },
           "roadmap_slug": {
@@ -48,7 +56,10 @@
             "description": "The kebab-case slug of the roadmap (used as roadmaps/<roadmap_slug>/)."
           }
         },
-        "required": ["command", "roadmap_slug"]
+        "required": [
+          "command",
+          "roadmap_slug"
+        ]
       }
     }
   ]

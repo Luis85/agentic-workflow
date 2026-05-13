@@ -42,6 +42,7 @@
 - [fix-generated](fix-generated/README.md)
 - [fix-obsidian](fix-obsidian/README.md)
 - [fix-script-docs](fix-script-docs/README.md)
+- [generate-plugin-schemas](generate-plugin-schemas/README.md)
 - [github-project-setup](github-project-setup/README.md)
 - [graphify-run](graphify-run/README.md)
 - [init-project](init-project/README.md)

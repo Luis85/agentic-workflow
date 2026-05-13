@@ -5,6 +5,7 @@ description: Knowledge Management — ADR authoring, glossary terms, domain cont
 capabilities:
   - adr:new
   - glossary:new
+agents: []
 skills:
   - .claude/skills/arc42-baseline
   - .claude/skills/domain-context
@@ -18,10 +19,10 @@ commands:
 inputs:
   - architecture decision, glossary term, domain concept, or arc42 questionnaire trigger
 outputs:
-  - docs/adr/NNNN-<slug>.md (ADRs)
-  - docs/glossary/<slug>.md (glossary terms)
-  - docs/CONTEXT.md or docs/CONTEXT-MAP.md + docs/contexts/*.md (domain context)
-  - specs/<slug>/arc42-questionnaire.md (arc42-baseline, lazy)
+  - docs/adr/NNNN-<slug>.md
+  - docs/glossary/<slug>.md
+  - docs/CONTEXT.md (or docs/CONTEXT-MAP.md + docs/contexts/*.md)
+  - specs/<slug>/arc42-questionnaire.md (lazy, on opt-in)
 quality_gates:
   - ADR bodies are immutable from creation — supersede to change
   - Glossary terms live one-per-file under docs/glossary/<slug>.md (ADR-0010)
@@ -29,15 +30,36 @@ quality_gates:
 mcp_tools:
   - name: record_decision
     description: Create a new Architecture Decision Record (ADR).
-    inputs:
-      - title
-      - context
-      - decision
+    inputSchema:
+      type: object
+      properties:
+        title:
+          type: string
+          description: "Imperative title for the ADR (e.g. 'Adopt PostgreSQL as primary data store')."
+        context:
+          type: string
+          description: The situation or problem driving the decision.
+        decision:
+          type: string
+          description: "What we are doing — active voice, present tense."
+      required:
+        - title
+        - context
+        - decision
   - name: add_glossary_entry
     description: Create a new glossary entry under docs/glossary/<slug>.md.
-    inputs:
-      - term
-      - definition
+    inputSchema:
+      type: object
+      properties:
+        term:
+          type: string
+          description: The term to define.
+        definition:
+          type: string
+          description: The definition of the term.
+      required:
+        - term
+        - definition
 ---
 
 # knowledge-management

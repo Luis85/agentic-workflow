@@ -50,7 +50,14 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "frame", "sketch", "mock", "handoff", "product:page"],
+            "enum": [
+              "start",
+              "frame",
+              "sketch",
+              "mock",
+              "handoff",
+              "product:page"
+            ],
             "description": "The design phase or product page capability to execute."
           },
           "design_slug": {
@@ -58,7 +65,10 @@
             "description": "The kebab-case slug of the design surface (used as designs/<design_slug>/)."
           }
         },
-        "required": ["phase", "design_slug"]
+        "required": [
+          "phase",
+          "design_slug"
+        ]
       }
     }
   ]

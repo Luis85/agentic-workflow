@@ -42,9 +42,21 @@ commands:
   - .claude/commands/spec
 inputs:
   - feature brief or discovery/*/chosen-brief.md
-  - optional: sales/<deal>/order.md for service-provider mandates
+  - "optional: sales/<deal>/order.md for service-provider mandates"
 outputs:
-  - specs/<slug>/ (idea.md, research.md, requirements.md, design.md, spec.md, tasks.md, implementation-log.md, test-plan.md, test-report.md, review.md, traceability.md, release-notes.md, retrospective.md)
+  - specs/<slug>/idea.md
+  - specs/<slug>/research.md
+  - specs/<slug>/requirements.md
+  - specs/<slug>/design.md
+  - specs/<slug>/spec.md
+  - specs/<slug>/tasks.md
+  - specs/<slug>/implementation-log.md
+  - specs/<slug>/test-plan.md
+  - specs/<slug>/test-report.md
+  - specs/<slug>/review.md
+  - specs/<slug>/traceability.md
+  - specs/<slug>/release-notes.md
+  - specs/<slug>/retrospective.md
 quality_gates:
   - EARS notation for all functional requirements
   - Traceability matrix complete before /spec:review
@@ -52,9 +64,33 @@ quality_gates:
 mcp_tools:
   - name: run_spec_stage
     description: Execute a named Specorator spec stage for a given feature slug.
-    inputs:
-      - stage
-      - feature_slug
+    inputSchema:
+      type: object
+      properties:
+        stage:
+          type: string
+          enum:
+            - start
+            - idea
+            - research
+            - requirements
+            - design
+            - specify
+            - tasks
+            - implement
+            - test
+            - review
+            - release
+            - retro
+            - analyze
+            - clarify
+          description: The spec stage to execute.
+        feature_slug:
+          type: string
+          description: "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
+      required:
+        - stage
+        - feature_slug
 ---
 
 # core-lifecycle

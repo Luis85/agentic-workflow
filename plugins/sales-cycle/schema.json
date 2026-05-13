@@ -16,8 +16,12 @@
     ".claude/agents/sales-qualifier.md",
     ".claude/agents/scoping-facilitator.md"
   ],
-  "skills": [".claude/skills/sales-cycle"],
-  "commands": [".claude/commands/sales"],
+  "skills": [
+    ".claude/skills/sales-cycle"
+  ],
+  "commands": [
+    ".claude/commands/sales"
+  ],
   "inputs": [
     "inbound lead, RFP, or client brief"
   ],
@@ -42,7 +46,14 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "qualify", "scope", "estimate", "propose", "order"],
+            "enum": [
+              "start",
+              "qualify",
+              "scope",
+              "estimate",
+              "propose",
+              "order"
+            ],
             "description": "The sales cycle phase to execute."
           },
           "deal_slug": {
@@ -50,7 +61,10 @@
             "description": "The kebab-case slug of the deal (used as sales/<deal_slug>/)."
           }
         },
-        "required": ["phase", "deal_slug"]
+        "required": [
+          "phase",
+          "deal_slug"
+        ]
       }
     }
   ]

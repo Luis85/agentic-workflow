@@ -21,7 +21,11 @@ commands:
 inputs:
   - inbound lead, RFP, or client brief
 outputs:
-  - sales/<deal>/ (qualification.md, scope.md, estimation.md, proposal.md, order.md)
+  - sales/<deal>/qualification.md
+  - sales/<deal>/scope.md
+  - sales/<deal>/estimation.md
+  - sales/<deal>/proposal.md
+  - sales/<deal>/order.md
 quality_gates:
   - BANT/MEDDIC scoring complete before go/no-go in Phase 1
   - Human sign-off required before order.md is marked accepted
@@ -29,9 +33,25 @@ quality_gates:
 mcp_tools:
   - name: run_sales_phase
     description: Execute a named Sales Cycle phase for a given deal slug.
-    inputs:
-      - phase
-      - deal_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - qualify
+            - scope
+            - estimate
+            - propose
+            - order
+          description: The sales cycle phase to execute.
+        deal_slug:
+          type: string
+          description: "The kebab-case slug of the deal (used as sales/<deal_slug>/)."
+      required:
+        - phase
+        - deal_slug
 ---
 
 # sales-cycle

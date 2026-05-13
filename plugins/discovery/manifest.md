@@ -25,7 +25,12 @@ commands:
 inputs:
   - blank-page opportunity or problem framing from humans
 outputs:
-  - discovery/<sprint>/ (frame.md, divergence.md, convergence.md, prototype.md, validation.md, chosen-brief.md)
+  - discovery/<sprint>/frame.md
+  - discovery/<sprint>/divergence.md
+  - discovery/<sprint>/convergence.md
+  - discovery/<sprint>/prototype.md
+  - discovery/<sprint>/validation.md
+  - discovery/<sprint>/chosen-brief.md
 quality_gates:
   - Frame phase output accepted by human Decider before Diverge
   - At least one concept survives Validate before handoff
@@ -33,9 +38,26 @@ quality_gates:
 mcp_tools:
   - name: run_discovery_phase
     description: Execute a named Discovery Track phase for a given sprint slug.
-    inputs:
-      - phase
-      - sprint_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - frame
+            - diverge
+            - converge
+            - prototype
+            - validate
+            - handoff
+          description: The discovery phase to execute.
+        sprint_slug:
+          type: string
+          description: "The kebab-case slug of the discovery sprint (used as discovery/<sprint_slug>/)."
+      required:
+        - phase
+        - sprint_slug
 ---
 
 # discovery

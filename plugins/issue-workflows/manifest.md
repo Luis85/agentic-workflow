@@ -28,10 +28,25 @@ quality_gates:
 mcp_tools:
   - name: run_issue_command
     description: Execute a named Issue Workflow command.
-    inputs:
-      - command
-      - issue_number
-      - feature_slug
+    inputSchema:
+      type: object
+      properties:
+        command:
+          type: string
+          enum:
+            - breakdown
+            - draft
+          description: The issue workflow command to execute.
+        issue_number:
+          type: integer
+          description: The GitHub issue number.
+        feature_slug:
+          type: string
+          description: "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
+      required:
+        - command
+        - issue_number
+        - feature_slug
 ---
 
 # issue-workflows

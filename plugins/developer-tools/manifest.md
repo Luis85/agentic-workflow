@@ -4,6 +4,7 @@ version: 1.0.0
 description: Developer utilities and scheduled operational bots — compression, commit messages, code review, token management, dependency triage, and documentation drift detection.
 capabilities:
   - token-review
+agents: []
 skills:
   - .claude/skills/caveman
   - .claude/skills/caveman-commit
@@ -36,13 +37,43 @@ quality_gates:
 mcp_tools:
   - name: run_dev_tool
     description: Invoke a named developer utility skill.
-    inputs:
-      - tool
-      - args
+    inputSchema:
+      type: object
+      properties:
+        tool:
+          type: string
+          enum:
+            - caveman
+            - caveman-commit
+            - caveman-help
+            - caveman-review
+            - github-project-setup
+            - grill
+            - review-fix
+            - token-budget-review
+          description: The developer tool skill to invoke.
+        args:
+          type: string
+          description: "Optional arguments to pass to the tool (e.g., intensity level for caveman, task-id for grill)."
+      required:
+        - tool
   - name: run_operational_bot
-    description: Trigger a named operational bot routine by name.
-    inputs:
-      - bot
+    description: Trigger a named operational bot routine.
+    inputSchema:
+      type: object
+      properties:
+        bot:
+          type: string
+          enum:
+            - review-bot
+            - docs-review-bot
+            - plan-recon-bot
+            - dep-triage-bot
+            - actions-bump-bot
+            - issue-breakdown-bot
+          description: The operational bot to trigger.
+      required:
+        - bot
 ---
 
 # developer-tools

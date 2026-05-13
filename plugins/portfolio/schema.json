@@ -14,7 +14,9 @@
   "skills": [
     ".claude/skills/portfolio-track"
   ],
-  "commands": [".claude/commands/portfolio"],
+  "commands": [
+    ".claude/commands/portfolio"
+  ],
   "inputs": [
     "multi-feature or multi-program state across specs/ and projects/"
   ],
@@ -38,7 +40,12 @@
         "properties": {
           "cycle": {
             "type": "string",
-            "enum": ["start", "x", "y", "z"],
+            "enum": [
+              "start",
+              "x",
+              "y",
+              "z"
+            ],
             "description": "The portfolio cycle to execute (start bootstraps; x/y/z are cadence cycles)."
           },
           "portfolio_slug": {
@@ -46,7 +53,10 @@
             "description": "The kebab-case slug of the portfolio (used as portfolio/<portfolio_slug>/)."
           }
         },
-        "required": ["cycle", "portfolio_slug"]
+        "required": [
+          "cycle",
+          "portfolio_slug"
+        ]
       }
     }
   ]

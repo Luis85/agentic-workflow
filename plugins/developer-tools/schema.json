@@ -16,7 +16,9 @@
     ".claude/skills/review-fix",
     ".claude/skills/token-budget-review"
   ],
-  "commands": [".claude/commands/token-review.md"],
+  "commands": [
+    ".claude/commands/token-review.md"
+  ],
   "bots": [
     "agents/operational/actions-bump-bot",
     "agents/operational/dep-triage-bot",
@@ -48,7 +50,16 @@
         "properties": {
           "tool": {
             "type": "string",
-            "enum": ["caveman", "caveman-commit", "caveman-help", "caveman-review", "github-project-setup", "grill", "review-fix", "token-budget-review"],
+            "enum": [
+              "caveman",
+              "caveman-commit",
+              "caveman-help",
+              "caveman-review",
+              "github-project-setup",
+              "grill",
+              "review-fix",
+              "token-budget-review"
+            ],
             "description": "The developer tool skill to invoke."
           },
           "args": {
@@ -56,7 +67,9 @@
             "description": "Optional arguments to pass to the tool (e.g., intensity level for caveman, task-id for grill)."
           }
         },
-        "required": ["tool"]
+        "required": [
+          "tool"
+        ]
       }
     },
     {
@@ -67,11 +80,20 @@
         "properties": {
           "bot": {
             "type": "string",
-            "enum": ["review-bot", "docs-review-bot", "plan-recon-bot", "dep-triage-bot", "actions-bump-bot", "issue-breakdown-bot"],
+            "enum": [
+              "review-bot",
+              "docs-review-bot",
+              "plan-recon-bot",
+              "dep-triage-bot",
+              "actions-bump-bot",
+              "issue-breakdown-bot"
+            ],
             "description": "The operational bot to trigger."
           }
         },
-        "required": ["bot"]
+        "required": [
+          "bot"
+        ]
       }
     }
   ]

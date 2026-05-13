@@ -106,7 +106,9 @@
     "sites:dev": "npm --prefix sites run dev",
     "sites:build": "npm --prefix sites run build",
     "sites:preview": "npm --prefix sites run preview",
-    "snapshot": "tsx scripts/snapshot.ts"
+    "snapshot": "tsx scripts/snapshot.ts",
+    "generate:schemas": "tsx scripts/generate-plugin-schemas.ts",
+    "check:schemas": "tsx scripts/generate-plugin-schemas.ts --check"
   },
   "engines": {
     "node": ">=20.6"

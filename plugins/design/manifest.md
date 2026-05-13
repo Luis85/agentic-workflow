@@ -25,8 +25,11 @@ commands:
 inputs:
   - feature brief, surface definition, or brand brief
 outputs:
-  - designs/<slug>/ (design-brief.md, sketch.md, mock.html, design-handoff.md)
-  - sites/index.html (product page)
+  - designs/<slug>/design-brief.md
+  - designs/<slug>/sketch.md
+  - designs/<slug>/mock.html
+  - designs/<slug>/design-handoff.md
+  - sites/index.html
 quality_gates:
   - design-handoff.md is the only permitted handoff from Design Track to /spec:design Part B
   - brand-reviewer validates any new HTML/CSS/JSX file producing user-visible UI
@@ -34,9 +37,25 @@ quality_gates:
 mcp_tools:
   - name: run_design_phase
     description: Execute a named Design Track phase or product page capability for a given design slug.
-    inputs:
-      - phase
-      - design_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - frame
+            - sketch
+            - mock
+            - handoff
+            - "product:page"
+          description: The design phase or product page capability to execute.
+        design_slug:
+          type: string
+          description: "The kebab-case slug of the design surface (used as designs/<design_slug>/)."
+      required:
+        - phase
+        - design_slug
 ---
 
 # design
