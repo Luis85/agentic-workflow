@@ -55,7 +55,7 @@ Claude Code runs the conversational path, asks the stage-gate questions, and wri
 | Solo builder | Say "drive this end-to-end: <idea>" in Claude Code. | The orchestrator walks all 11 stages with you. |
 | Non-Claude user | Open the guide for your tool under `docs/cross-tool/`. | Manual stage execution using the same Markdown artifacts. |
 
-More persona detail: [`docs/onboarding/personas.md`](docs/onboarding/personas.md).
+More persona detail: [`docs/onboarding/personas.md`](docs/onboarding/personas.md). Role-keyed starting paths: [`docs/adoption-profiles/`](docs/adoption-profiles/).
 
 ## First-Reader Route
 
