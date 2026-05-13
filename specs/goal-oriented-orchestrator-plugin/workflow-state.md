@@ -1,14 +1,14 @@
 ---
 feature: goal-oriented-orchestrator-plugin
 area: ORCH
-current_stage: research
+current_stage: requirements
 status: active
 last_updated: 2026-05-13
-last_agent: analyst
+last_agent: pm
 artifacts:
   idea.md: complete
   research.md: complete
-  requirements.md: pending
+  requirements.md: complete
   design.md: pending
   spec.md: pending
   tasks.md: pending
@@ -31,7 +31,7 @@ Tracks issue #501: **Goal-oriented orchestrator plugin — Research → Design �
 |---|---|---|
 | 1. Idea | `idea.md` | complete |
 | 2. Research | `research.md` | complete |
-| 3. Requirements | `requirements.md` | pending |
+| 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | pending |
 | 5. Specification | `spec.md` | pending |
 | 6. Tasks | `tasks.md` | pending |
@@ -55,6 +55,6 @@ Tracks issue #501: **Goal-oriented orchestrator plugin — Research → Design �
 
 ## Next step
 
-Run `/spec:requirements` to produce `requirements.md` with EARS-formatted functional requirements, NFRs, and success metrics.
+Run `/spec:design` to produce `design.md` — UX flows, information architecture, component selection, and design tokens.
 
-Human approval needed before proceeding: yes — PM must review requirements before design.
+Human approval needed before proceeding: yes — requirements (PRD-ORCH-001) must be reviewed before design begins.
