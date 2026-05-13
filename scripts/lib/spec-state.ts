@@ -134,8 +134,11 @@ function evidenceFieldHasContent(raw: string, key: string): boolean {
   }
   const inlineMatch = new RegExp(`^${key}:[ \\t]+(\\S.*)$`, "m").exec(raw);
   if (!inlineMatch) return false;
-  const value = inlineMatch[1].replace(/[ \t]+#.*$/, "").trimEnd();
-  return value !== '""' && value !== "''";
+  const value = inlineMatch[1]
+    .replace(/^#.*/, "")        // strip YAML null-with-comment: `key: # comment`
+    .replace(/[ \t]+#.*$/, "")  // strip trailing inline comment: `key: value # comment`
+    .trimEnd();
+  return value !== "" && value !== '""' && value !== "''";
 }
 
 /**

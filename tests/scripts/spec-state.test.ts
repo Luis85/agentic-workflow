@@ -468,6 +468,16 @@ test("evidenceFrontmatterDiagnostics rejects empty block scalar with folded+comm
   );
 });
 
+test("evidenceFrontmatterDiagnostics rejects comment-only inline value (key: # comment)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: # no commands run",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
 test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with inline comment (| # note)", () => {
   const text = validEvidence.replace(
     "commands: |",
