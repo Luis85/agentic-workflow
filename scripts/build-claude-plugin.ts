@@ -75,6 +75,7 @@ function buildExpectedManifest(): string {
     failIfErrors([`package.json#version missing or empty (${toPosix(path.relative(repoRoot, pkgPath))})`], "build:claude-plugin");
   }
   const manifest = {
+    $schema: "https://json.schemastore.org/claude-code-plugin.json",
     name: "specorator",
     version: pkg.version as string,
     description: "Spec-driven agentic software development workflow for Claude Code.",

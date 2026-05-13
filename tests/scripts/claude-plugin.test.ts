@@ -145,6 +145,8 @@ test("check:claude-plugin passes on a clean checkout with no generated bundle (A
       "claude-plugin/specorator/README.md",
       ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
     );
+    write(root, "claude-plugin/specorator/hooks/hooks.json", JSON.stringify(hooksFixture()));
+    write(root, "claude-plugin/specorator/settings.json", JSON.stringify({ agent: "orchestrator" }));
 
     const result = runScript(checkScript, root);
     expect(result.status).toBe(0);
@@ -230,6 +232,8 @@ function seedCheckFixture(root: string): void {
     "claude-plugin/specorator/README.md",
     ["---", 'title: "Plugin"', 'folder: "claude-plugin/specorator"', 'description: "Plugin package."', "entry_point: true", "---", "", "# Plugin"].join("\n"),
   );
+  write(root, "claude-plugin/specorator/hooks/hooks.json", JSON.stringify(hooksFixture()));
+  write(root, "claude-plugin/specorator/settings.json", JSON.stringify({ agent: "orchestrator" }));
   // Placeholder plugin.json so build:claude-plugin's compareManifest sees the
   // generated tree's parent dir already exists.
   write(root, "claude-plugin/specorator/.claude-plugin/plugin.json", "{}\n");
@@ -241,12 +245,30 @@ function marketplaceFixture() {
     plugins: [
       {
         name: "specorator",
+        category: "development",
         source: {
           source: "git-subdir",
           url: "https://github.com/Luis85/agentic-workflow.git",
           path: "claude-plugin/specorator",
           ref: "dist/claude-plugin",
         },
+      },
+    ],
+  };
+}
+
+function hooksFixture() {
+  return {
+    SessionStart: [
+      {
+        matcher: "*",
+        hooks: [{ type: "command", command: "echo ok" }],
+      },
+    ],
+    PreToolUse: [
+      {
+        matcher: "Bash",
+        hooks: [{ type: "command", command: "python3 -c 'import sys; sys.exit(2)'" }],
       },
     ],
   };
