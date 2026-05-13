@@ -62,6 +62,33 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Rollback:** none required.
 - **Follow-up:** v0.6 plan stays Stage 7 (Implementation) — v0.6.2 is a patch ship from the in-progress v0.6 plan, not a Stage 10 close. v0.6 plan retrospective triggers when the plan completes, not per patch release.
 
+### 2026-05-12 - T-V06-005 - Design cross-tool adapter inventory
+
+- **Files changed:** `docs/adapters.md` (new); `specs/version-0-6-plan/pr-plan-c-cross-tool-adapters.md` (broken ADR link fixed)
+- **Spec reference:** SPEC-V06-003 (REQ-V06-003, REQ-V06-004, NFR-V06-002)
+- **Owner:** architect
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Inventory maps canonical sources (`AGENTS.md`, `.claude/`, `templates/`) to Copilot, Codex, Cursor, and Aider/generic surfaces. Claude Code adapter = plugin (Layer 2); no separate adapter file needed. Drift policy: hand-authored pointer files + documented manual sync triggers (no generation script yet — deferred per CLAR-V06-001). Broken ADR filename in plan file (`0028-claude-baseline-as-canonical-source.md` → `0028-claude-baseline-as-canonical-source-for-adapters.md`) fixed as the fix-first step.
+
+### 2026-05-12 - T-V06-006 - Add first cross-tool adapters
+
+- **Files changed:** `.github/copilot-instructions.md` (new); `.cursor/rules/agents.mdc` (new); `.codex/instructions.md` (extended with canonical-source note and adapter pointer)
+- **Spec reference:** SPEC-V06-003 (REQ-V06-003, REQ-V06-004, NFR-V06-002)
+- **Owner:** dev
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Copilot and Cursor paths are new hand-authored thin pointers to `AGENTS.md`. Codex surface already existed in `.codex/`; `instructions.md` updated with explicit canonical-source note and link to `docs/adapters.md`. Each file includes a sync-trigger note per the drift policy. Aider/generic: no file needed — `AGENTS.md` is loaded directly.
+
+### 2026-05-12 - T-V06-007 - Add adapter drift checks or maintenance docs
+
+- **Files changed:** `docs/adapters.md` (drift-control section)
+- **Spec reference:** SPEC-V06-003 (REQ-V06-004, NFR-V06-002)
+- **Owner:** dev
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Deterministic generation script deferred to a future release (ADR-0028 notes this). v0.6 drift control = pointer discipline (adapters point, not copy) + explicit sync triggers per surface in `docs/adapters.md` + PR checklist note. This satisfies NFR-V06-002 for v0.6: ownership is clear and drift is explicitly managed.
+
 ## Deviations summary
 
 | Date | Task | Deviation | Reason | ADR |
