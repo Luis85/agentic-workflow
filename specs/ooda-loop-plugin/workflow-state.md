@@ -4,13 +4,13 @@ area: OODA
 current_stage: design
 status: active
 last_updated: 2026-05-13
-last_agent: pm
+last_agent: architect
 research_pass: 2
 artifacts:
   idea.md: complete
   research.md: complete
   requirements.md: complete
-  design.md: pending
+  design.md: complete
   spec.md: pending
   tasks.md: pending
   implementation-log.md: pending
@@ -31,7 +31,7 @@ artifacts:
 | 1. Idea | `idea.md` | complete |
 | 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | complete |
-| 4. Design | `design.md` | pending |
+| 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | pending |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
@@ -97,6 +97,32 @@ artifacts:
                            - v0 prototype gate waived; proceed directly to v1 design.
                            32 functional requirements across 9 areas (added ACT).
                            Recommend /spec:design next.
+2026-05-13 (architect):    design.md Part C complete. DESIGN-OODA-001 status: accepted.
+                           ADR-0046 (plugin packaging) and ADR-0047 (Orient memory) were
+                           already filed; both referenced in design frontmatter.
+                           Architecture decisions captured:
+                           - Plugin: standalone plugins/ooda/ group (ADR-0046)
+                           - Orient memory: two-file hybrid state.md + events.jsonl (ADR-0047)
+                           - Source manifest: OTel-style YAML (ooda-sources.yaml)
+                           - Subagents: 4 dedicated agent files; Haiku/Sonnet split
+                           - Act gate: 4-tier model; workflow_triggers in manifest
+                           - Scratch dir: per-run ooda-runs/<ts>/, deleted after JSONL append
+                           - Observe: parallel AgentDefinition sub-workers per source
+                           All 32 REQ-OODA requirements addressed in requirements
+                           coverage table. All 7 quality gate items checked.
+                           2 new architecture-specific risks added (RISK-OODA-011,
+                           RISK-OODA-012, RISK-OODA-013).
+                           No open clarifications. Ready for /spec:specify (spec.md).
+                           Planner note: spec.md needs full contracts for:
+                           - ooda-sources.yaml validation rules (all fields)
+                           - state.md frontmatter schema and section validation
+                           - events.jsonl entry schema with field-level constraints
+                           - GitHub MCP tool pre/post-conditions per Tier
+                           - settings.json allow/deny rule format and merge semantics
+                           - State machines: run lifecycle, summariser trigger, Act undo
+                           - Edge cases: concurrent invocations, malformed JSONL,
+                             ooda-sources.yaml with no enabled sources, token_estimate
+                             zero/missing, first run with no git remote
 ```
 
 ## Open clarifications
