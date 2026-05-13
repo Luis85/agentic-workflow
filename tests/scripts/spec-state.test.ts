@@ -448,6 +448,35 @@ test("evidenceFrontmatterDiagnostics rejects empty single-quoted caveats with in
   );
 });
 
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with inline comment (| # note)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: | # no commands",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with folded+comment (>- # note)", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: >- # no caveats",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with inline comment (| # note)", () => {
+  const text = validEvidence.replace(
+    "commands: |",
+    "commands: | # run order",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
+});
+
 test("evidenceFrontmatterDiagnostics rejects empty block scalar with indentation indicator (|2)", () => {
   const text = validEvidence.replace(
     "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
