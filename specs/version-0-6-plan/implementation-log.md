@@ -104,3 +104,21 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - [ ] No unrelated changes in any task entry.
 - [ ] Lint, type checks, unit tests, and docs checks green for the changed surface.
 - [ ] Commits reference task IDs.
+
+### 2026-05-12 - T-V06-008 - Design opt-in hook packs
+
+- **Files changed:** `docs/hooks.md` (new)
+- **Spec reference:** SPEC-V06-004 (REQ-V06-005, REQ-V06-006, REQ-V06-012, NFR-V06-003)
+- **Owner:** architect
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Created `docs/hooks.md` defining contracts for all 5 hook packs (worktree guard, branch guard, Markdown guard, secret/risky guard, handoff context). Each pack documents scope, enable snippet, disable path, and false-positive remediation. Added promotion-to-blocking section requiring ADR. Referenced existing inline branch guard in settings.json to avoid duplication.
+
+### 2026-05-12 - T-V06-009 - Implement advisory hook examples
+
+- **Files changed:** `.claude/hooks/worktree-guard.py` (new); `.claude/hooks/branch-guard.py` (new); `.claude/hooks/markdown-guard.py` (new); `.claude/hooks/secret-guard.py` (new); `.claude/hooks/handoff-context.sh` (new); `.claude/settings.example.json` (new); `tools/automation-registry.yml` (5 hook entries added)
+- **Spec reference:** SPEC-V06-004 (REQ-V06-005, REQ-V06-006, REQ-V06-012, NFR-V06-003)
+- **Owner:** dev
+- **Outcome:** done
+- **Deviation from spec:** Implemented 5 packs (above the minimum of 3) — all 5 designed in T-V06-008 have advisory examples. `.claude/settings.json` is unchanged; wiring is opt-in via `settings.example.json`.
+- **Notes:** All scripts are advisory (exit 0). Branch guard script duplicates the inline version for extractability and testing. Handoff context uses shell; the rest use Python (consistent with existing inline hook). `settings.example.json` shows how to wire all packs via global `~/.claude/settings.json` or project-local `settings.local.json`.

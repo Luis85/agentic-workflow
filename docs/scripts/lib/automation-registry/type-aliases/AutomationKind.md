@@ -6,4 +6,4 @@
 
 # Type Alias: AutomationKind
 
-> **AutomationKind** = `"script"` \| `"check"` \| `"fix"` \| `"workflow"` \| `"skill"` \| `"agent"` \| `"operational-agent"`
+> **AutomationKind** = `"script"` \| `"check"` \| `"fix"` \| `"workflow"` \| `"skill"` \| `"agent"` \| `"operational-agent"` \| `"hook"`
