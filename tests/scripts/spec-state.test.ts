@@ -411,6 +411,55 @@ test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with chompin
   expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
 });
 
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with indentation indicator (|2)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |2",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with indentation indicator (|2)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |2\n  /spec:start glossary-term DOCS\n  /spec:idea",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with indentation+chomping indicator (>1-)", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: >1-",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty double-quoted commands value", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    'commands: ""',
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty single-quoted caveats value", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: ''",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
 function completeWorkflowText(): string {
   return cleanText
     .replace("current_stage: idea", "current_stage: learning")
