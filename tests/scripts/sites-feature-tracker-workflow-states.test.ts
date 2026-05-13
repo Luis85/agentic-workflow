@@ -25,54 +25,52 @@ import {
 } from "../../sites/src/content/loaders/feature-tracker.ts";
 
 let tempRoot: string;
-let issuesDir: string;
+let backlogDir: string;
 let snapshotPath: string;
 let specsDir: string;
 
 beforeAll(() => {
   tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "spec-tracker-ws-"));
-  issuesDir = path.join(tempRoot, "issues");
+  backlogDir = path.join(tempRoot, "docs", "backlog");
   specsDir = path.join(tempRoot, "specs");
   snapshotPath = path.join(tempRoot, "issues.json");
-  fs.mkdirSync(issuesDir, { recursive: true });
+  fs.mkdirSync(backlogDir, { recursive: true });
   fs.mkdirSync(path.join(specsDir, "feature-no-stage"), { recursive: true });
   fs.mkdirSync(path.join(specsDir, "feature-with-stage"), { recursive: true });
 
-  // Issue without `stage:` frontmatter — should be enriched from workflow-state.
+  // Backlog entry without `stage:` — should be enriched from workflow-state.
   fs.writeFileSync(
-    path.join(issuesDir, "200-feature-no-stage.md"),
+    path.join(backlogDir, "200-feature-no-stage.md"),
     [
       "---",
-      "issue_number: 200",
+      "number: 200",
+      "kind: issue",
+      "type: prd",
       'title: "Issue without local stage"',
       "feature_slug: feature-no-stage",
-      "type: feature",
       "roadmap_status: in-progress",
-      "github_url: https://github.com/example/repo/issues/200",
+      "url: https://github.com/example/repo/issues/200",
       "labels: []",
-      "milestone: null",
-      "assignees: []",
       "---",
       "",
     ].join("\n"),
     "utf8",
   );
 
-  // Issue with explicit local `stage:` — must NOT be overwritten by fallback.
+  // Backlog entry with explicit local `stage:` — must NOT be overwritten by fallback.
   fs.writeFileSync(
-    path.join(issuesDir, "201-feature-with-stage.md"),
+    path.join(backlogDir, "201-feature-with-stage.md"),
     [
       "---",
-      "issue_number: 201",
+      "number: 201",
+      "kind: issue",
+      "type: prd",
       'title: "Issue with local stage"',
       "feature_slug: feature-with-stage",
-      "type: feature",
       "roadmap_status: in-progress",
       "stage: implementation",
-      "github_url: https://github.com/example/repo/issues/201",
+      "url: https://github.com/example/repo/issues/201",
       "labels: []",
-      "milestone: null",
-      "assignees: []",
       "---",
       "",
     ].join("\n"),
@@ -133,7 +131,7 @@ describe("FIX-CI-004 resolveTrackerData — workflow-state cross-ref", () => {
   test("issue without local stage is enriched with current_stage from workflow-state", async () => {
     const states = await loadWorkflowStates(specsDir, () => undefined);
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: states,
     });
@@ -149,7 +147,7 @@ describe("FIX-CI-004 resolveTrackerData — workflow-state cross-ref", () => {
 
   test("missing workflowStates means stage stays null when local is null", async () => {
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: [],
     });

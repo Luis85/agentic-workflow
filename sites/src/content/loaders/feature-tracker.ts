@@ -29,7 +29,6 @@ import { existsSync } from "node:fs";
 import { z } from "zod";
 import type { ZodIssue } from "zod";
 import {
-  IssueFrontmatterSchema,
   StageEnum,
   WorkflowStateSchema,
   type ResolvedTrackerEntry,
@@ -39,17 +38,11 @@ import {
 import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-// `docs/backlog/` is the canonical post-migration source; the legacy
-// `issues/` directory was consolidated in 2026-05 (see
-// `docs/backlog/.migration-log.md`). `issuesDir` is now an opt-in legacy
-// override retained for the direct `resolveTrackerData` test surface.
 const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
 const defaultSpecsDir = resolve(here, "../../../../specs");
 
 export interface FeatureTrackerOptions {
-  /** Optional legacy `issues/` directory. Production defaults to backlog only. */
-  issuesDir?: string;
   backlogDir: string;
   snapshotPath: string;
   specsDir: string;
@@ -69,8 +62,6 @@ export interface ResolveTrackerDataResult {
 }
 
 export interface ResolveTrackerDataInput {
-  /** Optional legacy `issues/` directory. When omitted or absent, backlog is read directly. */
-  issuesDir?: string;
   /** Canonical backlog directory. Defaults to `docs/backlog/`. */
   backlogDir?: string;
   snapshotPath: string;
@@ -252,8 +243,8 @@ function mapBacklogTypeToFeatureType(
 
 /**
  * Read `docs/backlog/*.md` files and extract entries with kind=issue and a
- * non-null feature_slug into `ResolvedTrackerEntry` records. Used as a
- * fallback when the legacy `issues/` directory is absent.
+ * non-null feature_slug into `ResolvedTrackerEntry` records — the canonical
+ * source for the feature tracker.
  */
 async function readBacklogEntries(
   backlogDir: string,
@@ -345,77 +336,12 @@ export async function resolveTrackerData(
 ): Promise<ResolveTrackerDataResult> {
   const log = input.log ?? defaultLog;
 
-  // Step 1 — read entries.
-  // Production reads `docs/backlog/` directly (post 2026-05 consolidation).
-  // The legacy `issues/` path runs only when `issuesDir` is explicitly set
-  // AND the directory exists — retained so the direct-call test surface can
-  // still exercise the `IssueFrontmatterSchema` reader.
-  const localEntries = new Map<number, ResolvedTrackerEntry>();
-
-  if (input.issuesDir && existsSync(input.issuesDir)) {
-    const issuesDir = input.issuesDir;
-    const files = (await readdir(issuesDir))
-      .filter((name) => name.endsWith(".md") && name !== "README.md")
-      .map((name) => resolve(issuesDir, name));
-
-    for (const file of files) {
-      let text: string;
-      try {
-        text = await readFile(file, "utf8");
-      } catch (err: unknown) {
-        if ((err as NodeJS.ErrnoException).code === "ENOENT") {
-          log(`[astro-product-page] features: skipping ${file}: file removed during scan`);
-          continue;
-        }
-        throw err;
-      }
-      const fm = parseFrontmatter(text);
-      if (!fm) {
-        log(`[astro-product-page] features: skipping ${file}: no frontmatter`);
-        continue;
-      }
-      const parsed = IssueFrontmatterSchema.safeParse(fm);
-      if (!parsed.success) {
-        log(
-          `[astro-product-page] features: skipping ${file}: ${parsed.error.issues
-            .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
-            .join("; ")}`,
-        );
-        continue;
-      }
-      const data = parsed.data;
-      // Issues created before `gh issue create` runs have null
-      // `issue_number` / `github_url` (per `issues/README.md`). The tracker
-      // keys by issue id and links to GitHub, so skip these until they sync.
-      if (data.issue_number === null || data.github_url === null) {
-        log(`[astro-product-page] features: skipping ${file}: issue not yet pushed to GitHub`);
-        continue;
-      }
-      localEntries.set(data.issue_number, {
-        issue_number: data.issue_number,
-        title: data.title,
-        feature_slug: data.feature_slug,
-        type: data.type,
-        roadmap_status: data.roadmap_status,
-        stage: data.stage ?? null,
-        github_url: data.github_url,
-        labels: data.labels,
-        body_excerpt: null,
-        last_seen_at: null,
-        source: "local",
-      });
-    }
-  } else {
-    // Canonical path: read feature-tracked issues from docs/backlog/.
-    const backlogDir = input.backlogDir ?? defaultBacklogDir;
-    const backlogEntries = await readBacklogEntries(backlogDir, log);
-    for (const [number, entry] of backlogEntries) {
-      localEntries.set(number, entry);
-    }
-    log(
-      `[astro-product-page] features: loaded ${backlogEntries.size} feature-tracked entries from ${backlogDir}`,
-    );
-  }
+  // Step 1 — read feature-tracked entries from docs/backlog/.
+  const backlogDir = input.backlogDir ?? defaultBacklogDir;
+  const localEntries = await readBacklogEntries(backlogDir, log);
+  log(
+    `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${backlogDir}`,
+  );
 
   // Step 2 — probe snapshot.
   const snapshotResult = await resolveSnapshot({
@@ -502,7 +428,6 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
       );
 
       const result = await resolveTrackerData({
-        issuesDir: merged.issuesDir,
         backlogDir: merged.backlogDir,
         snapshotPath: merged.snapshotPath,
         workflowStates,
@@ -510,14 +435,13 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
       });
 
       for (const entry of result.entries) {
-        // Key by `issue_number` because `check-issues.ts` does not enforce
-        // unique `feature_slug` across `issues/*.md` files; using the slug
-        // would let later entries overwrite earlier ones in DataStore.
-        // `issue_number` is unique by construction (Map key in
-        // `resolveTrackerData`). Astro's DataStore wants
-        // `data: Record<string, unknown>`; the typed interface has known
-        // keys only, so we widen with a cast at the boundary. Runtime
-        // shape is unchanged.
+        // Key by `issue_number` because backlog files do not enforce unique
+        // `feature_slug`; using the slug would let later entries overwrite
+        // earlier ones in DataStore. `issue_number` is unique by construction
+        // (Map key in `readBacklogEntries`). Astro's DataStore wants
+        // `data: Record<string, unknown>`; the typed interface has known keys
+        // only, so we widen with a cast at the boundary. Runtime shape
+        // unchanged.
         store.set({ id: String(entry.issue_number), data: entry as unknown as Record<string, unknown> });
       }
 
