@@ -1138,7 +1138,7 @@ entries:
     kind: hook
     path: .claude/hooks/worktree-guard.py
     event: PreToolUse
-    matcher: "Edit,Write"
+    matcher: "Edit|Write"
     purpose: Advisory warning when Claude edits a non-trivial file outside a .worktrees/<slug>/ working directory. Opt-in — not wired by default. See docs/hooks.md.
     read_only: true
     safe_to_run_locally: true
@@ -1160,7 +1160,7 @@ entries:
     kind: hook
     path: .claude/hooks/markdown-guard.py
     event: PostToolUse
-    matcher: "Edit,Write"
+    matcher: "Edit|Write"
     purpose: Advisory frontmatter check after editing artifact .md files. Opt-in — not wired by default. See docs/hooks.md.
     read_only: true
     safe_to_run_locally: true

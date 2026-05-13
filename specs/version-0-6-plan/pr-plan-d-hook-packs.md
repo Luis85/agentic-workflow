@@ -79,7 +79,7 @@ Provide opt-in deterministic guardrails for worktree, branch, Markdown, secret, 
 - [ ] No mandatory opt-in change to default contributor path
 - [ ] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7 (file is pending — first task to land creates it)
 - [ ] `npm run verify` green
-- [ ] PR title matches `feat(v06): ...`
+- [x] PR title matches `feat(hooks): ...`
 
 ## Workflow refs
 

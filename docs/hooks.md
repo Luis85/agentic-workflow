@@ -34,7 +34,7 @@ Claude Code hooks let you run shell commands before or after tool use, at sessio
 ## Pack 1 — Worktree guard
 
 **Script:** `.claude/hooks/worktree-guard.py`
-**Event:** `PreToolUse` (matcher: `Edit,Write`)
+**Event:** `PreToolUse` (matcher: `Edit|Write`)
 **Behavior:** Advisory. Prints a warning when Claude edits a non-trivial file (under `src/`, `docs/`, `specs/`, `.claude/`, etc.) outside a `.worktrees/<slug>/` working directory.
 
 ### Scope
@@ -52,7 +52,7 @@ Does **not** fire on: `README.md`, `inputs/`, top-level config files.
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit,Write",
+        "matcher": "Edit|Write",
         "hooks": [{ "type": "command", "command": "python3 .claude/hooks/worktree-guard.py" }]
       }
     ]
@@ -116,7 +116,7 @@ If you need to commit directly on `develop` (e.g. a release bump that must land 
 ## Pack 3 — Markdown guard
 
 **Script:** `.claude/hooks/markdown-guard.py`
-**Event:** `PostToolUse` (matcher: `Edit,Write`)
+**Event:** `PostToolUse` (matcher: `Edit|Write`)
 **Behavior:** Advisory. Prints a warning when an artifact `.md` file under `specs/`, `docs/adr/`, or `docs/glossary/` is written without YAML frontmatter.
 
 ### Scope
@@ -135,7 +135,7 @@ Does **not** fire on: `README.md`, `AGENTS.md`, `CLAUDE.md`, docs outside artifa
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Edit,Write",
+        "matcher": "Edit|Write",
         "hooks": [{ "type": "command", "command": "python3 .claude/hooks/markdown-guard.py" }]
       }
     ]

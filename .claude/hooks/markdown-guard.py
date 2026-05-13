@@ -2,7 +2,7 @@
 """
 Markdown guard — advisory frontmatter check after editing artifact .md files.
 
-Event: PostToolUse (matcher: Edit,Write)
+Event: PostToolUse (matcher: Edit|Write)
 Behavior: advisory — always exits 0, prints a warning when frontmatter is absent.
 See docs/hooks.md#pack-3--markdown-guard for contract, enable, and disable instructions.
 """

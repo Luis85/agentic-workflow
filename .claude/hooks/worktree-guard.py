@@ -3,7 +3,7 @@
 Worktree guard — advisory warning when Claude edits a non-trivial file
 outside a .worktrees/<slug>/ working directory.
 
-Event: PreToolUse (matcher: Edit,Write)
+Event: PreToolUse (matcher: Edit|Write)
 Behavior: advisory — always exits 0, prints a warning when triggered.
 See docs/hooks.md#pack-1--worktree-guard for contract, enable, and disable instructions.
 """
