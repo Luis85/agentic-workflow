@@ -62,6 +62,26 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Rollback:** none required.
 - **Follow-up:** v0.6 plan stays Stage 7 (Implementation) — v0.6.2 is a patch ship from the in-progress v0.6 plan, not a Stage 10 close. v0.6 plan retrospective triggers when the plan completes, not per patch release.
 
+### 2026-05-12 - T-V06-003 - Define golden-path demo contract
+
+- **Files changed:** `docs/golden-path-contract.md` (new)
+- **Commit:** PR #176.
+- **Spec reference:** SPEC-V06-002 (REQ-V06-002, NFR-V06-005)
+- **Owner:** analyst
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Contract defines demo subject (glossary-term / Tracer Bullet), plugin-first install path, expected artifacts shape, EVIDENCE.md schema, validation scope, and success criteria. CLAR-V06-003 resolution noted inline — fully automated CI demo deferred.
+
+### 2026-05-12 - T-V06-004 - Execute and record golden-path evidence
+
+- **Files changed:** `examples/glossary-term/` (new — 13 lifecycle artifacts + EVIDENCE.md); `examples/cli-todo/EVIDENCE.md` (new — required to satisfy the new EVIDENCE.md check for existing examples); `docs/glossary/tracer-bullet.md` (new); `docs/tutorials/first-feature.md` (removed desk caveat); `examples/README.md` (added glossary-term entry); `scripts/lib/spec-state.ts` (added examplesEvidenceDiagnostics); `scripts/check-spec-state.ts` (extended to check EVIDENCE.md); `docs/scripts/lib/spec-state/` (regenerated via fix:script-docs)
+- **Commit:** PR #176.
+- **Spec reference:** SPEC-V06-002 (REQ-V06-002, NFR-V06-005)
+- **Owner:** qa
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Artifacts produced as maintainer-run desk-validated evidence following the contract. CLAR-V06-003 scope respected. Deterministic check (EVIDENCE.md present per example dir with workflow-state.md) added to check-spec-state. Tutorial "No live run yet" caveat removed.
+
 ### 2026-05-12 - T-V06-005 - Design cross-tool adapter inventory
 
 - **Files changed:** `docs/adapters.md` (new); `specs/version-0-6-plan/pr-plan-c-cross-tool-adapters.md` (broken ADR link fixed)
