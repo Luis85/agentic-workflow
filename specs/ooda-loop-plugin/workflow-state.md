@@ -1,7 +1,7 @@
 ---
 feature: ooda-loop-plugin
 area: OODA
-current_stage: design
+current_stage: specification
 status: active
 last_updated: 2026-05-13
 last_agent: architect
@@ -11,7 +11,7 @@ artifacts:
   research.md: complete
   requirements.md: complete
   design.md: complete
-  spec.md: pending
+  spec.md: complete
   tasks.md: pending
   implementation-log.md: pending
   test-plan.md: pending
@@ -32,7 +32,7 @@ artifacts:
 | 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | complete |
-| 5. Specification | `spec.md` | pending |
+| 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
@@ -123,6 +123,50 @@ artifacts:
                            - Edge cases: concurrent invocations, malformed JSONL,
                              ooda-sources.yaml with no enabled sources, token_estimate
                              zero/missing, first run with no git remote
+2026-05-13 (architect):    spec.md complete. SPEC-OODA-001, status: accepted.
+                           All 32 REQ-OODA requirements (plus 7 NFRs) covered by
+                           11 SPECDOC-OODA interface items (001–011).
+                           Spec delivers:
+                           - Full run lifecycle with exact startup sequence, exit
+                             conditions, and error codes (E-OODA-001 through 005)
+                           - First-run wizard: git remote URL parsing rules (HTTPS+SSH),
+                             placeholder fallback, confirmation prompt behaviour
+                           - Observe: parallel AgentDefinition dispatch, per-source
+                             verbatim block formats, 30s timeout, on_failure semantics,
+                             majority-failure threshold and auto-abort at 100%
+                           - Orient: forbidden inputs, belief decay rule (confidence -0.2
+                             after 7 days, stale: true), Pinned Constraints preservation,
+                             first-run state.md initialisation, frontmatter recovery
+                           - Decide: decision.md output format with tier1_operation/
+                             tier1_target/tier1_params fields; ranking priority order;
+                             post-read validation by orchestrator
+                           - Brief: exact section order, first-run notice, MCP-missing
+                             notice, footer format, filename collision algorithm
+                           - Tier 1 Act: workflow_triggers reclassification, serial
+                             execution, undo window state machine, reversal tools per
+                             operation, failed-undo recording
+                           - Feedback + JSONL: atomic write via .tmp rename, append
+                             failure non-blocking, scratch dir deletion
+                           - Summariser: last-14-entries logic, orient_priority adjustment
+                             from user_feedback patterns, Summariser log section
+                           - settings.json: exact allow/deny rule list including
+                             delete_issue_comment for comment undo
+                           - Full data schemas: ooda-sources.yaml, state.md, events.jsonl,
+                             all ephemeral files
+                           - 4 state machines (run lifecycle, summariser, undo window,
+                             Tier1 check)
+                           - 21 edge cases (EC-OODA-001 through 021)
+                           - 57 test scenarios (TEST-OODA-001 through 057)
+                           - Observability: file-based; per-phase log levels; user trend
+                             signals derivable from events.jsonl
+                           - Performance budgets per phase; cost model
+                           - Compatibility: schema_version strategy; forward-compatible
+                             JSONL; no migration needed (greenfield)
+                           No open clarifications. Recommend /spec:tasks next.
+                           Optional: /spec:analyze before tasks to identify highest-risk
+                           implementation tasks (first-run wizard integration, parallel
+                           AgentDefinition dispatch, Act agent undo reversal, atomic
+                           JSONL write, token_estimate computation).
 ```
 
 ## Open clarifications
