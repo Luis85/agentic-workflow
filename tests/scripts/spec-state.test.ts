@@ -506,6 +506,16 @@ test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with indenta
   expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
 });
 
+test("evidenceFrontmatterDiagnostics rejects |2 block scalar with under-indented content (1 space)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |2\n /spec:start glossary-term DOCS",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
 test("evidenceFrontmatterDiagnostics rejects empty block scalar with indentation+chomping indicator (>1-)", () => {
   const text = validEvidence.replace(
     "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",

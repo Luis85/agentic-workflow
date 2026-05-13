@@ -125,12 +125,15 @@ export function evidenceFrontmatterDiagnostics(rel: string, text: string): strin
 }
 
 function evidenceFieldHasContent(raw: string, key: string): boolean {
-  const blockMatch = new RegExp(`^${key}:[ \\t]*[|>](?:[1-9][-+]?|[-+][1-9]?)?(?:[ \\t]+#[^\\n]*)?$`, "m").exec(raw);
+  const blockMatch = new RegExp(`^${key}:[ \\t]*[|>]([1-9][-+]?|[-+][1-9]?)?(?:[ \\t]+#[^\\n]*)?$`, "m").exec(raw);
   if (blockMatch) {
+    const indicator = blockMatch[1] ?? "";
+    const digitMatch = /[1-9]/.exec(indicator);
+    const minSpaces = digitMatch ? parseInt(digitMatch[0], 10) : 1;
     const after = raw.slice(blockMatch.index + blockMatch[0].length);
     const nextTopLevelKey = /\n[a-zA-Z]/.exec(after);
     const block = nextTopLevelKey ? after.slice(0, nextTopLevelKey.index) : after;
-    return /\n[ \t]+\S/.test(block);
+    return new RegExp(`\\n {${minSpaces},}\\S`).test(block);
   }
   const inlineMatch = new RegExp(`^${key}:[ \\t]+(\\S.*)$`, "m").exec(raw);
   if (!inlineMatch) return false;
