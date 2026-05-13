@@ -14,12 +14,12 @@
  *      SPEC-SITE-004 §Behaviour without any Astro/loader-context coupling.
  *
  * Failure modes:
- *   - Malformed `issues/*.md` frontmatter -> stderr log + entry skipped.
+ *   - Malformed `docs/backlog/*.md` frontmatter -> stderr log + entry skipped.
  *   - Snapshot absent -> `snapshotState='absent'`, all entries `source='local'`.
  *   - Snapshot invalid -> `snapshotState='invalid'`, all entries `source='local'`.
  *   - Empty entry list -> the `features` collection ends up empty; the page
  *     consumer (`index.astro`) raises EMPTY_COLLECTION_FEATURES per REQ-SITE-007.
- *   - Snapshot-only entries (no matching `issues/*.md`) -> excluded.
+ *   - Snapshot-only entries (no matching backlog file) -> excluded.
  */
 import type { Loader, LoaderContext } from "astro/loaders";
 import { dirname, resolve } from "node:path";
@@ -39,20 +39,23 @@ import {
 import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const defaultIssuesDir = resolve(here, "../../../../issues");
+// `docs/backlog/` is the canonical post-migration source; the legacy
+// `issues/` directory was consolidated in 2026-05 (see
+// `docs/backlog/.migration-log.md`). `issuesDir` is now an opt-in legacy
+// override retained for the direct `resolveTrackerData` test surface.
 const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
 const defaultSpecsDir = resolve(here, "../../../../specs");
 
 export interface FeatureTrackerOptions {
-  issuesDir: string;
+  /** Optional legacy `issues/` directory. Production defaults to backlog only. */
+  issuesDir?: string;
   backlogDir: string;
   snapshotPath: string;
   specsDir: string;
 }
 
 const DEFAULTS: FeatureTrackerOptions = {
-  issuesDir: defaultIssuesDir,
   backlogDir: defaultBacklogDir,
   snapshotPath: defaultSnapshotPath,
   specsDir: defaultSpecsDir,
@@ -66,8 +69,9 @@ export interface ResolveTrackerDataResult {
 }
 
 export interface ResolveTrackerDataInput {
-  issuesDir: string;
-  /** Fallback directory for backlog files when issuesDir is absent. Defaults to docs/backlog/. */
+  /** Optional legacy `issues/` directory. When omitted or absent, backlog is read directly. */
+  issuesDir?: string;
+  /** Canonical backlog directory. Defaults to `docs/backlog/`. */
   backlogDir?: string;
   snapshotPath: string;
   workflowStates: ReadonlyArray<WorkflowState>;
@@ -341,14 +345,18 @@ export async function resolveTrackerData(
 ): Promise<ResolveTrackerDataResult> {
   const log = input.log ?? defaultLog;
 
-  // Step 1 — read issues/*.md and validate frontmatter.
-  // Fallback: when issues/ is absent, read from docs/backlog/ instead.
+  // Step 1 — read entries.
+  // Production reads `docs/backlog/` directly (post 2026-05 consolidation).
+  // The legacy `issues/` path runs only when `issuesDir` is explicitly set
+  // AND the directory exists — retained so the direct-call test surface can
+  // still exercise the `IssueFrontmatterSchema` reader.
   const localEntries = new Map<number, ResolvedTrackerEntry>();
 
-  if (existsSync(input.issuesDir)) {
-    const files = (await readdir(input.issuesDir))
+  if (input.issuesDir && existsSync(input.issuesDir)) {
+    const issuesDir = input.issuesDir;
+    const files = (await readdir(issuesDir))
       .filter((name) => name.endsWith(".md") && name !== "README.md")
-      .map((name) => resolve(input.issuesDir, name));
+      .map((name) => resolve(issuesDir, name));
 
     for (const file of files) {
       let text: string;
@@ -398,10 +406,7 @@ export async function resolveTrackerData(
       });
     }
   } else {
-    log(
-      `[astro-product-page] features: issues directory missing at ${input.issuesDir}`,
-    );
-    // Fallback: read feature-tracked issues from docs/backlog/.
+    // Canonical path: read feature-tracked issues from docs/backlog/.
     const backlogDir = input.backlogDir ?? defaultBacklogDir;
     const backlogEntries = await readBacklogEntries(backlogDir, log);
     for (const [number, entry] of backlogEntries) {
