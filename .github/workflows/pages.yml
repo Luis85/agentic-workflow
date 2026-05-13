@@ -3,8 +3,13 @@ name: Deploy GitHub Pages
 on:
   push:
     branches:
-      - product-page
-  workflow_dispatch:
+      - main
+    paths:
+      - 'sites/**'
+      - 'docs/adr/**'
+      - 'docs/glossary/**'
+  workflow_dispatch: {}
+  workflow_call: {}
 
 permissions: {}
 
