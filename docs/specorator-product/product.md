@@ -39,6 +39,10 @@ A solo builder with any AI coding tool gets full workflow coverage at Layer 0 al
 
 The v1.0 workflow track taxonomy is frozen in [ADR-0026](../adr/0026-freeze-v1-workflow-track-taxonomy.md). New productization work may extend existing tracks, but it should not add another first-party track before v1.0 without a superseding ADR.
 
+## Adoption Profiles
+
+Persona-keyed starting paths live in [`docs/adoption-profiles/`](../adoption-profiles/). Each profile names the recommended product layer and the minimal install path for that user type — solo builder, product team, agency delivery, enterprise governance, or brownfield migration.
+
 ## Non-Goals
 
 - Do not turn Specorator into a hosted SaaS product.

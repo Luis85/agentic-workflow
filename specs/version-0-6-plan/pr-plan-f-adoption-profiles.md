@@ -56,7 +56,7 @@ Profiles route each persona to the right product layer and the smallest concrete
 - New `docs/adoption-profiles/README.md` (folder entry_point)
 - New `docs/adoption-profiles/{solo-builder,product-team,agency-delivery,enterprise-governance,brownfield-migration}.md`
 - `README.md` — add adoption-profiles entry near "How to work here"
-- Possibly `sites/index.html` deferred to PR-H (positioning) — do not touch here
+- Possibly `sites/src/pages/index.astro` deferred to PR-H (positioning) — do not touch here
 
 ## Definition of Done
 
