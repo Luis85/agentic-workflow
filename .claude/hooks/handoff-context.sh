@@ -7,7 +7,8 @@
 
 set -euo pipefail
 
-SPECS_DIR="specs"
+REPO_ROOT="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
+SPECS_DIR="${REPO_ROOT}/specs"
 
 if [ ! -d "$SPECS_DIR" ]; then
   exit 0

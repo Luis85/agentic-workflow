@@ -20,7 +20,7 @@ RISKY_PATTERNS = [
     (r"\bAWS_SECRET\b", "AWS secret reference"),
     (r"\bGHE?_TOKEN\b", "GitHub token reference"),
     (r"\bNPM_TOKEN\b", "npm token reference"),
-    (r"rm\s+-rf\s+/(?!tmp)", "destructive rm outside /tmp"),
+    (r"rm\s+-rf\s+/(?!tmp(?:/|$|\s))", "destructive rm outside /tmp"),
     (r"chmod\s+777", "overly permissive chmod 777"),
     (r"npm\s+publish(?!\s+--dry-run)", "npm publish without --dry-run"),
 ]
