@@ -3,7 +3,7 @@
 Worktree guard — advisory warning when Claude edits a non-trivial file
 outside a .worktrees/<slug>/ working directory.
 
-Event: PreToolUse (matcher: Edit|Write)
+Event: PreToolUse (matcher: Edit|Write|MultiEdit)
 Behavior: advisory — always exits 0, prints a warning when triggered.
 See docs/hooks.md#pack-1--worktree-guard for contract, enable, and disable instructions.
 """
@@ -41,7 +41,7 @@ def main():
         sys.exit(0)
 
     tool_name = data.get("tool_name", "")
-    if tool_name not in ("Edit", "Write"):
+    if tool_name not in ("Edit", "Write", "MultiEdit"):
         sys.exit(0)
 
     file_path = data.get("tool_input", {}).get("file_path", "")
