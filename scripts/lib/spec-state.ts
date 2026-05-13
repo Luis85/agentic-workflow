@@ -106,12 +106,12 @@ export function evidenceFrontmatterDiagnostics(rel: string, text: string): strin
   }
 
   const dateMatch = /^date:[ \t]+(\S+)/m.exec(frontmatter.raw);
-  if (dateMatch && !/^\d{4}-\d{2}-\d{2}$/.test(dateMatch[1])) {
+  if (/^date:/m.test(frontmatter.raw) && (!dateMatch || !/^\d{4}-\d{2}-\d{2}$/.test(dateMatch[1]))) {
     errors.push(`${rel} date must use YYYY-MM-DD`);
   }
 
   const commitMatch = /^commit:[ \t]+(\S+)/m.exec(frontmatter.raw);
-  if (commitMatch && !/^([0-9a-f]{40}|pending)$/.test(commitMatch[1])) {
+  if (/^commit:/m.test(frontmatter.raw) && (!commitMatch || !/^([0-9a-f]{40}|pending)$/.test(commitMatch[1]))) {
     errors.push(`${rel} commit must be a 40-char hex SHA or "pending"`);
   }
 
@@ -134,7 +134,7 @@ function evidenceFieldHasContent(raw: string, key: string): boolean {
   }
   const inlineMatch = new RegExp(`^${key}:[ \\t]+(\\S.*)$`, "m").exec(raw);
   if (!inlineMatch) return false;
-  const value = inlineMatch[1].trimEnd();
+  const value = inlineMatch[1].replace(/[ \t]+#.*$/, "").trimEnd();
   return value !== '""' && value !== "''";
 }
 
