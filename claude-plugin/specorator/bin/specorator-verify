@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -e
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$SCRIPT_DIR"
+while [ ! -f "$ROOT/package.json" ] && [ "$(dirname "$ROOT")" != "$ROOT" ]; do
+  ROOT="$(dirname "$ROOT")"
+done
+[ -f "$ROOT/package.json" ] || { echo "specorator: could not find repo root" >&2; exit 1; }
+cd "$ROOT"
+exec npm run verify "$@"

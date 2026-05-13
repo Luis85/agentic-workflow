@@ -73,3 +73,14 @@ To create durable project files in the folder opened in Claude Code, run:
 ```
 
 The initializer is non-destructive by default. Existing files are skipped and listed in `.specorator/install-report-*.md` so established projects can merge Specorator guidance intentionally.
+
+## Scripts
+
+When Specorator is installed as a Claude Code plugin and the `bin/` directory is on `PATH`, the following commands are available:
+
+| Command | Equivalent |
+|---|---|
+| `specorator-verify` | `npm run verify` |
+| `specorator-doctor` | `npm run doctor` |
+| `specorator-self-check` | `npm run self-check` |
+| `specorator-quality-metrics` | `npm run quality:metrics` |
