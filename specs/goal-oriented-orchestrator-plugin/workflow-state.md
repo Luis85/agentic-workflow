@@ -1,15 +1,15 @@
 ---
 feature: goal-oriented-orchestrator-plugin
 area: ORCH
-current_stage: requirements
+current_stage: design
 status: active
 last_updated: 2026-05-13
-last_agent: pm
+last_agent: architect
 artifacts:
   idea.md: complete
   research.md: complete
   requirements.md: complete
-  design.md: pending
+  design.md: complete
   spec.md: pending
   tasks.md: pending
   implementation-log.md: pending
@@ -32,7 +32,7 @@ Tracks issue #501: **Goal-oriented orchestrator plugin — Research → Design �
 | 1. Idea | `idea.md` | complete |
 | 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | complete |
-| 4. Design | `design.md` | pending |
+| 4. Design | `design.md` | complete |
 | 5. Specification | `spec.md` | pending |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
@@ -53,8 +53,23 @@ Tracks issue #501: **Goal-oriented orchestrator plugin — Research → Design �
 | D6 | Review criteria source | Acceptance criteria from intake + auto-derived from EARS | idea.md |
 | D7 | Plugin packaging | Proper `.claude-plugin/plugin.json` with `settings.json agent: orchestrator` | idea.md |
 
+## Active decisions (updated)
+
+| ID | Decision | Resolution | Source |
+|---|---|---|---|
+| D1 | Scope intake format | EARS clauses via `grill` skill | idea.md |
+| D2 | Researcher subagent count | Dynamic, 1–5 based on scope complexity | idea.md |
+| D3 | Design presentation | Generated `design.md` artifact + inline summary | idea.md |
+| D4 | Plan format | Existing `tasks.md` format with explicit DAG edges | idea.md |
+| D5 | Parallel execution model | Isolated worktrees via `isolation: worktree` | idea.md |
+| D6 | Review criteria source | Acceptance criteria from intake + auto-derived from EARS | idea.md |
+| D7 | Plugin packaging | Proper `.claude-plugin/plugin.json` with `settings.json agent: orchestrator` | idea.md |
+| D8 | Orchestrator tool list | Agent, Read, Write, Edit, AskUserQuestion | ADR-0046 |
+| D9 | goal-loop state in workflow-state.md | Extended schema with optional goal_loop block | ADR-0047 |
+| D10 | New artifact types | scope.md and session-summary.md introduced | ADR-0048 |
+
 ## Next step
 
-Run `/spec:design` to produce `design.md` — UX flows, information architecture, component selection, and design tokens.
+Run `/spec:specify` to produce `spec.md` — implementation-ready contracts for all interfaces, data structures, state transitions, edge cases, and test scenarios.
 
-Human approval needed before proceeding: yes — requirements (PRD-ORCH-001) must be reviewed before design begins.
+Hand-off note for planner: design.md (Part C) is complete. Three ADRs were filed: ADR-0046 (orchestrator tool list expansion), ADR-0047 (workflow-state.md schema extension), ADR-0048 (scope.md and session-summary.md as new artifact types). The Zod schema extension (ADR-0047) is a blocking prerequisite for implementation of REQ-ORCH-002 and REQ-ORCH-022. The spec.md author must specify: (1) the exact Zod schema fields for the goal_loop block, (2) the full state machine for workflow-state.md transitions, (3) the check-agents.ts validation rules, and (4) the build-claude-plugin.ts settings.json generation mechanism.
