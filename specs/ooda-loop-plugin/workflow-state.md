@@ -1,13 +1,13 @@
 ---
 feature: ooda-loop-plugin
 area: OODA
-current_stage: research
+current_stage: requirements
 status: active
 last_updated: 2026-05-13
 last_agent: analyst
 artifacts:
   idea.md: complete
-  research.md: pending
+  research.md: complete
   requirements.md: pending
   design.md: pending
   spec.md: pending
@@ -28,7 +28,7 @@ artifacts:
 | Stage | Artifact | Status |
 |---|---|---|
 | 1. Idea | `idea.md` | complete |
-| 2. Research | `research.md` | pending |
+| 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | pending |
 | 4. Design | `design.md` | pending |
 | 5. Specification | `spec.md` | pending |
@@ -61,6 +61,20 @@ artifacts:
                            model (Constitution Art. IX), plugin packaging (ADR-0026/0036).
                            Recommend /spec:research next — Q3 (Orient memory) and
                            Q4 (Act gate) are the highest-risk unknowns to resolve.
+2026-05-13 (analyst):      research.md complete. RESEARCH-OODA-001. All 10 Qs answered.
+                           5 parallel research agents dispatched across: OODA theory,
+                           competitive landscape, Orient memory, Act gate trust models,
+                           plugin architecture. Key decisions resolved:
+                           - v1 = read-only loop (Observe+Orient+Decide, no Act)
+                           - Orient memory = two-file hybrid (state.md + events.jsonl)
+                           - Observe sources = OTel-style YAML manifest
+                           - Plugin packaging = standalone group under plugins/ooda/
+                           - Subagents = 4 dedicated filesystem agent files
+                           - Act gate = 4-tier model with PreToolUse hooks (v2+)
+                           3 items still need validating before requirements close:
+                           brief noise (Orient prompt engineering), anomaly emphasis UX,
+                           and whether Tier-1 actions are needed in v1.
+                           Recommend /spec:requirements next.
 ```
 
 ## Open clarifications
