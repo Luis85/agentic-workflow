@@ -37,10 +37,12 @@ def has_frontmatter(file_path: str) -> bool | None:
     """Return True if file has YAML frontmatter, False if not, None if unreadable."""
     try:
         with open(file_path, "r", encoding="utf-8") as f:
-            content = f.read(512)
-        if not content.startswith("---\n"):
-            return False
-        return "\n---\n" in content[4:]
+            if f.readline() != "---\n":
+                return False
+            for line in f:
+                if line == "---\n":
+                    return True
+        return False
     except Exception:
         return None
 
