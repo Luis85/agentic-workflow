@@ -5,6 +5,7 @@ current_stage: requirements
 status: active
 last_updated: 2026-05-13
 last_agent: analyst
+research_pass: 2
 artifacts:
   idea.md: complete
   research.md: complete
@@ -71,9 +72,14 @@ artifacts:
                            - Plugin packaging = standalone group under plugins/ooda/
                            - Subagents = 4 dedicated filesystem agent files
                            - Act gate = 4-tier model with PreToolUse hooks (v2+)
-                           3 items still need validating before requirements close:
-                           brief noise (Orient prompt engineering), anomaly emphasis UX,
-                           and whether Tier-1 actions are needed in v1.
+                           Polish pass added: Decide phase design, brief output format,
+                           Learn phase / feedback loop, Orient→Observe feedback,
+                           first-run bootstrapping flow, versioned roadmap (v0–v4),
+                           success metrics, RISK-OODA-010 (v0 gate), user needs
+                           mapped to features, prompt injection risk deepened.
+                           4 open items before requirements close: v0 prototype gate,
+                           anomaly emphasis UX, v1 scope boundary (Tier 1 in v1?),
+                           feedback prompt UX.
                            Recommend /spec:requirements next.
 ```
 
