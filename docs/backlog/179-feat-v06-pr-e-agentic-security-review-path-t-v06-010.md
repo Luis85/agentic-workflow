@@ -3,8 +3,9 @@ number: 179
 kind: pull-request
 type: pull-request
 type_locked: false
-title: "feat: agentic security review path"
+title: "feat(v06): agentic security review path"
 aliases:
+  - "feat(v06): agentic security review path"
   - "feat: agentic security review path"
   - "feat(v06): PR-E agentic security review path (T-V06-010)"
 state: open
@@ -16,7 +17,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:39:06Z
-updated_at: 2026-05-10T21:04:52Z
+updated_at: 2026-05-12T22:05:24Z
 closed_at: null
 comments_count: 0
 events_count: 4
@@ -24,10 +25,10 @@ locked: false
 feature_slug: null
 stage: null
 roadmap_status: planned
-draft: true
+draft: false
 merged: false
 merged_at: null
-merge_commit_sha: cc4dc4edba989cdb27504b9dc9c1e1c1ff832386
+merge_commit_sha: 4e8c8e10a689bfcafe217a5f2fcf2bb9d0c2509e
 base_ref: develop
 head_ref: feat/v06-agentic-security
 review_count: 0

@@ -16,7 +16,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:40:07Z
-updated_at: 2026-05-10T21:04:54Z
+updated_at: 2026-05-12T21:39:06Z
 closed_at: null
 comments_count: 0
 events_count: 2
@@ -24,10 +24,10 @@ locked: false
 feature_slug: null
 stage: null
 roadmap_status: planned
-draft: true
+draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 1a25c08f20c13183e92e568b0763e020701dfabd
+merge_commit_sha: 5abf7565b22d9808eb1c9be9a1e74ef88ef75ea8
 base_ref: develop
 head_ref: feat/v06-adoption-profiles
 review_count: 0

@@ -6,7 +6,7 @@ type_locked: false
 title: "chore: fix template init issues found during specorator-init review"
 aliases:
   - "chore: fix template init issues found during specorator-init review"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/499
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-12T16:59:59Z
-updated_at: 2026-05-12T20:56:46Z
-closed_at: null
+updated_at: 2026-05-12T21:44:25Z
+closed_at: 2026-05-12T21:44:24Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: a64bca526a7a34b0a0b91aaae29972ee80b447a6
+merged: true
+merged_at: 2026-05-12T21:44:24Z
+merge_commit_sha: f2c51fc00ac163bd8166ecd75b5ae4df910be828
 base_ref: develop
 head_ref: chore/issue-495-template-init-fixes
 review_count: null

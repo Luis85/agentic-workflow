@@ -6,16 +6,16 @@ type_locked: false
 title: "Template install: nonexistent commands, missing docs, and branch-policy drift found during specorator-init"
 aliases:
   - "Template install: nonexistent commands, missing docs, and branch-policy drift found during specorator-init"
-state: open
-state_reason: null
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/495
 author: Luis85
 labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-11T17:42:23Z
-updated_at: 2026-05-11T17:42:23Z
-closed_at: null
+updated_at: 2026-05-12T21:44:25Z
+closed_at: 2026-05-12T21:44:25Z
 comments_count: 0
 events_count: 0
 locked: false

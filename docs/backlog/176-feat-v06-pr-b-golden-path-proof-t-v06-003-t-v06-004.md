@@ -17,7 +17,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:35:25Z
-updated_at: 2026-05-12T21:07:22Z
+updated_at: 2026-05-12T23:21:13Z
 closed_at: null
 comments_count: 0
 events_count: 2
@@ -25,10 +25,10 @@ locked: false
 feature_slug: null
 stage: null
 roadmap_status: planned
-draft: true
+draft: false
 merged: false
 merged_at: null
-merge_commit_sha: d867ca17ddcb84dfb6ab4ec3a8ec47c164209d46
+merge_commit_sha: 93c5c355328ec8c91cdfd78bbeb569ddfbfe63ec
 base_ref: develop
 head_ref: feat/v06-golden-path
 review_count: 0

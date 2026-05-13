@@ -3,8 +3,9 @@ number: 177
 kind: pull-request
 type: pull-request
 type_locked: false
-title: "feat: cross-tool adapters"
+title: "feat(v06): cross-tool adapters"
 aliases:
+  - "feat(v06): cross-tool adapters"
   - "feat: cross-tool adapters"
   - "feat(v06): PR-C cross-tool adapters (T-V06-005 + T-V06-006 + T-V06-007)"
 state: open
@@ -16,7 +17,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:36:45Z
-updated_at: 2026-05-10T21:04:48Z
+updated_at: 2026-05-12T23:18:41Z
 closed_at: null
 comments_count: 0
 events_count: 3
@@ -24,10 +25,10 @@ locked: false
 feature_slug: null
 stage: null
 roadmap_status: planned
-draft: true
+draft: false
 merged: false
 merged_at: null
-merge_commit_sha: fbcbac520ce70554ebd3f836db3e8a71c2ee3a9f
+merge_commit_sha: 5591b1740ea1016c436fbcf39f099e661706220e
 base_ref: develop
 head_ref: feat/v06-cross-tool-adapters
 review_count: 0

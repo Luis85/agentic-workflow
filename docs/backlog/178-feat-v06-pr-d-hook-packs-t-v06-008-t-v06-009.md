@@ -3,8 +3,9 @@ number: 178
 kind: pull-request
 type: pull-request
 type_locked: false
-title: "feat: hook packs"
+title: "feat(hooks): opt-in advisory hook packs"
 aliases:
+  - "feat(hooks): opt-in advisory hook packs"
   - "feat: hook packs"
   - "feat(v06): PR-D hook packs (T-V06-008 + T-V06-009)"
 state: open
@@ -16,7 +17,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:37:57Z
-updated_at: 2026-05-10T21:04:50Z
+updated_at: 2026-05-12T23:22:18Z
 closed_at: null
 comments_count: 0
 events_count: 2
@@ -24,10 +25,10 @@ locked: false
 feature_slug: null
 stage: null
 roadmap_status: planned
-draft: true
+draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 53de5091ee6554dbc99ba52a94e21dbf23b92f59
+merge_commit_sha: db7707fd9a56a4e0dfd1c529aaf87f70c15972b6
 base_ref: develop
 head_ref: feat/v06-hook-packs
 review_count: 0
