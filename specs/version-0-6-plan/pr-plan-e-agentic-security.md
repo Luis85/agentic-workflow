@@ -61,7 +61,7 @@ Add an OWASP-aligned review path for risks unique to autonomous tool-using agent
 
 - New `docs/agentic-security-review.md`
 - New `templates/agentic-security-findings.md`
-- New `.claude/skills/agentic-security-review/SKILL.md` (if track or skill chosen)
+- New `.claude/skills/agentic-security-review/SKILL.md`
 - Possibly extend `docs/quality-framework.md` / `docs/quality-assurance-track.md`
 - `AGENTS.md`, `CLAUDE.md` — pointer entries
 - `tools/automation-registry.yml` — register new skill or check
@@ -69,13 +69,13 @@ Add an OWASP-aligned review path for risks unique to autonomous tool-using agent
 ## Definition of Done
 
 - [x] CLAR-V06-002 resolved — QA/reviewer extension (ADR-0026)
-- [ ] T-V06-010 review path doc landed with all 7 risk categories
-- [ ] Finding-record template landed
-- [ ] Public-facing language states limits + avoids certification claims
-- [ ] Path wired as opt-in (no default-path change)
-- [ ] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7
-- [ ] `npm run verify` green
-- [ ] PR title matches `feat(v06): ...`
+- [x] T-V06-010 review path doc landed with all 7 risk categories
+- [x] Finding-record template landed
+- [x] Public-facing language states limits + avoids certification claims
+- [x] Path wired as opt-in (no default-path change)
+- [x] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7
+- [x] `npm run verify` green
+- [x] PR title matches `feat(v06): ...`
 
 ## Workflow refs
 

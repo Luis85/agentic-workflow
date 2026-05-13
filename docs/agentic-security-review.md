@@ -19,13 +19,13 @@ This path provides internal risk-reduction guidance. It does not certify the sys
 
 ## How to invoke
 
-From Stage 9 (Review) or the QA track, run the opt-in skill:
+From Stage 9 (Review) or the QA track, invoke the opt-in skill (say "agentic security review" or use the explicit skill trigger):
 
 ```
 /agentic-security-review
 ```
 
-Or invoke the skill from within a review session when agentic automation is in scope.
+This is a skill trigger (`.claude/skills/agentic-security-review/SKILL.md`), not a slash command. Or ask for an agentic security review within a review session when agentic automation is in scope.
 
 ## Risk categories
 

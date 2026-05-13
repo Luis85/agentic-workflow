@@ -73,7 +73,7 @@ The QA track may link findings into those artifacts, but it does not replace the
 When the scope includes agentic automation (autonomous tool-using agents), run the opt-in agentic security review alongside the standard QA workflow:
 
 ```
-/agentic-security-review [feature-slug]
+/agentic-security-review [review-slug]
 ```
 
 This path covers seven OWASP-aligned risk categories: goal hijacking, tool misuse, excessive agency, memory poisoning, secrets exposure, inter-agent handoff failures, and observability gaps. It produces a finding record (`quality/<slug>/agentic-security-findings.md`) and a verdict for inclusion in the QA review artifact.

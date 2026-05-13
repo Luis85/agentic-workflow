@@ -23,10 +23,10 @@ An opt-in review path for identifying and mitigating risks unique to autonomous,
 
 2. **Set up a finding record.** Copy [`templates/agentic-security-findings.md`](../../../templates/agentic-security-findings.md) to `quality/<review-slug>/agentic-security-findings.md`. If no QA review is active, create a minimal `quality/<feature-slug>/` folder.
 
-3. **Work through each risk category.** For every checklist item:
-   - Mark `[x]` if satisfied with evidence.
+3. **Work through each risk category.** For every checklist item in `docs/agentic-security-review.md` (read-only reference — do not edit the canonical doc):
+   - Mark `[x]` in the findings record if satisfied with evidence.
    - Mark open finding in the findings record if not satisfied.
-   - Skip with `not-applicable` + rationale if the category doesn't apply.
+   - Skip with `not-applicable` + rationale in the findings record if the category doesn't apply.
 
 4. **Assess severity.** For each open finding:
    - **critical** — exploitable, high-impact, blocks release.
