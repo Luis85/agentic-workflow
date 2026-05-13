@@ -67,3 +67,15 @@ Severity: `S1` stops delivery, `S2` puts the next gate at risk, `S3` needs owned
 - `docs/steering/operations.md` supplies release, rollback, incident, and observability expectations.
 
 The QA track may link findings into those artifacts, but it does not replace their owning agents or acceptance gates.
+
+## Agentic security review path
+
+When the scope includes agentic automation (autonomous tool-using agents), run the opt-in agentic security review alongside the standard QA workflow:
+
+```
+/agentic-security-review [review-slug]
+```
+
+This path covers seven OWASP-aligned risk categories: goal hijacking, tool misuse, excessive agency, memory poisoning, secrets exposure, inter-agent handoff failures, and observability gaps. It produces a finding record (`quality/<slug>/agentic-security-findings.md`) and a verdict for inclusion in the QA review artifact.
+
+Full procedure and checklists: [`docs/agentic-security-review.md`](agentic-security-review.md).
