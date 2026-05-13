@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash $CLAUDE_PROJECT_DIR/.claude/hooks/handoff-context.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-context.sh\""
           }
         ]
       }
@@ -23,7 +23,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $CLAUDE_PROJECT_DIR/.claude/hooks/worktree-guard.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/worktree-guard.py\""
           }
         ]
       },
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $CLAUDE_PROJECT_DIR/.claude/hooks/branch-guard.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/branch-guard.py\""
           }
         ]
       },
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $CLAUDE_PROJECT_DIR/.claude/hooks/secret-guard.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret-guard.py\""
           }
         ]
       }
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 $CLAUDE_PROJECT_DIR/.claude/hooks/markdown-guard.py"
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/markdown-guard.py\""
           }
         ]
       }
