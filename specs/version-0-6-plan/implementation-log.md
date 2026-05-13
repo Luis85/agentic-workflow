@@ -99,6 +99,16 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Deviation from spec:** none
 - **Notes:** CLAR-V06-002 resolved as QA/reviewer extension (ADR-0026). Delivered as opt-in skill invocable from Stage 9 and QA track; no new track or state-bearing workflow. Risk categories match design.md: goal hijacking, tool misuse, excessive agency, memory poisoning, secrets exposure, handoff failures, observability. Public-facing language states limits — internal risk reduction only, no certification claims.
 
+### 2026-05-14 - T-V06-011 - Add adoption profiles
+
+- **Files changed:** `docs/adoption-profiles/README.md` (new); `docs/adoption-profiles/solo-builder.md` (new); `docs/adoption-profiles/product-team.md` (new); `docs/adoption-profiles/agency-delivery.md` (new); `docs/adoption-profiles/enterprise-governance.md` (new); `docs/adoption-profiles/brownfield-migration.md` (new); `README.md`; `docs/specorator-product/product.md`; `specs/version-0-6-plan/pr-plan-f-adoption-profiles.md`
+- **Commit:** PR #180.
+- **Spec reference:** SPEC-V06-006 (REQ-V06-009, NFR-V06-001)
+- **Owner:** pm
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Five persona profiles (solo builder, product team, agency delivery, enterprise governance, brownfield migration). Each links to existing tracks without duplicating method content. Folder README carries `entry_point: true` frontmatter. Root README and `docs/specorator-product/product.md` cross-link the index. Codex P2 finding (plan file referenced `sites/index.html` instead of `sites/src/pages/index.astro`) resolved in the same commit.
+
 ## Deviations summary
 
 | Date | Task | Deviation | Reason | ADR |
