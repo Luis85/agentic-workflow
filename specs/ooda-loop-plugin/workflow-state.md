@@ -89,11 +89,21 @@ artifacts:
                            Status is 'proposed' (not yet 'accepted') — 4 open questions
                            remain (OQ-OODA-001 through OQ-OODA-004). Recommend
                            /spec:clarify before advancing to /spec:design.
+2026-05-13 (pm):           /spec:clarify complete. All 4 OQs resolved.
+                           PRD-OODA-001 status: accepted.
+                           Key scope changes from clarification:
+                           - Tier 1 Act ships in v1 (REQ-OODA-028–032 added; ACT area).
+                           - Brief expanded to 5 sections (⚠ Anomalies, REQ-OODA-016).
+                           - v0 prototype gate waived; proceed directly to v1 design.
+                           32 functional requirements across 9 areas (added ACT).
+                           Recommend /spec:design next.
 ```
 
 ## Open clarifications
 
-- [ ] OQ-OODA-001 — Anomaly emphasis UX: exact visual treatment for a signal contradicting orientation (warning symbol, section break, inline callout)? *Owner: ux-designer*
-- [ ] OQ-OODA-002 — v1 scope boundary: is read-only loop acceptable for v1, or must Tier 1 actions (label, comment) ship? Impacts whether Act gate hooks enter v1 scope. *Owner: product owner*
-- [ ] OQ-OODA-003 — Feedback prompt UX: structured options (thumbs up/down, "missed a signal") vs. free text? Impacts analytics granularity. *Owner: ux-designer*
-- [ ] OQ-OODA-004 — v0 prototype gate owner: who validates the prototype on ≥5 real workspaces before v1 architecture investment? *Owner: TBD*
+All resolved 2026-05-13.
+
+- [x] OQ-OODA-001 — **RESOLVED**: Dedicated ⚠ Anomalies section between "Blocked or At Risk" and "Recommended Actions"; omitted when empty. Applied in REQ-OODA-016.
+- [x] OQ-OODA-002 — **RESOLVED**: Tier 1 Act ships in v1 (add/remove label, post comment, add reviewer, create draft issue) with user selection, auto-execute + 60s undo, settings.json allow/deny rules, and workflow-trigger detection (Tier 2 in v1 = blocked). Applied in NG1 + REQ-OODA-028–032.
+- [x] OQ-OODA-003 — **RESOLVED**: Free text with Enter-to-skip confirmed. No change to REQ-OODA-020.
+- [x] OQ-OODA-004 — **RESOLVED**: v0 prototype gate waived; research confidence accepted. Proceed directly to v1 design. RISK-OODA-010 accepted.
