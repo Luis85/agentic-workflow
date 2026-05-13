@@ -62,6 +62,33 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Rollback:** none required.
 - **Follow-up:** v0.6 plan stays Stage 7 (Implementation) — v0.6.2 is a patch ship from the in-progress v0.6 plan, not a Stage 10 close. v0.6 plan retrospective triggers when the plan completes, not per patch release.
 
+### 2026-05-12 - T-V06-005 - Design cross-tool adapter inventory
+
+- **Files changed:** `docs/adapters.md` (new); `specs/version-0-6-plan/pr-plan-c-cross-tool-adapters.md` (broken ADR link fixed)
+- **Spec reference:** SPEC-V06-003 (REQ-V06-003, REQ-V06-004, NFR-V06-002)
+- **Owner:** architect
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Inventory maps canonical sources (`AGENTS.md`, `.claude/`, `templates/`) to Copilot, Codex, Cursor, and Aider/generic surfaces. Claude Code adapter = plugin (Layer 2); no separate adapter file needed. Drift policy: hand-authored pointer files + documented manual sync triggers (no generation script yet — deferred per CLAR-V06-001). Broken ADR filename in plan file (`0028-claude-baseline-as-canonical-source.md` → `0028-claude-baseline-as-canonical-source-for-adapters.md`) fixed as the fix-first step.
+
+### 2026-05-12 - T-V06-006 - Add first cross-tool adapters
+
+- **Files changed:** `.github/copilot-instructions.md` (new); `.cursor/rules/agents.mdc` (new); `.codex/instructions.md` (extended with canonical-source note and adapter pointer)
+- **Spec reference:** SPEC-V06-003 (REQ-V06-003, REQ-V06-004, NFR-V06-002)
+- **Owner:** dev
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Copilot and Cursor paths are new hand-authored thin pointers to `AGENTS.md`. Codex surface already existed in `.codex/`; `instructions.md` updated with explicit canonical-source note and link to `docs/adapters.md`. Each file includes a sync-trigger note per the drift policy. Aider/generic: no file needed — `AGENTS.md` is loaded directly.
+
+### 2026-05-12 - T-V06-007 - Add adapter drift checks or maintenance docs
+
+- **Files changed:** `docs/adapters.md` (drift-control section)
+- **Spec reference:** SPEC-V06-003 (REQ-V06-004, NFR-V06-002)
+- **Owner:** dev
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Deterministic generation script deferred to a future release (ADR-0028 notes this). v0.6 drift control = pointer discipline (adapters point, not copy) + explicit sync triggers per surface in `docs/adapters.md` + PR checklist note. This satisfies NFR-V06-002 for v0.6: ownership is clear and drift is explicitly managed.
+
 ### 2026-05-14 - T-V06-011 - Add adoption profiles
 
 - **Files changed:** `docs/adoption-profiles/README.md` (new); `docs/adoption-profiles/solo-builder.md` (new); `docs/adoption-profiles/product-team.md` (new); `docs/adoption-profiles/agency-delivery.md` (new); `docs/adoption-profiles/enterprise-governance.md` (new); `docs/adoption-profiles/brownfield-migration.md` (new); `README.md`; `docs/specorator-product/product.md`; `specs/version-0-6-plan/pr-plan-f-adoption-profiles.md`
@@ -87,3 +114,21 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - [ ] No unrelated changes in any task entry.
 - [ ] Lint, type checks, unit tests, and docs checks green for the changed surface.
 - [ ] Commits reference task IDs.
+
+### 2026-05-12 - T-V06-008 - Design opt-in hook packs
+
+- **Files changed:** `docs/hooks.md` (new)
+- **Spec reference:** SPEC-V06-004 (REQ-V06-005, REQ-V06-006, REQ-V06-012, NFR-V06-003)
+- **Owner:** architect
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** Created `docs/hooks.md` defining contracts for all 5 hook packs (worktree guard, branch guard, Markdown guard, secret/risky guard, handoff context). Each pack documents scope, enable snippet, disable path, and false-positive remediation. Added promotion-to-blocking section requiring ADR. Referenced existing inline branch guard in settings.json to avoid duplication.
+
+### 2026-05-12 - T-V06-009 - Implement advisory hook examples
+
+- **Files changed:** `.claude/hooks/worktree-guard.py` (new); `.claude/hooks/branch-guard.py` (new); `.claude/hooks/markdown-guard.py` (new); `.claude/hooks/secret-guard.py` (new); `.claude/hooks/handoff-context.sh` (new); `.claude/settings.example.json` (new); `tools/automation-registry.yml` (5 hook entries added)
+- **Spec reference:** SPEC-V06-004 (REQ-V06-005, REQ-V06-006, REQ-V06-012, NFR-V06-003)
+- **Owner:** dev
+- **Outcome:** done
+- **Deviation from spec:** Implemented 5 packs (above the minimum of 3) — all 5 designed in T-V06-008 have advisory examples. `.claude/settings.json` is unchanged; wiring is opt-in via `settings.example.json`.
+- **Notes:** All scripts are advisory (exit 0). Branch guard script duplicates the inline version for extractability and testing. Handoff context uses shell; the rest use Python (consistent with existing inline hook). `settings.example.json` shows how to wire all packs via global `~/.claude/settings.json` or project-local `settings.local.json`.
