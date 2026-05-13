@@ -109,6 +109,16 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Deviation from spec:** none
 - **Notes:** Deterministic generation script deferred to a future release (ADR-0028 notes this). v0.6 drift control = pointer discipline (adapters point, not copy) + explicit sync triggers per surface in `docs/adapters.md` + PR checklist note. This satisfies NFR-V06-002 for v0.6: ownership is clear and drift is explicitly managed.
 
+### 2026-05-12 - T-V06-010 - Add agentic security review path
+
+- **Files changed:** `docs/agentic-security-review.md` (new); `templates/agentic-security-findings.md` (new); `.claude/skills/agentic-security-review/SKILL.md` (new); `docs/quality-assurance-track.md`; `AGENTS.md`; `CLAUDE.md`; `specs/version-0-6-plan/pr-plan-e-agentic-security.md`
+- **Commit:** PR #179 - feat/v06-agentic-security
+- **Spec reference:** SPEC-V06-005 (REQ-V06-007, REQ-V06-008, NFR-V06-003, NFR-V06-005)
+- **Owner:** reviewer
+- **Outcome:** done
+- **Deviation from spec:** none
+- **Notes:** CLAR-V06-002 resolved as QA/reviewer extension (ADR-0026). Delivered as opt-in skill invocable from Stage 9 and QA track; no new track or state-bearing workflow. Risk categories match design.md: goal hijacking, tool misuse, excessive agency, memory poisoning, secrets exposure, handoff failures, observability. Public-facing language states limits — internal risk reduction only, no certification claims.
+
 ### 2026-05-14 - T-V06-011 - Add adoption profiles
 
 - **Files changed:** `docs/adoption-profiles/README.md` (new); `docs/adoption-profiles/solo-builder.md` (new); `docs/adoption-profiles/product-team.md` (new); `docs/adoption-profiles/agency-delivery.md` (new); `docs/adoption-profiles/enterprise-governance.md` (new); `docs/adoption-profiles/brownfield-migration.md` (new); `README.md`; `docs/specorator-product/product.md`; `specs/version-0-6-plan/pr-plan-f-adoption-profiles.md`
