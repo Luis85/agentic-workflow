@@ -193,11 +193,11 @@ Checked patterns:
 
 ### Disable
 
-Remove the entry, or add a pattern to the `ALLOWED_PATTERNS` list at the top of the script to silence a specific false positive.
+Remove the entry, or add the label string to the `SUPPRESSED_LABELS` set at the top of the script to silence a specific false positive without affecting other checks.
 
 ### False-positive remediation
 
-`NPM_TOKEN` references in CI scripts are expected. Add `NPM_TOKEN` to `ALLOWED_PATTERNS` or remove the pattern entry from the script for your project.
+`NPM_TOKEN` references in CI scripts are expected. Add `"npm token reference"` to `SUPPRESSED_LABELS` in the script, or remove that entry from `RISKY_PATTERNS` entirely for your project. This suppresses only the npm-token detection; other checks still run.
 
 ---
 
@@ -251,7 +251,7 @@ A complete opt-in example for all packs is in `.claude/settings.example.json`.
 
 ## Promotion to blocking
 
-A hook is "blocking" when its script exits with code `2` (Claude Code aborts the tool call on non-zero exit). Advisory scripts always exit `0`.
+A hook is "blocking" when its script exits with code `2` (Claude Code aborts the tool call only on exit code `2`; exit code `1` is non-blocking). Advisory scripts always exit `0`.
 
 To promote a pack to blocking:
 

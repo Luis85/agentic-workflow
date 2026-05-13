@@ -25,9 +25,10 @@ RISKY_PATTERNS = [
     (r"npm\s+publish(?!\s+--dry-run)", "npm publish without --dry-run"),
 ]
 
-# Literal substrings that, when present in the command, suppress ALL pattern checks.
-# Add project-specific safe phrases here to reduce false positives.
-ALLOWED_PATTERNS: list[str] = []
+# Labels from RISKY_PATTERNS to suppress per-detection.
+# Add a label string here to silence a specific false positive without affecting other checks.
+# Example: SUPPRESSED_LABELS = {"npm token reference"}
+SUPPRESSED_LABELS: set[str] = set()
 
 
 def main():
@@ -44,13 +45,10 @@ def main():
     if not command:
         sys.exit(0)
 
-    # Check allowlist — if any allowed pattern appears, skip all checks
-    for allowed in ALLOWED_PATTERNS:
-        if allowed in command:
-            sys.exit(0)
-
     findings = []
     for pattern, label in RISKY_PATTERNS:
+        if label in SUPPRESSED_LABELS:
+            continue
         if re.search(pattern, command, re.IGNORECASE):
             findings.append(label)
 
@@ -58,7 +56,7 @@ def main():
         labels = ", ".join(findings)
         print(
             f"[secret-guard] Advisory: command matches risky pattern(s): {labels}. "
-            "Review before proceeding. Add to ALLOWED_PATTERNS in the script or "
+            "Review before proceeding. Add the label to SUPPRESSED_LABELS in the script or "
             "see docs/hooks.md#false-positive-remediation-3 to suppress. "
             "(Advisory — command will proceed.)"
         )
