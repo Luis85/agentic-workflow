@@ -53,7 +53,7 @@ Does **not** fire on: `README.md`, `inputs/`, top-level config files.
     "PreToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "python3 .claude/hooks/worktree-guard.py" }]
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/worktree-guard.py\"" }]
       }
     ]
   }
@@ -96,7 +96,7 @@ If you want the script form instead of the inline version in `settings.json`:
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "python3 .claude/hooks/branch-guard.py" }]
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/branch-guard.py\"" }]
       }
     ]
   }
@@ -136,7 +136,7 @@ Does **not** fire on: `README.md`, `AGENTS.md`, `CLAUDE.md`, docs outside artifa
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",
-        "hooks": [{ "type": "command", "command": "python3 .claude/hooks/markdown-guard.py" }]
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/markdown-guard.py\"" }]
       }
     ]
   }
@@ -184,7 +184,7 @@ Checked patterns:
     "PreToolUse": [
       {
         "matcher": "Bash",
-        "hooks": [{ "type": "command", "command": "python3 .claude/hooks/secret-guard.py" }]
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/secret-guard.py\"" }]
       }
     ]
   }
@@ -219,7 +219,7 @@ Fires once per session. Only prints output when at least one active workflow sta
     "SessionStart": [
       {
         "matcher": "*",
-        "hooks": [{ "type": "command", "command": "bash .claude/hooks/handoff-context.sh" }]
+        "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/handoff-context.sh\"" }]
       }
     ]
   }
