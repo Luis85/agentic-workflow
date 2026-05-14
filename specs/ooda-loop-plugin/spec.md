@@ -3,7 +3,8 @@ id: SPEC-OODA-001
 title: OODA Loop Plugin — Specification
 stage: specification
 feature: ooda-loop-plugin
-status: complete
+revised: "2026-05-13"
+status: accepted
 owner: architect
 inputs:
   - PRD-OODA-001
