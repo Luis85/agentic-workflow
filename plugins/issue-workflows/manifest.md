@@ -30,6 +30,7 @@ mcp_tools:
     description: Execute a named Issue Workflow command.
     inputSchema:
       type: object
+      title: RunIssueCommandInput
       properties:
         command:
           type: string
