@@ -155,7 +155,7 @@ plugins/ooda/
 │   ├── observe.md       # Parallel source sub-worker agent
 │   ├── orient.md        # Memory synthesis agent
 │   └── decide.md        # Decision ranking agent
-└── README.md            # User-facing plugin documentation
+└── README.md            # Installation guide, quick-start, and command reference
 ```
 
 #### 2.2 Workspace artefacts (user’s repo)

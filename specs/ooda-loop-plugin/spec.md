@@ -669,7 +669,7 @@ digest:
 
 **On deletion failure:** Display non-blocking notice (design.md Part B §17); proceed normally.
 
-**Satisfies:** REQ-OODA-033
+**Satisfies:** REQ-OODA-003
 
 ---
 
@@ -1048,8 +1048,8 @@ Test scenarios are embedded in this specification. This index lists scenario IDs
 | TEST-OODA-027 | JSONL write: disk full — non-blocking notice | SPECDOC-OODA-011 (EC-OODA-010) | REQ-OODA-028, REQ-OODA-029, REQ-OODA-030 |
 | TEST-OODA-028 | Brief write: `briefs/` absent (auto-create) | SPECDOC-OODA-026 | REQ-OODA-031 |
 | TEST-OODA-029 | Brief write: fails (non-blocking) | SPECDOC-OODA-012 (EC-OODA-011) | REQ-OODA-031, REQ-OODA-032 |
-| TEST-OODA-030 | Scratch dir: deleted after successful run | SPECDOC-OODA-013 | REQ-OODA-033 |
-| TEST-OODA-031 | Scratch dir: deletion fails — non-blocking notice | SPECDOC-OODA-013 | REQ-OODA-033 |
+| TEST-OODA-030 | Scratch dir: deleted after successful run | SPECDOC-OODA-013 | REQ-OODA-003 |
+| TEST-OODA-031 | Scratch dir: deletion fails — non-blocking notice | SPECDOC-OODA-013 | REQ-OODA-003 |
 | TEST-OODA-032 | `/ooda:status` — config present, events exist | SPECDOC-OODA-014 | REQ-OODA-034 |
 | TEST-OODA-033 | `/ooda:status` — config absent, no events | SPECDOC-OODA-014 | REQ-OODA-034 |
 | TEST-OODA-034 | `/ooda:history` — default (10) | SPECDOC-OODA-015 | REQ-OODA-035 |
@@ -1128,6 +1128,12 @@ Each phase records its wall-clock duration:
 - **Soft budget exceeded:** append `"⚠ Phase <name> took <N>s (budget: <M>s)"` to brief footer; continue.
 - **Hard limit exceeded:** raise EC-OODA-012 (Observe hard-timeout) or display abort notice; write partial JSONL; abort.
 
+**Errors:**
+
+| Code | Condition | Behaviour |
+|---|---|---|
+| EC-OODA-012 | Phase hard timeout exceeded | Display `"⚠ Phase <name> exceeded hard limit (<N>s). Aborting run."` notice; write partial JSONL; abort |
+
 **Satisfies:** REQ-OODA-050
 
 ---
@@ -1159,7 +1165,7 @@ Each phase records its wall-clock duration:
 ### SPECDOC-OODA-036 — Stage 6 acceptance checklist
 
 - [x] All SPECDOC items have unambiguous input/output schemas.
-- [x] All error codes (EC-OODA-001 through EC-OODA-011) have trigger, message, and recovery.
+- [x] All error codes (EC-OODA-001 through EC-OODA-012) have trigger, message, and recovery.
 - [x] All Tier 1 operations mapped to MCP tools with reversal tools.
 - [x] Permission block covers all MCP tools used by the plugin.
 - [x] Data model (SPECDOC-OODA-017, 018) defines all persisted and in-memory structures.
