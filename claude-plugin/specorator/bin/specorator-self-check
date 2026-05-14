@@ -1,5 +1,6 @@
-#!/bin/sh
-# specorator-self-check — wrapper for npm run self-check
+#!/usr/bin/env sh
+# specorator-self-check — invoke the Specorator self-check from the nearest project root
 # shellcheck shell=sh
 set -e
-exec npm run self-check -- "$@"
+_r="${PWD}"; while [ "$_r" != "/" ] && [ ! -f "$_r/package.json" ]; do _r="$(dirname "$_r")"; done
+exec npm --prefix "$_r" run self-check -- "$@"

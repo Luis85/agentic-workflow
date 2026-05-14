@@ -1,5 +1,6 @@
-#!/bin/sh
-# specorator-quality-metrics — wrapper for npm run quality:metrics
+#!/usr/bin/env sh
+# specorator-quality-metrics — invoke the Specorator quality metrics from the nearest project root
 # shellcheck shell=sh
 set -e
-exec npm run quality:metrics -- "$@"
+_r="${PWD}"; while [ "$_r" != "/" ] && [ ! -f "$_r/package.json" ]; do _r="$(dirname "$_r")"; done
+exec npm --prefix "$_r" run quality:metrics -- "$@"

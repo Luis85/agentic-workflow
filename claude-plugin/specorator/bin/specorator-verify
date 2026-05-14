@@ -1,5 +1,6 @@
-#!/bin/sh
-# specorator-verify — wrapper for npm run verify
+#!/usr/bin/env sh
+# specorator-verify — invoke the Specorator verify gate from the nearest project root
 # shellcheck shell=sh
 set -e
-exec npm run verify -- "$@"
+_r="${PWD}"; while [ "$_r" != "/" ] && [ ! -f "$_r/package.json" ]; do _r="$(dirname "$_r")"; done
+exec npm --prefix "$_r" run verify -- "$@"

@@ -1,5 +1,6 @@
-#!/bin/sh
-# specorator-doctor — wrapper for npm run doctor
+#!/usr/bin/env sh
+# specorator-doctor — invoke the Specorator doctor check from the nearest project root
 # shellcheck shell=sh
 set -e
-exec npm run doctor -- "$@"
+_r="${PWD}"; while [ "$_r" != "/" ] && [ ! -f "$_r/package.json" ]; do _r="$(dirname "$_r")"; done
+exec npm --prefix "$_r" run doctor -- "$@"
