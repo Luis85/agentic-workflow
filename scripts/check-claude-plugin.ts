@@ -299,6 +299,7 @@ function checkPluginSettings(): void {
 function warnMissingSkillDescriptions(): void {
   const skillsDir = path.join(pluginRoot, "skills");
   if (!fs.existsSync(skillsDir)) return;
+  if (!fs.statSync(skillsDir).isDirectory()) return;
   const skillsDirRel = path.relative(repoRoot, skillsDir);
   for (const skillPath of walkFiles(skillsDirRel, (f) => f.endsWith(".md"))) {
     const text = readText(skillPath);
