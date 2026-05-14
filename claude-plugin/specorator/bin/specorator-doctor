@@ -11,4 +11,4 @@ if [ ! -f "$ROOT/package.json" ]; then
   exit 1
 fi
 cd "$ROOT"
-exec npm run doctor "$@"
+exec npm run doctor -- "$@"
