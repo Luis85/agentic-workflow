@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "quality-assurance",
   "version": "1.0.0",
   "description": "Quality Assurance Track — ISO 9001-aligned readiness review producing a QA plan, evidence-backed checklist, readiness verdict, and improvement plan.",

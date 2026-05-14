@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "portfolio",
   "version": "1.0.0",
   "description": "Portfolio Track — P5 Express X/Y/Z management cycles for multi-feature and multi-program portfolios.",

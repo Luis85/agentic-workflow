@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "knowledge-management",
   "version": "1.0.0",
   "description": "Knowledge Management — ADR authoring, glossary terms, domain context mapping, and arc42 architecture documentation.",

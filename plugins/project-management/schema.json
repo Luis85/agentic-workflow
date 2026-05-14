@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "project-management",
   "version": "1.0.0",
   "description": "Project Manager, Project Review, Project Scaffolding, and Stock-taking tracks — P3.Express-based client engagement governance with legacy system inventory.",

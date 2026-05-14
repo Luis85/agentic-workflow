@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "developer-tools",
   "version": "1.0.0",
   "description": "Developer utilities and scheduled operational bots — compression, commit messages, code review, token management, dependency triage, and documentation drift detection.",

@@ -47,7 +47,8 @@ function parseFrontmatter(manifestPath: string): Record<string, unknown> {
 function generateSchema(pluginDir: string): string {
   const manifestPath = path.join(pluginDir, "manifest.md");
   const data = parseFrontmatter(manifestPath);
-  return JSON.stringify(data, null, 2) + "\n";
+  const withSchema = { "$schema": "https://json-schema.org/draft-07/schema#", ...data };
+  return JSON.stringify(withSchema, null, 2) + "\n";
 }
 
 /**

@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "issue-workflows",
   "version": "1.0.0",
   "description": "Issue Breakdown and Issue Draft tracks — decompose features into draft PRs and maintain living PRD issue bodies.",

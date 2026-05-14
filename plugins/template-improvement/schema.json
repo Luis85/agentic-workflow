@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "template-improvement",
   "version": "1.0.0",
   "description": "Specorator self-improvement capabilities — modify the template's scripts, tooling, workflows, docs, agents, skills, and templates.",
