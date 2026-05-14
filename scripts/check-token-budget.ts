@@ -44,7 +44,12 @@ for (const skillFile of walkFiles(".claude/skills", (file) => path.basename(file
     errors.push(`${rel} = ${size} bytes; per-skill cap ${SKILL_BODY_CAP}`);
   }
 
-  const parsed = readArtifactOrNull(skillFile, SkillFrontmatterSchema);
+  let parsed = null;
+  try {
+    parsed = readArtifactOrNull(skillFile, SkillFrontmatterSchema);
+  } catch {
+    /* malformed frontmatter — skip this skill file */
+  }
   if (!parsed) continue;
   const description = typeof parsed.data.description === "string" ? parsed.data.description.trim() : "";
   if (description.length === 0) continue;

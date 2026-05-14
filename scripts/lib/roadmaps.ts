@@ -206,7 +206,12 @@ export function summarizeEvidenceArtifact(artifactPath: string): RoadmapEvidence
   const kind = evidenceKind(safePath);
 
   if (safePath.endsWith("workflow-state.md")) {
-    const wfArtifact = readArtifactOrNull(absolutePath, WorkflowStateEvidenceSchema);
+    let wfArtifact = null;
+    try {
+      wfArtifact = readArtifactOrNull(absolutePath, WorkflowStateEvidenceSchema);
+    } catch {
+      /* malformed frontmatter — treat as empty data */
+    }
     const wfData = wfArtifact?.data ?? {};
     const title = firstHeading(text) || String(wfData.title ?? path.basename(safePath));
     const artifacts = wfData.artifacts && typeof wfData.artifacts === "object" ? (wfData.artifacts as Record<string, unknown>) : {};
@@ -227,7 +232,12 @@ export function summarizeEvidenceArtifact(artifactPath: string): RoadmapEvidence
     };
   }
 
-  const genArtifact = readArtifactOrNull(absolutePath, GenericEvidenceSchema);
+  let genArtifact = null;
+  try {
+    genArtifact = readArtifactOrNull(absolutePath, GenericEvidenceSchema);
+  } catch {
+    /* malformed frontmatter — treat as empty data */
+  }
   const genData = genArtifact?.data ?? {};
   const title = firstHeading(text) || String(genData.title ?? path.basename(safePath));
   const status = scalarString(genData.status);
@@ -419,7 +429,12 @@ export function renderRoadmapDigest(report: RoadmapDigestReport): string {
 export function validateRoadmapStateFile(filePath: string): Diagnostic[] {
   const rel = relativeToRoot(filePath);
   const roadmapDir = path.basename(path.dirname(filePath));
-  const artifact = readArtifactOrNull(filePath, RoadmapStateFrontmatterSchema);
+  let artifact;
+  try {
+    artifact = readArtifactOrNull(filePath, RoadmapStateFrontmatterSchema);
+  } catch {
+    return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "frontmatter has invalid field types")];
+  }
 
   if (!artifact || artifact.frontmatterRaw === "") {
     return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "is missing YAML frontmatter")];
