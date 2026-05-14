@@ -17,7 +17,7 @@ created_at: 2026-05-11T06:52:42Z
 updated_at: 2026-05-11T12:25:03Z
 closed_at: 2026-05-11T12:25:00Z
 comments_count: 0
-events_count: 0
+events_count: null
 locked: false
 feature_slug: null
 stage: null
