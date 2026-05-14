@@ -75,7 +75,8 @@ sequenceDiagram
         User->>Orch: Replies "done"
         Orch->>Orch: Re-reads edited criteria, re-presents Gate 1
     else abort
-        Orch->>User: "Session ended. No artifacts were written. To start fresh, describe your problem again."
+        Orch->>Orch: Writes workflow-state.md (phase: aborted)
+        Orch->>User: "Session aborted. specs/<slug>/scope.md has been written for reference. No other artifacts were produced. To start fresh, describe your problem again."
     end
 ```
 

@@ -339,7 +339,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And it contains the key-value pair `"agent": "orchestrator"` parseable as valid JSON
 - **Priority:** must
 - **Satisfies:** IDEA-ORCH-001, RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-018
+- **Downstream:** SPEC-ORCH-015
 
 ---
 
@@ -354,7 +354,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And no manual editing of `.claude-plugin/plugin.json` or `settings.json` is required after the build
 - **Priority:** must
 - **Satisfies:** RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-019
+- **Downstream:** SPEC-ORCH-014, SPEC-ORCH-016
 
 ---
 
@@ -370,7 +370,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And no plugin bundle is produced until the violation is corrected
 - **Priority:** must
 - **Satisfies:** RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-020
+- **Downstream:** SPEC-ORCH-017
 
 ---
 
@@ -385,22 +385,22 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And the user does not encounter any new prompts, errors, or state changes introduced by the orchestrator-first architecture
 - **Priority:** must
 - **Satisfies:** IDEA-ORCH-001
-- **Downstream:** SPEC-ORCH-021
+- **Downstream:** SPEC-ORCH-001
 
 ---
 
 ### REQ-ORCH-022 — Orchestrator writes workflow-state.md before every AskUserQuestion call
 
 - **Pattern:** Event-driven
-- **Statement:** WHEN the orchestrator is about to call AskUserQuestion at any of the three defined HITL gates, the orchestrator shall first write the current goal-loop state to `workflow-state.md`.
+- **Statement:** WHEN the orchestrator is about to call AskUserQuestion at any of the three defined HITL gates or at the stall gate, the orchestrator shall first write the current goal-loop state to `workflow-state.md`.
 - **Acceptance:**
-  - Given a HITL gate has been reached (post-scope, post-design, or post-review)
+  - Given a HITL gate has been reached (post-scope, post-design, post-review, or stall escalation)
   - When the orchestrator prepares to issue the AskUserQuestion call
   - Then `workflow-state.md` is written with the current phase, the accumulated artifact list, and the pending decision before the AskUserQuestion call is issued
   - And if the session is interrupted during the human decision window, `workflow-state.md` reflects the last known consistent state
 - **Priority:** must
 - **Satisfies:** RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-022
+- **Downstream:** SPEC-ORCH-003, SPEC-ORCH-005, SPEC-ORCH-008, SPEC-ORCH-009, SPEC-ORCH-011
 
 ---
 
@@ -415,7 +415,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And the experience is identical to submitting the issue reference as a free-text message to the orchestrator
 - **Priority:** should
 - **Satisfies:** IDEA-ORCH-001
-- **Downstream:** SPEC-ORCH-023
+- **Downstream:** SPEC-ORCH-002
 
 ---
 
