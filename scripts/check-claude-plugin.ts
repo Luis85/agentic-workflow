@@ -301,7 +301,7 @@ function warnMissingSkillDescriptions(): void {
   if (!fs.existsSync(skillsDir)) return;
   if (!fs.statSync(skillsDir).isDirectory()) return;
   const skillsDirRel = path.relative(repoRoot, skillsDir);
-  for (const skillPath of walkFiles(skillsDirRel, (f) => f.endsWith(".md"))) {
+  for (const skillPath of walkFiles(skillsDirRel, (f) => path.basename(f) === "SKILL.md")) {
     const text = readText(skillPath);
     if (!text.startsWith("---\n")) continue;
     const endFm = text.indexOf("\n---\n", 4);
