@@ -29,6 +29,7 @@ mcp_tools:
   - name: run_issue_command
     description: Execute a named Issue Workflow command.
     inputSchema:
+      $comment: feature_slug is optional — inferred from issue context when omitted
       type: object
       title: RunIssueCommandInput
       description: Input schema for Issue Workflow command invocation.
