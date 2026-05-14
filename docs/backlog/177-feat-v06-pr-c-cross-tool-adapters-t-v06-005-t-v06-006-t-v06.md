@@ -8,7 +8,7 @@ aliases:
   - "feat(v06): cross-tool adapters"
   - "feat: cross-tool adapters"
   - "feat(v06): PR-C cross-tool adapters (T-V06-005 + T-V06-006 + T-V06-007)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/177
 author: Luis85
@@ -17,8 +17,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:36:45Z
-updated_at: 2026-05-12T23:18:41Z
-closed_at: null
+updated_at: 2026-05-13T22:16:53Z
+closed_at: 2026-05-13T22:16:50Z
 comments_count: 0
 events_count: 3
 locked: false
@@ -26,9 +26,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 5591b1740ea1016c436fbcf39f099e661706220e
+merged: true
+merged_at: 2026-05-13T22:16:50Z
+merge_commit_sha: a5cc2a6ed1ed2d35f10347b8d16c6bd864ce5aca
 base_ref: develop
 head_ref: feat/v06-cross-tool-adapters
 review_count: 0

@@ -16,7 +16,7 @@ assignees: []
 created_at: 2026-05-02T10:51:29Z
 updated_at: 2026-05-02T11:55:20Z
 closed_at: 2026-05-02T11:55:18Z
-comments_count: 11
+comments_count: 0
 events_count: 23
 locked: false
 feature_slug: null
@@ -61,7 +61,7 @@ Phase 2 (operational bot under `agents/operational/issue-breakdown-bot/`) is def
 
 - `/issue:breakdown` intentionally skips the canonical `inputs/` intake gate that the shared conductor pattern (`_shared/conductor-pattern.md`) requires of new conductors. Rationale: the input is the GitHub issue + an already-completed `tasks.md`, not a fresh work package. Documented in `docs/issue-breakdown-track.md` and ADR-0022.
 - ADR-0022 explains the trade-offs that led to a post-/spec:tasks track instead of extending `/spec:tasks` itself.
-- Token-budget tightening: the AGENTS.md "Eleven workflow-conductor skills" sentence dropped its in-line list and now links to `.claude/skills/README.md` so the always-loaded chain stays under the 20480-byte cap.
+- Token-budget tightening: the AGENTS.md \"Eleven workflow-conductor skills\" sentence dropped its in-line list and now links to `.claude/skills/README.md` so the always-loaded chain stays under the 20480-byte cap.
 - Bootstrap caveat: this PR ships as one PR (chicken-and-egg) per the spec; future issues use `/issue:breakdown <n>` end-to-end.
 
 ## Spec / design
@@ -73,8 +73,8 @@ Phase 2 (operational bot under `agents/operational/issue-breakdown-bot/`) is def
 
 ## Test plan
 
-- [x] `npm run verify` green locally.
-- [x] `check:agents`, `check:commands`, `check:frontmatter`, `check:adr-index`, `check:links`, `check:token-budget`, `test:scripts` (automation registry) all pass.
-- [ ] Reviewer-driven dogfood: open a tracking issue, run the conductor against it, observe N draft PRs + an updated `## Work packages` section.
+- [x] \`npm run verify\` green locally.
+- [x] \`check:agents\`, \`check:commands\`, \`check:frontmatter\`, \`check:adr-index\`, \`check:links\`, \`check:token-budget\`, \`test:scripts\` (automation registry) all pass.
+- [ ] Reviewer-driven dogfood: open a tracking issue, run the conductor against it, observe N draft PRs + an updated \`## Work packages\` section.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

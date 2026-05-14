@@ -7,7 +7,7 @@ title: "feat: adoption profiles"
 aliases:
   - "feat: adoption profiles"
   - "feat(v06): PR-F adoption profiles (T-V06-011)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/180
 author: Luis85
@@ -16,8 +16,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:40:07Z
-updated_at: 2026-05-12T21:39:06Z
-closed_at: null
+updated_at: 2026-05-13T22:25:58Z
+closed_at: 2026-05-13T22:25:56Z
 comments_count: 0
 events_count: 2
 locked: false
@@ -25,9 +25,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 5abf7565b22d9808eb1c9be9a1e74ef88ef75ea8
+merged: true
+merged_at: 2026-05-13T22:25:56Z
+merge_commit_sha: 51acb6c53363ecba4d045af553c449ed2aeab757
 base_ref: develop
 head_ref: feat/v06-adoption-profiles
 review_count: 0

@@ -61,7 +61,7 @@ Bumps [@octokit/rest](https://github.com/octokit/rest.js) from 21.1.1 to 22.0.1.
 <h1><a href="https://github.com/octokit/rest.js/compare/v21.1.1...v22.0.0">22.0.0</a> (2025-05-25)</h1>
 <h3>Bug Fixes</h3>
 <ul>
-<li><strong>deps:</strong> update octokit monorepo (major) (<a href="https://redirect.github.com/octokit/rest.js/issues/504">#504</a>) (<a href="https://github.com/octokit/rest.js/commit/77530abd535b0c97017de24a035018d36ba93f71">77530ab</a>)</li>
+<li><strong>deps:</strong> update octokit monorepo (major) (<a href="https://redirect.github.com/octokit/rest.js/issues/504">[[504-fix-site-make-docs-backlog-the-default-feature-tracker]]</a>) (<a href="https://github.com/octokit/rest.js/commit/77530abd535b0c97017de24a035018d36ba93f71">77530ab</a>)</li>
 </ul>
 <h3>BREAKING CHANGES</h3>
 <ul>
@@ -82,8 +82,8 @@ Bumps [@octokit/rest](https://github.com/octokit/rest.js) from 21.1.1 to 22.0.1.
 <li><a href="https://github.com/octokit/rest.js/commit/e6dd3063e552cd884b0c86e40ba6cfdc374304e7"><code>e6dd306</code></a> chore(deps): update dependency undici to v7 (<a href="https://redirect.github.com/octokit/rest.js/issues/474">[[474-redesign-claude-code-plugin-install-flow-to-support]]</a>)</li>
 <li><a href="https://github.com/octokit/rest.js/commit/5f380d04bbb71a9c2d3d241438378e6ebffe2597"><code>5f380d0</code></a> build(deps-dev): Bump form-data from 4.0.2 to 4.0.4 in /docs (<a href="https://redirect.github.com/octokit/rest.js/issues/520">#520</a>)</li>
 <li><a href="https://github.com/octokit/rest.js/commit/dc6827d06231ae01ba85608b64d0c7e4b9bd6e04"><code>dc6827d</code></a> build(deps-dev): Bump tar-fs from 2.1.2 to 2.1.3 in /docs (<a href="https://redirect.github.com/octokit/rest.js/issues/516">#516</a>)</li>
-<li><a href="https://github.com/octokit/rest.js/commit/77530abd535b0c97017de24a035018d36ba93f71"><code>77530ab</code></a> fix(deps): update octokit monorepo (major) (<a href="https://redirect.github.com/octokit/rest.js/issues/504">#504</a>)</li>
-<li><a href="https://github.com/octokit/rest.js/commit/d07b71998ebebe63fa715516fc853f65bfeef3dd"><code>d07b719</code></a> build(deps): Bump vite from 6.2.5 to 6.3.4 (<a href="https://redirect.github.com/octokit/rest.js/issues/509">#509</a>)</li>
+<li><a href="https://github.com/octokit/rest.js/commit/77530abd535b0c97017de24a035018d36ba93f71"><code>77530ab</code></a> fix(deps): update octokit monorepo (major) (<a href="https://redirect.github.com/octokit/rest.js/issues/504">[[504-fix-site-make-docs-backlog-the-default-feature-tracker]]</a>)</li>
+<li><a href="https://github.com/octokit/rest.js/commit/d07b71998ebebe63fa715516fc853f65bfeef3dd"><code>d07b719</code></a> build(deps): Bump vite from 6.2.5 to 6.3.4 (<a href="https://redirect.github.com/octokit/rest.js/issues/509">[[509-fix-ci-fix-pages-yml-trigger-main-paths-add-workflow-call]]</a>)</li>
 <li>Additional commits viewable in <a href="https://github.com/octokit/rest.js/compare/v21.1.1...v22.0.1">compare view</a></li>
 </ul>
 </details>

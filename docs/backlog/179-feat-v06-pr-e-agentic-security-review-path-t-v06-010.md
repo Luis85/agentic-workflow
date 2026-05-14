@@ -8,7 +8,7 @@ aliases:
   - "feat(v06): agentic security review path"
   - "feat: agentic security review path"
   - "feat(v06): PR-E agentic security review path (T-V06-010)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/179
 author: Luis85
@@ -17,8 +17,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:39:06Z
-updated_at: 2026-05-12T22:05:24Z
-closed_at: null
+updated_at: 2026-05-13T22:37:48Z
+closed_at: 2026-05-13T22:37:21Z
 comments_count: 0
 events_count: 4
 locked: false
@@ -26,9 +26,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 4e8c8e10a689bfcafe217a5f2fcf2bb9d0c2509e
+merged: true
+merged_at: 2026-05-13T22:37:21Z
+merge_commit_sha: c9830d7a90690018850cbdbf20acdf680f08707e
 base_ref: develop
 head_ref: feat/v06-agentic-security
 review_count: 0

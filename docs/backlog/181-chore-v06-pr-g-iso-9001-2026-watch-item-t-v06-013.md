@@ -16,7 +16,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:41:04Z
-updated_at: 2026-05-12T21:37:43Z
+updated_at: 2026-05-14T03:20:44Z
 closed_at: null
 comments_count: 0
 events_count: 2
@@ -27,7 +27,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: c407574d47ebe34186130176615ccea90c143d20
+merge_commit_sha: 7fc083a7865fe9f02ef2649b96d324b32063fea9
 base_ref: develop
 head_ref: chore/v06-iso-9001-watch
 review_count: 0

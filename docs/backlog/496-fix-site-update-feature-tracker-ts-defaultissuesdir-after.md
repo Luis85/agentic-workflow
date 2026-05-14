@@ -1,7 +1,7 @@
 ---
 number: 496
 kind: issue
-type: issue
+type: bug
 type_locked: false
 title: "fix(site): update feature-tracker.ts defaultIssuesDir after issues/ consolidation"
 aliases:
@@ -10,11 +10,15 @@ state: open
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/496
 author: Luis85
-labels: []
+labels:
+  - bug
+  - area:scripts
+  - P2
+  - track:specorator-improvement
 milestone: null
 assignees: []
 created_at: 2026-05-11T21:34:16Z
-updated_at: 2026-05-11T21:34:16Z
+updated_at: 2026-05-13T21:07:26Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -35,8 +39,12 @@ changed_files: null
 additions: null
 deletions: null
 tags:
+  - bug
+  - area:scripts
+  - P2
+  - track:specorator-improvement
   - kind/issue
-  - type/issue
+  - type/bug
   - status/planned
 ---
 

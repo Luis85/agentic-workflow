@@ -14,7 +14,7 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-12T21:10:56Z
-updated_at: 2026-05-12T23:09:04Z
+updated_at: 2026-05-14T04:06:16Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: b10f9f04e50fd908eaa2934b9693199fbde853f0
+merge_commit_sha: 0efe385d10e84cbbb997fbf40f705e8f4514de5d
 base_ref: develop
 head_ref: automation/backlog-sync
 review_count: null

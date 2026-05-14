@@ -8,7 +8,7 @@ aliases:
   - "feat(hooks): opt-in advisory hook packs"
   - "feat: hook packs"
   - "feat(v06): PR-D hook packs (T-V06-008 + T-V06-009)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/178
 author: Luis85
@@ -17,8 +17,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:37:57Z
-updated_at: 2026-05-12T23:22:18Z
-closed_at: null
+updated_at: 2026-05-13T22:11:52Z
+closed_at: 2026-05-13T22:08:11Z
 comments_count: 0
 events_count: 2
 locked: false
@@ -26,9 +26,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: db7707fd9a56a4e0dfd1c529aaf87f70c15972b6
+merged: true
+merged_at: 2026-05-13T22:08:11Z
+merge_commit_sha: 44b7ae3ffadc869eb856e7b2664aa81ed8873311
 base_ref: develop
 head_ref: feat/v06-hook-packs
 review_count: 0

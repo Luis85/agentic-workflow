@@ -8,7 +8,7 @@ aliases:
   - "feat(v06): golden-path proof — contract, evidence, deterministic check"
   - "feat: golden-path proof"
   - "feat(v06): PR-B golden-path proof (T-V06-003 + T-V06-004)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/176
 author: Luis85
@@ -17,8 +17,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:35:25Z
-updated_at: 2026-05-12T23:21:13Z
-closed_at: null
+updated_at: 2026-05-13T22:52:02Z
+closed_at: 2026-05-13T22:51:59Z
 comments_count: 0
 events_count: 2
 locked: false
@@ -26,9 +26,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 93c5c355328ec8c91cdfd78bbeb569ddfbfe63ec
+merged: true
+merged_at: 2026-05-13T22:51:59Z
+merge_commit_sha: 7f84280aa6a61061ca44bcad038c36b4da3ac1f4
 base_ref: develop
 head_ref: feat/v06-golden-path
 review_count: 0
