@@ -265,7 +265,10 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     comments_count: Array.isArray(raw.comments)
       ? raw.comments.length
       : (raw.comments ?? 0),
-    events_count: 0,
+    // null signals "not fetched by this sync run" — the archive workflow is
+    // the only source of real event totals. buildNextFrontmatter preserves
+    // the existing archived value when it sees null here.
+    events_count: null,
     locked: raw.locked ?? false,
   };
   if (kind === "pull-request") {
