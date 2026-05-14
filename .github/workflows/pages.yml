@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      # source roots that feed the deployed Astro site
       - 'sites/**'
       - 'docs/adr/**'
       - 'docs/glossary/**'
