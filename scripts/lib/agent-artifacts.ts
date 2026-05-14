@@ -1,7 +1,23 @@
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
 import { DiagnosticInput } from "./diagnostics.js";
-import { extractFrontmatter, parseSimpleYaml, readText, relativeToRoot, repoRoot, toPosix, walkFiles } from "./repo.js";
+import { readArtifactSafe } from "./artifact-reader.js";
+import { readText, relativeToRoot, repoRoot, toPosix, walkFiles } from "./repo.js";
+
+const AgentFrontmatterSchema = z.object({
+  name: z.string().optional(),
+  description: z.string().optional(),
+  tools: z.array(z.unknown()).optional(),
+});
+
+const SkillFrontmatterSchema = z.object({
+  // z.unknown() keeps the schema from failing on non-string name values;
+  // requireFrontmatterString enforces the string constraint separately.
+  name: z.unknown().optional(),
+  // description may be a block-scalar (parsed as object by parseSimpleYaml) or inline string
+  description: z.unknown().optional(),
+});
 
 type AgentArtifactRecord = {
   path: string;
@@ -32,18 +48,17 @@ function validateLifecycleAgents(root: string, errors: DiagnosticInput[], record
     const absolute = path.join(root, file);
     const text = readText(absolute);
     records.push({ path: file, text });
-    const frontmatter = extractFrontmatter(text);
-    if (!frontmatter) {
+    const artifact = readArtifactSafe(absolute, AgentFrontmatterSchema);
+    if (!artifact || artifact.frontmatterRaw === "") {
       errors.push({ path: file, code: "AGENT_FRONTMATTER", message: "agent must start with YAML frontmatter" });
       continue;
     }
-    const data = parseSimpleYaml(frontmatter.raw);
-    requireFrontmatterString(data, "name", file, "AGENT_NAME", errors);
-    requireFrontmatterString(data, "description", file, "AGENT_DESCRIPTION", errors);
-    requireFrontmatterArray(data, "tools", file, "AGENT_TOOLS", errors);
+    requireFrontmatterString(artifact.data, "name", file, "AGENT_NAME", errors);
+    requireFrontmatterString(artifact.data, "description", file, "AGENT_DESCRIPTION", errors);
+    requireFrontmatterArray(artifact.data, "tools", file, "AGENT_TOOLS", errors);
 
     for (const heading of ["## Scope"]) {
-      if (!frontmatter.body.includes(heading)) {
+      if (!artifact.body.includes(heading)) {
         errors.push({ path: file, code: "AGENT_SECTION", message: `agent is missing ${heading}` });
       }
     }
@@ -55,16 +70,16 @@ function validateSkills(root: string, errors: DiagnosticInput[], records: AgentA
   if (!fs.existsSync(skillsRoot)) return;
 
   for (const file of listFiles(skillsRoot, "SKILL.md", root)) {
-    const text = readText(path.join(root, file));
+    const absolute = path.join(root, file);
+    const text = readText(absolute);
     records.push({ path: file, text });
-    const frontmatter = extractFrontmatter(text);
-    const body = frontmatter?.body || text;
-    const data = frontmatter ? parseSimpleYaml(frontmatter.raw) : {};
+    const artifact = readArtifactSafe(absolute, SkillFrontmatterSchema);
+    const body = artifact?.body ?? text;
     const hasDescription =
-      (typeof data.description === "string" && String(data.description).trim() !== "") ||
-      Boolean(frontmatter?.raw.match(/^description:\s*(?:>|[^\s].*)/m));
+      (typeof artifact?.data.description === "string" && artifact.data.description.trim() !== "") ||
+      Boolean(artifact?.frontmatterRaw.match(/^description:\s*(?:>|[^\s].*)/m));
     const hasTitle = /^#\s+\S/m.test(body);
-    if (frontmatter) requireFrontmatterString(data, "name", file, "SKILL_NAME", errors);
+    if (artifact && artifact.frontmatterRaw !== "") requireFrontmatterString(artifact.data as Record<string, unknown>, "name", file, "SKILL_NAME", errors);
     if (!hasDescription && !hasTitle) {
       errors.push({
         path: file,

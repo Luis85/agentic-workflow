@@ -7,7 +7,7 @@ title: "Research: improve frontmatter information architecture for the knowledge
 aliases:
   - "Research: improve frontmatter information architecture for the knowledge graph"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/389
 author: Luis85
 labels:

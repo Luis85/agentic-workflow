@@ -7,7 +7,7 @@ title: Fix Windows sites-test typecheck bootstrap in verify
 aliases:
   - Fix Windows sites-test typecheck bootstrap in verify
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/356
 author: Luis85
 labels:

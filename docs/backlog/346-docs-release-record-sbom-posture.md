@@ -8,7 +8,7 @@ aliases:
   - "v0.6.2 — docs(release): record SBOM posture"
   - "docs(release): record SBOM posture"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/346
 author: Luis85
 labels:

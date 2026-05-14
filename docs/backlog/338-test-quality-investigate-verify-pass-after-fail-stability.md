@@ -7,7 +7,7 @@ title: "test(quality): investigate verify pass-after-fail stability"
 aliases:
   - "test(quality): investigate verify pass-after-fail stability"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/338
 author: Luis85
 labels:

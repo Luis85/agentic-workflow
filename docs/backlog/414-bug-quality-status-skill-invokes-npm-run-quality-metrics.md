@@ -7,7 +7,7 @@ title: "bug: /quality:status skill invokes npm run quality:metrics instead of sp
 aliases:
   - "bug: /quality:status skill invokes npm run quality:metrics instead of specorator quality:metrics"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/414
 author: Luis85
 labels:

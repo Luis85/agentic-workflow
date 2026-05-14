@@ -7,7 +7,7 @@ title: "feat: define plugin architecture — slicing, grouping, and organization
 aliases:
   - "feat: define plugin architecture — slicing, grouping, and organization strategy"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/317
 author: Luis85
 labels:

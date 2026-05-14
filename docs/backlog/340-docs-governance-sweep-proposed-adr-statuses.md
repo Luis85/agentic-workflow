@@ -7,7 +7,7 @@ title: "docs(governance): sweep proposed ADR statuses"
 aliases:
   - "docs(governance): sweep proposed ADR statuses"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/340
 author: Luis85
 labels:

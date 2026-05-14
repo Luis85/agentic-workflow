@@ -6,8 +6,8 @@ type_locked: false
 title: "tech debt: re-enable npmjs.com Trusted Publishing once setup unblocked"
 aliases:
   - "tech debt: re-enable npmjs.com Trusted Publishing once setup unblocked"
-state: open
-state_reason: ""
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/411
 author: Luis85
 labels:
@@ -18,9 +18,9 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-09T15:17:55Z
-updated_at: 2026-05-10T11:28:49Z
-closed_at: null
-comments_count: 0
+updated_at: 2026-05-10T20:48:17Z
+closed_at: 2026-05-10T20:48:17Z
+comments_count: 1
 events_count: 0
 locked: false
 feature_slug: null

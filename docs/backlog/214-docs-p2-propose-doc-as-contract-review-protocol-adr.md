@@ -7,7 +7,7 @@ title: "docs(P2): propose doc-as-contract review protocol ADR"
 aliases:
   - "docs(P2): propose doc-as-contract review protocol ADR"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/214
 author: Luis85
 labels:

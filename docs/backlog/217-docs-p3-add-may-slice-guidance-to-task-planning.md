@@ -7,7 +7,7 @@ title: "docs(P3): add may-slice guidance to task planning"
 aliases:
   - "docs(P3): add may-slice guidance to task planning"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/217
 author: Luis85
 labels:

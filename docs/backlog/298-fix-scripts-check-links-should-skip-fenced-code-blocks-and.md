@@ -7,7 +7,7 @@ title: "fix(scripts): check:links should skip fenced code blocks and inline code
 aliases:
   - "fix(scripts): check:links should skip fenced code blocks and inline code spans"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/298
 author: Luis85
 labels:

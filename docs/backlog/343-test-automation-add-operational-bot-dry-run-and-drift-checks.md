@@ -8,7 +8,7 @@ aliases:
   - "test/chore(automation): add operational bot dry-run and drift checks"
   - "test(automation): add operational bot dry-run and drift checks"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/343
 author: Luis85
 labels:

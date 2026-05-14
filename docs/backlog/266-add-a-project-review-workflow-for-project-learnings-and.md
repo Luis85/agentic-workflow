@@ -7,7 +7,7 @@ title: Add a project-review workflow for project learnings and improvement PRs
 aliases:
   - Add a project-review workflow for project learnings and improvement PRs
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/266
 author: Luis85
 labels: []

@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { AdrSchema } from "../schemas.ts";
+import { parseFrontmatter } from "./parse-frontmatter.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultAdrDir = resolve(here, "../../../../docs/adr");
@@ -25,41 +26,6 @@ export interface AdrLoaderOptions {
 const DEFAULTS: AdrLoaderOptions = { adrDir: defaultAdrDir };
 
 const FILENAME_RE = /^(\d{4})-([a-z0-9][a-z0-9-]*)$/;
-
-function parseFrontmatter(text: string): Record<string, unknown> {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const raw = match[1] ?? "";
-  const data: Record<string, unknown> = {};
-  for (const line of raw.split(/\r?\n/)) {
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (!m) continue;
-    const key = m[1] as string;
-    const value = (m[2] ?? "").trim();
-    data[key] = parseScalar(value);
-  }
-  return data;
-}
-
-function parseScalar(value: string): unknown {
-  if (value === "" || value === "~" || value === "null") return null;
-  if (value === "true") return true;
-  if (value === "false") return false;
-  if (/^-?\d+$/.test(value)) return Number(value);
-  if (value.startsWith("[") && value.endsWith("]")) {
-    const inner = value.slice(1, -1).trim();
-    if (!inner) return [];
-    return inner.split(",").map((s) => parseScalar(s.trim()));
-  }
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
-}
 
 export function adrLoader(opts?: Partial<AdrLoaderOptions>): Loader {
   const merged: AdrLoaderOptions = { ...DEFAULTS, ...(opts ?? {}) };
@@ -93,7 +59,7 @@ export function adrLoader(opts?: Partial<AdrLoaderOptions>): Loader {
         const filenameSlug = filenameMatch[2] ?? "";
 
         const text = await readFile(file, "utf8");
-        const fm = parseFrontmatter(text);
+        const fm = (parseFrontmatter(text) ?? { frontmatter: {}, body: text }).frontmatter;
 
         const id = typeof fm["id"] === "string" ? fm["id"] : `ADR-${String(filenameNumber).padStart(4, "0")}`;
         // ADR frontmatter uses the hyphenated `superseded-by` key (see

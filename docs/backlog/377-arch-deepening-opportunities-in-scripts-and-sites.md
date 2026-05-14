@@ -7,7 +7,7 @@ title: "arch: deepening opportunities in scripts/ and sites/ — frontmatter, ch
 aliases:
   - "arch: deepening opportunities in scripts/ and sites/ — frontmatter, check-runner, markdown reader"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/377
 author: Luis85
 labels:

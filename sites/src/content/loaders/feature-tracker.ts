@@ -36,6 +36,7 @@ import {
   type WorkflowState,
 } from "../schemas.ts";
 import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
+import { parseFrontmatter } from "./parse-frontmatter.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
@@ -97,64 +98,6 @@ function defaultLog(message: string): void {
   process.stderr.write(message + "\n");
 }
 
-function stripInlineComment(value: string): string {
-  let quote: string | null = null;
-  for (let i = 0; i < value.length; i += 1) {
-    const ch = value[i];
-    const prev = value[i - 1];
-    if ((ch === '"' || ch === "'") && prev !== "\\") {
-      quote = quote === ch ? null : quote ?? ch;
-      continue;
-    }
-    if (ch === "#" && !quote && (i === 0 || /\s/.test(prev ?? ""))) {
-      return value.slice(0, i).trimEnd();
-    }
-  }
-  return value;
-}
-
-function parseFrontmatter(text: string, options: { stripInlineComments?: boolean } = {}): Record<string, unknown> | null {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return null;
-  const raw = match[1] ?? "";
-  const data: Record<string, unknown> = {};
-  const lines = raw.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i] ?? "";
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (!m) continue;
-    const key = m[1] as string;
-    let value = (m[2] ?? "").trim();
-    // YAML block-list form: `key:` on its own line followed by indented `- item`
-    // lines. Required for backlog files emitted by `yaml.stringify` where
-    // non-empty arrays render as block lists. Without this, `parseScalar("")`
-    // returned null and the schema coerced it to an empty array — silently
-    // dropping labels, aliases, tags, and other list fields.
-    if (value === "") {
-      const items: unknown[] = [];
-      let j = i + 1;
-      while (j < lines.length) {
-        const next = lines[j] ?? "";
-        const itemMatch = next.match(/^\s+-\s+(.*)$/);
-        if (!itemMatch) break;
-        let item = (itemMatch[1] ?? "").trim();
-        if (options.stripInlineComments) item = stripInlineComment(item).trim();
-        items.push(parseScalar(item));
-        j += 1;
-      }
-      if (items.length > 0) {
-        data[key] = items;
-        i = j - 1;
-        continue;
-      }
-    }
-    if (options.stripInlineComments) value = stripInlineComment(value).trim();
-    data[key] = parseScalar(value);
-  }
-  return data;
-}
-
 /**
  * Load `specs/<feature>/workflow-state.md` files from disk and validate each
  * against `WorkflowStateSchema`. Soft-skip semantics (per SPEC-SITE-003): a
@@ -180,8 +123,9 @@ export async function loadWorkflowStates(
       continue;
     }
     const text = await readFile(file, "utf8");
-    const fm = parseFrontmatter(text, { stripInlineComments: true });
-    if (!fm) continue;
+    const parsedFm = parseFrontmatter(text, { stripInlineComments: true });
+    if (!parsedFm) continue;
+    const fm = parsedFm.frontmatter;
     const parsed = WorkflowStateSchema.safeParse(fm);
     if (!parsed.success) {
       log(
@@ -194,25 +138,6 @@ export async function loadWorkflowStates(
     states.push(parsed.data);
   }
   return states;
-}
-
-function parseScalar(value: string): unknown {
-  if (value === "" || value === "~" || value === "null") return null;
-  if (value === "true") return true;
-  if (value === "false") return false;
-  if (/^-?\d+$/.test(value)) return Number(value);
-  if (value.startsWith("[") && value.endsWith("]")) {
-    const inner = value.slice(1, -1).trim();
-    if (!inner) return [];
-    return inner.split(",").map((s) => parseScalar(s.trim()));
-  }
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
 }
 
 function snapshotStateFor(
@@ -296,8 +221,9 @@ async function readBacklogEntries(
       }
       throw err;
     }
-    const fm = parseFrontmatter(text);
-    if (!fm) continue; // backlog files always have frontmatter; skip silently
+    const parsedFm = parseFrontmatter(text);
+    if (!parsedFm) continue; // backlog files always have frontmatter; skip silently
+    const fm = parsedFm.frontmatter;
     // Only include issues (not PRs) with a feature_slug.
     if (fm["kind"] !== "issue") continue;
     if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
@@ -385,8 +311,9 @@ async function readLegacyIssueEntries(
       }
       throw err;
     }
-    const fm = parseFrontmatter(text);
-    if (!fm) continue;
+    const parsedFm = parseFrontmatter(text);
+    if (!parsedFm) continue;
+    const fm = parsedFm.frontmatter;
     // Only include files with a feature_slug (the primary filter for legacy issues).
     if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
 

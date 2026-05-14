@@ -8,7 +8,7 @@ aliases:
   - "feat: migrate product page to Astro — automated, repo-driven content hub on GitHub Pages"
   - Migrate product page to Astro — automated, repo-driven content hub on GitHub Pages
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/335
 author: Luis85
 labels:

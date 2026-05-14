@@ -1,7 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
 import type { Diagnostic } from "./diagnostics.js";
-import { extractFrontmatter, parseSimpleYaml, toPosix } from "./repo.js";
+import { readArtifactSafe } from "./artifact-reader.js";
+import { toPosix } from "./repo.js";
+
+const DocStubFrontmatterSchema = z.object({
+  title: z.string().optional(),
+  folder: z.string().optional(),
+  description: z.string().optional(),
+  entry_point: z.unknown().optional(),
+});
 
 /**
  * Intake folders enumerated in ADR-0021 §Decision.3 and the package contract.
@@ -205,9 +214,8 @@ function checkDocsAreStubs(archive: string): Diagnostic[] {
   const docs = walkDirectory(docsDir).filter((file) => file.endsWith(".md"));
   for (const file of docs) {
     const rel = toPosix(path.relative(archive, file));
-    const text = fs.readFileSync(file, "utf8");
-    const fm = extractFrontmatter(text);
-    if (!fm) {
+    const artifact = readArtifactSafe(file, DocStubFrontmatterSchema);
+    if (!artifact || artifact.frontmatterRaw === "") {
       diagnostics.push({
         code: RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub,
         path: rel,
@@ -216,9 +224,8 @@ function checkDocsAreStubs(archive: string): Diagnostic[] {
       });
       continue;
     }
-    const data = parseSimpleYaml(fm.raw);
     for (const key of DOC_STUB_REQUIRED_FRONTMATTER_KEYS) {
-      if (!(key in data)) {
+      if (!(key in artifact.data)) {
         diagnostics.push({
           code: RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub,
           path: rel,
@@ -226,7 +233,7 @@ function checkDocsAreStubs(archive: string): Diagnostic[] {
         });
       }
     }
-    if (!/^# /m.test(fm.body)) {
+    if (!/^# /m.test(artifact.body)) {
       diagnostics.push({
         code: RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub,
         path: rel,
@@ -234,7 +241,7 @@ function checkDocsAreStubs(archive: string): Diagnostic[] {
           "missing top-level `# ` heading — stub shape requires title heading (SPEC-V05-010 assertion 3)",
       });
     }
-    if (!fm.body.includes(DOC_STUB_TODO_MARKER)) {
+    if (!artifact.body.includes(DOC_STUB_TODO_MARKER)) {
       diagnostics.push({
         code: RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub,
         path: rel,
