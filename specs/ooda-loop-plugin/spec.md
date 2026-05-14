@@ -3,14 +3,14 @@ id: SPEC-OODA-001
 title: OODA Loop Plugin — Specification
 stage: specification
 feature: ooda-loop-plugin
-revised: "2026-05-13"
+revised: "2026-05-14"
 status: accepted
 owner: architect
 inputs:
   - PRD-OODA-001
   - DESIGN-OODA-001
 created: 2026-05-13
-updated: 2026-05-13
+updated: 2026-05-14
 satisfies:
   - REQ-OODA-001
   - REQ-OODA-002
@@ -276,15 +276,15 @@ All fields are required. `labels` and `assignees` default to `[]` if absent in G
 
 **Purpose:** Analyse `observe_results`; produce structured digest of signals and suggested Tier 1 actions.
 
-**Inputs:** `observe_results` (SPECDOC-OODA-004).
+**Inputs:** `observe_results` (SPECDOC-OODA-004); `memory/state.md` (belief state from prior runs).
 
-**Outputs:** `orient_digest` (SPECDOC-OODA-005-SCHEMA); scratch file `ooda-runs/<ts>/orient.json`.
+**Outputs:** `orient_digest` (SPECDOC-OODA-005-SCHEMA); updated `memory/state.md`; scratch file `ooda-runs/<ts>/orient.json`.
 
 **Executed by:** Orient agent (`plugins/ooda/agents/orient.md`) — dispatched by orchestrator.
 
 **Agent constraints (SPECDOC-OODA-006):**
 
-1. The Orient agent MUST NOT make any MCP tool calls. Read-only access to in-memory `observe_results` only.
+1. The Orient agent MUST NOT make any MCP tool calls. Read-only access to in-memory `observe_results` and on-disk `memory/state.md` only.
 2. MUST produce valid `orient_digest` JSON. If it cannot, the orchestrator detects malformed output and raises EC-OODA-004.
 3. MUST classify urgency using only label keywords from `digest.urgency_keywords` (config) plus item age signals. No external lookups.
 4. MUST NOT suggest Tier 2 or Tier 3 operations in `suggested_actions[].tier`.
@@ -332,17 +332,19 @@ For `add_reviewer`: `{reviewer: "@alice"}`
 
 **Steps:**
 
-1. Receive `observe_results`.
-2. For each item, classify urgency:
+1. Read `memory/state.md` (belief state from prior runs). If absent, initialise with default belief state (first-run Orient init): empty topic scores, no pinned constraints, no history.
+2. Receive `observe_results`.
+3. For each item, classify urgency:
    - `high`: any label in `digest.urgency_keywords.high` present, OR item age > 30 days and state open.
    - `medium`: any label in `digest.urgency_keywords.medium` present, OR item age > 14 days.
    - `low`: otherwise.
-3. For each item, assess whether a Tier 1 action is appropriate. Produce 0–2 suggestions per item.
-4. Produce `orient_digest` per schema.
-5. Write `ooda-runs/<ts>/orient.json`.
-6. Display orient progress line (design.md Part B §6 exact copy).
+4. For each item, assess whether a Tier 1 action is appropriate. Produce 0–2 suggestions per item.
+5. Produce `orient_digest` per schema.
+6. Update `memory/state.md`: apply belief decay (−0.2 per item per 7 days of inactivity), preserve pinned constraints invariant, record summariser trigger data.
+7. Write `ooda-runs/<ts>/orient.json`.
+8. Display orient progress line (design.md Part B §6 exact copy).
 
-**Satisfies:** REQ-OODA-006, REQ-OODA-007, REQ-OODA-008
+**Satisfies:** REQ-OODA-006, REQ-OODA-007, REQ-OODA-008, REQ-OODA-009, REQ-OODA-011, REQ-OODA-012
 
 ---
 
@@ -796,9 +798,12 @@ All run-phase data lives in memory for the duration of one `/ooda:brief` cycle:
 | `run_ts` | ISO8601 string | Startup | All phases |
 | `failed_sources` | array of `{source_id, error}` | Observe | Finalize |
 
-No cross-run state except `memory/events.jsonl` and `briefs/`.
+Cross-run persistent state:
+- `memory/events.jsonl` — append-only OODA run log (SPECDOC-OODA-011)
+- `memory/state.md` — Orient belief state: topic scores, pinned constraints, belief decay data (SPECDOC-OODA-005; created on first run)
+- `briefs/` — one Markdown brief per run (SPECDOC-OODA-012)
 
-**Satisfies:** REQ-OODA-037
+**Satisfies:** REQ-OODA-008, REQ-OODA-009, REQ-OODA-037
 
 ---
 
@@ -809,6 +814,7 @@ No cross-run state except `memory/events.jsonl` and `briefs/`.
   ooda-sources.yaml          ← config (user-editable)
   memory/
     events.jsonl             ← append-only run log (SPECDOC-OODA-011)
+    state.md                 ← Orient belief state (SPECDOC-OODA-005; created on first run)
   briefs/
     <ISO8601>.md             ← one brief per run (SPECDOC-OODA-012)
   ooda-runs/
@@ -1101,6 +1107,9 @@ Test scenarios are embedded in this specification. This index lists scenario IDs
 | TEST-OODA-056 | `add_reviewer` uses `mcp__github__update_pull_request` | SPECDOC-OODA-009 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
 | TEST-OODA-057 | `mcp__github__update_issue` in allow list | SPECDOC-OODA-022 | REQ-OODA-048, REQ-OODA-049 |
 | TEST-OODA-058 | `mcp__github__delete_*` not in deny list | SPECDOC-OODA-022 | REQ-OODA-048, REQ-OODA-049 |
+| TEST-OODA-059 | Orient reads `memory/state.md` on every run | SPECDOC-OODA-005 | REQ-OODA-008, REQ-OODA-009 |
+| TEST-OODA-060 | Orient writes updated `memory/state.md` after each run | SPECDOC-OODA-005 | REQ-OODA-008, REQ-OODA-009, REQ-OODA-011, REQ-OODA-012 |
+| TEST-OODA-061 | Orient: first-run init of `memory/state.md` when absent | SPECDOC-OODA-005 | REQ-OODA-008 |
 
 **Satisfies:** (traceability only)
 
@@ -1191,6 +1200,6 @@ Each phase records its wall-clock duration:
 - [x] All SPECDOC items trace to ≥ 1 REQ-OODA requirement.
 - [x] All REQ-OODA requirements satisfied by ≥ 1 SPECDOC item.
 - [x] Edge cases enumerated with expected behaviour (21 EC items).
-- [x] Test scenarios derivable and traced to requirement IDs (58 TEST-OODA items).
+- [x] Test scenarios derivable and traced to requirement IDs (61 TEST-OODA items).
 - [x] Every spec item traces to ≥ 1 requirement ID.
 - [x] Observability requirements specified (file-based; per-phase log levels).
