@@ -7,7 +7,7 @@ title: "improvement: document hook exit code 2 vs 1 semantics"
 aliases:
   - "improvement: document hook exit code 2 vs 1 semantics"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/455
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "improvement: add disable-model-invocation to all 13 conductor skills"
 aliases:
   - "improvement: add disable-model-invocation to all 13 conductor skills"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/446
 author: Luis85
 labels:

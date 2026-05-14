@@ -7,7 +7,7 @@ title: "Project review 2026-05: repository health, risks, and improvement backlo
 aliases:
   - "Project review 2026-05: repository health, risks, and improvement backlog"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/293
 author: Luis85
 labels:

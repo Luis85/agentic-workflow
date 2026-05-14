@@ -7,7 +7,7 @@ title: "bug(P2): check:frontmatter accepts future-dated last_updated/updated val
 aliases:
   - "bug(P2): check:frontmatter accepts future-dated last_updated/updated values"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/188
 author: Luis85
 labels:

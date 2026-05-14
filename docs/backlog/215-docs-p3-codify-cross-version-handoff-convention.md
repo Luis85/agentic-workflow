@@ -7,7 +7,7 @@ title: "docs(P3): codify cross-version handoff convention"
 aliases:
   - "docs(P3): codify cross-version handoff convention"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/215
 author: Luis85
 labels:

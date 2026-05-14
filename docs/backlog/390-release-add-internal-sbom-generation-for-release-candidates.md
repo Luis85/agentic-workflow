@@ -7,7 +7,7 @@ title: "release: add internal SBOM generation for release candidates"
 aliases:
   - "release: add internal SBOM generation for release candidates"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/390
 author: Luis85
 labels:

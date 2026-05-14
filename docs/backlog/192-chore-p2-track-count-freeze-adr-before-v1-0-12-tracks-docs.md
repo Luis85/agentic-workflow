@@ -7,7 +7,7 @@ title: "chore(P2): Track-count freeze ADR before v1.0 (12+ tracks; docs disagree
 aliases:
   - "chore(P2): Track-count freeze ADR before v1.0 (12+ tracks; docs disagree on count)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/192
 author: Luis85
 labels:

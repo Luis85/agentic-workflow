@@ -7,7 +7,7 @@ title: "docs: make automation contract discoverable from single source for human
 aliases:
   - "docs: make automation contract discoverable from single source for humans and agents"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/406
 author: Luis85
 labels:

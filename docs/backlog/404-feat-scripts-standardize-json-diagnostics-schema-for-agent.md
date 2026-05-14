@@ -7,7 +7,7 @@ title: "feat(scripts): standardize JSON diagnostics schema for agent and CI cons
 aliases:
   - "feat(scripts): standardize JSON diagnostics schema for agent and CI consumption"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/404
 author: Luis85
 labels:

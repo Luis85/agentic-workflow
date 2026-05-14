@@ -98,6 +98,33 @@ export function wantsJson(argv: string[] = process.argv): boolean {
   return argv.includes("--json");
 }
 
+/**
+ * Print accumulated validation errors and terminate the current Node process.
+ *
+ * @param {DiagnosticInput[]} errors - Human-readable or structured validation errors.
+ * @param {string} heading - Check name shown before the result.
+ */
+export function failIfErrors(errors: DiagnosticInput[], heading: string): void {
+  const result = checkResult(heading, errors);
+  if (wantsJson()) {
+    console.log(JSON.stringify(result, null, 2));
+  }
+
+  if (result.status === "pass") {
+    if (!wantsJson()) {
+      console.log(`${heading}: ok`);
+    }
+    return;
+  }
+
+  if (!wantsJson()) {
+    console.error(`${heading}: ${result.errors.length} error(s)`);
+    for (const error of result.errors) console.error(`- ${formatDiagnostic(error)}`);
+  }
+
+  process.exit(1);
+}
+
 function escapeAnnotationData(value: string): string {
   return value.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 }

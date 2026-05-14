@@ -7,7 +7,7 @@ title: Adopt Vitest to strengthen quality and automation capabilities
 aliases:
   - Adopt Vitest to strengthen quality and automation capabilities
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/295
 author: Luis85
 labels:

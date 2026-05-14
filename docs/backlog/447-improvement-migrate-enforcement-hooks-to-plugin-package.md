@@ -7,7 +7,7 @@ title: "improvement: migrate enforcement hooks to plugin package hooks/hooks.jso
 aliases:
   - "improvement: migrate enforcement hooks to plugin package hooks/hooks.json"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/447
 author: Luis85
 labels:

@@ -8,7 +8,7 @@ aliases:
   - "feat: Productization, cross-tool adapters, live proof, hooks, and agentic security"
   - v0.6 — Productization, cross-tool adapters, live proof, hooks, and agentic security
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/91
 author: Luis85
 labels:

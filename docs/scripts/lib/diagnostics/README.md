@@ -21,6 +21,7 @@ entry_point: true
 ## Functions
 
 - [checkResult](functions/checkResult.md)
+- [failIfErrors](functions/failIfErrors.md)
 - [formatDiagnostic](functions/formatDiagnostic.md)
 - [formatGitHubAnnotation](functions/formatGitHubAnnotation.md)
 - [normalizeDiagnostic](functions/normalizeDiagnostic.md)

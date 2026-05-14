@@ -7,7 +7,7 @@ title: "ci(security): enable Dependabot alerts + dependency-review workflow"
 aliases:
   - "ci(security): enable Dependabot alerts + dependency-review workflow"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/246
 author: Luis85
 labels:

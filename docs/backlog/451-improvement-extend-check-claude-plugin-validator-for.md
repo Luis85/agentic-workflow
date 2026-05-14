@@ -7,7 +7,7 @@ title: "improvement: extend check:claude-plugin validator for missing plugin com
 aliases:
   - "improvement: extend check:claude-plugin validator for missing plugin components"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/451
 author: Luis85
 labels:

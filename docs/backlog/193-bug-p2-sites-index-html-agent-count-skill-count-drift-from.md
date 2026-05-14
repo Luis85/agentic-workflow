@@ -7,7 +7,7 @@ title: "bug(P2): sites/index.html agent count + skill count drift from .claude/a
 aliases:
   - "bug(P2): sites/index.html agent count + skill count drift from .claude/agents/ and .claude/skills/"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/193
 author: Luis85
 labels:

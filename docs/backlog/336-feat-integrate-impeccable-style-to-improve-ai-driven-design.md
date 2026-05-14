@@ -7,7 +7,7 @@ title: "feat: integrate impeccable.style to improve AI-driven design capabilitie
 aliases:
   - "feat: integrate impeccable.style to improve AI-driven design capabilities"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/336
 author: Luis85
 labels:

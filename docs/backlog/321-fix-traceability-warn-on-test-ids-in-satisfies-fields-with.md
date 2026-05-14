@@ -7,7 +7,7 @@ title: "fix(traceability): warn on TEST-* IDs in Satisfies fields with named err
 aliases:
   - "fix(traceability): warn on TEST-* IDs in Satisfies fields with named error"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/321
 author: Luis85
 labels:

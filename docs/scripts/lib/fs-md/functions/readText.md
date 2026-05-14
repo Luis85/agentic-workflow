@@ -2,7 +2,7 @@
 
 ***
 
-[specorator](../../../modules.md) / [lib/repo](../README.md) / readText
+[specorator](../../../modules.md) / [lib/fs-md](../README.md) / readText
 
 # Function: readText()
 

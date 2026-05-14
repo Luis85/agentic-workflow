@@ -7,7 +7,7 @@ title: "chore(templates): remind spec-template that test-plan/test-report cross-
 aliases:
   - "chore(templates): remind spec-template that test-plan/test-report cross-reference, not redefine, TEST IDs"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/324
 author: Luis85
 labels:

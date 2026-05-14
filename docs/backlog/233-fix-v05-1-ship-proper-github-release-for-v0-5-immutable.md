@@ -7,7 +7,7 @@ title: "fix(v05.1): ship proper GitHub Release for v0.5 (immutable-releases inci
 aliases:
   - "fix(v05.1): ship proper GitHub Release for v0.5 (immutable-releases incident recovery)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/233
 author: Luis85
 labels:

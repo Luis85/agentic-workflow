@@ -7,7 +7,7 @@ title: Remove actionable warnings from script-doc verification
 aliases:
   - Remove actionable warnings from script-doc verification
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/358
 author: Luis85
 labels:

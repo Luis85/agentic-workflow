@@ -8,7 +8,7 @@ aliases:
   - "test/chore(adr): warn on stale proposed ADRs"
   - "test(adr): warn on stale proposed ADRs"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/353
 author: Luis85
 labels:
