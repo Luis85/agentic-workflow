@@ -39,6 +39,7 @@ import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
+const defaultIssuesDir = resolve(here, "../../../../issues");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
 const defaultSpecsDir = resolve(here, "../../../../specs");
 
@@ -64,6 +65,12 @@ export interface ResolveTrackerDataResult {
 export interface ResolveTrackerDataInput {
   /** Canonical backlog directory. Defaults to `docs/backlog/`. */
   backlogDir?: string;
+  /**
+   * Legacy fallback directory. Defaults to `issues/`.
+   * Used automatically when `docs/backlog/` is absent or yields no entries.
+   * Pass explicitly to override the fallback path in tests.
+   */
+  issuesDir?: string;
   snapshotPath: string;
   workflowStates: ReadonlyArray<WorkflowState>;
   /** Injectable clock; defaults to wall-clock. */
@@ -337,11 +344,25 @@ export async function resolveTrackerData(
   const log = input.log ?? defaultLog;
 
   // Step 1 — read feature-tracked entries from docs/backlog/.
+  // If backlog is absent or yields no entries, fall back to issues/ (legacy).
   const backlogDir = input.backlogDir ?? defaultBacklogDir;
-  const localEntries = await readBacklogEntries(backlogDir, log);
+  let localEntries = await readBacklogEntries(backlogDir, log);
   log(
     `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${backlogDir}`,
   );
+
+  if (localEntries.size === 0) {
+    const issuesDir = input.issuesDir ?? defaultIssuesDir;
+    if (existsSync(issuesDir)) {
+      log(
+        `[astro-product-page] features: backlog empty or absent; falling back to legacy ${issuesDir}`,
+      );
+      localEntries = await readBacklogEntries(issuesDir, log);
+      log(
+        `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${issuesDir}`,
+      );
+    }
+  }
 
   // Step 2 — probe snapshot.
   const snapshotResult = await resolveSnapshot({
