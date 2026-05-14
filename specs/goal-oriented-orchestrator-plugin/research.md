@@ -252,7 +252,7 @@ Implement the goal-loop as a new conductor skill (`goal-loop` or `orchestrate-is
 - [Anthropic — Building effective AI agents](https://resources.anthropic.com/building-effective-ai-agents)
 - [LangGraph — Interrupts (HITL)](https://docs.langchain.com/oss/python/langgraph/interrupts)
 - [LangGraph — Making it easier to build human-in-the-loop agents](https://www.langchain.com/blog/making-it-easier-to-build-human-in-the-loop-agents-with-interrupt)
-- [Microsoft Research — Magentic-One: A Generalist Multi-Agent System](https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/)
+- [Microsoft Research — Magnetic-One: A Generalist Multi-Agent System](https://www.microsoft.com/en-us/research/articles/magentic-one-a-generalist-multi-agent-system-for-solving-complex-tasks/)
 - [Towards Data Science — Why Your Multi-Agent System is Failing: The 17x Error Trap](https://towardsdatascience.com/why-your-multi-agent-system-is-failing-escaping-the-17x-error-trap-of-the-bag-of-agents/)
 - [Anthropic — Building agents with the Claude Agent SDK](https://claude.com/blog/building-agents-with-the-claude-agent-sdk)
 - [GitHub Blog — From idea to PR: a guide to GitHub Copilot's agentic workflows](https://github.blog/ai-and-ml/github-copilot/from-idea-to-pr-a-guide-to-github-copilots-agentic-workflows/)
