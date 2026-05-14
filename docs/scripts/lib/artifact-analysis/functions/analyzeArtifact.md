@@ -10,8 +10,8 @@
 
 Read a single Markdown artifact and report its frontmatter completeness.
 
-Returns `null` when the file does not exist (uses
-[readArtifactOrNull](../../artifact-reader/functions/readArtifactOrNull.md) internally). Returns a report with
+Returns `null` when the file does not exist or cannot be read (uses
+[readArtifactSafe](../../artifact-reader/functions/readArtifactSafe.md) internally). Returns a report with
 `completenessScore` of 0 when the file is present but has no frontmatter
 block.
 
@@ -34,4 +34,4 @@ Fields to check for presence; defaults to
 
 [`ArtifactReport`](../interfaces/ArtifactReport.md) \| `null`
 
-Report, or `null` if the file is missing.
+Report, or `null` if the file is missing or unreadable.

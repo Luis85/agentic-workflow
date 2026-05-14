@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { readArtifactOrNull } from "./artifact-reader.js";
+import { readArtifactSafe } from "./artifact-reader.js";
 
 // Permissive passthrough schema — field types are intentionally unconstrained.
 // analyzeArtifact cares only about field presence, not value types, so using
@@ -29,33 +29,41 @@ export interface ArtifactReport {
   completenessScore: number;
 }
 
+// YAML `key:` (bare key, no scalar value) parses as {} — treat it as missing.
+function isEmptyValue(value: unknown): boolean {
+  if (value === undefined || value === null || value === "") return true;
+  if (typeof value === "object" && value !== null && Object.keys(value as Record<string, unknown>).length === 0) return true;
+  return false;
+}
+
+function toStringField(value: unknown): string {
+  return isEmptyValue(value) ? "unknown" : String(value);
+}
+
 /**
  * Read a single Markdown artifact and report its frontmatter completeness.
  *
- * Returns `null` when the file does not exist (uses
- * {@link readArtifactOrNull} internally). Returns a report with
+ * Returns `null` when the file does not exist or cannot be read (uses
+ * {@link readArtifactSafe} internally). Returns a report with
  * `completenessScore` of 0 when the file is present but has no frontmatter
  * block.
  *
  * @param filePath - Absolute path to the Markdown artifact.
  * @param requiredFields - Fields to check for presence; defaults to
  *   {@link KNOWN_REQUIRED_FIELDS}.
- * @returns Report, or `null` if the file is missing.
+ * @returns Report, or `null` if the file is missing or unreadable.
  */
 export function analyzeArtifact(
   filePath: string,
   requiredFields: readonly string[] = KNOWN_REQUIRED_FIELDS,
 ): ArtifactReport | null {
-  const artifact = readArtifactOrNull(filePath, ArtifactFrontmatterSchema);
+  const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
   if (!artifact) return null;
 
-  const hasFrontmatter = artifact.frontmatterRaw !== "";
-  const data = hasFrontmatter ? (artifact.data as Record<string, unknown>) : {};
+  const hasFm = artifact.frontmatterRaw !== "";
+  const data = hasFm ? (artifact.data as Record<string, unknown>) : {};
 
-  const present = requiredFields.filter((field) => {
-    const value = data[field];
-    return value !== undefined && value !== null && value !== "";
-  });
+  const present = requiredFields.filter((field) => !isEmptyValue(data[field]));
   const missing = requiredFields.filter((field) => !present.includes(field));
 
   const score =
@@ -65,8 +73,8 @@ export function analyzeArtifact(
 
   return {
     path: filePath,
-    stage: String(data["stage"] ?? "unknown"),
-    status: String(data["status"] ?? "unknown"),
+    stage: toStringField(data["stage"]),
+    status: toStringField(data["status"]),
     requiredFieldsPresent: present,
     missingFields: missing,
     completenessScore: score,
@@ -81,9 +89,9 @@ export function analyzeArtifact(
  * `safeExtractFrontmatter`.
  *
  * @param filePath - Absolute path to the Markdown artifact.
- * @returns `true` if the file exists and has a non-empty YAML frontmatter block.
+ * @returns `true` if the file exists, is readable, and has a non-empty YAML frontmatter block.
  */
 export function hasFrontmatter(filePath: string): boolean {
-  const artifact = readArtifactOrNull(filePath, ArtifactFrontmatterSchema);
+  const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
   return artifact !== null && artifact.frontmatterRaw !== "";
 }

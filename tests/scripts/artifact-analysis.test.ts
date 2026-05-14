@@ -118,6 +118,22 @@ test("hasFrontmatter returns false when file has no frontmatter block", () => {
   expect(hasFrontmatter(filePath)).toBe(false);
 });
 
+test("analyzeArtifact treats bare YAML key (empty-object value) as missing", () => {
+  const dir = makeTmp();
+  const filePath = path.join(dir, "bare-key.md");
+  // YAML `status:` with no value parses as {} — must be treated as missing.
+  fs.writeFileSync(filePath, "---\ntitle: T\nstage:\nstatus:\n---\n", "utf8");
+
+  const result = analyzeArtifact(filePath, ["title", "stage", "status"]);
+
+  expect(result).not.toBeNull();
+  expect(result!.missingFields).toContain("stage");
+  expect(result!.missingFields).toContain("status");
+  expect(result!.stage).toBe("unknown");
+  expect(result!.status).toBe("unknown");
+  expect(result!.completenessScore).toBeLessThan(100);
+});
+
 test("hasFrontmatter returns true when file has a non-empty frontmatter block", () => {
   const dir = makeTmp();
   const filePath = path.join(dir, "has-fm.md");

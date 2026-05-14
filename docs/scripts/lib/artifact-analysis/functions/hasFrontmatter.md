@@ -26,4 +26,4 @@ Absolute path to the Markdown artifact.
 
 `boolean`
 
-`true` if the file exists and has a non-empty YAML frontmatter block.
+`true` if the file exists, is readable, and has a non-empty YAML frontmatter block.
