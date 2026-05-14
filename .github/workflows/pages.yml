@@ -14,6 +14,7 @@ on:
       - 'docs/steering/**'
       - 'specs/**'
       - 'issues/**'
+      - 'package.json'
   workflow_dispatch: {}
   workflow_call: {}
 
