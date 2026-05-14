@@ -160,7 +160,7 @@ This specification covers the v1 implementation of the OODA Loop Plugin for Spec
 3. Display wizard header (design.md Part B §1 exact copy):
    ```
    OODA Loop Plugin — First-run setup
-   No ooda-sources.yaml found. I’ll create one with sensible defaults.
+   No ooda-sources.yaml found. I'll create one with sensible defaults.
    ```
 
 4. Display the proposed `ooda-sources.yaml` content verbatim (syntax-highlighted YAML block).
@@ -425,7 +425,7 @@ Action ordering: highest-urgency items first; within urgency tier, order by `tie
 
 2. Display selection prompt (design.md Part B §12 exact copy):
    ```
-   Enter action numbers to run (comma-separated), ‘all’, or ‘none’:
+   Enter action numbers to run (comma-separated), 'all', or 'none':
    ```
    Wait for user input (no timeout on this prompt).
 
@@ -916,7 +916,7 @@ The plugin ships a recommended `settings.json` fragment. Integrators SHOULD merg
       "mcp__github__remove_label",
       "mcp__github__create_issue_comment",
       "mcp__github__add_pull_request_review_comment",
-      "mcp__github__request_copilot_review",
+      "mcp__github__update_pull_request",
       "mcp__github__create_issue",
       "mcp__github__update_issue",
       "mcp__github__delete_issue_comment",
@@ -1038,7 +1038,7 @@ The plugin ships a recommended `settings.json` fragment. Integrators SHOULD merg
 
 ### SPECDOC-OODA-030 — Test scenario index
 
-Test scenarios are fully specified in `specs/ooda-loop-plugin/tests.md`. This index lists scenario IDs mapped to SPECDOC items for traceability.
+Test scenarios are embedded in this specification. This index lists scenario IDs mapped to SPECDOC items for traceability.
 
 | TEST-OODA | Scenario (short) | SPECDOC coverage |
 |---|---|---|
@@ -1091,7 +1091,7 @@ Test scenarios are fully specified in `specs/ooda-loop-plugin/tests.md`. This in
 | TEST-OODA-047 | Schema: duplicate source `id` rejected | SPECDOC-OODA-021 |
 | TEST-OODA-048 | Idempotency: `add_label` already present | SPECDOC-OODA-024 |
 | TEST-OODA-049 | Idempotency: `create_draft_issue` duplicate guard | SPECDOC-OODA-029 |
-| TEST-OODA-050 | Latency: orient phase ≤ 20s budget (smoke) | SPECDOC-OODA-023 |
+| TEST-OODA-050 | Latency: orient phase ≤ 20s budget (smoke) | SPECDOC-OODA-033 |
 | TEST-OODA-051 | Secret: no token in any persisted file | SPECDOC-OODA-025 |
 | TEST-OODA-052 | Wizard: `git remote -v` fails — placeholder used | SPECDOC-OODA-002 |
 | TEST-OODA-053 | Wizard: non-GitHub remote — placeholder used | SPECDOC-OODA-002 |
