@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Diagnostic } from "./lib/diagnostics.js";
 import { failIfErrors, markdownFiles, readText, relativeToRoot } from "./lib/repo.js";
 import {
@@ -10,6 +11,10 @@ import {
   stripCodeRegions,
 } from "./lib/markdown-links.js";
 import { registerCheck } from "./lib/tasks.js";
+
+function isMain(): boolean {
+  return process.argv[1] === fileURLToPath(import.meta.url);
+}
 
 const linkPattern = /!?\[[^\]]*?\]\(([^)\s]+(?:\s+"[^"]*")?)\)/g;
 
@@ -67,4 +72,6 @@ registerCheck({
 });
 
 // CLI execution — runs when invoked directly (e.g. `tsx scripts/check-markdown-links.ts`).
-failIfErrors(runMarkdownLinksCheck(), "check:links");
+if (isMain()) {
+  failIfErrors(runMarkdownLinksCheck(), "check:links");
+}

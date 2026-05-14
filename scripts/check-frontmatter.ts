@@ -1,4 +1,5 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import type { Diagnostic } from "./lib/diagnostics.js";
 import { frontmatterDiagnostic, futureDateDiagnostics, requiredKeyDiagnostics } from "./lib/frontmatter.js";
@@ -10,6 +11,10 @@ import {
 } from "./lib/repo.js";
 import { artifactStatuses, workflowStages, workflowStatuses } from "./lib/workflow-schema.js";
 import { registerCheck } from "./lib/tasks.js";
+
+function isMain(): boolean {
+  return process.argv[1] === fileURLToPath(import.meta.url);
+}
 
 // Passthrough schema: check-frontmatter validates field presence and values
 // across many different file types. readArtifact provides frontmatterRaw and
@@ -84,7 +89,9 @@ registerCheck({
 });
 
 // CLI execution — runs when invoked directly (e.g. `tsx scripts/check-frontmatter.ts`).
-failIfErrors(runFrontmatterCheck(), "check:frontmatter");
+if (isMain()) {
+  failIfErrors(runFrontmatterCheck(), "check:frontmatter");
+}
 
 function isAdr(rel: string): boolean {
   return /^docs\/adr\/0\d{3}-.+\.md$/.test(rel);

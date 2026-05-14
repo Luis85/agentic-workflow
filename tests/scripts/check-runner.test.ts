@@ -1,4 +1,4 @@
-import { test, expect, beforeEach } from "vitest";
+import { test, expect, beforeEach, afterEach } from "vitest";
 import { registry, registerCheck } from "../../scripts/lib/tasks.js";
 import { checksForChangedPaths } from "../../scripts/lib/changed-checks.js";
 import type { Check } from "../../scripts/lib/check-contract.js";
@@ -9,10 +9,9 @@ let registryBaseLength: number;
 beforeEach(() => {
   registryBaseLength = registry.length;
 });
-
-function addedChecks(): Check[] {
-  return registry.slice(registryBaseLength);
-}
+afterEach(() => {
+  registry.splice(registryBaseLength);
+});
 
 // ---------------------------------------------------------------------------
 // Registry filtering
