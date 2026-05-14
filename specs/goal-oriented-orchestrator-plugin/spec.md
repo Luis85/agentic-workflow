@@ -524,7 +524,7 @@ Each entry in `agents` MUST conform to:
 
 ### 14.4 Completeness requirement
 
-The `commands` array MUST contain one entry for every `.md` file under `.claude/commands/` (recursively), except `README.md` files at any level. The `agents` array MUST contain one entry for every `.md` file under `.claude/agents/`, except `README.md` files.
+The `commands` array MUST contain one entry for every `.md` file under `.claude/commands/` (recursively), except `README.md` files. The `agents` array MUST contain one entry for every `.md` file under `.claude/agents/`, except `README.md` files.
 
 **Contract:** No command or agent may be omitted from the manifest.
 
@@ -808,52 +808,52 @@ interface ReviewSummary {
 
 | Test ID | Description | Coverage |
 |---|---|---|
-| TEST-ORCH-001 | GoalLoopState initialisation — status=active, currentPhase=scope, all gates=pending | SPEC-ORCH-011 |
-| TEST-ORCH-002 | GoalLoopState task status transitions: pending→running→done | SPEC-ORCH-011 |
-| TEST-ORCH-003 | GoalLoopState task status transitions: pending→running→failed | SPEC-ORCH-011 |
-| TEST-ORCH-004 | GoalLoopState task status transitions: failed→skipped (on user skip) | SPEC-ORCH-011 |
-| TEST-ORCH-005 | Gate status transitions: gate_1 pending→approved, pending→rejected | SPEC-ORCH-011 |
-| TEST-ORCH-006 | TaskPlan DAG — no cycle: valid DAG accepted | SPEC-ORCH-006 |
-| TEST-ORCH-007 | TaskPlan DAG — cycle: EC-ORCH-008 raised | SPEC-ORCH-006 |
-| TEST-ORCH-008 | Topological sort: tasks with no deps execute before dependent tasks | SPEC-ORCH-007 |
-| TEST-ORCH-009 | Concurrency cap: max 3 running tasks during implement wave | SPEC-ORCH-007 §7.1 |
-| TEST-ORCH-010 | Concurrency cap: max 5 running tasks during research wave | SPEC-ORCH-004 §4.1 |
-| TEST-ORCH-011 | Stall detection — timeout: task stalled after 5 min with no output | SPEC-ORCH-008 §8.1 |
-| TEST-ORCH-012 | Stall detection — identical output: 10 consecutive identical outputs | SPEC-ORCH-008 §8.1 |
-| TEST-ORCH-013 | Stall detection — tool repeat: 20 identical tool calls | SPEC-ORCH-008 §8.1 |
-| TEST-ORCH-014 | Error code EC-ORCH-008 emitted on DAG cycle | SPEC-ORCH-006 |
-| TEST-ORCH-015 | Error code EC-ORCH-009 emitted when concurrency limit hit | SPEC-ORCH-007 |
-| TEST-ORCH-016 | Error code EC-ORCH-011 emitted for invalid task ID | SPEC-ORCH-006 |
-| TEST-ORCH-017 | scope.md schema — all required frontmatter fields present | SPEC-ORCH-012 §12.1 |
-| TEST-ORCH-018 | scope.md schema — acceptance criteria EARS format (AC-NNN prefix, WHEN/SHALL) | SPEC-ORCH-012 §12.3 |
-| TEST-ORCH-019 | session-summary.md schema — frontmatter fields and required sections | SPEC-ORCH-013 |
-| TEST-ORCH-020 | session-summary.md — multiple sessions append with separator | SPEC-ORCH-013 |
-| TEST-ORCH-021 | plugin.json commands entry — name regex passes for valid name | SPEC-ORCH-014 §14.2 |
-| TEST-ORCH-022 | plugin.json commands entry — name regex fails for invalid name (uppercase, space) | SPEC-ORCH-014 §14.2 |
-| TEST-ORCH-023 | plugin.json agents entry — description truncated at 200 chars | SPEC-ORCH-014 §14.3 |
+| TEST-ORCH-001 | GoalLoopState initialisation — status=active, currentPhase=scope, all gates=pending | SPEC-ORCH-011, REQ-ORCH-002 |
+| TEST-ORCH-002 | GoalLoopState task status transitions: pending→running→done | SPEC-ORCH-011, REQ-ORCH-002 |
+| TEST-ORCH-003 | GoalLoopState task status transitions: pending→running→failed | SPEC-ORCH-011, REQ-ORCH-002 |
+| TEST-ORCH-004 | GoalLoopState task status transitions: failed→skipped (on user skip) | SPEC-ORCH-011, REQ-ORCH-022 |
+| TEST-ORCH-005 | Gate status transitions: gate_1 pending→approved, pending→rejected | SPEC-ORCH-011, REQ-ORCH-022 |
+| TEST-ORCH-006 | TaskPlan DAG — no cycle: valid DAG accepted | SPEC-ORCH-006, REQ-ORCH-012 |
+| TEST-ORCH-007 | TaskPlan DAG — cycle: EC-ORCH-008 raised | SPEC-ORCH-006, REQ-ORCH-012 |
+| TEST-ORCH-008 | Topological sort: tasks with no deps execute before dependent tasks | SPEC-ORCH-007, REQ-ORCH-013 |
+| TEST-ORCH-009 | Concurrency cap: max 3 running tasks during implement wave | SPEC-ORCH-007 §7.1, REQ-ORCH-013 |
+| TEST-ORCH-010 | Concurrency cap: max 5 running tasks during research wave | SPEC-ORCH-004 §4.1, REQ-ORCH-009 |
+| TEST-ORCH-011 | Stall detection — timeout: task stalled after 5 min with no output | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
+| TEST-ORCH-012 | Stall detection — identical output: 10 consecutive identical outputs | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
+| TEST-ORCH-013 | Stall detection — tool repeat: 20 identical tool calls | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
+| TEST-ORCH-014 | Error code EC-ORCH-008 emitted on DAG cycle | SPEC-ORCH-006, REQ-ORCH-012 |
+| TEST-ORCH-015 | Error code EC-ORCH-009 emitted when concurrency limit hit | SPEC-ORCH-007, REQ-ORCH-013 |
+| TEST-ORCH-016 | Error code EC-ORCH-011 emitted for invalid task ID | SPEC-ORCH-006, REQ-ORCH-012 |
+| TEST-ORCH-017 | scope.md schema — all required frontmatter fields present | SPEC-ORCH-012 §12.1, REQ-ORCH-008 |
+| TEST-ORCH-018 | scope.md schema — acceptance criteria EARS format (AC-NNN prefix, WHEN/SHALL) | SPEC-ORCH-012 §12.3, REQ-ORCH-008 |
+| TEST-ORCH-019 | session-summary.md schema — frontmatter fields and required sections | SPEC-ORCH-013, REQ-ORCH-016 |
+| TEST-ORCH-020 | session-summary.md — multiple sessions append with separator | SPEC-ORCH-013, REQ-ORCH-016 |
+| TEST-ORCH-021 | plugin.json commands entry — name regex passes for valid name | SPEC-ORCH-014 §14.2, REQ-ORCH-017 |
+| TEST-ORCH-022 | plugin.json commands entry — name regex fails for invalid name (uppercase, space) | SPEC-ORCH-014 §14.2, REQ-ORCH-017 |
+| TEST-ORCH-023 | plugin.json agents entry — description truncated at 200 chars | SPEC-ORCH-014 §14.3, REQ-ORCH-017 |
 
 ### 21.2 Integration tests
 
 | Test ID | Description | Type | Coverage |
 |---|---|---|---|
-| TEST-ORCH-024 | Goal-loop happy path: scope → Gate 1 approved → research → design → Gate 2 approved → plan → implement → review → Gate 3 approved → summary | integration | SPEC-ORCH-002–010 |
-| TEST-ORCH-025 | Gate 1 reject-and-edit cycle: scope edited twice before approval | integration | SPEC-ORCH-003 §3.3 |
-| TEST-ORCH-026 | Gate 2 abort: session terminates; workflow-state.md status=aborted | integration | SPEC-ORCH-005 §5.3 |
+| TEST-ORCH-024 | Goal-loop happy path: scope → Gate 1 approved → research → design → Gate 2 approved → plan → implement → review → Gate 3 approved → summary | integration | SPEC-ORCH-002–010, REQ-ORCH-006 |
+| TEST-ORCH-025 | Gate 1 reject-and-edit cycle: scope edited twice before approval | integration | SPEC-ORCH-003 §3.3, REQ-ORCH-008 |
+| TEST-ORCH-026 | Gate 2 abort: session terminates; workflow-state.md status=aborted | integration | SPEC-ORCH-005 §5.3, REQ-ORCH-022 |
 | TEST-ORCH-027 | Plugin packaging — `--check` mode passes: both files present and valid; exit code 0; no writes to `claude-plugin/specorator` | integration | NFR-ORCH-005 |
-| TEST-ORCH-028 | Plugin packaging — `--check` mode fails: diff detected; exit code 1; unified diff on stdout | integration | SPEC-ORCH-016 §16.2 |
-| TEST-ORCH-029 | Plugin packaging — missing source file: exit code 2 | integration | SPEC-ORCH-016 §16.3 |
-| TEST-ORCH-030 | Plugin packaging — schema validation error: exit code 3 | integration | SPEC-ORCH-016 §16.3 |
-| TEST-ORCH-031 | check-agents.ts R-ORCH-TOOLS pass: correct tools list | integration | SPEC-ORCH-017 |
-| TEST-ORCH-032 | check-agents.ts R-ORCH-TOOLS fail: extra tool added; EC-ORCH-015 emitted with correct message | integration | SPEC-ORCH-017 §17.2 |
+| TEST-ORCH-028 | Plugin packaging — `--check` mode fails: diff detected; exit code 1; unified diff on stdout | integration | SPEC-ORCH-016 §16.2, REQ-ORCH-019 |
+| TEST-ORCH-029 | Plugin packaging — missing source file: exit code 2 | integration | SPEC-ORCH-016 §16.3, REQ-ORCH-019 |
+| TEST-ORCH-030 | Plugin packaging — schema validation error: exit code 3 | integration | SPEC-ORCH-016 §16.3, REQ-ORCH-019 |
+| TEST-ORCH-031 | check-agents.ts R-ORCH-TOOLS pass: correct tools list | integration | SPEC-ORCH-017, REQ-ORCH-020 |
+| TEST-ORCH-032 | check-agents.ts R-ORCH-TOOLS fail: extra tool added; EC-ORCH-015 emitted with correct message | integration | SPEC-ORCH-017 §17.2, REQ-ORCH-020 |
 
 ### 21.3 End-to-end tests
 
 | Test ID | Description | Type | Coverage |
 |---|---|---|---|
-| TEST-ORCH-033 | Full session: user goal → completed session-summary.md committed to branch | e2e | SPEC-ORCH-002–013 |
+| TEST-ORCH-033 | Full session: user goal → completed session-summary.md committed to branch | e2e | SPEC-ORCH-002–013, REQ-ORCH-016 |
 | TEST-ORCH-034 | Backward compatibility: invoke all 85 slash commands in sequence; each produces its expected artifact with no orchestrator interference | e2e | REQ-ORCH-021, NFR-ORCH-004 |
-| TEST-ORCH-035 | Stall recovery: task stalls at implement wave; user retries; task completes | e2e | SPEC-ORCH-008 |
-| TEST-ORCH-036 | Task failure max retries: task fails 3 times; user skips; session completes with partial results | e2e | SPEC-ORCH-007 §7.3 |
+| TEST-ORCH-035 | Stall recovery: task stalls at implement wave; user retries; task completes | e2e | SPEC-ORCH-008, REQ-ORCH-014 |
+| TEST-ORCH-036 | Task failure max retries: task fails 3 times; user skips; session completes with partial results | e2e | SPEC-ORCH-007 §7.3, REQ-ORCH-013 |
 
 ---
 
