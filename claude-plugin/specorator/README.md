@@ -63,6 +63,16 @@ Or smoke-test the plugin directly without marketplace install:
 claude --plugin-dir ./claude-plugin/specorator
 ```
 
+> **Important — executable permissions for `--plugin-dir` and marketplace installs:**
+> The `bin/` scripts are stored in git with mode `100644`. The `postinstall` npm
+> lifecycle step (which runs `chmod +x`) is **not** executed for `--plugin-dir`
+> or marketplace installs. If `specorator-*` commands fail with
+> `Permission denied` (exit 126), make them executable once:
+>
+> ```bash
+> chmod +x claude-plugin/specorator/bin/*
+> ```
+
 Installing the plugin makes the reusable Claude layer available. Claude Code does not currently expose a documented plugin post-install hook for running project setup automatically, so `/specorator:welcome` is the first-run guide. It dry-runs initialization, summarizes the report, and recommends the next workflow entry point.
 
 To create durable project files in the folder opened in Claude Code, run:
@@ -84,3 +94,7 @@ When Specorator is installed as a Claude Code plugin and the `bin/` directory is
 | `specorator-doctor` | `npm run doctor` |
 | `specorator-self-check` | `npm run self-check` |
 | `specorator-quality-metrics` | `npm run quality:metrics` |
+
+> **Note:** For `--plugin-dir` and marketplace installs, the npm `postinstall`
+> lifecycle step does not run. If the commands above are not executable, run
+> `chmod +x claude-plugin/specorator/bin/*` from the repository root.

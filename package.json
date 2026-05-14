@@ -47,7 +47,7 @@
     "npm-shrinkwrap.json"
   ],
   "scripts": {
-    "postinstall": "node -e \"const fs=require('fs'),d='claude-plugin/specorator/bin';fs.existsSync(d)&&fs.readdirSync(d).forEach(f=>fs.chmodSync(d+'/'+f,0o755))\"",
+    "postinstall": "node -e \"const fs=require('fs'),d='claude-plugin/specorator/bin';if(fs.existsSync(d)){fs.readdirSync(d).forEach(f=>fs.chmodSync(d+'/'+f,0o755));console.log('specorator: bin scripts made executable (npm install path). For --plugin-dir or marketplace installs run: chmod +x claude-plugin/specorator/bin/*')}else{console.log('specorator: bin/ not found, skipping chmod')}\"",
     "doctor": "tsx scripts/doctor.ts",
     "init:project": "tsx scripts/init-project.ts",
     "self-check": "tsx scripts/self-check.ts",
