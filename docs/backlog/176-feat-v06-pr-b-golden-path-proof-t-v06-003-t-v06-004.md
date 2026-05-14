@@ -24,7 +24,7 @@ events_count: 2
 locked: false
 feature_slug: null
 stage: null
-roadmap_status: planned
+roadmap_status: shipped
 draft: false
 merged: true
 merged_at: 2026-05-13T22:51:59Z
@@ -41,7 +41,7 @@ tags:
   - roadmap:golden-path-proof
   - kind/pull-request
   - type/pull-request
-  - status/planned
+  - status/shipped
 ---
 
 Source: https://github.com/Luis85/agentic-workflow/pull/176
