@@ -16,9 +16,12 @@ const TraceabilityStateFrontmatterSchema = z.object({
 });
 
 // Schema for per-artifact frontmatter fields checked during traceability.
+// z.unknown() prevents parse failure when fields have non-string YAML values
+// (e.g. `feature: 42`); validateDocumentFrontmatter coerces to string before
+// comparison so checks still run instead of being silently skipped.
 const TraceabilityArtifactFrontmatterSchema = z.object({
-  feature: z.string().optional(),
-  id: z.string().optional(),
+  feature: z.unknown().optional(),
+  id: z.unknown().optional(),
 });
 
 const fieldPattern = /^-\s+\*\*(Satisfies|Depends on|Links|Requirement):\*\*\s+(.+)$/gim;
@@ -167,11 +170,13 @@ function validateDocumentFrontmatter(
   const parseResult = TraceabilityArtifactFrontmatterSchema.safeParse(rawData);
   if (!parseResult.success) return;
   const data = parseResult.data;
-  if (data.feature && data.feature !== state.feature) {
+  const feature = typeof data.feature === "string" ? data.feature : undefined;
+  const id = typeof data.id === "string" ? data.id : undefined;
+  if (feature && feature !== state.feature) {
     errors.push(`${record.rel} frontmatter feature must match workflow feature: ${state.feature}`);
   }
-  if (data.id) {
-    const areaMatch = String(data.id).match(/^[A-Z-]+-([A-Z][A-Z0-9]*)-\d{3}$/);
+  if (id) {
+    const areaMatch = id.match(/^[A-Z-]+-([A-Z][A-Z0-9]*)-\d{3}$/);
     if (areaMatch && areaMatch[1] !== state.area) {
       errors.push(`${record.rel} frontmatter id area ${areaMatch[1]} must match workflow area ${state.area}`);
     }

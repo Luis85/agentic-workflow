@@ -305,8 +305,12 @@ function readLocalFiles(): LocalFile[] {
     const artifact = readArtifactOrNull(full, BacklogRawSchema);
     if (!artifact) continue;
     if (artifact.frontmatterRaw === "") {
-      console.error(`sync:backlog: empty frontmatter block in ${full} — treating as corrupted and skipping`);
-      continue;
+      // Empty frontmatter is the same corruption class as a parse error: if we
+      // proceed without this record, planBacklogSync treats it as missing and may
+      // overwrite it, destroying Specorator-owned fields (feature_slug, stage,
+      // roadmap_status). Abort rather than silently drop.
+      console.error(`sync:backlog: empty frontmatter block in ${full} — treating as corrupted and aborting`);
+      process.exit(1);
     }
     let frontmatter: ReturnType<typeof parseBacklogFrontmatter>;
     try {
