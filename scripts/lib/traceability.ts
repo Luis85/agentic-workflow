@@ -170,8 +170,11 @@ function validateDocumentFrontmatter(
   const parseResult = TraceabilityArtifactFrontmatterSchema.safeParse(rawData);
   if (!parseResult.success) return;
   const data = parseResult.data;
-  const feature = typeof data.feature === "string" ? data.feature : undefined;
-  const id = typeof data.id === "string" ? data.id : undefined;
+  // Coerce non-string values to string so that malformed-but-truthy frontmatter
+  // (e.g. `feature: 42`) still triggers a mismatch diagnostic rather than being
+  // silently treated as absent.
+  const feature = data.feature != null ? String(data.feature) : undefined;
+  const id = data.id != null ? String(data.id) : undefined;
   if (feature && feature !== state.feature) {
     errors.push(`${record.rel} frontmatter feature must match workflow feature: ${state.feature}`);
   }
