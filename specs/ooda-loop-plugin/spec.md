@@ -1041,66 +1041,66 @@ The plugin ships a recommended `settings.json` fragment. Integrators SHOULD merg
 
 Test scenarios are embedded in this specification. This index lists scenario IDs mapped to SPECDOC items for traceability.
 
-| TEST-OODA | Scenario (short) | SPECDOC coverage |
-|---|---|---|
-| TEST-OODA-001 | `/ooda:brief` with valid config — full happy path | SPECDOC-OODA-001, 003, 005, 006, 007, 009, 011, 012 |
-| TEST-OODA-002 | `/ooda:brief` with absent config — first-run wizard confirmed | SPECDOC-OODA-001, 002 |
-| TEST-OODA-003 | `/ooda:brief` with absent config — wizard declined | SPECDOC-OODA-002 |
-| TEST-OODA-004 | `/ooda:brief` with invalid config (schema error) | SPECDOC-OODA-001 (EC-OODA-001) |
-| TEST-OODA-005 | Observe: all sources fail | SPECDOC-OODA-003 (EC-OODA-002) |
-| TEST-OODA-006 | Observe: partial source failure | SPECDOC-OODA-003 (EC-OODA-003) |
-| TEST-OODA-007 | Observe: empty results (0 items) | SPECDOC-OODA-023 |
-| TEST-OODA-008 | Orient: produces `items: []` (no suggestions) | SPECDOC-OODA-005, 023 |
-| TEST-OODA-009 | Decide: `actions: []` (no plan) | SPECDOC-OODA-006 |
-| TEST-OODA-010 | Act: user selects `none` | SPECDOC-OODA-007 |
-| TEST-OODA-011 | Act: user selects `all` | SPECDOC-OODA-007, 009 |
-| TEST-OODA-012 | Act: user selects subset | SPECDOC-OODA-007 |
-| TEST-OODA-013 | Act: invalid selection ×3 — treated as none | SPECDOC-OODA-007 (EC-OODA-006) |
-| TEST-OODA-014 | Act: `add_label` — success + undo y | SPECDOC-OODA-009, 020 |
-| TEST-OODA-015 | Act: `add_label` — success + undo N | SPECDOC-OODA-009, 020 |
-| TEST-OODA-016 | Act: `add_label` — success + undo timeout | SPECDOC-OODA-028 |
-| TEST-OODA-017 | Act: `add_label` — MCP call fails | SPECDOC-OODA-009 (EC-OODA-005) |
-| TEST-OODA-018 | Act: `remove_label` — label already absent (404) | SPECDOC-OODA-024 |
-| TEST-OODA-019 | Act: `post_comment` — success + undo (delete available) | SPECDOC-OODA-009 |
-| TEST-OODA-020 | Act: `post_comment` — delete unavailable (EC-OODA-008) | SPECDOC-OODA-009 |
-| TEST-OODA-021 | Act: `add_reviewer` — success (no undo) | SPECDOC-OODA-009 |
-| TEST-OODA-022 | Act: `create_draft_issue` — success + undo (close) | SPECDOC-OODA-009 |
-| TEST-OODA-023 | Act: `create_draft_issue` — duplicate guard fires | SPECDOC-OODA-029 |
-| TEST-OODA-024 | Act: reversal MCP call fails (EC-OODA-007) | SPECDOC-OODA-020 |
-| TEST-OODA-025 | JSONL write: first run (file absent) | SPECDOC-OODA-025 |
-| TEST-OODA-026 | JSONL write: append to existing file | SPECDOC-OODA-011 |
-| TEST-OODA-027 | JSONL write: disk full — non-blocking notice | SPECDOC-OODA-011 (EC-OODA-010) |
-| TEST-OODA-028 | Brief write: `briefs/` absent (auto-create) | SPECDOC-OODA-026 |
-| TEST-OODA-029 | Brief write: fails (non-blocking) | SPECDOC-OODA-012 (EC-OODA-011) |
-| TEST-OODA-030 | Scratch dir: deleted after successful run | SPECDOC-OODA-013 |
-| TEST-OODA-031 | Scratch dir: deletion fails — non-blocking notice | SPECDOC-OODA-013 |
-| TEST-OODA-032 | `/ooda:status` — config present, events exist | SPECDOC-OODA-014 |
-| TEST-OODA-033 | `/ooda:status` — config absent, no events | SPECDOC-OODA-014 |
-| TEST-OODA-034 | `/ooda:history` — default (10) | SPECDOC-OODA-015 |
-| TEST-OODA-035 | `/ooda:history 3` | SPECDOC-OODA-015 |
-| TEST-OODA-036 | `/ooda:config` — present | SPECDOC-OODA-016 |
-| TEST-OODA-037 | `/ooda:config` — absent | SPECDOC-OODA-016 |
-| TEST-OODA-038 | Permission block: Tier 1 tool allowed | SPECDOC-OODA-022 |
-| TEST-OODA-039 | Permission block: Tier 3 tool denied | SPECDOC-OODA-022 |
-| TEST-OODA-040 | `max_actions_per_run` cap enforced | SPECDOC-OODA-027 |
-| TEST-OODA-041 | Orient agent: no MCP calls made | SPECDOC-OODA-006 |
-| TEST-OODA-042 | Decide agent: no MCP calls made | SPECDOC-OODA-008 |
-| TEST-OODA-043 | Decide agent: deduplication (same item+op) | SPECDOC-OODA-008 |
-| TEST-OODA-044 | Observe: deduplication across sources | SPECDOC-OODA-003 |
-| TEST-OODA-045 | Schema: `version` != "1" rejected | SPECDOC-OODA-021 |
-| TEST-OODA-046 | Schema: `limit` out of range rejected | SPECDOC-OODA-021 |
-| TEST-OODA-047 | Schema: duplicate source `id` rejected | SPECDOC-OODA-021 |
-| TEST-OODA-048 | Idempotency: `add_label` already present | SPECDOC-OODA-024 |
-| TEST-OODA-049 | Idempotency: `create_draft_issue` duplicate guard | SPECDOC-OODA-029 |
-| TEST-OODA-050 | Latency: orient phase ≤ 20s budget (smoke) | SPECDOC-OODA-033 |
-| TEST-OODA-051 | Secret: no token in any persisted file | SPECDOC-OODA-025 |
-| TEST-OODA-052 | Wizard: `git remote -v` fails — placeholder used | SPECDOC-OODA-002 |
-| TEST-OODA-053 | Wizard: non-GitHub remote — placeholder used | SPECDOC-OODA-002 |
-| TEST-OODA-054 | First-run wizard: declined — no file written | SPECDOC-OODA-002 |
-| TEST-OODA-055 | JSONL atomic write: rename used (not direct overwrite) | SPECDOC-OODA-011 |
-| TEST-OODA-056 | `add_reviewer` uses `mcp__github__update_pull_request` | SPECDOC-OODA-009 |
-| TEST-OODA-057 | `mcp__github__update_issue` in allow list | SPECDOC-OODA-022 |
-| TEST-OODA-058 | `mcp__github__delete_*` not in deny list | SPECDOC-OODA-022 |
+| TEST-OODA | Scenario (short) | SPECDOC coverage | Requirements |
+|---|---|---|---|
+| TEST-OODA-001 | `/ooda:brief` with valid config — full happy path | SPECDOC-OODA-001, 003, 005, 006, 007, 009, 011, 012 | REQ-OODA-001, REQ-OODA-002, REQ-OODA-006, REQ-OODA-009, REQ-OODA-012, REQ-OODA-014, REQ-OODA-022, REQ-OODA-028 |
+| TEST-OODA-002 | `/ooda:brief` with absent config — first-run wizard confirmed | SPECDOC-OODA-001, 002 | REQ-OODA-001, REQ-OODA-022, REQ-OODA-023, REQ-OODA-024 |
+| TEST-OODA-003 | `/ooda:brief` with absent config — wizard declined | SPECDOC-OODA-002 | REQ-OODA-022, REQ-OODA-023, REQ-OODA-024 |
+| TEST-OODA-004 | `/ooda:brief` with invalid config (schema error) | SPECDOC-OODA-001 (EC-OODA-001) | REQ-OODA-001, REQ-OODA-022 |
+| TEST-OODA-005 | Observe: all sources fail | SPECDOC-OODA-003 (EC-OODA-002) | REQ-OODA-002, REQ-OODA-003, REQ-OODA-004, REQ-OODA-005 |
+| TEST-OODA-006 | Observe: partial source failure | SPECDOC-OODA-003 (EC-OODA-003) | REQ-OODA-002, REQ-OODA-003, REQ-OODA-004, REQ-OODA-005 |
+| TEST-OODA-007 | Observe: empty results (0 items) | SPECDOC-OODA-023 | REQ-OODA-005, REQ-OODA-011 |
+| TEST-OODA-008 | Orient: produces `items: []` (no suggestions) | SPECDOC-OODA-005, 023 | REQ-OODA-005, REQ-OODA-006, REQ-OODA-007, REQ-OODA-008, REQ-OODA-011 |
+| TEST-OODA-009 | Decide: `actions: []` (no plan) | SPECDOC-OODA-006 | REQ-OODA-009, REQ-OODA-010, REQ-OODA-011 |
+| TEST-OODA-010 | Act: user selects `none` | SPECDOC-OODA-007 | REQ-OODA-012, REQ-OODA-013 |
+| TEST-OODA-011 | Act: user selects `all` | SPECDOC-OODA-007, 009 | REQ-OODA-012, REQ-OODA-013, REQ-OODA-014, REQ-OODA-015 |
+| TEST-OODA-012 | Act: user selects subset | SPECDOC-OODA-007 | REQ-OODA-012, REQ-OODA-013 |
+| TEST-OODA-013 | Act: invalid selection ×3 — treated as none | SPECDOC-OODA-007 (EC-OODA-006) | REQ-OODA-012, REQ-OODA-013 |
+| TEST-OODA-014 | Act: `add_label` — success + undo y | SPECDOC-OODA-009, 020 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-015 | Act: `add_label` — success + undo N | SPECDOC-OODA-009, 020 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-016 | Act: `add_label` — success + undo timeout | SPECDOC-OODA-028 | REQ-OODA-014, REQ-OODA-016, REQ-OODA-017 |
+| TEST-OODA-017 | Act: `add_label` — MCP call fails | SPECDOC-OODA-009 (EC-OODA-005) | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-018 | Act: `remove_label` — label already absent (404) | SPECDOC-OODA-024 | REQ-OODA-051 |
+| TEST-OODA-019 | Act: `post_comment` — success + undo (delete available) | SPECDOC-OODA-009 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-020 | Act: `post_comment` — delete unavailable (EC-OODA-008) | SPECDOC-OODA-009 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-021 | Act: `add_reviewer` — success (no undo) | SPECDOC-OODA-009 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-022 | Act: `create_draft_issue` — success + undo (close) | SPECDOC-OODA-009 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-023 | Act: `create_draft_issue` — duplicate guard fires | SPECDOC-OODA-029 | REQ-OODA-051 |
+| TEST-OODA-024 | Act: reversal MCP call fails (EC-OODA-007) | SPECDOC-OODA-020 | REQ-OODA-014, REQ-OODA-016, REQ-OODA-017 |
+| TEST-OODA-025 | JSONL write: first run (file absent) | SPECDOC-OODA-025 | REQ-OODA-030 |
+| TEST-OODA-026 | JSONL write: append to existing file | SPECDOC-OODA-011 | REQ-OODA-028, REQ-OODA-029, REQ-OODA-030 |
+| TEST-OODA-027 | JSONL write: disk full — non-blocking notice | SPECDOC-OODA-011 (EC-OODA-010) | REQ-OODA-028, REQ-OODA-029, REQ-OODA-030 |
+| TEST-OODA-028 | Brief write: `briefs/` absent (auto-create) | SPECDOC-OODA-026 | REQ-OODA-031 |
+| TEST-OODA-029 | Brief write: fails (non-blocking) | SPECDOC-OODA-012 (EC-OODA-011) | REQ-OODA-031, REQ-OODA-032 |
+| TEST-OODA-030 | Scratch dir: deleted after successful run | SPECDOC-OODA-013 | REQ-OODA-033 |
+| TEST-OODA-031 | Scratch dir: deletion fails — non-blocking notice | SPECDOC-OODA-013 | REQ-OODA-033 |
+| TEST-OODA-032 | `/ooda:status` — config present, events exist | SPECDOC-OODA-014 | REQ-OODA-034 |
+| TEST-OODA-033 | `/ooda:status` — config absent, no events | SPECDOC-OODA-014 | REQ-OODA-034 |
+| TEST-OODA-034 | `/ooda:history` — default (10) | SPECDOC-OODA-015 | REQ-OODA-035 |
+| TEST-OODA-035 | `/ooda:history 3` | SPECDOC-OODA-015 | REQ-OODA-035 |
+| TEST-OODA-036 | `/ooda:config` — present | SPECDOC-OODA-016 | REQ-OODA-036 |
+| TEST-OODA-037 | `/ooda:config` — absent | SPECDOC-OODA-016 | REQ-OODA-036 |
+| TEST-OODA-038 | Permission block: Tier 1 tool allowed | SPECDOC-OODA-022 | REQ-OODA-048, REQ-OODA-049 |
+| TEST-OODA-039 | Permission block: Tier 3 tool denied | SPECDOC-OODA-022 | REQ-OODA-048, REQ-OODA-049 |
+| TEST-OODA-040 | `max_actions_per_run` cap enforced | SPECDOC-OODA-027 | REQ-OODA-011 |
+| TEST-OODA-041 | Orient agent: no MCP calls made | SPECDOC-OODA-006 | REQ-OODA-009, REQ-OODA-010, REQ-OODA-011 |
+| TEST-OODA-042 | Decide agent: no MCP calls made | SPECDOC-OODA-008 | REQ-OODA-025, REQ-OODA-045 |
+| TEST-OODA-043 | Decide agent: deduplication (same item+op) | SPECDOC-OODA-008 | REQ-OODA-025, REQ-OODA-045 |
+| TEST-OODA-044 | Observe: deduplication across sources | SPECDOC-OODA-003 | REQ-OODA-002, REQ-OODA-003, REQ-OODA-004, REQ-OODA-005 |
+| TEST-OODA-045 | Schema: `version` != "1" rejected | SPECDOC-OODA-021 | REQ-OODA-019 |
+| TEST-OODA-046 | Schema: `limit` out of range rejected | SPECDOC-OODA-021 | REQ-OODA-019 |
+| TEST-OODA-047 | Schema: duplicate source `id` rejected | SPECDOC-OODA-021 | REQ-OODA-019 |
+| TEST-OODA-048 | Idempotency: `add_label` already present | SPECDOC-OODA-024 | REQ-OODA-051 |
+| TEST-OODA-049 | Idempotency: `create_draft_issue` duplicate guard | SPECDOC-OODA-029 | REQ-OODA-051 |
+| TEST-OODA-050 | Latency: orient phase ≤ 20s budget (smoke) | SPECDOC-OODA-033 | REQ-OODA-050 |
+| TEST-OODA-051 | Secret: no token in any persisted file | SPECDOC-OODA-025 | REQ-OODA-030 |
+| TEST-OODA-052 | Wizard: `git remote -v` fails — placeholder used | SPECDOC-OODA-002 | REQ-OODA-022, REQ-OODA-023, REQ-OODA-024 |
+| TEST-OODA-053 | Wizard: non-GitHub remote — placeholder used | SPECDOC-OODA-002 | REQ-OODA-022, REQ-OODA-023, REQ-OODA-024 |
+| TEST-OODA-054 | First-run wizard: declined — no file written | SPECDOC-OODA-002 | REQ-OODA-022, REQ-OODA-023, REQ-OODA-024 |
+| TEST-OODA-055 | JSONL atomic write: rename used (not direct overwrite) | SPECDOC-OODA-011 | REQ-OODA-028, REQ-OODA-029, REQ-OODA-030 |
+| TEST-OODA-056 | `add_reviewer` uses `mcp__github__update_pull_request` | SPECDOC-OODA-009 | REQ-OODA-014, REQ-OODA-015, REQ-OODA-016, REQ-OODA-017, REQ-OODA-018 |
+| TEST-OODA-057 | `mcp__github__update_issue` in allow list | SPECDOC-OODA-022 | REQ-OODA-048, REQ-OODA-049 |
+| TEST-OODA-058 | `mcp__github__delete_*` not in deny list | SPECDOC-OODA-022 | REQ-OODA-048, REQ-OODA-049 |
 
 **Satisfies:** (traceability only)
 
