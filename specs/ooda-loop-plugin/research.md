@@ -97,7 +97,7 @@ Model tiering for cost control: **Haiku** for Observe and Act (mechanical data c
 
 ### Q9 — Loop iteration semantics
 
-A loop iteration is **"done" after the user confirms or dismisses the inline brief** (not after Act phase, since Act is optional and v1 ships without it). "Confirming" means the user reads and either acts manually or dismisses. The iteration produces exactly three artifacts: `briefs/YYYY-MM-DD.md`, an updated `memory/events.jsonl` entry, and an updated `memory/state.md`. It does not re-enter Observe after completion — one-shot per invocation.
+A loop iteration is **"done" after the Act phase completes** (Tier 1 auto-execute with notification+undo, or after the user confirms or dismisses the inline brief when Act is not triggered). "Confirming" means the user reads and either acts manually or dismisses. The iteration produces exactly three artifacts: `briefs/YYYY-MM-DD.md`, an updated `memory/events.jsonl` entry, and an updated `memory/state.md`. It does not re-enter Observe after completion — one-shot per invocation.
 
 **Learn phase (feedback loop):** after the user acts on the brief (or explicitly dismisses it), the orchestrator prompts for one-line feedback ("Was this brief useful? Any signal missed or noise to cut?"). This feedback is appended to the `events.jsonl` entry as a `user_feedback` field. The weekly summariser reads user feedback when re-deriving `state.md`, allowing Orient quality to improve over time without requiring any separate configuration step. This closes the OODA loop: Act outcomes (including the user's own actions taken based on the brief) re-enter Orient via the feedback record.
 
@@ -116,8 +116,8 @@ No phase fails silently. If ≥50% of enabled sources fail, the orchestrator sur
 | Version | Phase | Key capabilities | What's deferred |
 |---|---|---|---|
 | **v0** (prototype) | Observe + Decide only | Single-source git-log observation; stateless Decide producing a ranked list; no persist; validates pipeline | Orient memory, multi-source, Act phase |
-| **v1** (initial release) | Observe + Orient + Decide | Full multi-source Observe; two-file Orient memory; ranked daily brief (inline + persisted); first-run wizard; Learn phase feedback prompt | Act phase, background monitors, cron trigger |
-| **v2** | + Act (Tier 1-2) | Tier 1 auto-execute with notification+undo; Tier 2 preview-confirm gate; PreToolUse hooks; background monitors for continuous Observe | Cron scheduling, Tier 3 gate, multi-repo |
+| **v1** (initial release) | Observe + Orient + Decide + Act (Tier 1) | Full multi-source Observe; two-file Orient memory; ranked daily brief (inline + persisted); first-run wizard; Learn phase feedback prompt; Tier 1 auto-execute with notification+undo | Background monitors, cron trigger |
+| **v2** | + Act (Tier 2) | Tier 2 preview-confirm gate; PreToolUse hooks; background monitors for continuous Observe | Cron scheduling, Tier 3 gate, multi-repo |
 | **v3** | + Scheduling + Multi-repo | CI cron headless runs; multi-repo Observe via source manifest; cross-repo Orient state | Tier 3 gate (opt-in), hosted scheduling |
 | **v4** | Tier 3 opt-in | Hard-gate for irreversible actions (merge, delete) for users who explicitly opt in after v2 track record | — |
 
