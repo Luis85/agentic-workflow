@@ -469,6 +469,15 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run build:release-archive -- --out <dir>
+  - id: script:postinstall
+    kind: script
+    command: npm run postinstall
+    purpose: npm postinstall lifecycle hook — sets the executable bit on claude-plugin/specorator/bin/* so bin wrapper scripts are runnable after npm install.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, ci]
+    rerun_command: npm run postinstall
   - id: prepack
     kind: script
     command: npm run prepack
