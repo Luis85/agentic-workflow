@@ -11,7 +11,7 @@ artifacts:
   research.md: complete
   requirements.md: complete
   design.md: complete
-  spec.md: in-progress
+  spec.md: complete
   tasks.md: pending
   implementation-log.md: pending
   test-plan.md: pending
@@ -32,7 +32,7 @@ artifacts:
 | 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | complete |
-| 5. Specification | `spec.md` | in-progress |
+| 5. Specification | `spec.md` | complete |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
@@ -156,7 +156,7 @@ artifacts:
                            - 4 state machines (run lifecycle, summariser, undo window,
                              Tier1 check)
                            - 21 edge cases (EC-OODA-001 through 021)
-                           - 57 test scenarios (TEST-OODA-001 through 057)
+                           - 58 test scenarios (TEST-OODA-001 through 058)
                            - Observability: file-based; per-phase log levels; user trend
                              signals derivable from events.jsonl
                            - Performance budgets per phase; cost model

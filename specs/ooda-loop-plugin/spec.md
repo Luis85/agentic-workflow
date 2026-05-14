@@ -3,7 +3,7 @@ id: SPEC-OODA-001
 title: OODA Loop Plugin — Specification
 stage: specification
 feature: ooda-loop-plugin
-status: accepted
+status: complete
 owner: architect
 inputs:
   - PRD-OODA-001
@@ -1190,6 +1190,6 @@ Each phase records its wall-clock duration:
 - [x] All SPECDOC items trace to ≥ 1 REQ-OODA requirement.
 - [x] All REQ-OODA requirements satisfied by ≥ 1 SPECDOC item.
 - [x] Edge cases enumerated with expected behaviour (21 EC items).
-- [x] Test scenarios derivable and traced to requirement IDs (57 TEST-OODA items).
+- [x] Test scenarios derivable and traced to requirement IDs (58 TEST-OODA items).
 - [x] Every spec item traces to ≥ 1 requirement ID.
 - [x] Observability requirements specified (file-based; per-phase log levels).
