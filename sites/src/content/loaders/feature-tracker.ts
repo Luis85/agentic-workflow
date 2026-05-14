@@ -421,6 +421,11 @@ async function readLegacyIssueEntries(
       log(`[astro-product-page] features: skipping ${file}: duplicate issue number ${data.issue_number}`);
       continue;
     }
+    const github_url = data.github_url;
+    if (!github_url) {
+      log(`[astro-product-page] features: skipping legacy issue ${file}: missing github_url`);
+      continue;
+    }
     entries.set(data.issue_number, {
       issue_number: data.issue_number,
       title: data.title,
@@ -428,7 +433,7 @@ async function readLegacyIssueEntries(
       type: mapBacklogTypeToFeatureType((fm["type"] as string | undefined) ?? "issue"),
       roadmap_status: roadmapStatus,
       stage,
-      github_url: data.github_url ?? `https://github.com/Luis85/agentic-workflow/issues/${data.issue_number}`,
+      github_url,
       labels: data.labels,
       body_excerpt: null,
       last_seen_at: null,
