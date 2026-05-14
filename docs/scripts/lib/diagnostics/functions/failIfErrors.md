@@ -2,7 +2,7 @@
 
 ***
 
-[specorator](../../../modules.md) / [lib/repo](../README.md) / failIfErrors
+[specorator](../../../modules.md) / [lib/diagnostics](../README.md) / failIfErrors
 
 # Function: failIfErrors()
 
@@ -14,7 +14,7 @@ Print accumulated validation errors and terminate the current Node process.
 
 ### errors
 
-[`DiagnosticInput`](../../diagnostics/type-aliases/DiagnosticInput.md)[]
+[`DiagnosticInput`](../type-aliases/DiagnosticInput.md)[]
 
 Human-readable or structured validation errors.
 

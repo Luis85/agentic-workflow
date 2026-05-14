@@ -24,18 +24,43 @@ entry_point: true
 ## Functions
 
 - [extractFrontmatter](functions/extractFrontmatter.md)
-- [failIfErrors](functions/failIfErrors.md)
 - [markdownFiles](functions/markdownFiles.md)
 - [parseSimpleYaml](functions/parseSimpleYaml.md)
-- [readText](functions/readText.md)
 - [relativeToRoot](functions/relativeToRoot.md)
-- [replaceGeneratedBlock](functions/replaceGeneratedBlock.md)
-- [toPosix](functions/toPosix.md)
 - [walkFiles](functions/walkFiles.md)
-- [writeText](functions/writeText.md)
 
 ## References
+
+### failIfErrors
+
+Re-exports [failIfErrors](../diagnostics/functions/failIfErrors.md)
+
+***
 
 ### findRepoRoot
 
 Re-exports [findRepoRoot](../find-repo-root/functions/findRepoRoot.md)
+
+***
+
+### readText
+
+Re-exports [readText](../fs-md/functions/readText.md)
+
+***
+
+### replaceGeneratedBlock
+
+Re-exports [replaceGeneratedBlock](../fs-md/functions/replaceGeneratedBlock.md)
+
+***
+
+### toPosix
+
+Re-exports [toPosix](../paths/functions/toPosix.md)
+
+***
+
+### writeText
+
+Re-exports [writeText](../fs-md/functions/writeText.md)
