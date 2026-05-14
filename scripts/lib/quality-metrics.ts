@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { readArtifactSafe } from "./artifact-reader.js";
+import { hasFrontmatter } from "./artifact-analysis.js";
 import {
   markdownFiles,
   readText,
@@ -156,7 +157,7 @@ export function collectQualityMetrics(options: QualityMetricOptions = {}): Quali
     (statePath) => !options.feature || path.basename(path.dirname(statePath)) === options.feature,
   );
   const unreadableWorkflowStates = scopedWorkflowStatePaths
-    .filter((statePath) => !safeExtractFrontmatter(statePath))
+    .filter((statePath) => !hasFrontmatter(statePath))
     .map(relativeToRoot);
   const workflows = workflowStatePaths
     .map(readWorkflowMetric)
@@ -167,7 +168,7 @@ export function collectQualityMetrics(options: QualityMetricOptions = {}): Quali
   const metadataDocs = docs.filter(requiresFrontmatterForMetrics);
   const missingFrontmatter = docs
     .filter(requiresFrontmatterForMetrics)
-    .filter((file) => !safeExtractFrontmatter(file))
+    .filter((file) => !hasFrontmatter(file))
     .map(relativeToRoot);
 
   const qualityFiles = walkFiles("quality", (file) => file.endsWith(".md"));
@@ -651,7 +652,7 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
   const existingArtifacts = artifactNames.filter((artifact) => fs.existsSync(path.join(featureDir, artifact)));
   const existingExpectedArtifacts = expectedArtifacts.filter((artifact) => fs.existsSync(path.join(featureDir, artifact)));
   const artifactsWithFrontmatter = existingArtifacts.filter((artifact) =>
-    Boolean(safeExtractFrontmatter(path.join(featureDir, artifact))),
+    hasFrontmatter(path.join(featureDir, artifact)),
   );
   const completeArtifacts = completeCanonicalArtifacts(artifacts);
   const completeExpectedArtifacts = completeArtifactsFor(expectedArtifacts, artifacts);
@@ -718,15 +719,6 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
   };
 }
 
-// Passthrough schema used only to detect whether frontmatter is present —
-// the result is cast to a boolean by callers, so the field types don't matter.
-const AnyFrontmatterSchema = z.object({}).passthrough();
-
-function safeExtractFrontmatter(filePath: string): { raw: string; body: string } | null {
-  const artifact = readArtifactSafe(filePath, AnyFrontmatterSchema);
-  if (!artifact || artifact.frontmatterRaw === "") return null;
-  return { raw: artifact.frontmatterRaw, body: artifact.body };
-}
 
 function safeReadText(filePath: string): string {
   try {
