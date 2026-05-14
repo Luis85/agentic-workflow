@@ -11,6 +11,8 @@ import {
   walkFiles,
 } from "./repo.js";
 
+const AnyFrontmatterSchema = z.object({}).passthrough();
+
 const RoadmapStateFrontmatterSchema = z.object({
   roadmap: z.string().optional(),
   status: z.string().optional(),
@@ -419,10 +421,17 @@ export function renderRoadmapDigest(report: RoadmapDigestReport): string {
 export function validateRoadmapStateFile(filePath: string): Diagnostic[] {
   const rel = relativeToRoot(filePath);
   const roadmapDir = path.basename(path.dirname(filePath));
-  const artifact = readArtifactSafe(filePath, RoadmapStateFrontmatterSchema);
-
-  if (!artifact || artifact.frontmatterRaw === "") {
+  // Two-stage read: check frontmatter presence first (permissive), then validate
+  // schema. This distinguishes "missing frontmatter" from "invalid frontmatter"
+  // so each emits a distinct, actionable diagnostic.
+  const rawArtifact = readArtifactSafe(filePath, AnyFrontmatterSchema);
+  if (!rawArtifact || rawArtifact.frontmatterRaw === "") {
     return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "is missing YAML frontmatter")];
+  }
+
+  const artifact = readArtifactSafe(filePath, RoadmapStateFrontmatterSchema);
+  if (!artifact) {
+    return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "has invalid YAML frontmatter (field type mismatch)")];
   }
 
   return [

@@ -11,12 +11,14 @@ import {
   writeText,
 } from "./repo.js";
 
+// z.unknown() on scalar fields prevents schema failure when a field has an
+// unexpected type (e.g. `status: true`), keeping the file in the metrics scan.
 const WorkflowStateFrontmatterSchema = z.object({
-  feature: z.string().optional(),
-  area: z.string().optional(),
-  current_stage: z.string().optional(),
-  status: z.string().optional(),
-  artifacts: z.record(z.string(), z.unknown()).optional(),
+  feature: z.unknown().optional(),
+  area: z.unknown().optional(),
+  current_stage: z.unknown().optional(),
+  status: z.unknown().optional(),
+  artifacts: z.unknown().optional(),
 });
 import { parseMarkdown } from "./markdown-parser.js";
 import {
