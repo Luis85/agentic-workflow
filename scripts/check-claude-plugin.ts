@@ -252,6 +252,15 @@ function checkPluginHooks(): void {
   if (preToolUseStr.includes("sys.exit") && !preToolUseStr.includes("sys.exit(2)")) {
     errors.push("claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must exit 2, not exit 1");
   }
+  // Verify no swallowed-failure suffix: `|| exit N` after the hook command
+  // would neutralise sys.exit(2) blocking semantics and allow commits on
+  // protected branches to pass through silently.
+  if (/\|\|\s*exit\s+\d/.test(preToolUseStr)) {
+    errors.push(
+      "claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must not end with || exit <N> — " +
+        "this swallows the blocking exit code and neutralises branch protection"
+    );
+  }
 }
 
 function checkPluginSettings(): void {
