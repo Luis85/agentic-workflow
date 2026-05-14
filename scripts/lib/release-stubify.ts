@@ -5,10 +5,12 @@ import { extractFrontmatter, parseSimpleYaml, toPosix } from "./repo.js";
 // Schema for fields extracted from codebase-form docs during stubification.
 // Used with parseSimpleYaml on text content (not a file path — stubifyDoc is
 // a pure text transform; readArtifact does not apply here).
+// z.unknown() for scalar fields: a single mistyped key (e.g. `title: 42`) must
+// not drop valid sibling fields. stringFrom() already handles non-string values.
 const StubifyFrontmatterSchema = z.object({
-  title: z.string().optional(),
-  folder: z.string().optional(),
-  description: z.string().optional(),
+  title: z.unknown().optional(),
+  folder: z.unknown().optional(),
+  description: z.unknown().optional(),
   entry_point: z.unknown().optional(),
 });
 
@@ -85,9 +87,9 @@ export function stubifyDoc(input: StubifyInput): StubifyOutput {
   const rawFm = fm ? parseSimpleYaml(fm.raw) : {};
   const parseResult = StubifyFrontmatterSchema.safeParse(rawFm);
   const codebaseFrontmatter: {
-    title?: string;
-    folder?: string;
-    description?: string;
+    title?: unknown;
+    folder?: unknown;
+    description?: unknown;
     entry_point?: unknown;
   } = parseResult.success ? parseResult.data : {};
   const body = fm ? fm.body : normalized;

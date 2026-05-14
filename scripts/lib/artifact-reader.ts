@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { type ZodType } from "zod";
+import { ZodError, type ZodType } from "zod";
 import { readText } from "./fs-md.js";
 import { extractFrontmatter, parseSimpleYaml } from "./repo.js";
 
@@ -68,7 +68,10 @@ export function readArtifactSafe<T>(filePath: string, schema: ZodType<T>): Parse
   if (!existsSync(filePath)) return null;
   try {
     return readArtifactOrNull(filePath, schema);
-  } catch {
-    return null;
+  } catch (err) {
+    // Only swallow schema-validation failures; re-throw filesystem/runtime errors
+    // (EACCES, EISDIR, etc.) so callers see real breakages instead of null.
+    if (err instanceof ZodError) return null;
+    throw err;
   }
 }
