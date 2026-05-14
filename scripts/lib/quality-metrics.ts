@@ -10,6 +10,7 @@ import {
   walkFiles,
   writeText,
 } from "./repo.js";
+import { parseMarkdown } from "./markdown-parser.js";
 import {
   canonicalArtifacts,
   stageArtifacts,
@@ -931,12 +932,15 @@ function collectEarsCoverage(featureDir: string): number {
   const requirementsPath = path.join(featureDir, "requirements.md");
   if (!fs.existsSync(requirementsPath)) return 0;
   const text = readText(requirementsPath);
-  const sections = [...text.matchAll(traceabilityItemHeadingPattern)].filter((match) => match[3] === "REQ");
+  // Use parseMarkdown to strip frontmatter before scanning so YAML key names
+  // cannot accidentally match requirement-ID or EARS-keyword patterns.
+  const bodyText = parseMarkdown(text).body;
+  const sections = [...bodyText.matchAll(traceabilityItemHeadingPattern)].filter((match) => match[3] === "REQ");
   if (sections.length === 0) return 0;
   const earsSections = sections.filter((match, index) => {
     const next = sections[index + 1];
-    const body = text.slice(match.index, next?.index ?? text.length);
-    return /\*\*Pattern:\*\*/i.test(body) || /\b(when|while|where|if|then|shall)\b/i.test(body);
+    const section = bodyText.slice(match.index, next?.index ?? bodyText.length);
+    return /\*\*Pattern:\*\*/i.test(section) || /\b(when|while|where|if|then|shall)\b/i.test(section);
   });
   return ratio(earsSections.length, sections.length);
 }
