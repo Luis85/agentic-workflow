@@ -37,6 +37,7 @@ checkMarketplace();
 checkPluginReadme();
 checkPluginHooks();
 checkPluginSettings();
+warnMissingSkillDescriptions();
 
 // Generated-output checks (per ADR-0043) gate as a single all-or-nothing
 // group. The bundle is gitignored on develop/main and produced by the CI
@@ -66,7 +67,6 @@ if (presentCount > 0 && presentCount < generatedPaths.length) {
   // hand-edited bundles pass even though they will diverge from what the CI
   // publish workflow rebuilds (Codex P2 on PR #478). Run the byte-level
   // comparison here only when the full bundle is present.
-  warnMissingSkillDescriptions();
   checkBundleDrift();
 }
 
@@ -297,7 +297,7 @@ function checkPluginSettings(): void {
 }
 
 function warnMissingSkillDescriptions(): void {
-  const skillsDir = path.join(pluginRoot, "skills");
+  const skillsDir = path.join(repoRoot, ".claude", "skills");
   if (!fs.existsSync(skillsDir)) return;
   if (!fs.statSync(skillsDir).isDirectory()) return;
   const skillsDirRel = path.relative(repoRoot, skillsDir);
