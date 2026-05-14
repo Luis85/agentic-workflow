@@ -12,7 +12,9 @@ const AgentFrontmatterSchema = z.object({
 });
 
 const SkillFrontmatterSchema = z.object({
-  name: z.string().optional(),
+  // z.unknown() keeps the schema from failing on non-string name values;
+  // requireFrontmatterString enforces the string constraint separately.
+  name: z.unknown().optional(),
   // description may be a block-scalar (parsed as object by parseSimpleYaml) or inline string
   description: z.unknown().optional(),
 });
@@ -77,7 +79,7 @@ function validateSkills(root: string, errors: DiagnosticInput[], records: AgentA
       (typeof artifact?.data.description === "string" && artifact.data.description.trim() !== "") ||
       Boolean(artifact?.frontmatterRaw.match(/^description:\s*(?:>|[^\s].*)/m));
     const hasTitle = /^#\s+\S/m.test(body);
-    if (artifact && artifact.frontmatterRaw !== "") requireFrontmatterString(artifact.data, "name", file, "SKILL_NAME", errors);
+    if (artifact && artifact.frontmatterRaw !== "") requireFrontmatterString(artifact.data as Record<string, unknown>, "name", file, "SKILL_NAME", errors);
     if (!hasDescription && !hasTitle) {
       errors.push({
         path: file,
