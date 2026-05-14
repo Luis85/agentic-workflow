@@ -46,6 +46,10 @@ export interface FeatureTrackerOptions {
   backlogDir: string;
   snapshotPath: string;
   specsDir: string;
+  /** Optional legacy fallback directory (`issues/`). When provided and the
+   *  backlog yields no entries, `featureTrackerLoader` falls back to reading
+   *  this directory using the pre-backlog frontmatter format. */
+  issuesDir?: string;
 }
 
 const DEFAULTS: FeatureTrackerOptions = {
@@ -426,11 +430,20 @@ async function readLegacyIssueEntries(
       log(`[astro-product-page] features: skipping legacy issue ${file}: missing github_url`);
       continue;
     }
+
+    // Warn if the raw `type` field is present but not a recognised value;
+    // `mapBacklogTypeToFeatureType` silently defaults unknowns to 'feature'.
+    const knownTypes = ["feature", "bug", "chore", "docs", "spike"];
+    const rawType = fm["type"] as string | undefined;
+    if (rawType !== undefined && !knownTypes.includes(rawType)) {
+      log(`[feature-tracker] unknown type '${rawType}' in ${file}, defaulting to 'feature'`);
+    }
+
     entries.set(data.issue_number, {
       issue_number: data.issue_number,
       title: data.title,
       feature_slug: data.feature_slug,
-      type: mapBacklogTypeToFeatureType((fm["type"] as string | undefined) ?? "issue"),
+      type: mapBacklogTypeToFeatureType(rawType ?? "issue"),
       roadmap_status: roadmapStatus,
       stage,
       github_url,
@@ -562,6 +575,7 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
         backlogDir: merged.backlogDir,
         snapshotPath: merged.snapshotPath,
         workflowStates,
+        issuesDir: merged.issuesDir,
         log: (message) => logger.warn(message),
       });
 
