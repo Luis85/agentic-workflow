@@ -52,9 +52,11 @@ function generateSchema(pluginDir: string): string {
 
 /**
  * Handle --dry-run <dir>: generate for one plugin and print to stdout.
+ * Accepts an absolute path or a bare plugin name / relative path resolved
+ * from the repo-root plugins directory (not the caller's CWD).
  */
 function runDryRun(dirArg: string): void {
-  const pluginDir = path.isAbsolute(dirArg) ? dirArg : path.resolve(dirArg);
+  const pluginDir = path.isAbsolute(dirArg) ? dirArg : path.resolve(PLUGINS_DIR, dirArg);
   const output = generateSchema(pluginDir);
   process.stdout.write(output);
 }
