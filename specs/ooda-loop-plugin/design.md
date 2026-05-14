@@ -144,6 +144,12 @@ No ooda-sources.yaml detected
 plugins/ooda/
 ├── manifest.md          # Plugin capability declaration (ADR-0046)
 ├── schema.json          # Machine-readable schema derived from manifest
+├── .claude-plugin/
+│   └── plugin.json      # Claude Code plugin manifest
+├── settings.json        # Recommended permissions fragment (SPECDOC-OODA-022)
+├── skills/
+│   └── ooda/
+│       └── SKILL.md     # /ooda:brief skill entry point
 ├── agents/
 │   ├── act.md           # Tier 1 GitHub MCP action executor agent
 │   ├── observe.md       # Parallel source sub-worker agent
@@ -152,7 +158,7 @@ plugins/ooda/
 └── README.md            # User-facing plugin documentation
 ```
 
-#### 2.2 Workspace artefacts (user's repo)
+#### 2.2 Workspace artefacts (user’s repo)
 
 ```
 <workspace>/
@@ -176,12 +182,12 @@ plugins/ooda/
 |---|---|---|---|
 | 1 | Types `/ooda:brief` | Setup check runs | Nothing visible yet |
 | 2 | (First run only) | Wizard prompts | Config preview + Y/n confirm |
-| 3 | (First run) Y or Enter | Config written | "ooda-sources.yaml written. Running first brief…" |
+| 3 | (First run) Y or Enter | Config written | “ooda-sources.yaml written. Running first brief…” |
 | 4 | Waits | Observe runs in parallel | Progress indicator (if available) |
 | 5 | Reads brief | Brief rendered inline | 5-section brief with footer |
-| 6 | (If Tier 1 actions) | Numbered prompt | "1. Add label `needs-review` to PR #17" etc. |
+| 6 | (If Tier 1 actions) | Numbered prompt | “1. Add label `needs-review` to PR #17” etc. |
 | 7 | Selects action or Enter | Action executed / skipped | Notification + undo prompt |
-| 8 | (Optional) Types feedback | Feedback recorded | "Feedback saved." |
+| 8 | (Optional) Types feedback | Feedback recorded | “Feedback saved.” |
 | 9 | Done | JSONL appended, scratch deleted | Run complete |
 
 ### 4. State transitions
@@ -191,7 +197,7 @@ plugins/ooda/
                                                               │
 [First-run wizard] ──(config written)──▶ [Observing]         │
                                                               │
-[Initialised] ──(invoke /ooda:brief)──▶ [Observing] ◀────────┘
+[Initialised] ──(invoke /ooda:brief)──▶ [Observing] ◄───────┘
         │
 [Observing] ──(all sources respond or timeout)──▶ [Orienting]
 [Observing] ──(≥50% sources fail)──▶ [Majority-failure gate]
@@ -228,7 +234,7 @@ plugins/ooda/
 
 ### 5. UI screen inventory
 
-This is a Claude Code slash-command plugin — "UI" means terminal text output produced by the orchestrator agent. No HTML, CSS, or visual components.
+This is a Claude Code slash-command plugin — “UI” means terminal text output produced by the orchestrator agent. No HTML, CSS, or visual components.
 
 | Screen ID | Name | Trigger |
 |---|---|---|
@@ -243,7 +249,7 @@ This is a Claude Code slash-command plugin — "UI" means terminal text output p
 
 ### 6. Component library
 
-All output is plain Markdown rendered by Claude Code's terminal. Components are text patterns.
+All output is plain Markdown rendered by Claude Code’s terminal. Components are text patterns.
 
 #### 6.1 Brief header
 
@@ -310,7 +316,7 @@ Was this brief useful? Any signal missed or noise to cut? (Enter to skip)
 #### 6.8 First-run notice (in Status section)
 
 ```
-First brief: no prior state. Orient has synthesised today's observations
+First brief: no prior state. Orient has synthesised today’s observations
 into a new memory/state.md. Future briefs will compare against this baseline.
 ```
 
@@ -393,11 +399,11 @@ state.md updated (v13 → v14). Pinned Constraints preserved verbatim.
 ```
 ╔══════════════════════════════════════════════════════════════════╗
 ║  plugins/ooda/                                                   ║
-║  ┌─────────────────────────────────────────────────────────────┐ ║
+║  ┌─────────────────────────────────────────────────────────┐ ║
 ║  │  orchestrator.md                                            │ ║
 ║  │  Entry: /ooda:brief                                         │ ║
 ║  │  Owns: run lifecycle, wizard, phase dispatch, JSONL append  │ ║
-║  └────┬──────────┬──────────┬───────────┬──────────────────────┘ ║
+║  └────┌────────┌────────┌───────────────────────────┐ ║
 ║       │          │          │           │                        ║
 ║  ┌────▼───┐ ┌───▼────┐ ┌───▼────┐ ┌───▼────────────────────┐  ║
 ║  │observe │ │orient  │ │decide  │ │act (inline in orch.)   │  ║
@@ -406,7 +412,7 @@ state.md updated (v13 → v14). Pinned Constraints preserved verbatim.
 ║  └────────┘ └────────┘ └────────┘ └────────────────────────┘  ║
 ╚══════════════════════════════════════════════════════════════════╝
              │                │
-    ┌────────▼────────┐  ┌────▼─────────────────────────────────┐
+    ┌────────▼────────┐  ┌────▼────────────────────────────────────┐
     │  ooda-sources   │  │  memory/                              │
     │  .yaml          │  │  ├── state.md  (Sonnet reads/writes)  │
     │  User config    │  │  └── events.jsonl  (append-only)      │
@@ -481,7 +487,7 @@ sources:
 **Field constraints:**
 - `github_owner` / `github_repo`: strings, required when any GitHub source is enabled
 - `workflow_triggers`: string list, may be empty `[]`
-- `enabled`: boolean (true/false — not the string "true")
+- `enabled`: boolean (true/false — not the string “true”)
 - `orient_priority`: enum `["high", "medium", "low"]`
 - `on_failure`: enum `["warn", "skip", "abort"]`
 - Source names: must be one of the five defined names (no arbitrary sources in v1)
