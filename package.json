@@ -47,6 +47,7 @@
     "npm-shrinkwrap.json"
   ],
   "scripts": {
+    "postinstall": "node -e \"const fs=require('fs'),d='claude-plugin/specorator/bin';fs.existsSync(d)&&fs.readdirSync(d).forEach(f=>fs.chmodSync(d+'/'+f,0o755))\"",
     "doctor": "tsx scripts/doctor.ts",
     "init:project": "tsx scripts/init-project.ts",
     "self-check": "tsx scripts/self-check.ts",
