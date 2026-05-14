@@ -6,7 +6,7 @@
 
 # Function: readArtifactOrNull()
 
-> **readArtifactOrNull**\<`T`\>(`filePath`, `schema`): [`ParsedArtifact`](../interfaces/ParsedArtifact.md)\<`T`\> \| `null`
+> **readArtifactOrNull**\<`T`\>(`filePath`, `schema`): `ParsedArtifact`\<`T`\> \| `null`
 
 Like readArtifact but returns null if the file does not exist.
 Still throws ZodError if file exists but frontmatter is invalid.
@@ -29,4 +29,4 @@ Still throws ZodError if file exists but frontmatter is invalid.
 
 ## Returns
 
-[`ParsedArtifact`](../interfaces/ParsedArtifact.md)\<`T`\> \| `null`
+`ParsedArtifact`\<`T`\> \| `null`

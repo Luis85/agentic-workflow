@@ -6,7 +6,7 @@
 
 # Function: readArtifact()
 
-> **readArtifact**\<`T`\>(`filePath`, `schema`): [`ParsedArtifact`](../interfaces/ParsedArtifact.md)\<`T`\>
+> **readArtifact**\<`T`\>(`filePath`, `schema`): `ParsedArtifact`\<`T`\>
 
 Read a Markdown file and validate its frontmatter against schema.
 - File missing → throws ENOENT.
@@ -31,7 +31,7 @@ Read a Markdown file and validate its frontmatter against schema.
 
 ## Returns
 
-[`ParsedArtifact`](../interfaces/ParsedArtifact.md)\<`T`\>
+`ParsedArtifact`\<`T`\>
 
 ## See
 

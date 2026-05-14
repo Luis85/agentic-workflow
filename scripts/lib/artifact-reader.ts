@@ -1,7 +1,29 @@
 import { existsSync } from "node:fs";
-import { type ZodSchema } from "zod";
+import { type ZodType } from "zod";
 import { readText } from "./fs-md.js";
 import { extractFrontmatter, parseSimpleYaml } from "./repo.js";
+
+/**
+ * Migration status (ADR-0042 compliance tracking):
+ *
+ * Migrated consumers (this PR):
+ *   - scripts/lib/spec-state.ts
+ *   - scripts/lib/agent-artifacts.ts
+ *   - scripts/lib/adr.ts
+ *   - scripts/lib/quality-metrics.ts
+ *   - scripts/lib/obsidian.ts
+ *   - scripts/lib/roadmaps.ts
+ *   - scripts/lib/traceability.ts
+ *   - scripts/lib/release-stubify.ts
+ *   - scripts/lib/release-package-contract.ts
+ *   - scripts/check-token-budget.ts
+ *   - scripts/check-frontmatter.ts
+ *   - scripts/check-backlog.ts
+ *   - scripts/sync-backlog.ts
+ *
+ * Remaining @internal callers (legitimate exceptions — not file-based reads):
+ *   - scripts/check-claude-plugin.ts (raw text snippet parsing)
+ */
 
 export interface ParsedArtifact<T> {
   data: T;
@@ -18,7 +40,7 @@ export interface ParsedArtifact<T> {
  *
  * @see ADR-0042
  */
-export function readArtifact<T>(filePath: string, schema: ZodSchema<T>): ParsedArtifact<T> {
+export function readArtifact<T>(filePath: string, schema: ZodType<T>): ParsedArtifact<T> {
   const text = readText(filePath);
   const block = extractFrontmatter(text);
   const raw = block?.raw ?? "";
@@ -32,7 +54,7 @@ export function readArtifact<T>(filePath: string, schema: ZodSchema<T>): ParsedA
  * Like readArtifact but returns null if the file does not exist.
  * Still throws ZodError if file exists but frontmatter is invalid.
  */
-export function readArtifactOrNull<T>(filePath: string, schema: ZodSchema<T>): ParsedArtifact<T> | null {
+export function readArtifactOrNull<T>(filePath: string, schema: ZodType<T>): ParsedArtifact<T> | null {
   if (!existsSync(filePath)) return null;
   return readArtifact(filePath, schema);
 }

@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { extractFrontmatter, parseSimpleYaml } from "./repo.js";
+import {
+  traceabilityIdDefinitionPattern,
+  traceabilityIdPattern,
+  traceabilityItemHeadingPattern,
+  traceabilityTableItemPattern,
+} from "./workflow-schema.js";
 
 // Schema for workflow-state frontmatter fields used by traceability checks.
 // The traceabilityDiagnosticsForFeature API receives pre-read text (not a file
@@ -14,12 +20,6 @@ const TraceabilityArtifactFrontmatterSchema = z.object({
   feature: z.string().optional(),
   id: z.string().optional(),
 });
-import {
-  traceabilityIdDefinitionPattern,
-  traceabilityIdPattern,
-  traceabilityItemHeadingPattern,
-  traceabilityTableItemPattern,
-} from "./workflow-schema.js";
 
 const fieldPattern = /^-\s+\*\*(Satisfies|Depends on|Links|Requirement):\*\*\s+(.+)$/gim;
 

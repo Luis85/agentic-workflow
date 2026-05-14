@@ -12,10 +12,6 @@ entry_point: true
 
 # lib/artifact-reader
 
-## Interfaces
-
-- [ParsedArtifact](interfaces/ParsedArtifact.md)
-
 ## Functions
 
 - [readArtifact](functions/readArtifact.md)

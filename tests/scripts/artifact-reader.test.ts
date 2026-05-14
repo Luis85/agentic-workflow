@@ -55,7 +55,7 @@ test("readArtifact throws when file does not exist", () => {
   const dir = makeTmp();
   const filePath = path.join(dir, "nonexistent.md");
 
-  expect(() => readArtifact(filePath, SimpleSchema)).toThrow();
+  expect(() => readArtifact(filePath, SimpleSchema)).toThrow(expect.objectContaining({ code: "ENOENT" }));
 });
 
 test("readArtifactOrNull returns null when file does not exist", () => {

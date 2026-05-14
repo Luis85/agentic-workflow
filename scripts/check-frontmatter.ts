@@ -6,7 +6,6 @@ import { readArtifactOrNull } from "./lib/artifact-reader.js";
 import {
   failIfErrors,
   markdownFiles,
-  readText,
   relativeToRoot,
 } from "./lib/repo.js";
 import { artifactStatuses, workflowStages, workflowStatuses } from "./lib/workflow-schema.js";
