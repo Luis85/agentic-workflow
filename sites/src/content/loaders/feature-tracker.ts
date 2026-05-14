@@ -123,9 +123,9 @@ export async function loadWorkflowStates(
       continue;
     }
     const text = await readFile(file, "utf8");
-    const parsed_fm = parseFrontmatter(text, { stripInlineComments: true });
-    if (!parsed_fm) continue;
-    const fm = parsed_fm.frontmatter;
+    const parsedFm = parseFrontmatter(text, { stripInlineComments: true });
+    if (!parsedFm) continue;
+    const fm = parsedFm.frontmatter;
     const parsed = WorkflowStateSchema.safeParse(fm);
     if (!parsed.success) {
       log(
@@ -221,9 +221,9 @@ async function readBacklogEntries(
       }
       throw err;
     }
-    const parsed_fm = parseFrontmatter(text);
-    if (!parsed_fm) continue; // backlog files always have frontmatter; skip silently
-    const fm = parsed_fm.frontmatter;
+    const parsedFm = parseFrontmatter(text);
+    if (!parsedFm) continue; // backlog files always have frontmatter; skip silently
+    const fm = parsedFm.frontmatter;
     // Only include issues (not PRs) with a feature_slug.
     if (fm["kind"] !== "issue") continue;
     if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
@@ -311,9 +311,9 @@ async function readLegacyIssueEntries(
       }
       throw err;
     }
-    const parsed_fm = parseFrontmatter(text);
-    if (!parsed_fm) continue;
-    const fm = parsed_fm.frontmatter;
+    const parsedFm = parseFrontmatter(text);
+    if (!parsedFm) continue;
+    const fm = parsedFm.frontmatter;
     // Only include files with a feature_slug (the primary filter for legacy issues).
     if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
 
