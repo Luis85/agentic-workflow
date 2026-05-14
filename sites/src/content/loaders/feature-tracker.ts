@@ -247,7 +247,7 @@ const BacklogTrackerSchema = z.object({
 const LegacyIssueTrackerSchema = z.object({
   issue_number: z.number().int().positive(),
   title: z.string().min(1),
-  feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*/),
+  feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
   roadmap_status: z.string(),
   github_url: z.string().url().nullable().optional(),
   labels: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
