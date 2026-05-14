@@ -1,7 +1,7 @@
 ---
 feature: ooda-loop-plugin
 area: OODA
-current_stage: tasks
+current_stage: specification
 status: active
 last_updated: 2026-05-13
 last_agent: architect
@@ -11,7 +11,7 @@ artifacts:
   research.md: complete
   requirements.md: complete
   design.md: complete
-  spec.md: complete
+  spec.md: in-progress
   tasks.md: pending
   implementation-log.md: pending
   test-plan.md: pending
@@ -32,7 +32,7 @@ artifacts:
 | 2. Research | `research.md` | complete |
 | 3. Requirements | `requirements.md` | complete |
 | 4. Design | `design.md` | complete |
-| 5. Specification | `spec.md` | complete |
+| 5. Specification | `spec.md` | in-progress |
 | 6. Tasks | `tasks.md` | pending |
 | 7. Implementation | `implementation-log.md` + code | pending |
 | 8. Testing | `test-plan.md`, `test-report.md` | pending |
