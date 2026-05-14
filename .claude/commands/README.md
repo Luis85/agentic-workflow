@@ -12,7 +12,7 @@ One command per workflow phase. Subdirectories namespace commands (`spec/specify
 
 <!-- BEGIN GENERATED: command-inventory -->
 # Top-level:
-/token-review
+/create-goal   /token-review
 
 # Decisions:
 /adr:new

@@ -792,6 +792,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/caveman-review/SKILL.md
+  - id: skill:create-goal
+    kind: skill
+    path: .claude/skills/create-goal/SKILL.md
+    purpose: Interview-driven session goal design; produces docs/goals/<slug>.md and a /goal stop-hook condition string.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: open .claude/skills/create-goal/SKILL.md
   - id: skill:design-twice
     kind: skill
     path: .claude/skills/design-twice/SKILL.md
