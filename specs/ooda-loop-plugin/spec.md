@@ -1126,7 +1126,7 @@ Each phase records its wall-clock duration:
 | Total cycle (excl. user input) | 120 s | 180 s |
 
 - **Soft budget exceeded:** append `"⚠ Phase <name> took <N>s (budget: <M>s)"` to brief footer; continue.
-- **Hard limit exceeded:** raise EC-OODA-002 (if Observe) or display abort notice; write partial JSONL; abort.
+- **Hard limit exceeded:** raise EC-OODA-012 (Observe hard-timeout) or display abort notice; write partial JSONL; abort.
 
 **Satisfies:** REQ-OODA-050
 
