@@ -1,6 +1,6 @@
 /**
- * Codex P1 (PR #476) regression — backlog fallback frontmatter parser must
- * preserve YAML block-list values for `labels:` (and any other list field).
+ * Codex P1 (PR #476) regression — backlog frontmatter parser must preserve
+ * YAML block-list values for `labels:` (and any other list field).
  *
  * The original `parseFrontmatter()` in `feature-tracker.ts` only matched
  * single-line `key: value` scalars. Backlog files emitted by `yaml.stringify`
@@ -14,9 +14,9 @@
  * coerced to `[]` — so feature-tracker entries loaded from `docs/backlog/`
  * silently lost every label, regressing label-based UI/filter semantics.
  *
- * This test exercises the fallback path (`issuesDir` absent → read
- * `docs/backlog/`) with both block-list and inline-empty label forms and
- * locks the contract that block-list labels survive.
+ * This test exercises the canonical backlog reader with both block-list and
+ * inline-empty label forms and locks the contract that block-list labels
+ * survive.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -28,13 +28,10 @@ import { resolveTrackerData } from "../../sites/src/content/loaders/feature-trac
 
 let tempRoot: string;
 let backlogDir: string;
-let issuesDir: string;
 let snapshotPath: string;
 
 beforeAll(() => {
   tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "spec-tracker-backlog-"));
-  // Intentionally do NOT create issuesDir — fallback only kicks in when absent.
-  issuesDir = path.join(tempRoot, "issues");
   backlogDir = path.join(tempRoot, "docs", "backlog");
   snapshotPath = path.join(tempRoot, "issues.json");
   fs.mkdirSync(backlogDir, { recursive: true });
@@ -107,17 +104,16 @@ afterAll(() => {
   fs.rmSync(tempRoot, { recursive: true, force: true });
 });
 
-describe("Codex P1 — backlog fallback preserves block-list labels", () => {
+describe("Codex P1 — backlog reader preserves block-list labels", () => {
   test("non-empty block-list labels reach the resolved entry intact", async () => {
     const result = await resolveTrackerData({
-      issuesDir,
       backlogDir,
       snapshotPath,
       workflowStates: [],
       log: () => undefined,
     });
     const entry = result.entries.find((e) => e.issue_number === 300);
-    assert.ok(entry, "expected entry 300 from backlog fallback");
+    assert.ok(entry, "expected entry 300 from backlog");
     assert.deepEqual(
       [...entry.labels].sort(),
       ["enhancement", "product-page", "roadmap"],
@@ -127,20 +123,18 @@ describe("Codex P1 — backlog fallback preserves block-list labels", () => {
 
   test("inline empty `labels: []` stays empty", async () => {
     const result = await resolveTrackerData({
-      issuesDir,
       backlogDir,
       snapshotPath,
       workflowStates: [],
       log: () => undefined,
     });
     const entry = result.entries.find((e) => e.issue_number === 301);
-    assert.ok(entry, "expected entry 301 from backlog fallback");
+    assert.ok(entry, "expected entry 301 from backlog");
     assert.deepEqual(entry.labels, []);
   });
 
   test("pull-request kind entries are excluded from the feature tracker", async () => {
     const result = await resolveTrackerData({
-      issuesDir,
       backlogDir,
       snapshotPath,
       workflowStates: [],
@@ -151,15 +145,13 @@ describe("Codex P1 — backlog fallback preserves block-list labels", () => {
   });
 });
 
-describe("backlog fallback: duplicate issue number guard (Codex P2, PR #476)", () => {
+describe("backlog reader: duplicate issue number guard (Codex P2, PR #476)", () => {
   let dupRoot: string;
   let dupBacklogDir: string;
-  let dupIssuesDir: string;
   let dupSnapshotPath: string;
 
   beforeAll(() => {
     dupRoot = fs.mkdtempSync(path.join(os.tmpdir(), "spec-tracker-dup-"));
-    dupIssuesDir = path.join(dupRoot, "issues");
     dupBacklogDir = path.join(dupRoot, "docs", "backlog");
     dupSnapshotPath = path.join(dupRoot, "issues.json");
     fs.mkdirSync(dupBacklogDir, { recursive: true });
@@ -220,7 +212,6 @@ describe("backlog fallback: duplicate issue number guard (Codex P2, PR #476)", (
   test("duplicate issue number is skipped; first file wins", async () => {
     const warnings: string[] = [];
     const result = await resolveTrackerData({
-      issuesDir: dupIssuesDir,
       backlogDir: dupBacklogDir,
       snapshotPath: dupSnapshotPath,
       workflowStates: [],

@@ -10,8 +10,8 @@
  * runtime contract is identical to the inline form used in SPEC-SITE-001.
  *
  * Implements: SPEC-SITE-001 (AdrSchema), SPEC-SITE-002 (GlossarySchema),
- * SPEC-SITE-003 (WorkflowStateSchema), SPEC-SITE-004 (IssueFrontmatterSchema +
- * SnapshotIssueSchema), SPEC-SITE-009 (SnapshotFileSchema).
+ * SPEC-SITE-003 (WorkflowStateSchema), SPEC-SITE-004 (SnapshotIssueSchema),
+ * SPEC-SITE-009 (SnapshotFileSchema).
  */
 import { z } from "zod";
 
@@ -158,32 +158,6 @@ export const WorkflowStateSchema = z.object({
 });
 
 export type WorkflowState = z.infer<typeof WorkflowStateSchema>;
-
-// ─────────────────────────── Issue frontmatter ───────────────────────────
-
-/**
- * SPEC-SITE-004 — `issues/*.md` frontmatter schema (input to feature-tracker).
- */
-// `issue_number` and `github_url` may be null in `issues/*.md` files created
-// before `gh issue create` runs (see `issues/README.md` and the nullable-key
-// contract in `scripts/check-issues.ts`). The feature-tracker loader skips
-// entries with a null `issue_number` because the tracker keys by issue id.
-export const IssueFrontmatterSchema = z.object({
-  issue_number: z.number().int().positive().nullable(),
-  title: z.string().min(1).max(200),
-  feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
-  type: FeatureTypeEnum,
-  roadmap_status: RoadmapStatusEnum,
-  stage: StageEnum.optional(),
-  github_url: z.string().url().nullable(),
-  labels: z.array(z.string()).default([]),
-  milestone: z.string().nullable().default(null),
-  assignees: z.array(z.string()).default([]),
-  created_at: z.string().regex(/^\d{4}-\d{2}-\d{2}/).optional(),
-  updated_at: z.string().regex(/^\d{4}-\d{2}-\d{2}/).optional(),
-});
-
-export type IssueFrontmatter = z.infer<typeof IssueFrontmatterSchema>;
 
 // ─────────────────────────── Snapshot file ───────────────────────────
 
