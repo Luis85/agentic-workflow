@@ -1,5 +1,6 @@
 import { test, expect } from "vitest";
 import {
+  evidenceFrontmatterDiagnostics,
   examplesCoverageDiagnostics,
   parseStageProgressTable,
   specStateDiagnosticsForText,
@@ -271,6 +272,278 @@ test("parseStageProgressTable extracts artifact-status pairs", () => {
   expect(table.get("idea.md")).toBe("complete");
   expect(table.get("test-plan.md")).toBe("pending");
   expect(table.get("test-report.md")).toBe("pending");
+});
+
+const EVIDENCE_REL = "examples/glossary-term/EVIDENCE.md";
+
+const validEvidence = `---
+date: 2026-05-12
+commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5
+commands: |
+  /spec:start glossary-term DOCS
+  /spec:idea
+caveats: |
+  Desk-validated; CI validates artifacts deterministically.
+---
+
+# Evidence
+`;
+
+test("evidenceFrontmatterDiagnostics passes with all required keys present", () => {
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence)).toEqual([]);
+});
+
+test("evidenceFrontmatterDiagnostics reports missing frontmatter", () => {
+  const text = "# Evidence\nno frontmatter\n";
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} is missing YAML frontmatter`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics reports each missing required key", () => {
+  const text = `---
+date: 2026-05-12
+commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5
+---
+`;
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags).toContain(`${EVIDENCE_REL} missing required key: commands`);
+  expect(diags).toContain(`${EVIDENCE_REL} missing required key: caveats`);
+});
+
+test("evidenceFrontmatterDiagnostics does not report present keys as missing", () => {
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence);
+  expect(diags.some((d) => d.includes("missing required key"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects non-ISO date", () => {
+  const text = validEvidence.replace("date: 2026-05-12", "date: tomorrow");
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} date must use YYYY-MM-DD`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts ISO date", () => {
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence);
+  expect(diags.some((d) => d.includes("date must"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects short commit SHA", () => {
+  const text = validEvidence.replace(
+    "commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5",
+    "commit: abc",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commit must be a 40-char hex SHA or "pending"`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts pending commit", () => {
+  const text = validEvidence.replace(
+    "commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5",
+    "commit: pending",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commit must"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands block scalar", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty caveats block scalar", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: |",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalars", () => {
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, validEvidence);
+  expect(diags.some((d) => d.includes("must not be empty"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands with strip chomping (|-)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |-",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands with keep chomping (|+)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |+",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty commands with folded strip (>-)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: >-",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with chomping indicator", () => {
+  const text = validEvidence.replace(
+    "commands: |",
+    "commands: |-",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects blank date value (key present, no value)", () => {
+  const text = validEvidence.replace("date: 2026-05-12", "date:");
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} date must use YYYY-MM-DD`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects blank commit value (key present, no value)", () => {
+  const text = validEvidence.replace(
+    "commit: c2c6ef483cd544d3e0a75612eaf98f645e51a5c5",
+    "commit:",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commit must be a 40-char hex SHA or "pending"`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty double-quoted commands with inline comment", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    'commands: "" # no commands run',
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty single-quoted caveats with inline comment", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: '' # none",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with inline comment (| # note)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: | # no commands",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with folded+comment (>- # note)", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: >- # no caveats",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects comment-only inline value (key: # comment)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: # no commands run",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with inline comment (| # note)", () => {
+  const text = validEvidence.replace(
+    "commands: |",
+    "commands: | # run order",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with indentation indicator (|2)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |2",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics accepts non-empty block scalar with indentation indicator (|2)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |2\n  /spec:start glossary-term DOCS\n  /spec:idea",
+  );
+  const diags = evidenceFrontmatterDiagnostics(EVIDENCE_REL, text);
+  expect(diags.some((d) => d.includes("commands must not be empty"))).toBe(false);
+});
+
+test("evidenceFrontmatterDiagnostics rejects |2 block scalar with under-indented content (1 space)", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    "commands: |2\n /spec:start glossary-term DOCS",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty block scalar with indentation+chomping indicator (>1-)", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: >1-",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty double-quoted commands value", () => {
+  const text = validEvidence.replace(
+    "commands: |\n  /spec:start glossary-term DOCS\n  /spec:idea",
+    'commands: ""',
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} commands must not be empty`,
+  );
+});
+
+test("evidenceFrontmatterDiagnostics rejects empty single-quoted caveats value", () => {
+  const text = validEvidence.replace(
+    "caveats: |\n  Desk-validated; CI validates artifacts deterministically.",
+    "caveats: ''",
+  );
+  expect(evidenceFrontmatterDiagnostics(EVIDENCE_REL, text)).toContain(
+    `${EVIDENCE_REL} caveats must not be empty`,
+  );
 });
 
 function completeWorkflowText(): string {

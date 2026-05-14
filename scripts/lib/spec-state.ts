@@ -69,6 +69,82 @@ export function examplesCoverageDiagnostics(missingSubdirs: string[]): string[] 
 }
 
 /**
+ * Emit a diagnostic for each example subdirectory that has a workflow-state.md
+ * but is missing an EVIDENCE.md file.
+ *
+ * @param missingSubdirs - Repository-relative paths of example subdirectories that lack EVIDENCE.md.
+ * @returns Diagnostic messages, one per missing path.
+ */
+export function examplesEvidenceDiagnostics(missingSubdirs: string[]): string[] {
+  return missingSubdirs.map((subdir) => `${subdir} missing EVIDENCE.md`);
+}
+
+const EVIDENCE_REQUIRED_KEYS = ["date", "commit", "commands", "caveats"] as const;
+
+/**
+ * Validate the frontmatter of an EVIDENCE.md file against the golden-path contract schema.
+ *
+ * Required keys: date, commit, commands, caveats (docs/golden-path-contract.md §Evidence-note schema).
+ * Uses regex key-presence checks to handle block-scalar values (|) that the simple YAML parser
+ * does not fully reconstruct.
+ *
+ * @param rel - Repository-relative path of the EVIDENCE.md file, used as diagnostic prefix.
+ * @param text - Raw file contents.
+ * @returns Diagnostic messages, one per failure.
+ */
+export function evidenceFrontmatterDiagnostics(rel: string, text: string): string[] {
+  const errors: string[] = [];
+  const frontmatter = extractFrontmatter(text);
+  if (!frontmatter) {
+    errors.push(`${rel} is missing YAML frontmatter`);
+    return errors;
+  }
+  for (const key of EVIDENCE_REQUIRED_KEYS) {
+    if (!new RegExp(`^${key}:`, "m").test(frontmatter.raw)) {
+      errors.push(`${rel} missing required key: ${key}`);
+    }
+  }
+
+  const dateMatch = /^date:[ \t]+(\S+)/m.exec(frontmatter.raw);
+  if (/^date:/m.test(frontmatter.raw) && (!dateMatch || !/^\d{4}-\d{2}-\d{2}$/.test(dateMatch[1]))) {
+    errors.push(`${rel} date must use YYYY-MM-DD`);
+  }
+
+  const commitMatch = /^commit:[ \t]+(\S+)/m.exec(frontmatter.raw);
+  if (/^commit:/m.test(frontmatter.raw) && (!commitMatch || !/^([0-9a-f]{40}|pending)$/.test(commitMatch[1]))) {
+    errors.push(`${rel} commit must be a 40-char hex SHA or "pending"`);
+  }
+
+  for (const key of ["commands", "caveats"] as const) {
+    if (new RegExp(`^${key}:`, "m").test(frontmatter.raw) && !evidenceFieldHasContent(frontmatter.raw, key)) {
+      errors.push(`${rel} ${key} must not be empty`);
+    }
+  }
+
+  return errors;
+}
+
+function evidenceFieldHasContent(raw: string, key: string): boolean {
+  const blockMatch = new RegExp(`^${key}:[ \\t]*[|>]([1-9][-+]?|[-+][1-9]?)?(?:[ \\t]+#[^\\n]*)?$`, "m").exec(raw);
+  if (blockMatch) {
+    const indicator = blockMatch[1] ?? "";
+    const digitMatch = /[1-9]/.exec(indicator);
+    const minSpaces = digitMatch ? parseInt(digitMatch[0], 10) : 1;
+    const after = raw.slice(blockMatch.index + blockMatch[0].length);
+    const nextTopLevelKey = /\n[a-zA-Z]/.exec(after);
+    const block = nextTopLevelKey ? after.slice(0, nextTopLevelKey.index) : after;
+    return new RegExp(`\\n {${minSpaces},}\\S`).test(block);
+  }
+  const inlineMatch = new RegExp(`^${key}:[ \\t]+(\\S.*)$`, "m").exec(raw);
+  if (!inlineMatch) return false;
+  const value = inlineMatch[1]
+    .replace(/^#.*/, "")        // strip YAML null-with-comment: `key: # comment`
+    .replace(/[ \t]+#.*$/, "")  // strip trailing inline comment: `key: value # comment`
+    .trimEnd();
+  return value !== "" && value !== '""' && value !== "''";
+}
+
+/**
  * Extract artifact-status pairs from the Stage progress Markdown table.
  *
  * @param body - Markdown body after the YAML frontmatter.

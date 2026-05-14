@@ -12,6 +12,7 @@ export const automationKinds = new Set([
   "skill",
   "agent",
   "operational-agent",
+  "hook",
 ]);
 
 export type AutomationKind =
@@ -21,7 +22,8 @@ export type AutomationKind =
   | "workflow"
   | "skill"
   | "agent"
-  | "operational-agent";
+  | "operational-agent"
+  | "hook";
 
 export type AutomationRegistryEntry = {
   id: string;
