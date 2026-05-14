@@ -3,6 +3,9 @@ import { NodeTask } from "./runner.js";
 import { checkTasks, registry } from "./tasks.js";
 import { repoRoot, toPosix } from "./repo.js";
 import type { Check } from "./check-contract.js";
+// Side-effect imports register built-in checks so checksForChangedPaths returns them.
+import "../check-frontmatter.js";
+import "../check-markdown-links.js";
 
 export type ChangedCheckPlan = {
   files: string[];
