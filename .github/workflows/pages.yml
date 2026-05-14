@@ -17,6 +17,7 @@ on:
       - 'scripts/snapshot.ts'
       - 'scripts/lib/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.claude/skills/specorator-design/colors_and_type.css'
   workflow_dispatch: {}
   workflow_call: {}
