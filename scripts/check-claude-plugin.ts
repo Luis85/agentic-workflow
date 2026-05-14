@@ -242,12 +242,12 @@ function countFiles(root: string): number {
 
 function checkPluginHooks(): void {
   const hooksPath = path.join(pluginRoot, "hooks", "hooks.json");
-  const hooks = readJson<Record<string, unknown>>(hooksPath, "claude-plugin/specorator/hooks/hooks.json");
-  if (!hooks) return;
-  if (!hooks["PreToolUse"]) {
+  const hooksJson = readJson<{ hooks?: Record<string, unknown> }>(hooksPath, "claude-plugin/specorator/hooks/hooks.json");
+  if (!hooksJson) return;
+  if (!hooksJson.hooks?.["PreToolUse"]) {
     errors.push("claude-plugin/specorator/hooks/hooks.json must define PreToolUse (branch guard requires it)");
   }
-  const preToolUseStr = JSON.stringify(hooks["PreToolUse"] ?? "");
+  const preToolUseStr = JSON.stringify(hooksJson.hooks?.["PreToolUse"] ?? "");
   // PreToolUse must use sys.exit(2) for blocking semantics — catches absent,
   // empty, and wrong-exit-code commands in one check.
   if (!preToolUseStr.includes("sys.exit(2)")) {
