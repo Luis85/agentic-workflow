@@ -131,7 +131,13 @@ function buildNextFrontmatter(
     created_at: gh.created_at,
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
-    comments_count: gh.comments_count,
+    // Preserve the existing nonzero comments_count when the freshly fetched
+    // value is 0. The REST list endpoint occasionally returns 0 for items
+    // that genuinely have comments (e.g. rate-limit truncation or a cached
+    // zero from a paginated response). Writing 0 in that case corrupts
+    // historical comment data and misleads triage/metrics. Only write 0
+    // when there is no prior value to preserve.
+    comments_count: gh.comments_count !== 0 ? gh.comments_count : (prev?.comments_count ?? 0),
     // events_count is not fetched by sync (only by the archive workflow).
     // Preserve the existing value; default to 0 for newly created items.
     events_count: gh.events_count !== 0 ? gh.events_count : (prev?.events_count ?? 0),
