@@ -7,13 +7,10 @@
  *   2. invalid snapshot            -> snapshotState='invalid', local-only entries.
  *   3. fresh snapshot, matching    -> source:'merged' on overlapping entries.
  *   4. fresh snapshot, empty issues[] -> local entries survive, lastSnapshotAt set (TEST-SITE-030 / EC-018).
- *   5. snapshot-only entry         -> excluded; issues/*.md is authoritative.
+ *   5. snapshot-only entry         -> excluded; docs/backlog/ is authoritative.
  *
- * Uses fixture `issues/*.md` files in a temp dir to avoid coupling to the
- * real repository state.
- *
- * Owned by T-SITE-012 (qa scope; written by dev per Batch C TDD-discipline
- * directive). Goes red before `feature-tracker.ts` exposes `resolveTrackerData`.
+ * Uses fixture `docs/backlog/*.md` files in a temp dir to avoid coupling to
+ * the real repository state.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -24,49 +21,48 @@ import assert from "node:assert/strict";
 import { resolveTrackerData } from "../../sites/src/content/loaders/feature-tracker.ts";
 
 let tempRoot: string;
-let issuesDir: string;
+let backlogDir: string;
 let snapshotPath: string;
 
 beforeAll(() => {
   tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "spec-tracker-"));
-  issuesDir = path.join(tempRoot, "issues");
-  fs.mkdirSync(issuesDir, { recursive: true });
+  backlogDir = path.join(tempRoot, "docs", "backlog");
+  fs.mkdirSync(backlogDir, { recursive: true });
   snapshotPath = path.join(tempRoot, "issues.json");
 
-  // Two fixture issue files. The first matches a snapshot entry; the
+  // Two fixture backlog files. The first matches a snapshot entry; the
   // second is local-only.
   fs.writeFileSync(
-    path.join(issuesDir, "100-feature-a.md"),
+    path.join(backlogDir, "100-feature-a.md"),
     [
       "---",
-      "issue_number: 100",
+      "number: 100",
+      "kind: issue",
+      "type: prd",
       'title: "Local Title for A"',
       "feature_slug: feature-a",
-      "type: feature",
       "roadmap_status: in-progress",
       "stage: implementation",
-      "github_url: https://github.com/example/repo/issues/100",
-      "labels: [enhancement]",
-      "milestone: null",
-      "assignees: []",
+      "url: https://github.com/example/repo/issues/100",
+      "labels:",
+      "  - enhancement",
       "---",
       "",
     ].join("\n"),
     "utf8",
   );
   fs.writeFileSync(
-    path.join(issuesDir, "101-feature-b.md"),
+    path.join(backlogDir, "101-feature-b.md"),
     [
       "---",
-      "issue_number: 101",
+      "number: 101",
+      "kind: issue",
+      "type: prd",
       'title: "Local Title for B"',
       "feature_slug: feature-b",
-      "type: feature",
       "roadmap_status: planned",
-      "github_url: https://github.com/example/repo/issues/101",
+      "url: https://github.com/example/repo/issues/101",
       "labels: []",
-      "milestone: null",
-      "assignees: []",
       "---",
       "",
     ].join("\n"),
@@ -90,7 +86,7 @@ describe("TEST-SITE-005 resolveTrackerData — no snapshot fallback", () => {
   test("Case 1: no snapshot file -> snapshotState='absent', source='local'", async () => {
     removeSnapshot();
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: [],
       log: () => undefined,
@@ -108,7 +104,7 @@ describe("Case 2 — invalid snapshot", () => {
   test("Case 2: malformed JSON -> snapshotState='invalid', local fallback", async () => {
     fs.writeFileSync(snapshotPath, '{"not json', "utf8");
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: [],
       log: () => undefined,
@@ -144,7 +140,7 @@ describe("Case 3 — fresh snapshot with matching entry", () => {
       rate_limit: { limit: 5000, remaining: 4999, reset: "2026-05-08T00:00:00.000Z" },
     });
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: [],
       now: () => new Date(generated),
@@ -171,7 +167,7 @@ describe("TEST-SITE-030 / EC-018 — fresh snapshot with empty issues[]", () => 
       rate_limit: { limit: 5000, remaining: 4999, reset: "2026-05-08T00:00:00.000Z" },
     });
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: [],
       now: () => new Date(generated),
@@ -208,7 +204,7 @@ describe("Case 5 — snapshot-only entry excluded", () => {
       rate_limit: { limit: 5000, remaining: 4999, reset: "2026-05-08T00:00:00.000Z" },
     });
     const result = await resolveTrackerData({
-      issuesDir,
+      backlogDir,
       snapshotPath,
       workflowStates: [],
       now: () => new Date(generated),
