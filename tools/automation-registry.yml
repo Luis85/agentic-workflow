@@ -339,6 +339,15 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run check:claude-plugin
+  - id: validate:claude-plugin
+    kind: check
+    command: npm run validate:claude-plugin
+    purpose: Run the official Claude Code CLI validator against the plugin package.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human]
+    rerun_command: npm run validate:claude-plugin
   - id: check:frontmatter
     kind: check
     command: npm run check:frontmatter
