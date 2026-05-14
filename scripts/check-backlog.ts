@@ -13,12 +13,17 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
+import { readArtifactOrNull } from "./lib/artifact-reader.js";
 import { repoRoot } from "./lib/repo.js";
-import { extractFrontmatter } from "./lib/repo.js";
 import {
   parseBacklogFrontmatter,
   validateBacklogFrontmatter,
 } from "./lib/backlog-frontmatter.js";
+
+// Passthrough schema: readArtifact provides frontmatterRaw; backlog parsing
+// uses the full YAML library (parseBacklogFrontmatter) rather than parseSimpleYaml.
+const BacklogRawSchema = z.object({}).passthrough();
 
 const wantsJson = process.argv.includes("--json");
 const errors: string[] = [];
@@ -33,15 +38,14 @@ if (fs.existsSync(backlogDir)) {
   for (const entry of fs.readdirSync(backlogDir)) {
     if (!entry.endsWith(".md") || entry === "README.md" || entry.startsWith(".")) continue;
     const filePath = path.join(backlogDir, entry);
-    const text = fs.readFileSync(filePath, "utf8");
-    const fm = extractFrontmatter(text);
-    if (!fm) {
+    const artifact = readArtifactOrNull(filePath, BacklogRawSchema);
+    if (!artifact || artifact.frontmatterRaw === "") {
       errors.push(`${entry}: no frontmatter`);
       continue;
     }
     let parsed: ReturnType<typeof parseBacklogFrontmatter>;
     try {
-      parsed = parseBacklogFrontmatter(fm.raw);
+      parsed = parseBacklogFrontmatter(artifact.frontmatterRaw);
     } catch (err) {
       errors.push(`${entry}: frontmatter parse error: ${(err as Error).message}`);
       continue;

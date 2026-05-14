@@ -1,5 +1,12 @@
+import { z } from "zod";
 import type { Diagnostic } from "./diagnostics.js";
+import { readArtifactOrNull } from "./artifact-reader.js";
 import { extractFrontmatter, relativeToRoot, readText } from "./repo.js";
+
+// Passthrough schema — obsidian validation operates on raw YAML content
+// (property names, values) rather than typed fields. readArtifact provides
+// frontmatterRaw so the existing obsidianDiagnosticsForFrontmatter logic is unchanged.
+const ObsidianFrontmatterSchema = z.object({}).passthrough();
 
 export type ObsidianFixResult = {
   text: string;
@@ -38,10 +45,10 @@ export function obsidianDiagnosticsForFile(filePath: string): Diagnostic[] {
     return [obsidianDiagnostic("OBS_FRONTMATTER_CLOSE", rel, 1, "frontmatter must close with a standalone --- line")];
   }
 
-  const frontmatter = extractFrontmatter(text);
-  if (!frontmatter) return [];
+  const artifact = readArtifactOrNull(filePath, ObsidianFrontmatterSchema);
+  if (!artifact || artifact.frontmatterRaw === "") return [];
 
-  return obsidianDiagnosticsForFrontmatter(rel, frontmatter.raw);
+  return obsidianDiagnosticsForFrontmatter(rel, artifact.frontmatterRaw);
 }
 
 /**

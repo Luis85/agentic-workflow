@@ -1,14 +1,47 @@
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
 import type { Diagnostic } from "./diagnostics.js";
+import { readArtifact, readArtifactSafe } from "./artifact-reader.js";
 import {
   extractFrontmatter,
-  parseSimpleYaml,
   readText,
   relativeToRoot,
   repoRoot,
   walkFiles,
 } from "./repo.js";
+
+const AnyFrontmatterSchema = z.object({}).passthrough();
+
+const RoadmapStateFrontmatterSchema = z.object({
+  roadmap: z.string().optional(),
+  status: z.string().optional(),
+  scope_type: z.string().optional(),
+  last_review: z.unknown().optional(),
+  next_review: z.unknown().optional(),
+  last_updated: z.string().optional(),
+  last_agent: z.string().optional(),
+  documents: z.unknown().optional(),
+});
+
+// Schema for workflow-state.md evidence artifacts linked from roadmap strategy.
+const WorkflowStateEvidenceSchema = z.object({
+  title: z.string().optional(),
+  current_stage: z.string().optional(),
+  status: z.string().optional(),
+  last_updated: z.string().optional(),
+  artifacts: z.record(z.string(), z.unknown()).optional(),
+});
+
+// Schema for generic artifact evidence (non-workflow-state files).
+const GenericEvidenceSchema = z.object({
+  title: z.string().optional(),
+  status: z.string().optional(),
+  phase: z.string().optional(),
+  current_phase: z.string().optional(),
+  last_updated: z.string().optional(),
+  date: z.string().optional(),
+});
 
 export const roadmapStatuses = new Set(["active", "paused", "done"]);
 export const roadmapScopeTypes = new Set(["product", "project", "program", "mixed"]);
@@ -172,18 +205,18 @@ export function summarizeEvidenceArtifact(artifactPath: string): RoadmapEvidence
   }
 
   const text = readText(absolutePath);
-  const frontmatter = extractFrontmatter(text);
-  const data = frontmatter ? parseSimpleYaml(frontmatter.raw) : {};
-  const title = firstHeading(text) || String(data.title || path.basename(safePath));
   const kind = evidenceKind(safePath);
 
   if (safePath.endsWith("workflow-state.md")) {
-    const artifacts = data.artifacts && typeof data.artifacts === "object" ? (data.artifacts as Record<string, unknown>) : {};
-    const complete = Object.values(artifacts).filter((status) => status === "complete" || status === "skipped").length;
+    const wfArtifact = readArtifactSafe(absolutePath, WorkflowStateEvidenceSchema);
+    const wfData = wfArtifact?.data ?? {};
+    const title = firstHeading(text) || String(wfData.title ?? path.basename(safePath));
+    const artifacts = wfData.artifacts && typeof wfData.artifacts === "object" ? (wfData.artifacts as Record<string, unknown>) : {};
+    const complete = Object.values(artifacts).filter((s) => s === "complete" || s === "skipped").length;
     const total = Object.keys(artifacts).length;
-    const stage = String(data.current_stage || "unknown");
-    const status = String(data.status || "unknown");
-    const lastUpdated = String(data.last_updated || "unknown");
+    const stage = String(wfData.current_stage ?? "unknown");
+    const status = String(wfData.status ?? "unknown");
+    const lastUpdated = String(wfData.last_updated ?? "unknown");
     return {
       path: safePath,
       exists: true,
@@ -196,9 +229,12 @@ export function summarizeEvidenceArtifact(artifactPath: string): RoadmapEvidence
     };
   }
 
-  const status = scalarString(data.status);
-  const phase = scalarString(data.phase) || scalarString(data.current_phase);
-  const lastUpdated = scalarString(data.last_updated) || scalarString(data.date);
+  const genArtifact = readArtifactSafe(absolutePath, GenericEvidenceSchema);
+  const genData = genArtifact?.data ?? {};
+  const title = firstHeading(text) || String(genData.title ?? path.basename(safePath));
+  const status = scalarString(genData.status);
+  const phase = scalarString(genData.phase) ?? scalarString(genData.current_phase);
+  const lastUpdated = scalarString(genData.last_updated) ?? scalarString(genData.date);
   const summaryParts = [
     status ? `status ${status}` : "",
     phase ? `phase ${phase}` : "",
@@ -385,16 +421,22 @@ export function renderRoadmapDigest(report: RoadmapDigestReport): string {
 export function validateRoadmapStateFile(filePath: string): Diagnostic[] {
   const rel = relativeToRoot(filePath);
   const roadmapDir = path.basename(path.dirname(filePath));
-  const frontmatter = extractFrontmatter(readText(filePath));
-
-  if (!frontmatter) {
+  // Two-stage read: check frontmatter presence first (permissive), then validate
+  // schema. This distinguishes "missing frontmatter" from "invalid frontmatter"
+  // so each emits a distinct, actionable diagnostic.
+  const rawArtifact = readArtifactSafe(filePath, AnyFrontmatterSchema);
+  if (!rawArtifact || rawArtifact.frontmatterRaw === "") {
     return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "is missing YAML frontmatter")];
   }
 
-  const data = parseSimpleYaml(frontmatter.raw);
+  const artifact = readArtifactSafe(filePath, RoadmapStateFrontmatterSchema);
+  if (!artifact) {
+    return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "has invalid YAML frontmatter (field type mismatch)")];
+  }
+
   return [
-    ...validateRoadmapStateData(rel, roadmapDir, data, path.dirname(filePath)),
-    ...validateRoadmapStateSections(rel, frontmatter.body),
+    ...validateRoadmapStateData(rel, roadmapDir, artifact.data, path.dirname(filePath)),
+    ...validateRoadmapStateSections(rel, artifact.body),
   ];
 }
 
