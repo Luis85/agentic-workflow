@@ -99,10 +99,6 @@ export function analyzeArtifact(
  * @returns `true` if the file exists, is readable, and has a non-empty YAML frontmatter block.
  */
 export function hasFrontmatter(filePath: string): boolean {
-  try {
-    const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
-    return artifact !== null && artifact.frontmatterRaw !== "";
-  } catch {
-    return false;
-  }
+  const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
+  return artifact !== null && artifact.frontmatterRaw !== "";
 }
