@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
-# specorator-doctor — run the Specorator doctor check from the enclosing git root
+# specorator-doctor — run the Specorator doctor check from the enclosing git or worktree root
 # shellcheck shell=sh
 set -e
 _r="${PWD}"; while [ "$_r" != "/" ] && [ ! -e "$_r/.git" ]; do _r="$(dirname "$_r")"; done
+[ "$_r" = "/" ] && { echo "specorator: could not find repo root" >&2; exit 1; }
 exec npm --prefix "$_r" run doctor -- "$@"
