@@ -83,7 +83,13 @@ export function stubifyDoc(input: StubifyInput): StubifyOutput {
   const normalized = input.text.replace(/\r\n/g, "\n");
   const fm = extractFrontmatter(normalized);
   const rawFm = fm ? parseSimpleYaml(fm.raw) : {};
-  const codebaseFrontmatter = StubifyFrontmatterSchema.parse(rawFm);
+  const parseResult = StubifyFrontmatterSchema.safeParse(rawFm);
+  const codebaseFrontmatter: {
+    title?: string;
+    folder?: string;
+    description?: string;
+    entry_point?: unknown;
+  } = parseResult.success ? parseResult.data : {};
   const body = fm ? fm.body : normalized;
 
   const stripped = stripFencedCodeBlocks(body);

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { readArtifactOrNull } from "./artifact-reader.js";
+import { readArtifactSafe } from "./artifact-reader.js";
 import {
   markdownFiles,
   readText,
@@ -634,7 +634,7 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw err;
   }
-  const artifact = readArtifactOrNull(statePath, WorkflowStateFrontmatterSchema);
+  const artifact = readArtifactSafe(statePath, WorkflowStateFrontmatterSchema);
   if (!artifact || artifact.frontmatterRaw === "") return null;
 
   const state = artifact.data;
@@ -721,7 +721,7 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
 const AnyFrontmatterSchema = z.object({}).passthrough();
 
 function safeExtractFrontmatter(filePath: string): { raw: string; body: string } | null {
-  const artifact = readArtifactOrNull(filePath, AnyFrontmatterSchema);
+  const artifact = readArtifactSafe(filePath, AnyFrontmatterSchema);
   if (!artifact || artifact.frontmatterRaw === "") return null;
   return { raw: artifact.frontmatterRaw, body: artifact.body };
 }

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { Diagnostic } from "./diagnostics.js";
-import { readArtifactOrNull } from "./artifact-reader.js";
+import { readArtifactSafe } from "./artifact-reader.js";
 import { toPosix } from "./repo.js";
 
 const DocStubFrontmatterSchema = z.object({
@@ -214,7 +214,7 @@ function checkDocsAreStubs(archive: string): Diagnostic[] {
   const docs = walkDirectory(docsDir).filter((file) => file.endsWith(".md"));
   for (const file of docs) {
     const rel = toPosix(path.relative(archive, file));
-    const artifact = readArtifactOrNull(file, DocStubFrontmatterSchema);
+    const artifact = readArtifactSafe(file, DocStubFrontmatterSchema);
     if (!artifact || artifact.frontmatterRaw === "") {
       diagnostics.push({
         code: RELEASE_PACKAGE_DIAGNOSTIC_CODES.DocStub,

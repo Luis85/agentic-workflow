@@ -58,3 +58,17 @@ export function readArtifactOrNull<T>(filePath: string, schema: ZodType<T>): Par
   if (!existsSync(filePath)) return null;
   return readArtifact(filePath, schema);
 }
+
+/**
+ * Like readArtifactOrNull but also returns null when frontmatter fails schema validation.
+ * Use in diagnostic collectors (functions returning string[]/Diagnostic[] rather than throwing).
+ * For callers that require valid frontmatter, use readArtifact or readArtifactOrNull.
+ */
+export function readArtifactSafe<T>(filePath: string, schema: ZodType<T>): ParsedArtifact<T> | null {
+  if (!existsSync(filePath)) return null;
+  try {
+    return readArtifactOrNull(filePath, schema);
+  } catch {
+    return null;
+  }
+}

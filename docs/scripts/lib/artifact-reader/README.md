@@ -16,3 +16,4 @@ entry_point: true
 
 - [readArtifact](functions/readArtifact.md)
 - [readArtifactOrNull](functions/readArtifactOrNull.md)
+- [readArtifactSafe](functions/readArtifactSafe.md)

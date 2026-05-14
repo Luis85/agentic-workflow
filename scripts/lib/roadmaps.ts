@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import type { Diagnostic } from "./diagnostics.js";
-import { readArtifact, readArtifactOrNull } from "./artifact-reader.js";
+import { readArtifact, readArtifactSafe } from "./artifact-reader.js";
 import {
   extractFrontmatter,
   readText,
@@ -206,12 +206,7 @@ export function summarizeEvidenceArtifact(artifactPath: string): RoadmapEvidence
   const kind = evidenceKind(safePath);
 
   if (safePath.endsWith("workflow-state.md")) {
-    let wfArtifact = null;
-    try {
-      wfArtifact = readArtifactOrNull(absolutePath, WorkflowStateEvidenceSchema);
-    } catch {
-      /* malformed frontmatter — treat as empty data */
-    }
+    const wfArtifact = readArtifactSafe(absolutePath, WorkflowStateEvidenceSchema);
     const wfData = wfArtifact?.data ?? {};
     const title = firstHeading(text) || String(wfData.title ?? path.basename(safePath));
     const artifacts = wfData.artifacts && typeof wfData.artifacts === "object" ? (wfData.artifacts as Record<string, unknown>) : {};
@@ -232,12 +227,7 @@ export function summarizeEvidenceArtifact(artifactPath: string): RoadmapEvidence
     };
   }
 
-  let genArtifact = null;
-  try {
-    genArtifact = readArtifactOrNull(absolutePath, GenericEvidenceSchema);
-  } catch {
-    /* malformed frontmatter — treat as empty data */
-  }
+  const genArtifact = readArtifactSafe(absolutePath, GenericEvidenceSchema);
   const genData = genArtifact?.data ?? {};
   const title = firstHeading(text) || String(genData.title ?? path.basename(safePath));
   const status = scalarString(genData.status);
@@ -429,12 +419,7 @@ export function renderRoadmapDigest(report: RoadmapDigestReport): string {
 export function validateRoadmapStateFile(filePath: string): Diagnostic[] {
   const rel = relativeToRoot(filePath);
   const roadmapDir = path.basename(path.dirname(filePath));
-  let artifact;
-  try {
-    artifact = readArtifactOrNull(filePath, RoadmapStateFrontmatterSchema);
-  } catch {
-    return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "frontmatter has invalid field types")];
-  }
+  const artifact = readArtifactSafe(filePath, RoadmapStateFrontmatterSchema);
 
   if (!artifact || artifact.frontmatterRaw === "") {
     return [diagnostic(rel, "ROADMAP_STATE_FRONTMATTER", "is missing YAML frontmatter")];

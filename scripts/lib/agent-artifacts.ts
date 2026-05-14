@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { DiagnosticInput } from "./diagnostics.js";
-import { readArtifactOrNull } from "./artifact-reader.js";
+import { readArtifactSafe } from "./artifact-reader.js";
 import { readText, relativeToRoot, repoRoot, toPosix, walkFiles } from "./repo.js";
 
 const AgentFrontmatterSchema = z.object({
@@ -46,7 +46,7 @@ function validateLifecycleAgents(root: string, errors: DiagnosticInput[], record
     const absolute = path.join(root, file);
     const text = readText(absolute);
     records.push({ path: file, text });
-    const artifact = readArtifactOrNull(absolute, AgentFrontmatterSchema);
+    const artifact = readArtifactSafe(absolute, AgentFrontmatterSchema);
     if (!artifact || artifact.frontmatterRaw === "") {
       errors.push({ path: file, code: "AGENT_FRONTMATTER", message: "agent must start with YAML frontmatter" });
       continue;
@@ -71,7 +71,7 @@ function validateSkills(root: string, errors: DiagnosticInput[], records: AgentA
     const absolute = path.join(root, file);
     const text = readText(absolute);
     records.push({ path: file, text });
-    const artifact = readArtifactOrNull(absolute, SkillFrontmatterSchema);
+    const artifact = readArtifactSafe(absolute, SkillFrontmatterSchema);
     const body = artifact?.body ?? text;
     const hasDescription =
       (typeof artifact?.data.description === "string" && artifact.data.description.trim() !== "") ||

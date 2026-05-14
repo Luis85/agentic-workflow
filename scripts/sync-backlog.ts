@@ -303,7 +303,11 @@ function readLocalFiles(): LocalFile[] {
     if (!entry.endsWith(".md") || entry === "README.md" || entry.startsWith(".")) continue;
     const full = path.join(dir, entry);
     const artifact = readArtifactOrNull(full, BacklogRawSchema);
-    if (!artifact || artifact.frontmatterRaw === "") continue;
+    if (!artifact) continue;
+    if (artifact.frontmatterRaw === "") {
+      console.error(`sync:backlog: empty frontmatter block in ${full} — treating as corrupted and skipping`);
+      continue;
+    }
     let frontmatter: ReturnType<typeof parseBacklogFrontmatter>;
     try {
       frontmatter = parseBacklogFrontmatter(artifact.frontmatterRaw);

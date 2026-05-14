@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { readArtifactOrNull } from "./lib/artifact-reader.js";
+import { readArtifactSafe } from "./lib/artifact-reader.js";
 import { failIfErrors, repoRoot, walkFiles } from "./lib/repo.js";
 
 const SkillFrontmatterSchema = z.object({
@@ -44,12 +44,7 @@ for (const skillFile of walkFiles(".claude/skills", (file) => path.basename(file
     errors.push(`${rel} = ${size} bytes; per-skill cap ${SKILL_BODY_CAP}`);
   }
 
-  let parsed = null;
-  try {
-    parsed = readArtifactOrNull(skillFile, SkillFrontmatterSchema);
-  } catch {
-    /* malformed frontmatter — skip this skill file */
-  }
+  const parsed = readArtifactSafe(skillFile, SkillFrontmatterSchema);
   if (!parsed) continue;
   const description = typeof parsed.data.description === "string" ? parsed.data.description.trim() : "";
   if (description.length === 0) continue;
