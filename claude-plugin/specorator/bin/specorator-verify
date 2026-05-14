@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# specorator-verify — invoke the Specorator verify gate from the git repo root
+# specorator-verify — run the Specorator verify gate from the enclosing git root
 # shellcheck shell=sh
 set -e
 _r="${PWD}"; while [ "$_r" != "/" ] && [ ! -e "$_r/.git" ]; do _r="$(dirname "$_r")"; done

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# specorator-self-check — invoke the Specorator self-check from the git repo root
+# specorator-self-check — run the Specorator self-check from the enclosing git root
 # shellcheck shell=sh
 set -e
 _r="${PWD}"; while [ "$_r" != "/" ] && [ ! -e "$_r/.git" ]; do _r="$(dirname "$_r")"; done

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# specorator-quality-metrics — invoke the Specorator quality metrics from the git repo root
+# specorator-quality-metrics — run the Specorator quality metrics from the enclosing git root
 # shellcheck shell=sh
 set -e
 _r="${PWD}"; while [ "$_r" != "/" ] && [ ! -e "$_r/.git" ]; do _r="$(dirname "$_r")"; done
