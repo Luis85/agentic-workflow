@@ -52,6 +52,7 @@
             "description": "The GitHub issue number."
           }
         },
+        "additionalProperties": false,
         "required": [
           "command",
           "issue_number"

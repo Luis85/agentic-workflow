@@ -40,6 +40,7 @@ mcp_tools:
         issue_number:
           type: integer
           description: The GitHub issue number.
+      additionalProperties: false
       required:
         - command
         - issue_number
