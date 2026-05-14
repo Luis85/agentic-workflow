@@ -52,7 +52,7 @@
 
 ### comments\_count
 
-> **comments\_count**: `number`
+> **comments\_count**: `number` \| `null`
 
 ***
 
