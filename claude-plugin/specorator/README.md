@@ -95,6 +95,4 @@ When Specorator is installed as a Claude Code plugin and the `bin/` directory is
 | `specorator-self-check` | `npm run self-check` |
 | `specorator-quality-metrics` | `npm run quality:metrics` |
 
-> **Note:** For `--plugin-dir` and marketplace installs, the npm `postinstall`
-> lifecycle step does not run. If the commands above are not executable, run
-> `chmod +x claude-plugin/specorator/bin/*` from the repository root.
+> **Note:** When installing via `claude --plugin-dir` or marketplace (not via `npm install`), run `chmod +x bin/*` once from the plugin directory to make the wrapper scripts executable. GitHub's push API does not support setting file mode, so bin scripts are stored as mode `100644` in the repository; the `postinstall` npm lifecycle step is the only automated path for `npm install` users.
