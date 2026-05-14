@@ -1,14 +1,4 @@
 #!/usr/bin/env sh
 set -e
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ROOT="$SCRIPT_DIR"
-while [ ! -f "$ROOT/package.json" ] && [ "$(dirname "$ROOT")" != "$ROOT" ]; do
-  ROOT="$(dirname "$ROOT")"
-done
-if [ ! -f "$ROOT/package.json" ]; then
-  echo "specorator: repo root not found. These commands require a full Specorator repository install." >&2
-  echo "For a Claude Marketplace install, run npm scripts directly: cd <your-project> && npm run self-check" >&2
-  exit 1
-fi
-cd "$ROOT"
+[ -f "${PWD}/package.json" ] || { echo "specorator: run from the project root (no package.json found in ${PWD})" >&2; exit 1; }
 exec npm run self-check -- "$@"
