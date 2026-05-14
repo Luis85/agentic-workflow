@@ -145,7 +145,7 @@ plugins/ooda/
 ├── manifest.md          # Plugin capability declaration (ADR-0046)
 ├── schema.json          # Machine-readable schema derived from manifest
 ├── agents/
-│   ├── orchestrator.md  # Main /ooda:brief entry point agent
+│   ├── act.md           # Tier 1 GitHub MCP action executor agent
 │   ├── observe.md       # Parallel source sub-worker agent
 │   ├── orient.md        # Memory synthesis agent
 │   └── decide.md        # Decision ranking agent
