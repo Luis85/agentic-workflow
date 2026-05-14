@@ -1,7 +1,7 @@
 ---
 feature: ooda-loop-plugin
 area: OODA
-current_stage: specification
+current_stage: tasks
 status: active
 last_updated: 2026-05-13
 last_agent: architect
