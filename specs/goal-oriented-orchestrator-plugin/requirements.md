@@ -293,7 +293,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And if the user specifies a revision, the orchestrator re-enters the implement wave phase with the reviewer's findings attached as additional context for affected tasks
 - **Priority:** must
 - **Satisfies:** IDEA-ORCH-001, RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-015
+- **Downstream:** SPEC-ORCH-009
 
 ---
 
@@ -354,7 +354,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And no manual editing of `.claude-plugin/plugin.json` or `settings.json` is required after the build
 - **Priority:** must
 - **Satisfies:** RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-014, SPEC-ORCH-016
+- **Downstream:** SPEC-ORCH-014, SPEC-ORCH-015, SPEC-ORCH-016
 
 ---
 
