@@ -7,7 +7,7 @@ title: "chore(P3): File v0.3 + v0.4 retro carry-forward actions as GH issues"
 aliases:
   - "chore(P3): File v0.3 + v0.4 retro carry-forward actions as GH issues"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/198
 author: Luis85
 labels:

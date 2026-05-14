@@ -16,7 +16,7 @@ assignees: []
 created_at: 2026-05-01T17:51:53Z
 updated_at: 2026-05-01T22:47:04Z
 closed_at: 2026-05-01T18:42:15Z
-comments_count: 1
+comments_count: 0
 events_count: 5
 locked: false
 feature_slug: null
@@ -25,7 +25,7 @@ roadmap_status: cancelled
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: 3dca755ef8f5db39a60d97a1d35e6923cbdae4c4
 base_ref: main
 head_ref: feat/v04-t009-release-docs-starter
 review_count: 1

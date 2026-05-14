@@ -7,7 +7,7 @@ title: "bug: specorator quality:metrics fails after specorator init — no .git 
 aliases:
   - "bug: specorator quality:metrics fails after specorator init — no .git or package.json warning"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/415
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "chore(P2): Triage 12 unresolved CLAR-* items (CONS/V05/V06/V08/V09)"
 aliases:
   - "chore(P2): Triage 12 unresolved CLAR-* items (CONS/V05/V06/V08/V09)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/196
 author: Luis85
 labels:

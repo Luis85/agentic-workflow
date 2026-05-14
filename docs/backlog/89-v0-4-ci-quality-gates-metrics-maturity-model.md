@@ -7,7 +7,7 @@ title: v0.4 — CI quality gates, metrics, maturity model
 aliases:
   - v0.4 — CI quality gates, metrics, maturity model
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/89
 author: Luis85
 labels:

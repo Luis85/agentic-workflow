@@ -7,7 +7,7 @@ title: "bug(P1): Public-surface version drift — README/sites/CHANGELOG/specora
 aliases:
   - "bug(P1): Public-surface version drift — README/sites/CHANGELOG/specorator.md show v0.2 while package.json is 0.5.0"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/185
 author: Luis85
 labels:

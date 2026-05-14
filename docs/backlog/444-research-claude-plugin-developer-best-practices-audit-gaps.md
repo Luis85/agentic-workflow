@@ -7,7 +7,7 @@ title: "research: Claude plugin developer best-practices audit — gaps, standar
 aliases:
   - "research: Claude plugin developer best-practices audit — gaps, standards, refactor opportunities"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/444
 author: Luis85
 labels:

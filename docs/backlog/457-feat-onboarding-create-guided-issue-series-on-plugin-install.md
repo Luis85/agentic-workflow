@@ -7,7 +7,7 @@ title: "feat(onboarding): create guided issue series on plugin install"
 aliases:
   - "feat(onboarding): create guided issue series on plugin install"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/457
 author: Luis85
 labels:

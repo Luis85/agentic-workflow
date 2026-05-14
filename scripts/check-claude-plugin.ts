@@ -187,6 +187,7 @@ function checkPluginReadme(): void {
     return;
   }
 
+  // @internal: parsing raw text snippet — readArtifact does not apply
   const frontmatter = parseSimpleYaml(text.slice(4, end));
   for (const key of ["title", "folder", "description", "entry_point"]) {
     if (!(key in frontmatter)) errors.push(`claude-plugin/specorator/README.md missing frontmatter key: ${key}`);

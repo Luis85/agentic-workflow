@@ -25,7 +25,7 @@ roadmap_status: cancelled
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: b8f06e3751e8842be99c7335f3f66ecaef2a4d8e
 base_ref: develop
 head_ref: claude/explore-plugins-mcp-s0KZa
 review_count: 0

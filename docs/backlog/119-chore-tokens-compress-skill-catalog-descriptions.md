@@ -25,7 +25,7 @@ roadmap_status: cancelled
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: e6252ac183b98a8a6e763d140c8c331782c05152
 base_ref: main
 head_ref: chore/skill-descriptions
 review_count: 0

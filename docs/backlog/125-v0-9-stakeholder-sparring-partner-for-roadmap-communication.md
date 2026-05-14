@@ -8,7 +8,7 @@ aliases:
   - "feat: Stakeholder sparring partner for roadmap communication"
   - v0.9 — Stakeholder sparring partner for roadmap communication
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/125
 author: Luis85
 labels:

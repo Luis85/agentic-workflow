@@ -21,7 +21,13 @@
 import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { repoRoot, extractFrontmatter } from "./lib/repo.js";
+import { z } from "zod";
+import { readArtifactOrNull } from "./lib/artifact-reader.js";
+import { repoRoot } from "./lib/repo.js";
+
+// Passthrough schema: readArtifact provides frontmatterRaw; backlog parsing
+// uses the full YAML library (parseBacklogFrontmatter) rather than parseSimpleYaml.
+const BacklogRawSchema = z.object({}).passthrough();
 import { loadBacklogConfig } from "./lib/backlog-config.js";
 import {
   parseBacklogFrontmatter,
@@ -70,7 +76,7 @@ interface RawGhListItem {
   createdAt: string;
   updatedAt: string;
   closedAt?: string | null;
-  comments?: number;
+  comments?: number | null;
   locked?: boolean;
 }
 
@@ -191,7 +197,7 @@ function fetchAllIssues(repoSlug: string): RawGhListItem[] {
       createdAt: it.created_at,
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
-      comments: it.comments ?? 0,
+      comments: it.comments ?? null,
       locked: it.locked ?? false,
     });
   }
@@ -229,7 +235,7 @@ function fetchAllPrs(repoSlug: string): RawGhPrItem[] {
       createdAt: it.created_at,
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
-      comments: it.comments ?? 0,
+      comments: it.comments ?? null,
       locked: it.locked ?? false,
       isDraft: it.draft ?? false,
       mergedAt: it.merged_at ?? null,
@@ -261,10 +267,13 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     created_at: raw.createdAt,
     updated_at: raw.updatedAt,
     closed_at: raw.closedAt ?? null,
-    // gh list returns `comments` as an array of comment objects, not a count.
-    comments_count: Array.isArray(raw.comments)
-      ? raw.comments.length
-      : (raw.comments ?? 0),
+    // Use the count from the REST response when present; emit null (not 0)
+    // when absent so buildNextFrontmatter preserves the previously-archived
+    // value rather than overwriting it with a spurious zero.
+    comments_count: raw.comments != null ? raw.comments : null,
+    // 0 signals "not fetched by this sync run" — the archive workflow is
+    // the only source of real event totals. buildNextFrontmatter preserves
+    // the existing archived value when it sees 0 here.
     events_count: 0,
     locked: raw.locked ?? false,
   };
@@ -293,12 +302,19 @@ function readLocalFiles(): LocalFile[] {
   for (const entry of fs.readdirSync(dir)) {
     if (!entry.endsWith(".md") || entry === "README.md" || entry.startsWith(".")) continue;
     const full = path.join(dir, entry);
-    const text = fs.readFileSync(full, "utf8");
-    const fm = extractFrontmatter(text);
-    if (!fm) continue;
+    const artifact = readArtifactOrNull(full, BacklogRawSchema);
+    if (!artifact) continue;
+    if (artifact.frontmatterRaw === "") {
+      // Empty frontmatter is the same corruption class as a parse error: if we
+      // proceed without this record, planBacklogSync treats it as missing and may
+      // overwrite it, destroying Specorator-owned fields (feature_slug, stage,
+      // roadmap_status). Abort rather than silently drop.
+      console.error(`sync:backlog: empty frontmatter block in ${full} — treating as corrupted and aborting`);
+      process.exit(1);
+    }
     let frontmatter: ReturnType<typeof parseBacklogFrontmatter>;
     try {
-      frontmatter = parseBacklogFrontmatter(fm.raw);
+      frontmatter = parseBacklogFrontmatter(artifact.frontmatterRaw);
     } catch (err: unknown) {
       // A corrupted local file must abort the sync rather than being silently
       // dropped. If we proceed without it, planBacklogSync treats that record
@@ -314,7 +330,7 @@ function readLocalFiles(): LocalFile[] {
       filePath: full,
       slug: entry.replace(/\.md$/, ""),
       frontmatter,
-      body: fm.body,
+      body: artifact.body,
     });
   }
   return out;

@@ -7,7 +7,7 @@ title: "feat(scripts): implement typed-artifact reader seam — migrate frontmat
 aliases:
   - "feat(scripts): implement typed-artifact reader seam — migrate frontmatter consumers to Zod schemas"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/441
 author: Luis85
 labels:

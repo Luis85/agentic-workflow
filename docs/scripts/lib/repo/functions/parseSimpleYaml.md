@@ -4,7 +4,7 @@
 
 [specorator](../../../modules.md) / [lib/repo](../README.md) / parseSimpleYaml
 
-# Function: parseSimpleYaml()
+# ~~Function: parseSimpleYaml()~~
 
 > **parseSimpleYaml**(`raw`): [`SimpleYaml`](../type-aliases/SimpleYaml.md)
 
@@ -27,3 +27,7 @@ Raw frontmatter without delimiter lines.
 [`SimpleYaml`](../type-aliases/SimpleYaml.md)
 
 Parsed YAML data.
+
+## Deprecated
+
+Use readArtifact<T> from ./artifact-reader.ts for file-based reads.

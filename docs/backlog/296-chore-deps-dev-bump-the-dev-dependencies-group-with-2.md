@@ -9,7 +9,7 @@ aliases:
 state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/296
-author: app/dependabot
+author: dependabot[bot]
 labels:
   - dependencies
   - area:scripts

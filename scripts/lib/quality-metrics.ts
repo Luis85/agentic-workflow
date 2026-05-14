@@ -1,15 +1,27 @@
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
+import { readArtifactSafe } from "./artifact-reader.js";
+import { hasFrontmatter } from "./artifact-analysis.js";
 import {
-  extractFrontmatter,
   markdownFiles,
-  parseSimpleYaml,
   readText,
   relativeToRoot,
   repoRoot,
   walkFiles,
   writeText,
 } from "./repo.js";
+
+// z.unknown() on scalar fields prevents schema failure when a field has an
+// unexpected type (e.g. `status: true`), keeping the file in the metrics scan.
+const WorkflowStateFrontmatterSchema = z.object({
+  feature: z.unknown().optional(),
+  area: z.unknown().optional(),
+  current_stage: z.unknown().optional(),
+  status: z.unknown().optional(),
+  artifacts: z.unknown().optional(),
+});
+import { parseMarkdown } from "./markdown-parser.js";
 import {
   canonicalArtifacts,
   stageArtifacts,
@@ -145,7 +157,7 @@ export function collectQualityMetrics(options: QualityMetricOptions = {}): Quali
     (statePath) => !options.feature || path.basename(path.dirname(statePath)) === options.feature,
   );
   const unreadableWorkflowStates = scopedWorkflowStatePaths
-    .filter((statePath) => !safeExtractFrontmatter(statePath))
+    .filter((statePath) => !hasFrontmatter(statePath))
     .map(relativeToRoot);
   const workflows = workflowStatePaths
     .map(readWorkflowMetric)
@@ -156,7 +168,7 @@ export function collectQualityMetrics(options: QualityMetricOptions = {}): Quali
   const metadataDocs = docs.filter(requiresFrontmatterForMetrics);
   const missingFrontmatter = docs
     .filter(requiresFrontmatterForMetrics)
-    .filter((file) => !safeExtractFrontmatter(file))
+    .filter((file) => !hasFrontmatter(file))
     .map(relativeToRoot);
 
   const qualityFiles = walkFiles("quality", (file) => file.endsWith(".md"));
@@ -625,22 +637,22 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw err;
   }
-  const frontmatter = extractFrontmatter(text);
-  if (!frontmatter) return null;
+  const artifact = readArtifactSafe(statePath, WorkflowStateFrontmatterSchema);
+  if (!artifact || artifact.frontmatterRaw === "") return null;
 
-  const state = parseSimpleYaml(frontmatter.raw);
-  const feature = String(state.feature || path.basename(path.dirname(statePath)));
-  const area = String(state.area || "");
-  const artifacts = (state.artifacts || {}) as WorkflowArtifacts;
+  const state = artifact.data;
+  const feature = String(state.feature ?? path.basename(path.dirname(statePath)));
+  const area = String(state.area ?? "");
+  const artifacts = (state.artifacts ?? {}) as WorkflowArtifacts;
   const featureDir = path.dirname(statePath);
   const artifactNames = canonicalArtifacts;
-  const currentStage = String(state.current_stage || "unknown");
-  const workflowStatus = String(state.status || "unknown");
+  const currentStage = String(state.current_stage ?? "unknown");
+  const workflowStatus = String(state.status ?? "unknown");
   const expectedArtifacts = expectedArtifactsForStage(currentStage, workflowStatus);
   const existingArtifacts = artifactNames.filter((artifact) => fs.existsSync(path.join(featureDir, artifact)));
   const existingExpectedArtifacts = expectedArtifacts.filter((artifact) => fs.existsSync(path.join(featureDir, artifact)));
   const artifactsWithFrontmatter = existingArtifacts.filter((artifact) =>
-    Boolean(safeExtractFrontmatter(path.join(featureDir, artifact))),
+    hasFrontmatter(path.join(featureDir, artifact)),
   );
   const completeArtifacts = completeCanonicalArtifacts(artifacts);
   const completeExpectedArtifacts = completeArtifactsFor(expectedArtifacts, artifacts);
@@ -707,14 +719,6 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
   };
 }
 
-function safeExtractFrontmatter(filePath: string): ReturnType<typeof extractFrontmatter> {
-  try {
-    return extractFrontmatter(readText(filePath));
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw err;
-  }
-}
 
 function safeReadText(filePath: string): string {
   try {
@@ -931,12 +935,15 @@ function collectEarsCoverage(featureDir: string): number {
   const requirementsPath = path.join(featureDir, "requirements.md");
   if (!fs.existsSync(requirementsPath)) return 0;
   const text = readText(requirementsPath);
-  const sections = [...text.matchAll(traceabilityItemHeadingPattern)].filter((match) => match[3] === "REQ");
+  // Use parseMarkdown to strip frontmatter before scanning so YAML key names
+  // cannot accidentally match requirement-ID or EARS-keyword patterns.
+  const bodyText = parseMarkdown(text).body;
+  const sections = [...bodyText.matchAll(traceabilityItemHeadingPattern)].filter((match) => match[3] === "REQ");
   if (sections.length === 0) return 0;
   const earsSections = sections.filter((match, index) => {
     const next = sections[index + 1];
-    const body = text.slice(match.index, next?.index ?? text.length);
-    return /\*\*Pattern:\*\*/i.test(body) || /\b(when|while|where|if|then|shall)\b/i.test(body);
+    const section = bodyText.slice(match.index, next?.index ?? bodyText.length);
+    return /\*\*Pattern:\*\*/i.test(section) || /\b(when|while|where|if|then|shall)\b/i.test(section);
   });
   return ratio(earsSections.length, sections.length);
 }
