@@ -14,15 +14,17 @@ These instructions adapt the shared repo rules in `AGENTS.md` to Codex's operati
 
 Before changing files, read:
 
-1. `AGENTS.md`
+1. `AGENTS.md` — canonical source of truth for all workflow rules, agent roles, and conventions
 2. `memory/constitution.md`
 3. `.claude/memory/MEMORY.md`
 4. The relevant workflow doc under `docs/`
 5. The relevant Codex workflow under `.codex/workflows/`
 
+This folder is the Codex-specific adapter layer. It extends but does not override `AGENTS.md`. See [`docs/adapters.md`](../docs/adapters.md) for the full adapter inventory and drift policy.
+
 Load scoped steering docs from `docs/steering/` only when they matter to the task.
 
-For architecture-improvement work — reducing coupling, refactoring shallow modules, or improving testability / AI-navigability — also read `.claude/skills/improve-codebase-architecture/SKILL.md` before proposing edits. Treat it as a practice guide: surface deepening opportunities first, then make implementation changes only after a candidate is selected.
+For architecture-improvement work — reducing coupling, refactoring shallow modules, or improving testability / AI-navigability — also read `.claude/skills/improve-codebase-architecture/SKILL.md` before proposing edits (skip if the skill is not available in the installed plugin version). Treat it as a practice guide: surface deepening opportunities first, then make implementation changes only after a candidate is selected.
 
 ## GitHub access
 
