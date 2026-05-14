@@ -14,12 +14,12 @@
  *      SPEC-SITE-004 §Behaviour without any Astro/loader-context coupling.
  *
  * Failure modes:
- *   - Malformed `issues/*.md` frontmatter -> stderr log + entry skipped.
+ *   - Malformed `docs/backlog/*.md` frontmatter -> stderr log + entry skipped.
  *   - Snapshot absent -> `snapshotState='absent'`, all entries `source='local'`.
  *   - Snapshot invalid -> `snapshotState='invalid'`, all entries `source='local'`.
  *   - Empty entry list -> the `features` collection ends up empty; the page
  *     consumer (`index.astro`) raises EMPTY_COLLECTION_FEATURES per REQ-SITE-007.
- *   - Snapshot-only entries (no matching `issues/*.md`) -> excluded.
+ *   - Snapshot-only entries (no matching backlog file) -> excluded.
  */
 import type { Loader, LoaderContext } from "astro/loaders";
 import { dirname, resolve } from "node:path";
@@ -29,7 +29,6 @@ import { existsSync } from "node:fs";
 import { z } from "zod";
 import type { ZodIssue } from "zod";
 import {
-  IssueFrontmatterSchema,
   StageEnum,
   WorkflowStateSchema,
   type ResolvedTrackerEntry,
@@ -39,20 +38,21 @@ import {
 import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const defaultIssuesDir = resolve(here, "../../../../issues");
 const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
 const defaultSpecsDir = resolve(here, "../../../../specs");
 
 export interface FeatureTrackerOptions {
-  issuesDir: string;
   backlogDir: string;
   snapshotPath: string;
   specsDir: string;
+  /** Optional legacy fallback directory (`issues/`). When provided and the
+   *  backlog yields no entries, `featureTrackerLoader` falls back to reading
+   *  this directory using the pre-backlog frontmatter format. */
+  issuesDir?: string;
 }
 
 const DEFAULTS: FeatureTrackerOptions = {
-  issuesDir: defaultIssuesDir,
   backlogDir: defaultBacklogDir,
   snapshotPath: defaultSnapshotPath,
   specsDir: defaultSpecsDir,
@@ -66,9 +66,15 @@ export interface ResolveTrackerDataResult {
 }
 
 export interface ResolveTrackerDataInput {
-  issuesDir: string;
-  /** Fallback directory for backlog files when issuesDir is absent. Defaults to docs/backlog/. */
+  /** Canonical backlog directory. Defaults to `docs/backlog/`. */
   backlogDir?: string;
+  /**
+   * Legacy fallback directory (`issues/`). When provided and backlog yields
+   * no entries, the loader falls back to reading this directory using the
+   * pre-backlog frontmatter format. Pass explicitly in tests or for repos
+   * that still carry a legacy `issues/` folder alongside `docs/backlog/`.
+   */
+  issuesDir?: string;
   snapshotPath: string;
   workflowStates: ReadonlyArray<WorkflowState>;
   /** Injectable clock; defaults to wall-clock. */
@@ -235,6 +241,23 @@ const BacklogTrackerSchema = z.object({
   stage: z.string().optional().nullable(),
 });
 
+/**
+ * Zod schema for the legacy `issues/*.md` frontmatter format.
+ *
+ * Legacy files use `issue_number` (not `number`), `github_url` (not `url`),
+ * and do not carry a `kind` field. The `feature_slug` field is still required
+ * — files without it are skipped by the caller before this schema is applied.
+ */
+const LegacyIssueTrackerSchema = z.object({
+  issue_number: z.number().int().positive(),
+  title: z.string().min(1),
+  feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+  roadmap_status: z.string(),
+  github_url: z.string().url().nullable().optional(),
+  labels: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
+  stage: z.string().optional().nullable(),
+});
+
 /** Map a backlog `type` value to the narrower `FeatureTypeEnum` set. */
 function mapBacklogTypeToFeatureType(
   backlogType: string,
@@ -248,8 +271,8 @@ function mapBacklogTypeToFeatureType(
 
 /**
  * Read `docs/backlog/*.md` files and extract entries with kind=issue and a
- * non-null feature_slug into `ResolvedTrackerEntry` records. Used as a
- * fallback when the legacy `issues/` directory is absent.
+ * non-null feature_slug into `ResolvedTrackerEntry` records — the canonical
+ * source for the feature tracker.
  */
 async function readBacklogEntries(
   backlogDir: string,
@@ -333,6 +356,107 @@ async function readBacklogEntries(
 }
 
 /**
+ * Read legacy `issues/*.md` files using the pre-backlog frontmatter format.
+ *
+ * Legacy files use `issue_number` (not `number`) and `github_url` (not `url`)
+ * and carry no `kind` field. Any file that has a non-null `feature_slug` is
+ * included — the `kind` requirement that guards `readBacklogEntries` is
+ * intentionally absent here.
+ */
+async function readLegacyIssueEntries(
+  issuesDir: string,
+  log: (message: string) => void,
+): Promise<Map<number, ResolvedTrackerEntry>> {
+  const entries = new Map<number, ResolvedTrackerEntry>();
+  if (!existsSync(issuesDir)) return entries;
+
+  const files = (await readdir(issuesDir))
+    .filter((name) => name.endsWith(".md") && name !== "README.md" && !name.startsWith("."))
+    .map((name) => resolve(issuesDir, name));
+
+  for (const file of files) {
+    let text: string;
+    try {
+      text = await readFile(file, "utf8");
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+        log(`[astro-product-page] features: skipping ${file}: file removed during scan`);
+        continue;
+      }
+      throw err;
+    }
+    const fm = parseFrontmatter(text);
+    if (!fm) continue;
+    // Only include files with a feature_slug (the primary filter for legacy issues).
+    if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
+
+    const parsed = LegacyIssueTrackerSchema.safeParse(fm);
+    if (!parsed.success) {
+      log(
+        `[astro-product-page] features: skipping legacy issue ${file}: ${parsed.error.issues
+          .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
+          .join("; ")}`,
+      );
+      continue;
+    }
+    const data = parsed.data;
+
+    // Map roadmap_status to RoadmapStatusEnum; default to 'planned' if unknown.
+    const VALID_ROADMAP = new Set([
+      "proposed", "planned", "in-progress", "in-review", "shipped", "cancelled", "parked",
+    ]);
+    const roadmapStatus = VALID_ROADMAP.has(data.roadmap_status)
+      ? (data.roadmap_status as "proposed" | "planned" | "in-progress" | "in-review" | "shipped" | "cancelled" | "parked")
+      : "planned";
+
+    // Map stage; null if not set or unrecognized.
+    const VALID_STAGES = new Set([
+      "idea", "research", "requirements", "design", "specification", "tasks",
+      "implementation", "testing", "review", "release", "learning", "done",
+    ]);
+    const rawStage = data.stage ?? null;
+    const stageNormalized = rawStage === "spec" ? "specification" : rawStage;
+    const stage =
+      stageNormalized && VALID_STAGES.has(stageNormalized)
+        ? (stageNormalized as z.infer<typeof StageEnum>)
+        : null;
+
+    if (entries.has(data.issue_number)) {
+      log(`[astro-product-page] features: skipping ${file}: duplicate issue number ${data.issue_number}`);
+      continue;
+    }
+    const github_url = data.github_url;
+    if (!github_url) {
+      log(`[astro-product-page] features: skipping legacy issue ${file}: missing github_url`);
+      continue;
+    }
+
+    // Warn if the raw `type` field is present but not a recognised value;
+    // `mapBacklogTypeToFeatureType` silently defaults unknowns to 'feature'.
+    const knownTypes = ["feature", "bug", "chore", "docs", "spike"];
+    const rawType = fm["type"] as string | undefined;
+    if (rawType !== undefined && !knownTypes.includes(rawType)) {
+      log(`[feature-tracker] unknown type '${rawType}' in ${file}, defaulting to 'feature'`);
+    }
+
+    entries.set(data.issue_number, {
+      issue_number: data.issue_number,
+      title: data.title,
+      feature_slug: data.feature_slug,
+      type: mapBacklogTypeToFeatureType(rawType ?? "issue"),
+      roadmap_status: roadmapStatus,
+      stage,
+      github_url,
+      labels: data.labels,
+      body_excerpt: null,
+      last_seen_at: null,
+      source: "local",
+    });
+  }
+  return entries;
+}
+
+/**
  * Pure async resolver — the unit-test seam. Implements the seven-step
  * sequence from SPEC-SITE-004 §Behaviour.
  */
@@ -341,75 +465,26 @@ export async function resolveTrackerData(
 ): Promise<ResolveTrackerDataResult> {
   const log = input.log ?? defaultLog;
 
-  // Step 1 — read issues/*.md and validate frontmatter.
-  // Fallback: when issues/ is absent, read from docs/backlog/ instead.
-  const localEntries = new Map<number, ResolvedTrackerEntry>();
+  // Step 1 — read feature-tracked entries from docs/backlog/.
+  // If backlog is absent or yields no entries and issuesDir was explicitly
+  // provided, fall back to that legacy directory.
+  const backlogDir = input.backlogDir ?? defaultBacklogDir;
+  let localEntries = await readBacklogEntries(backlogDir, log);
+  log(
+    `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${backlogDir}`,
+  );
 
-  if (existsSync(input.issuesDir)) {
-    const files = (await readdir(input.issuesDir))
-      .filter((name) => name.endsWith(".md") && name !== "README.md")
-      .map((name) => resolve(input.issuesDir, name));
-
-    for (const file of files) {
-      let text: string;
-      try {
-        text = await readFile(file, "utf8");
-      } catch (err: unknown) {
-        if ((err as NodeJS.ErrnoException).code === "ENOENT") {
-          log(`[astro-product-page] features: skipping ${file}: file removed during scan`);
-          continue;
-        }
-        throw err;
-      }
-      const fm = parseFrontmatter(text);
-      if (!fm) {
-        log(`[astro-product-page] features: skipping ${file}: no frontmatter`);
-        continue;
-      }
-      const parsed = IssueFrontmatterSchema.safeParse(fm);
-      if (!parsed.success) {
-        log(
-          `[astro-product-page] features: skipping ${file}: ${parsed.error.issues
-            .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
-            .join("; ")}`,
-        );
-        continue;
-      }
-      const data = parsed.data;
-      // Issues created before `gh issue create` runs have null
-      // `issue_number` / `github_url` (per `issues/README.md`). The tracker
-      // keys by issue id and links to GitHub, so skip these until they sync.
-      if (data.issue_number === null || data.github_url === null) {
-        log(`[astro-product-page] features: skipping ${file}: issue not yet pushed to GitHub`);
-        continue;
-      }
-      localEntries.set(data.issue_number, {
-        issue_number: data.issue_number,
-        title: data.title,
-        feature_slug: data.feature_slug,
-        type: data.type,
-        roadmap_status: data.roadmap_status,
-        stage: data.stage ?? null,
-        github_url: data.github_url,
-        labels: data.labels,
-        body_excerpt: null,
-        last_seen_at: null,
-        source: "local",
-      });
+  if (localEntries.size === 0 && input.issuesDir !== undefined) {
+    const issuesDir = input.issuesDir;
+    if (existsSync(issuesDir)) {
+      log(
+        `[astro-product-page] features: backlog empty or absent; falling back to legacy ${issuesDir}`,
+      );
+      localEntries = await readLegacyIssueEntries(issuesDir, log);
+      log(
+        `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${issuesDir}`,
+      );
     }
-  } else {
-    log(
-      `[astro-product-page] features: issues directory missing at ${input.issuesDir}`,
-    );
-    // Fallback: read feature-tracked issues from docs/backlog/.
-    const backlogDir = input.backlogDir ?? defaultBacklogDir;
-    const backlogEntries = await readBacklogEntries(backlogDir, log);
-    for (const [number, entry] of backlogEntries) {
-      localEntries.set(number, entry);
-    }
-    log(
-      `[astro-product-page] features: loaded ${backlogEntries.size} feature-tracked entries from ${backlogDir}`,
-    );
   }
 
   // Step 2 — probe snapshot.
@@ -497,22 +572,21 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
       );
 
       const result = await resolveTrackerData({
-        issuesDir: merged.issuesDir,
         backlogDir: merged.backlogDir,
         snapshotPath: merged.snapshotPath,
         workflowStates,
+        issuesDir: merged.issuesDir,
         log: (message) => logger.warn(message),
       });
 
       for (const entry of result.entries) {
-        // Key by `issue_number` because `check-issues.ts` does not enforce
-        // unique `feature_slug` across `issues/*.md` files; using the slug
-        // would let later entries overwrite earlier ones in DataStore.
-        // `issue_number` is unique by construction (Map key in
-        // `resolveTrackerData`). Astro's DataStore wants
-        // `data: Record<string, unknown>`; the typed interface has known
-        // keys only, so we widen with a cast at the boundary. Runtime
-        // shape is unchanged.
+        // Key by `issue_number` because backlog files do not enforce unique
+        // `feature_slug`; using the slug would let later entries overwrite
+        // earlier ones in DataStore. `issue_number` is unique by construction
+        // (Map key in `readBacklogEntries`). Astro's DataStore wants
+        // `data: Record<string, unknown>`; the typed interface has known keys
+        // only, so we widen with a cast at the boundary. Runtime shape
+        // unchanged.
         store.set({ id: String(entry.issue_number), data: entry as unknown as Record<string, unknown> });
       }
 
