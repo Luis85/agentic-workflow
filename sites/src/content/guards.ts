@@ -19,7 +19,7 @@ const SOURCE_PATHS: Record<string, string> = {
   adrs: "docs/adr/",
   glossary: "docs/glossary/",
   workflowStates: "specs/<feature>/workflow-state.md",
-  features: "issues/",
+  features: "docs/backlog/",
   userManuals: "docs/user-manuals/",
 };
 

@@ -369,16 +369,16 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run check:obsidian-assets
-  - id: check:issues
+  - id: check:backlog
     kind: check
-    command: npm run check:issues
-    path: scripts/check-issues.ts
-    purpose: Warn when specs/ directories have no linked issues/ file; hard-fail on malformed issue frontmatter. Warn-only for missing links (not in verify). Requires --json for machine output.
+    command: npm run check:backlog
+    path: scripts/check-backlog.ts
+    purpose: Validate docs/backlog/ entries — frontmatter schema, required fields, and referential integrity. Replaces check:issues.
     read_only: true
     safe_to_run_locally: true
     emits_json: true
-    used_by: [human, agent]
-    rerun_command: npm run check:issues
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:backlog
   - id: check:index-bleed
     kind: check
     command: npm run check:index-bleed
@@ -449,26 +449,16 @@ entries:
     emits_json: true
     used_by: [human, agent, ci]
     rerun_command: npm run check:release-readiness -- --version <X.Y.Z> [--archive <dir>]
-  - id: script:sync-issues
+  - id: script:sync-backlog
     kind: script
-    command: npm run sync:issues
-    path: scripts/sync-issues.ts
-    purpose: Pull-only GitHub Issues sync — fetches current label, milestone, assignee, and state from GitHub and updates issues/*.md frontmatter. Requires gh CLI authenticated. Does not push changes to GitHub.
-    read_only: false
-    safe_to_run_locally: true
-    emits_json: true
-    used_by: [human, agent]
-    rerun_command: npm run sync:issues
-  - id: script:sync-github-archive
-    kind: script
-    command: npm run sync:github-archive
-    path: scripts/sync-github-archive.ts
-    purpose: Pull-only GitHub archive export — writes GitHub Issues and Pull Requests, comments, issue events, PR reviews, review comments, and raw JSON snapshots into github-archive/*.md files. Requires gh CLI authenticated. Does not push changes to GitHub.
+    command: npm run sync:backlog
+    path: scripts/sync-backlog.ts
+    purpose: Pull GitHub issues and PRs into docs/backlog/. Replaces sync:issues and sync:github-archive. Requires gh CLI authenticated. Does not push changes to GitHub.
     read_only: false
     safe_to_run_locally: true
     emits_json: true
     used_by: [human, agent, ci]
-    rerun_command: npm run sync:github-archive -- --dry-run
+    rerun_command: npm run sync:backlog
   - id: build:release-archive
     kind: script
     command: npm run build:release-archive
@@ -721,15 +711,24 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow smoke-test.yml
-  - id: workflow:sync-github-archive
+  - id: workflow:sync-backlog
     kind: workflow
-    path: .github/workflows/sync-github-archive.yml
-    purpose: Scheduled GitHub Issues and Pull Requests Markdown archive sync — updates automation/github-archive-sync, opens or updates a PR against develop, and requests auto-merge.
+    path: .github/workflows/sync-backlog.yml
+    purpose: Scheduled GitHub Issues and Pull Requests backlog sync — runs sync:backlog, opens or updates a PR against develop, and requests auto-merge. Replaces sync-github-archive.yml.
     read_only: false
     safe_to_run_locally: false
     emits_json: false
     used_by: [ci]
-    rerun_command: gh run list --workflow sync-github-archive.yml
+    rerun_command: gh run list --workflow sync-backlog.yml
+  - id: workflow:ci-backlog-pass
+    kind: workflow
+    path: .github/workflows/ci-backlog-pass.yml
+    purpose: Pass-through CI for backlog-only PRs. Fires on docs/backlog/** changes to satisfy required status checks (Verify, spell check, scan for committed secrets) that are skipped by paths-ignore in the main CI workflows.
+    read_only: true
+    safe_to_run_locally: false
+    emits_json: false
+    used_by: [ci]
+    rerun_command: gh run list --workflow ci-backlog-pass.yml
   - id: workflow:publish-claude-plugin
     kind: workflow
     path: .github/workflows/publish-claude-plugin.yml
@@ -937,6 +936,15 @@ entries:
     emits_json: false
     used_by: [agent]
     rerun_command: open .claude/skills/project-scaffolding/SKILL.md
+  - id: skill:agentic-security-review
+    kind: skill
+    path: .claude/skills/agentic-security-review/SKILL.md
+    purpose: OWASP-aligned opt-in review path for autonomous agent risks. Invocable from Stage 9 (Review) or the QA track.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: open .claude/skills/agentic-security-review/SKILL.md
   - id: skill:quality-assurance
     kind: skill
     path: .claude/skills/quality-assurance/SKILL.md
@@ -1135,3 +1143,58 @@ entries:
     emits_json: false
     used_by: [agent, human]
     rerun_command: open agents/operational/review-bot/PROMPT.md
+  - id: hook:worktree-guard
+    kind: hook
+    path: .claude/hooks/worktree-guard.py
+    event: PreToolUse
+    matcher: "Edit|Write|MultiEdit"
+    purpose: Advisory warning when Claude edits a non-trivial file outside a .worktrees/<slug>/ working directory. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/worktree-guard.py
+  - id: hook:branch-guard
+    kind: hook
+    path: .claude/hooks/branch-guard.py
+    event: PreToolUse
+    matcher: Bash
+    purpose: Blocks git commit on main or develop. Script version of the inline guard already in .claude/settings.json. Opt-in — use this form for easier testing or customisation. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/branch-guard.py
+  - id: hook:markdown-guard
+    kind: hook
+    path: .claude/hooks/markdown-guard.py
+    event: PostToolUse
+    matcher: "Edit|Write|MultiEdit"
+    purpose: Advisory frontmatter check after editing artifact .md files. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/markdown-guard.py
+  - id: hook:secret-guard
+    kind: hook
+    path: .claude/hooks/secret-guard.py
+    event: PreToolUse
+    matcher: Bash
+    purpose: Advisory warning when a Bash command contains secret-like or destructive patterns. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent]
+    rerun_command: python3 .claude/hooks/secret-guard.py
+  - id: hook:handoff-context
+    kind: hook
+    path: .claude/hooks/handoff-context.sh
+    event: SessionStart
+    matcher: "*"
+    purpose: Surfaces active workflow states at session start. Opt-in — not wired by default. See docs/hooks.md.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [agent, human]
+    rerun_command: bash .claude/hooks/handoff-context.sh

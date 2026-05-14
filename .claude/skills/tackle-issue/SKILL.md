@@ -33,7 +33,7 @@ List `inputs/` non-recursively. If any items exist, surface them in a single `As
 
 Check sources in order:
 
-**Source 1 — local issue mirror (always first):** Glob `issues/<N>-*.md` (canonical mirror per [ADR-0031](../../../docs/adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md)). If found, read frontmatter: `spec_slug`, `roadmap_status`, `stage`, `title`, `labels`, `url`. `spec_slug` directly names the linked `specs/<slug>/` — use it in Step 4 to skip discovery. Note any `roadmap_status` vs GitHub `state` divergence (drift signal). If absent, after tackle completes the user may want `/spec:start` or `npm run sync:issues`.
+**Source 1 — local issue mirror (always first):** Glob `docs/backlog/<N>-*.md` (canonical mirror per [ADR-0031](../../../docs/adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md)). If found, read frontmatter: `spec_slug`, `roadmap_status`, `stage`, `title`, `labels`, `url`. `spec_slug` directly names the linked `specs/<slug>/` — use it in Step 4 to skip discovery. Note any `roadmap_status` vs GitHub `state` divergence (drift signal). If absent, after tackle completes the user may want `/spec:start` or `npm run sync:backlog`.
 
 **Source 2 — GitHub API:**
 
@@ -332,6 +332,6 @@ Next: review the draft PR, then merge when CI is green.
 - Methodology: `docs/issue-tackle-track.md`
 - Conductor pattern: `.claude/skills/_shared/conductor-pattern.md`
 - Worktrees / branching / verify: `docs/worktrees.md`, `docs/branching.md`, `docs/verify-gate.md`
-- Issues mirror: `issues/README.md` (per ADR-0031)
+- Issues mirror: `docs/backlog/README.md` (per ADR-0031)
 - TDD cycle / orchestrate / review-fix: `.claude/skills/{tdd-cycle,orchestrate,review-fix}/SKILL.md`
 - Companion tracks: `docs/issue-breakdown-track.md`, `docs/issue-draft-track.md`

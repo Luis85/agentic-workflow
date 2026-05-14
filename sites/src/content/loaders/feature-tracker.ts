@@ -26,6 +26,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { z } from "zod";
 import type { ZodIssue } from "zod";
 import {
   IssueFrontmatterSchema,
@@ -39,17 +40,20 @@ import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultIssuesDir = resolve(here, "../../../../issues");
+const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
 const defaultSpecsDir = resolve(here, "../../../../specs");
 
 export interface FeatureTrackerOptions {
   issuesDir: string;
+  backlogDir: string;
   snapshotPath: string;
   specsDir: string;
 }
 
 const DEFAULTS: FeatureTrackerOptions = {
   issuesDir: defaultIssuesDir,
+  backlogDir: defaultBacklogDir,
   snapshotPath: defaultSnapshotPath,
   specsDir: defaultSpecsDir,
 };
@@ -63,6 +67,8 @@ export interface ResolveTrackerDataResult {
 
 export interface ResolveTrackerDataInput {
   issuesDir: string;
+  /** Fallback directory for backlog files when issuesDir is absent. Defaults to docs/backlog/. */
+  backlogDir?: string;
   snapshotPath: string;
   workflowStates: ReadonlyArray<WorkflowState>;
   /** Injectable clock; defaults to wall-clock. */
@@ -106,12 +112,37 @@ function parseFrontmatter(text: string, options: { stripInlineComments?: boolean
   if (!match) return null;
   const raw = match[1] ?? "";
   const data: Record<string, unknown> = {};
-  for (const line of raw.split(/\r?\n/)) {
+  const lines = raw.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? "";
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
     if (!m) continue;
     const key = m[1] as string;
     let value = (m[2] ?? "").trim();
+    // YAML block-list form: `key:` on its own line followed by indented `- item`
+    // lines. Required for backlog files emitted by `yaml.stringify` where
+    // non-empty arrays render as block lists. Without this, `parseScalar("")`
+    // returned null and the schema coerced it to an empty array — silently
+    // dropping labels, aliases, tags, and other list fields.
+    if (value === "") {
+      const items: unknown[] = [];
+      let j = i + 1;
+      while (j < lines.length) {
+        const next = lines[j] ?? "";
+        const itemMatch = next.match(/^\s+-\s+(.*)$/);
+        if (!itemMatch) break;
+        let item = (itemMatch[1] ?? "").trim();
+        if (options.stripInlineComments) item = stripInlineComment(item).trim();
+        items.push(parseScalar(item));
+        j += 1;
+      }
+      if (items.length > 0) {
+        data[key] = items;
+        i = j - 1;
+        continue;
+      }
+    }
     if (options.stripInlineComments) value = stripInlineComment(value).trim();
     data[key] = parseScalar(value);
   }
@@ -191,6 +222,116 @@ function snapshotStateFor(
   }
 }
 
+/** Zod schema for the minimal backlog frontmatter fields used by the tracker. */
+const BacklogTrackerSchema = z.object({
+  number: z.number().int().positive(),
+  kind: z.literal("issue"),
+  title: z.string().min(1),
+  feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),
+  roadmap_status: z.string(),
+  url: z.string().url().nullable().optional(),
+  // Backlog YAML emits `labels:` with no value for empty arrays → null.
+  labels: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
+  stage: z.string().optional().nullable(),
+});
+
+/** Map a backlog `type` value to the narrower `FeatureTypeEnum` set. */
+function mapBacklogTypeToFeatureType(
+  backlogType: string,
+): "feature" | "chore" | "bug" | "spike" | "docs" {
+  if (backlogType === "bug") return "bug";
+  if (backlogType === "docs") return "docs";
+  if (backlogType === "chore") return "chore";
+  if (backlogType === "spike") return "spike";
+  return "feature"; // prd, task, requirement, deliverable, issue, pull-request → feature
+}
+
+/**
+ * Read `docs/backlog/*.md` files and extract entries with kind=issue and a
+ * non-null feature_slug into `ResolvedTrackerEntry` records. Used as a
+ * fallback when the legacy `issues/` directory is absent.
+ */
+async function readBacklogEntries(
+  backlogDir: string,
+  log: (message: string) => void,
+): Promise<Map<number, ResolvedTrackerEntry>> {
+  const entries = new Map<number, ResolvedTrackerEntry>();
+  if (!existsSync(backlogDir)) return entries;
+
+  const files = (await readdir(backlogDir))
+    .filter((name) => name.endsWith(".md") && name !== "README.md" && !name.startsWith("."))
+    .map((name) => resolve(backlogDir, name));
+
+  for (const file of files) {
+    let text: string;
+    try {
+      text = await readFile(file, "utf8");
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+        log(`[astro-product-page] features: skipping ${file}: file removed during scan`);
+        continue;
+      }
+      throw err;
+    }
+    const fm = parseFrontmatter(text);
+    if (!fm) continue; // backlog files always have frontmatter; skip silently
+    // Only include issues (not PRs) with a feature_slug.
+    if (fm["kind"] !== "issue") continue;
+    if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
+
+    const parsed = BacklogTrackerSchema.safeParse(fm);
+    if (!parsed.success) {
+      log(
+        `[astro-product-page] features: skipping backlog ${file}: ${parsed.error.issues
+          .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
+          .join("; ")}`,
+      );
+      continue;
+    }
+    const data = parsed.data;
+
+    // Map roadmap_status to RoadmapStatusEnum; default to 'planned' if unknown.
+    const VALID_ROADMAP = new Set([
+      "proposed", "planned", "in-progress", "in-review", "shipped", "cancelled", "parked",
+    ]);
+    const roadmapStatus = VALID_ROADMAP.has(data.roadmap_status)
+      ? (data.roadmap_status as "proposed" | "planned" | "in-progress" | "in-review" | "shipped" | "cancelled" | "parked")
+      : "planned";
+
+    // Map backlog stage to StageEnum; null if not set or unrecognized.
+    const VALID_STAGES = new Set([
+      "idea", "research", "requirements", "design", "specification", "tasks",
+      "implementation", "testing", "review", "release", "learning", "done",
+    ]);
+    const rawStage = data.stage ?? null;
+    // Backlog uses "spec" (shorthand); map it to "specification".
+    const stageNormalized = rawStage === "spec" ? "specification" : rawStage;
+    const stage =
+      stageNormalized && VALID_STAGES.has(stageNormalized)
+        ? (stageNormalized as z.infer<typeof StageEnum>)
+        : null;
+
+    if (entries.has(data.number)) {
+      log(`[astro-product-page] features: skipping ${file}: duplicate issue number ${data.number}`);
+      continue;
+    }
+    entries.set(data.number, {
+      issue_number: data.number,
+      title: data.title,
+      feature_slug: data.feature_slug,
+      type: mapBacklogTypeToFeatureType((fm["type"] as string | undefined) ?? "issue"),
+      roadmap_status: roadmapStatus,
+      stage,
+      github_url: data.url ?? `https://github.com/Luis85/agentic-workflow/issues/${data.number}`,
+      labels: data.labels,
+      body_excerpt: null,
+      last_seen_at: null,
+      source: "local",
+    });
+  }
+  return entries;
+}
+
 /**
  * Pure async resolver — the unit-test seam. Implements the seven-step
  * sequence from SPEC-SITE-004 §Behaviour.
@@ -201,6 +342,7 @@ export async function resolveTrackerData(
   const log = input.log ?? defaultLog;
 
   // Step 1 — read issues/*.md and validate frontmatter.
+  // Fallback: when issues/ is absent, read from docs/backlog/ instead.
   const localEntries = new Map<number, ResolvedTrackerEntry>();
 
   if (existsSync(input.issuesDir)) {
@@ -258,6 +400,15 @@ export async function resolveTrackerData(
   } else {
     log(
       `[astro-product-page] features: issues directory missing at ${input.issuesDir}`,
+    );
+    // Fallback: read feature-tracked issues from docs/backlog/.
+    const backlogDir = input.backlogDir ?? defaultBacklogDir;
+    const backlogEntries = await readBacklogEntries(backlogDir, log);
+    for (const [number, entry] of backlogEntries) {
+      localEntries.set(number, entry);
+    }
+    log(
+      `[astro-product-page] features: loaded ${backlogEntries.size} feature-tracked entries from ${backlogDir}`,
     );
   }
 
@@ -347,6 +498,7 @@ export function featureTrackerLoader(opts?: Partial<FeatureTrackerOptions>): Loa
 
       const result = await resolveTrackerData({
         issuesDir: merged.issuesDir,
+        backlogDir: merged.backlogDir,
         snapshotPath: merged.snapshotPath,
         workflowStates,
         log: (message) => logger.warn(message),

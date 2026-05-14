@@ -44,8 +44,9 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │   └── <name>.md
 │   ├── glossary/                            # one file per term (per ADR-0010)
 │   │   └── <slug>.md                        # docs/glossary/<slug>.md, e.g. quality-gate.md
-│   ├── issues/<number>.md                   # scheduled export of GitHub issue body/comments/events/raw JSON
-│   ├── pull-requests/<number>.md            # scheduled export of PR body/comments/reviews/review comments/raw JSON
+│   ├── backlog/                             # Obsidian-compatible mirror of every GitHub issue and PR with Specorator roadmap overlay (sync:backlog + agents)
+│   │   ├── README.md                        # entry point: naming rules, schema, sync and drift-check commands
+│   │   └── <number>-<slug>.md               # one file per issue or PR; sync-owned fields + Specorator-owned fields
 │   ├── onboarding/                          # guided onboarding task files (owned by /specorator:onboard)
 │   │   ├── 01-create-your-first-issue.md    # frontmatter: title, status, step, created, github_issue (if created)
 │   │   ├── 02-triage-classify-and-prioritise.md
@@ -198,9 +199,6 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   └── automation-registry.yml              # machine-readable catalogue of all automation surfaces (scripts, checks, CI, skills, operational agents)
 ├── inputs/                                  # canonical ingestion folder for new work packages (per ADR-0017)
 │   └── README.md                            # purpose, retention rules, what does/does not belong here
-├── issues/                                  # canonical local mirror of feature issue tracking (per ADR-0031)
-│   ├── README.md                            # entry point: naming rules, schema, sync and drift-check commands
-│   └── <number>-<slug>.md                   # one file per issue; number = GitHub issue number (0 = placeholder)
 ├── sites/                                   # Astro static site (built into sites/dist/) deployed to GitHub Pages
 │   ├── astro.config.ts                      # Astro 6 config — base path, vite fs.allow, content roots (per ADR-0037)
 │   ├── src/                                 # Astro pages, layouts, components, content collections, scripts
@@ -467,7 +465,7 @@ A portfolio is bootstrapped with `/portfolio:start <slug>`. The three cycle comm
 
 ## Released package shape
 
-The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `scaffolding/`, `stock-taking/`, `sales/`, `issues/`) each ship **empty** in the released Specorator template package — only their top-level `README.md` ships, no per-feature / per-deal / per-engagement state. ADRs (`docs/adr/[0-9][0-9][0-9][0-9]-*.md`) do not ship. `docs/` pages ship as stubs. Source of truth: [ADR-0021](adr/0021-release-package-fresh-surface.md). Methodology: [`docs/release-package-contents.md`](release-package-contents.md).
+The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`, `projects/`, `portfolio/`, `roadmaps/`, `quality/`, `scaffolding/`, `stock-taking/`, `sales/`, `docs/backlog/`) each ship **empty** in the released Specorator template package — only their top-level `README.md` ships, no per-feature / per-deal / per-engagement state. ADRs (`docs/adr/[0-9][0-9][0-9][0-9]-*.md`) do not ship. `docs/` pages ship as stubs. Source of truth: [ADR-0021](adr/0021-release-package-fresh-surface.md). Methodology: [`docs/release-package-contents.md`](release-package-contents.md).
 
 **Maintenance rule.** Any new intake folder added to the layout above must also be added to the enumeration in `docs/release-package-contents.md` and `scripts/lib/release-package-contract.ts` (the `INTAKE_FOLDERS` array) in the same PR. The release readiness check uses the documented enumeration as its checklist; an un-enumerated folder will leak into the released archive.
 
@@ -484,22 +482,19 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 |---|---|---|
 | `inputs/README.md` | Human (template maintainer) | Updated when convention or retention rules change |
 | `inputs/<file>` or `inputs/<folder>/` | Human (work-package contributor) | Append-on-drop, delete-on-consumption |
-| `issues/README.md` | Human (template maintainer) | Updated when schema or sync conventions change |
-| `issues/<number>-<slug>.md` | `/spec:start` (create); agents (stage/roadmap_status updates); `sync:issues` (GitHub pull) | Living — frontmatter updated as the feature progresses; body is append-oriented; files persist as historical record after shipping or cancellation |
-| `docs/issues/README.md` | Human (template maintainer) | Updated when generated issue archive conventions change |
-| `docs/issues/<number>.md` | `sync:github-archive` via `.github/workflows/sync-github-archive.yml` | Generated — do not edit by hand; refreshed from GitHub Issues API |
-| `docs/pull-requests/README.md` | Human (template maintainer) | Updated when generated PR archive conventions change |
-| `docs/pull-requests/<number>.md` | `sync:github-archive` via `.github/workflows/sync-github-archive.yml` | Generated — do not edit by hand; refreshed from GitHub Pull Requests API |
+| `docs/backlog/README.md` | Human (template maintainer) | Updated when schema or sync conventions change |
+| `docs/backlog/<number>-<slug>.md` | `sync:backlog` (cron, on develop); agents (Specorator-owned fields on create/stage advance) | Living — sync-owned fields refreshed from GitHub; Specorator-owned fields (roadmap_status, stage, etc.) updated as feature progresses; files persist as historical record after shipping or cancellation. Field ownership documented in `scripts/lib/backlog-frontmatter.ts`. Replaces ADR-0031's `issues/`, plus the archive folders `docs/issues/` and `docs/pull-requests/`. |
 
-## Issues sub-tree
+## Backlog sub-tree
 
-`issues/` is the **canonical local mirror of feature issue tracking** — one Markdown file per issue, with structured frontmatter that maps to GitHub Issues and exposes roadmap status across the Specorator lifecycle. Adopted by [ADR-0031](adr/0031-adopt-issues-folder-for-canonical-issue-tracking.md).
+`docs/backlog/` is the **canonical Obsidian-compatible mirror of every GitHub issue and PR**, with structured frontmatter that maps to GitHub and exposes Specorator roadmap state. It supersedes ADR-0031's `issues/` root folder and the `sync-github-archive` archive folders (`docs/issues/`, `docs/pull-requests/`).
 
-- **Created at `/spec:start`.** Every feature bootstrapped with `/spec:start` gets an `issues/0-<slug>.md` file. If `gh` is available, the command pushes the issue to GitHub and backfills the real issue number and URL.
-- **Living roadmap state.** `roadmap_status` (`planned | in-progress | in-review | shipped | cancelled`) and `stage` are updated as the feature progresses. Agents advancing `workflow-state.md` should mirror changes here.
-- **Pull-synced from GitHub.** `npm run sync:issues` fetches current label, milestone, assignee, and state from GitHub Issues and updates local frontmatter. Does not create new local files from GitHub-only issues.
-- **Drift check.** `npm run check:issues` warns for specs without a linked issue and hard-fails on malformed frontmatter. Not included in `npm run verify` (offline-safe by design, per ADR-0031 §6).
-- **Permanent record.** Issue files persist after shipping or cancellation. Set `roadmap_status: shipped` or `roadmap_status: cancelled` to archive.
+- **Created at `/spec:start`.** Every feature bootstrapped with `/spec:start` gets a `docs/backlog/0-<slug>.md` file. If `gh` is available, the command pushes the issue to GitHub and backfills the real issue number and URL.
+- **Living roadmap state.** `roadmap_status` (`planned | in-progress | in-review | shipped | cancelled`) and `stage` are Specorator-owned fields updated as the feature progresses. Agents advancing `workflow-state.md` should mirror changes here.
+- **Full-mirror sync from GitHub.** `npm run sync:backlog` (run by cron on develop) fetches issues and PRs from GitHub and upserts files in `docs/backlog/`. Creates new local files for GitHub-only items; does not delete files for items no longer on GitHub.
+- **Partitioned ownership.** Sync-owned fields (GitHub API fields: `title`, `state`, `labels`, `assignees`, `milestone`, `body`, etc.) are overwritten each sync run. Specorator-owned fields (`roadmap_status`, `stage`, `spec`, and Obsidian-display fields) are preserved. The full partition is documented in `scripts/lib/backlog-frontmatter.ts`.
+- **Drift check.** `npm run check:backlog` warns for specs without a linked backlog file and hard-fails on malformed frontmatter. Not included in `npm run verify` (offline-safe by design).
+- **Permanent record.** Backlog files persist after shipping or cancellation. Set `roadmap_status: shipped` or `roadmap_status: cancelled` to archive.
 
 ## Examples sub-tree
 
