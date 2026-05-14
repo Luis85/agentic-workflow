@@ -437,7 +437,7 @@ We are building a companion plugin for Specorator that packages the OODA Loop (O
   - Then no Tier 1 action selection prompt appears
   - And the brief exits normally after the feedback prompt
 - **Priority:** must
-- **Satisfies:** OQ-OODA-002
+- **Satisfies:** RESEARCH-OODA-001 Q4, OQ-OODA-002
 
 ---
 
