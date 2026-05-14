@@ -7,7 +7,7 @@ title: "chore(specs): backfill or formally retire the v0.7 release-line spec fol
 aliases:
   - "chore(specs): backfill or formally retire the v0.7 release-line spec folder"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/407
 author: Luis85
 labels:

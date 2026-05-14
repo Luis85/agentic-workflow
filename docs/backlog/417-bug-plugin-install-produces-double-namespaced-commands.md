@@ -7,7 +7,7 @@ title: "bug: plugin install produces double-namespaced commands (/specorator:spe
 aliases:
   - "bug: plugin install produces double-namespaced commands (/specorator:specorator:init instead of /specorator:init)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/417
 author: Luis85
 labels:

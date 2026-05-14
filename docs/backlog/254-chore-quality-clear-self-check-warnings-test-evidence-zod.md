@@ -7,7 +7,7 @@ title: "chore(quality): clear self-check warnings (test evidence + zod blocker)"
 aliases:
   - "chore(quality): clear self-check warnings (test evidence + zod blocker)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/254
 author: Luis85
 labels:

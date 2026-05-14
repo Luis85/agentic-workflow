@@ -7,7 +7,7 @@ title: "chore(agents): add stage-completion workflow-state close-out step to dev
 aliases:
   - "chore(agents): add stage-completion workflow-state close-out step to dev agent"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/300
 author: Luis85
 labels:

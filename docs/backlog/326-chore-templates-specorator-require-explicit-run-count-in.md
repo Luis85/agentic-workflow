@@ -7,7 +7,7 @@ title: "chore(templates/specorator): require explicit run-count in stability-loo
 aliases:
   - "chore(templates/specorator): require explicit run-count in stability-loop task DoD"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/326
 author: Luis85
 labels:

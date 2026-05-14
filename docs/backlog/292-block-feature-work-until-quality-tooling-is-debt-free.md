@@ -7,7 +7,7 @@ title: Block feature work until quality tooling is debt-free
 aliases:
   - Block feature work until quality tooling is debt-free
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/292
 author: Luis85
 labels:

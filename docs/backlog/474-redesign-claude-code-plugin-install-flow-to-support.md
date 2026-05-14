@@ -6,8 +6,8 @@ type_locked: false
 title: Redesign Claude Code plugin install flow to support gitignored bundle
 aliases:
   - Redesign Claude Code plugin install flow to support gitignored bundle
-state: open
-state_reason: ""
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/474
 author: Luis85
 labels:
@@ -18,8 +18,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-10T16:31:59Z
-updated_at: 2026-05-10T16:31:59Z
-closed_at: null
+updated_at: 2026-05-10T19:43:25Z
+closed_at: 2026-05-10T19:43:25Z
 comments_count: 0
 events_count: 0
 locked: false

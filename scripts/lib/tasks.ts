@@ -1,3 +1,24 @@
+import type { Check } from "./check-contract.js";
+
+/**
+ * Registry of composable checks registered at module load time.
+ *
+ * Checks registered here are available to `checksForChangedPaths` in
+ * `changed-checks.ts` for file-scoped incremental verification.
+ *
+ * @type {Check[]}
+ */
+export const registry: Check[] = [];
+
+/**
+ * Register a composable check in the global registry.
+ *
+ * @param {Check} check - Check to register.
+ */
+export function registerCheck(check: Check): void {
+  registry.push(check);
+}
+
 /**
  * Script task consumed by the shared Node task runner.
  *
@@ -137,6 +158,16 @@ export const checkTasks = [
     label: "Claude Code plugin package",
     command: ["npm", "run", "check:claude-plugin"],
   },
+  // TODO(#453): Activate once the Claude CLI is available in CI.
+  // Gate condition: add a `claude` install step to .github/workflows/verify.yml
+  // (e.g. `npm install -g @anthropic-ai/claude-code`) OR add `claude` as a
+  // devDependency so `npm ci` brings it in, then uncomment the entry below.
+  //
+  // {
+  //   name: "validate:claude-plugin",
+  //   label: "Claude plugin official validation",
+  //   command: ["npm", "run", "validate:claude-plugin"],
+  // },
 ];
 
 /**

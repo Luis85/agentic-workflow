@@ -7,7 +7,7 @@ title: "feat(workflow): add issue-draft track — early draft PR + living PRD fr
 aliases:
   - "feat(workflow): add issue-draft track — early draft PR + living PRD from /spec:idea"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/302
 author: Luis85
 labels:

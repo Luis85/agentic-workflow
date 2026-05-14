@@ -7,7 +7,7 @@ title: "docs(P3): 5-minute onboarding rewrite — persona-keyed quickstart, move
 aliases:
   - "docs(P3): 5-minute onboarding rewrite — persona-keyed quickstart, move slash inventory"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/197
 author: Luis85
 labels:

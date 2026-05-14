@@ -7,7 +7,7 @@ title: "docs(ci): refresh security automation map"
 aliases:
   - "docs(ci): refresh security automation map"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/250
 author: Luis85
 labels:

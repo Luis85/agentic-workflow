@@ -7,7 +7,7 @@ title: "chore(P2): v0.6 scope-cut decision — protect v1.0 timeline"
 aliases:
   - "chore(P2): v0.6 scope-cut decision — protect v1.0 timeline"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/195
 author: Luis85
 labels:

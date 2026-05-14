@@ -8,7 +8,7 @@ aliases:
   - "v0.6.2 — docs(project-review): add issue mirror sync evidence checks"
   - "docs(project-review): add issue mirror sync evidence checks"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/344
 author: Luis85
 labels:

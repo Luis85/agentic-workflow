@@ -7,7 +7,7 @@ title: "chore(templates/specorator): require baseline-capture task before impl t
 aliases:
   - "chore(templates/specorator): require baseline-capture task before impl tasks for perf-NFR migrations"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/325
 author: Luis85
 labels:

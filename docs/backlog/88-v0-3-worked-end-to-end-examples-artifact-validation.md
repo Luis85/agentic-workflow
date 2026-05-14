@@ -7,7 +7,7 @@ title: v0.3 — Worked end-to-end examples + artifact validation
 aliases:
   - v0.3 — Worked end-to-end examples + artifact validation
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/88
 author: Luis85
 labels:

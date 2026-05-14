@@ -8,7 +8,7 @@ aliases:
   - "feat: Obsidian plugin for user-friendly workflow installation and execution"
   - "v2.0 planning: Obsidian plugin for user-friendly workflow installation and execution"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/96
 author: Luis85
 labels:

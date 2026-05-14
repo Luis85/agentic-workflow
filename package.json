@@ -78,6 +78,7 @@
     "check:sites-tokens-mirror": "tsx scripts/check-sites-tokens-mirror.ts",
     "check:workflow-docs": "tsx scripts/check-workflow-docs.ts",
     "check:claude-plugin": "tsx scripts/check-claude-plugin.ts",
+    "validate:claude-plugin": "npm run build:claude-plugin && claude plugin validate claude-plugin/specorator",
     "check:frontmatter": "tsx scripts/check-frontmatter.ts",
     "check:obsidian": "tsx scripts/check-obsidian.ts",
     "check:obsidian-assets": "tsx scripts/check-obsidian-assets.ts",
@@ -112,7 +113,8 @@
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/jsdom": "^28.0.1",

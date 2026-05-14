@@ -16,7 +16,7 @@ assignees: []
 created_at: 2026-05-10T17:12:20Z
 updated_at: 2026-05-10T17:30:40Z
 closed_at: 2026-05-10T17:30:03Z
-comments_count: 3
+comments_count: 0
 events_count: 0
 locked: false
 feature_slug: null
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: f09c32c6e0c1b63cca9b41bfe61699eb82609731
 base_ref: develop
 head_ref: chore/mcp-github-pat-auth
 review_count: null

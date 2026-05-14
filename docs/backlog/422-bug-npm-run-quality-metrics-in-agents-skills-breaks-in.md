@@ -7,7 +7,7 @@ title: "bug: npm run quality:metrics in agents/skills breaks in plugin-installed
 aliases:
   - "bug: npm run quality:metrics in agents/skills breaks in plugin-installed downstream projects"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/422
 author: Luis85
 labels:

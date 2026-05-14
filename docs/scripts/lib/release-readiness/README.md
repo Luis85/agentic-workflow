@@ -39,6 +39,7 @@ entry_point: true
 
 ## Functions
 
+- [analyzeReleaseNotesArtifact](functions/analyzeReleaseNotesArtifact.md)
 - [checkReleaseReadiness](functions/checkReleaseReadiness.md)
 - [checkRepoImmutableSetting](functions/checkRepoImmutableSetting.md)
 - [parseReleaseReadinessArgs](functions/parseReleaseReadinessArgs.md)

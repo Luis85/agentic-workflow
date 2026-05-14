@@ -18,4 +18,9 @@ entry_point: true
 - [contentCheckTasks](variables/contentCheckTasks.md)
 - [fastCheckTasks](variables/fastCheckTasks.md)
 - [fixTasks](variables/fixTasks.md)
+- [registry](variables/registry.md)
 - [workflowCheckTasks](variables/workflowCheckTasks.md)
+
+## Functions
+
+- [registerCheck](functions/registerCheck.md)

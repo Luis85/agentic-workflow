@@ -8,7 +8,7 @@ aliases:
   - "v0.6.2 — docs(product): record runtime and plugin packaging boundaries"
   - "docs(product): record runtime and plugin packaging boundaries"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/349
 author: Luis85
 labels:

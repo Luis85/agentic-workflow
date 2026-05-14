@@ -7,7 +7,7 @@ title: "improvement: add settings.json default agent to plugin package"
 aliases:
   - "improvement: add settings.json default agent to plugin package"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/448
 author: Luis85
 labels:
