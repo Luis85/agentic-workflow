@@ -7,7 +7,7 @@ title: "docs(P3): warn on implementation-log task heading pattern"
 aliases:
   - "docs(P3): warn on implementation-log task heading pattern"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/213
 author: Luis85
 labels:

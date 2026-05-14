@@ -7,7 +7,7 @@ title: "feat(scripts): expand safe auto-fix commands for mechanical/generated su
 aliases:
   - "feat(scripts): expand safe auto-fix commands for mechanical/generated surfaces"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/405
 author: Luis85
 labels:

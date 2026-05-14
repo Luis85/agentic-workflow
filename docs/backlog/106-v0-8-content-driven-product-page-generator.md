@@ -8,7 +8,7 @@ aliases:
   - "feat: Content-driven product page generator"
   - "v0.8: Content-driven product page generator"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/106
 author: Luis85
 labels:

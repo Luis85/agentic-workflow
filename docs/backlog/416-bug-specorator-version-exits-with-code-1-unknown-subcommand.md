@@ -7,7 +7,7 @@ title: "bug: specorator --version exits with code 1 (unknown subcommand)"
 aliases:
   - "bug: specorator --version exits with code 1 (unknown subcommand)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/416
 author: Luis85
 labels:

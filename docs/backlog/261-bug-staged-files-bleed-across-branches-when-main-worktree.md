@@ -7,7 +7,7 @@ title: "bug: staged files bleed across branches when main worktree is used for f
 aliases:
   - "bug: staged files bleed across branches when main worktree is used for feature work"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/261
 author: Luis85
 labels:

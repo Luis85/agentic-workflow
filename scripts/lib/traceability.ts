@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { extractFrontmatter, parseSimpleYaml } from "./repo.js";
 import {
   traceabilityIdDefinitionPattern,
@@ -5,6 +6,23 @@ import {
   traceabilityItemHeadingPattern,
   traceabilityTableItemPattern,
 } from "./workflow-schema.js";
+
+// Schema for workflow-state frontmatter fields used by traceability checks.
+// The traceabilityDiagnosticsForFeature API receives pre-read text (not a file
+// path), so readArtifact does not apply; parseSimpleYaml + schema.parse is used.
+const TraceabilityStateFrontmatterSchema = z.object({
+  feature: z.string().optional(),
+  area: z.string().optional(),
+});
+
+// Schema for per-artifact frontmatter fields checked during traceability.
+// z.unknown() prevents parse failure when fields have non-string YAML values
+// (e.g. `feature: 42`); validateDocumentFrontmatter coerces to string before
+// comparison so checks still run instead of being silently skipped.
+const TraceabilityArtifactFrontmatterSchema = z.object({
+  feature: z.unknown().optional(),
+  id: z.unknown().optional(),
+});
 
 const fieldPattern = /^-\s+\*\*(Satisfies|Depends on|Links|Requirement):\*\*\s+(.+)$/gim;
 
@@ -77,8 +95,14 @@ export function traceabilityDiagnosticsForFeature(
     return errors;
   }
 
-  const state = parseSimpleYaml(stateFrontmatter.raw);
-  const area = String(state.area || "");
+  const stateRaw = parseSimpleYaml(stateFrontmatter.raw);
+  const stateParseResult = TraceabilityStateFrontmatterSchema.safeParse(stateRaw);
+  if (!stateParseResult.success) {
+    errors.push(`${stateRel} frontmatter is invalid: ${stateParseResult.error.issues.map((i) => i.message).join("; ")}`);
+    return errors;
+  }
+  const state = stateParseResult.data;
+  const area = String(state.area ?? "");
   if (!area) {
     errors.push(`${stateRel} missing frontmatter key: area`);
     return errors;
@@ -136,18 +160,26 @@ export function idsIn(value: string): string[] {
 
 function validateDocumentFrontmatter(
   record: ArtifactRecord,
-  state: Record<string, unknown>,
+  state: z.infer<typeof TraceabilityStateFrontmatterSchema>,
   errors: string[],
 ): void {
   const frontmatter = extractFrontmatter(record.text);
   if (!frontmatter) return;
 
-  const data = parseSimpleYaml(frontmatter.raw);
-  if (data.feature && data.feature !== state.feature) {
+  const rawData = parseSimpleYaml(frontmatter.raw);
+  const parseResult = TraceabilityArtifactFrontmatterSchema.safeParse(rawData);
+  if (!parseResult.success) return;
+  const data = parseResult.data;
+  // Coerce non-string values to string so that malformed-but-truthy frontmatter
+  // (e.g. `feature: 42`) still triggers a mismatch diagnostic rather than being
+  // silently treated as absent.
+  const feature = data.feature != null ? String(data.feature) : undefined;
+  const id = data.id != null ? String(data.id) : undefined;
+  if (feature && feature !== state.feature) {
     errors.push(`${record.rel} frontmatter feature must match workflow feature: ${state.feature}`);
   }
-  if (data.id) {
-    const areaMatch = String(data.id).match(/^[A-Z-]+-([A-Z][A-Z0-9]*)-\d{3}$/);
+  if (id) {
+    const areaMatch = id.match(/^[A-Z-]+-([A-Z][A-Z0-9]*)-\d{3}$/);
     if (areaMatch && areaMatch[1] !== state.area) {
       errors.push(`${record.rel} frontmatter id area ${areaMatch[1]} must match workflow area ${state.area}`);
     }
@@ -163,7 +195,10 @@ function collectDocumentDefinition(
   const frontmatter = extractFrontmatter(record.text);
   if (!frontmatter) return;
 
-  const data = parseSimpleYaml(frontmatter.raw);
+  const rawData = parseSimpleYaml(frontmatter.raw);
+  const parseResult = TraceabilityArtifactFrontmatterSchema.safeParse(rawData);
+  if (!parseResult.success) return;
+  const data = parseResult.data;
   if (!data.id) return;
 
   const match = String(data.id).match(traceabilityIdDefinitionPattern);

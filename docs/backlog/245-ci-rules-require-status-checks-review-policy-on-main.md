@@ -7,7 +7,7 @@ title: "ci(rules): require status checks + review policy on main"
 aliases:
   - "ci(rules): require status checks + review policy on main"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/245
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "feat(workflow): add Repo Adoption Track (v1.1) - clone foreign repo, ins
 aliases:
   - "feat(workflow): add Repo Adoption Track (v1.1) - clone foreign repo, install scaffold, PR back"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/257
 author: Luis85
 labels:

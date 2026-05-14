@@ -115,7 +115,8 @@
   },
   "dependencies": {
     "@octokit/rest": "^22.0.1",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@types/jsdom": "^28.0.1",

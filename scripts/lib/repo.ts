@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { DiagnosticInput, checkResult, formatDiagnostic, wantsJson } from "./diagnostics.js";
 import { findRepoRoot } from "./find-repo-root.js";
+import { toPosix } from "./paths.js";
 export { findRepoRoot };
+export { toPosix } from "./paths.js";
+export { readText, writeText, replaceGeneratedBlock } from "./fs-md.js";
+export { failIfErrors } from "./diagnostics.js";
 
 export type FrontmatterBlock = {
   raw: string;
@@ -69,16 +72,6 @@ function isIgnoredGeneratedFile(filePath: string): boolean {
  */
 
 /**
- * Convert a platform-specific path to a slash-delimited path for Markdown output.
- *
- * @param {string} filePath - Path using the current operating system separator.
- * @returns {string} The same path using `/` separators.
- */
-export function toPosix(filePath: string): string {
-  return filePath.replace(/[\\/]+/g, "/");
-}
-
-/**
  * Format an absolute repository path as a stable path relative to the repo root.
  *
  * @param {string} filePath - Absolute or repository-root-relative path.
@@ -86,26 +79,6 @@ export function toPosix(filePath: string): string {
  */
 export function relativeToRoot(filePath: string): string {
   return toPosix(path.relative(repoRoot, filePath));
-}
-
-/**
- * Read a UTF-8 text file.
- *
- * @param {string} filePath - File path to read.
- * @returns {string} File contents.
- */
-export function readText(filePath: string): string {
-  return fs.readFileSync(filePath, "utf8");
-}
-
-/**
- * Write a UTF-8 text file.
- *
- * @param {string} filePath - File path to write.
- * @param {string} text - Complete replacement contents.
- */
-export function writeText(filePath: string, text: string): void {
-  fs.writeFileSync(filePath, text, "utf8");
 }
 
 /**
@@ -154,35 +127,9 @@ export function markdownFiles(): string[] {
 }
 
 /**
- * Print accumulated validation errors and terminate the current Node process.
- *
- * @param {DiagnosticInput[]} errors - Human-readable or structured validation errors.
- * @param {string} heading - Check name shown before the result.
- */
-export function failIfErrors(errors: DiagnosticInput[], heading: string): void {
-  const result = checkResult(heading, errors);
-  if (wantsJson()) {
-    console.log(JSON.stringify(result, null, 2));
-  }
-
-  if (result.status === "pass") {
-    if (!wantsJson()) {
-      console.log(`${heading}: ok`);
-    }
-    return;
-  }
-
-  if (!wantsJson()) {
-    console.error(`${heading}: ${result.errors.length} error(s)`);
-    for (const error of result.errors) console.error(`- ${formatDiagnostic(error)}`);
-  }
-
-  process.exit(1);
-}
-
-/**
  * Extract YAML frontmatter from a Markdown document.
  *
+ * @deprecated Use readArtifact<T> from ./artifact-reader.ts for file-based reads.
  * @param {string} text - Markdown document contents.
  * @returns {FrontmatterBlock | null} Frontmatter and body, or null when no frontmatter block exists.
  */
@@ -204,6 +151,7 @@ export function extractFrontmatter(text: string): FrontmatterBlock | null {
  * checks: scalar keys, one-level nested maps, inline arrays, quoted strings,
  * integers, and null markers.
  *
+ * @deprecated Use readArtifact<T> from ./artifact-reader.ts for file-based reads.
  * @param {string} raw - Raw frontmatter without delimiter lines.
  * @returns {Record<string, unknown>} Parsed YAML data.
  */
@@ -291,27 +239,4 @@ function splitYamlFlowArray(inner: string): string[] {
 
   items.push(inner.slice(start));
   return items;
-}
-
-/**
- * Replace a named generated Markdown block.
- *
- * @param {string} text - Source document containing generated block markers.
- * @param {string} name - Marker name from `BEGIN GENERATED: <name>`.
- * @param {string} content - Generated content to place between markers.
- * @returns {string} Updated document contents.
- * @throws {Error} When the named block markers are missing.
- */
-export function replaceGeneratedBlock(text: string, name: string, content: string): string {
-  const begin = `<!-- BEGIN GENERATED: ${name} -->`;
-  const end = `<!-- END GENERATED: ${name} -->`;
-  const pattern = new RegExp(`${escapeRegExp(begin)}[\\s\\S]*?${escapeRegExp(end)}`);
-  if (!pattern.test(text)) {
-    throw new Error(`Missing generated block markers for ${name}`);
-  }
-  return text.replace(pattern, `${begin}\n${content.trimEnd()}\n${end}`);
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

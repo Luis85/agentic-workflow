@@ -7,7 +7,7 @@ title: "Blocker: plan script/site architecture deepening before broad feature ex
 aliases:
   - "Blocker: plan script/site architecture deepening before broad feature expansion"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/383
 author: Luis85
 labels:

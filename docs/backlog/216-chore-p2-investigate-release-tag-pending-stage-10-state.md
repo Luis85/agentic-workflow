@@ -7,7 +7,7 @@ title: "chore(P2): investigate release-tag-pending Stage 10 state"
 aliases:
   - "chore(P2): investigate release-tag-pending Stage 10 state"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/216
 author: Luis85
 labels:

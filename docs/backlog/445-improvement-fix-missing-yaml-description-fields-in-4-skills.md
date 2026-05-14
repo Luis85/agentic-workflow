@@ -7,7 +7,7 @@ title: "improvement: fix missing YAML description fields in 4 skills"
 aliases:
   - "improvement: fix missing YAML description fields in 4 skills"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/445
 author: Luis85
 labels:

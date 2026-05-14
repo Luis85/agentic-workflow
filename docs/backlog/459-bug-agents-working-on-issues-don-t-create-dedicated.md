@@ -7,7 +7,7 @@ title: "bug: agents working on issues don't create dedicated worktrees"
 aliases:
   - "bug: agents working on issues don't create dedicated worktrees"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/459
 author: Luis85
 labels:

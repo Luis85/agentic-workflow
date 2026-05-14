@@ -8,7 +8,7 @@ aliases:
   - "feat: Zod runtime validation for script-layer parsers"
   - v0.7.1 — Zod runtime validation for script-layer parsers
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/209
 author: Luis85
 labels:

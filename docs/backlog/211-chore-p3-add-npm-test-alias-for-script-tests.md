@@ -7,7 +7,7 @@ title: "chore(P3): add npm test alias for script tests"
 aliases:
   - "chore(P3): add npm test alias for script tests"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/211
 author: Luis85
 labels:

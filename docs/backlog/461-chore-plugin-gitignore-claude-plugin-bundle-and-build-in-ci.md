@@ -7,7 +7,7 @@ title: "chore(plugin): gitignore claude-plugin bundle and build in CI instead"
 aliases:
   - "chore(plugin): gitignore claude-plugin bundle and build in CI instead"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/461
 author: Luis85
 labels: []

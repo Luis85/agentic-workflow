@@ -7,7 +7,7 @@ title: "chore(P3): Doctor stale worktrees + worktree-prune suggested-action"
 aliases:
   - "chore(P3): Doctor stale worktrees + worktree-prune suggested-action"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/199
 author: Luis85
 labels:

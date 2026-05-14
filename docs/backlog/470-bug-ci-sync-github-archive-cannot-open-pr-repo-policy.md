@@ -7,7 +7,7 @@ title: "bug(ci): sync-github-archive cannot open PR — repo policy blocks GITHU
 aliases:
   - "bug(ci): sync-github-archive cannot open PR — repo policy blocks GITHUB_TOKEN from createPullRequest"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/470
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "feat(tooling): integrate graphify CLI for committed repo knowledge graph
 aliases:
   - "feat(tooling): integrate graphify CLI for committed repo knowledge graph"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/263
 author: Luis85
 labels:
