@@ -47,7 +47,6 @@
     "npm-shrinkwrap.json"
   ],
   "scripts": {
-    "postinstall": "node -e \"try{const{execSync}=require('child_process');execSync('chmod +x claude-plugin/specorator/bin/*');}catch(e){}\" || true",
     "doctor": "tsx scripts/doctor.ts",
     "init:project": "tsx scripts/init-project.ts",
     "self-check": "tsx scripts/self-check.ts",

@@ -2,5 +2,4 @@
 # specorator-verify — wrapper for npm run verify
 # shellcheck shell=sh
 set -e
-[ -f "${PWD}/package.json" ] || { echo "specorator: run from the project root (no package.json found in ${PWD})" >&2; exit 1; }
 exec npm run verify -- "$@"
