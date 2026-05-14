@@ -1,19 +1,15 @@
 /**
- * TEST-SITE-006 / TEST-SITE-008 / TEST-SITE-016 / TEST-SITE-017 —
- * unit-test the four Zod schemas declared in `sites/src/content/schemas.ts`.
+ * TEST-SITE-006 / TEST-SITE-016 / TEST-SITE-017 —
+ * unit-test the Zod schemas declared in `sites/src/content/schemas.ts`.
  *
  * Verifies SPEC-SITE-001..004 boundary behaviour:
  *
  *   (a) AdrSchema       — entry without `status` fails parse (EC-010, TEST-SITE-006).
- *   (b) IssueFrontmatterSchema — invalid `type` enum value fails (EC-002, TEST-SITE-008).
- *   (c) GlossarySchema  — collision detection runs at the loader/consumer level;
+ *   (b) GlossarySchema  — collision detection runs at the loader/consumer level;
  *       schema-level: duplicate-slug detection is exposed via a helper
  *       `detectGlossarySlugCollisions` that returns the colliding pairs
  *       (EC-011, TEST-SITE-016).
- *   (d) WorkflowStateSchema — unknown `current_stage` fails (EC-012, TEST-SITE-017).
- *
- * Owned by T-SITE-008 (qa scope; written by dev per the Batch C prompt's
- * TDD discipline directive). Goes red before T-SITE-009 lands the schemas.
+ *   (c) WorkflowStateSchema — unknown `current_stage` fails (EC-012, TEST-SITE-017).
  */
 import { describe, test } from "vitest";
 import assert from "node:assert/strict";
@@ -23,7 +19,6 @@ import assert from "node:assert/strict";
 // build-time only). See SPEC-SITE-001 §Signature.
 import {
   AdrSchema,
-  IssueFrontmatterSchema,
   GlossarySchema,
   WorkflowStateSchema,
   detectGlossarySlugCollisions,
@@ -52,34 +47,8 @@ describe("TEST-SITE-006 AdrSchema rejects missing status", () => {
   });
 });
 
-describe("TEST-SITE-008 IssueFrontmatterSchema rejects invalid type enum", () => {
-  test("(b) IssueFrontmatterSchema — type='invalid' fails", () => {
-    const result = IssueFrontmatterSchema.safeParse({
-      issue_number: 1,
-      title: "Whatever",
-      feature_slug: "whatever",
-      type: "invalid",
-      roadmap_status: "planned",
-      github_url: "https://example.com/issues/1",
-    });
-    assert.equal(result.success, false, "expected parse failure for type='invalid'");
-  });
-
-  test("IssueFrontmatterSchema accepts a valid feature entry", () => {
-    const result = IssueFrontmatterSchema.safeParse({
-      issue_number: 335,
-      title: "Migrate product page to Astro",
-      feature_slug: "astro-product-page",
-      type: "feature",
-      roadmap_status: "planned",
-      github_url: "https://github.com/Luis85/agentic-workflow/issues/335",
-    });
-    assert.equal(result.success, true, "expected valid entry to parse");
-  });
-});
-
 describe("TEST-SITE-016 GlossarySchema slug-collision detection", () => {
-  test("(c) detectGlossarySlugCollisions reports both colliding entries", () => {
+  test("(b) detectGlossarySlugCollisions reports both colliding entries", () => {
     const collisions = detectGlossarySlugCollisions([
       { file: "docs/glossary/adr-a.md", entry: { term: "ADR", slug: "adr", definition: "A" } },
       { file: "docs/glossary/adr-b.md", entry: { term: "Adr", slug: "adr", definition: "B" } },
@@ -105,7 +74,7 @@ describe("TEST-SITE-016 GlossarySchema slug-collision detection", () => {
 });
 
 describe("TEST-SITE-017 WorkflowStateSchema rejects unknown current_stage", () => {
-  test("(d) WorkflowStateSchema — current_stage='foo' fails", () => {
+  test("(c) WorkflowStateSchema — current_stage='foo' fails", () => {
     const result = WorkflowStateSchema.safeParse({
       feature: "astro-product-page",
       area: "SITE",
