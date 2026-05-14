@@ -32,7 +32,9 @@ export interface GhItem {
   created_at: string;
   updated_at: string;
   closed_at: string | null;
-  comments_count: number;
+  // null means "not fetched by this sync run"; the REST list endpoint may not
+  // return a reliable value. Treat null as "preserve the existing value."
+  comments_count: number | null;
   // null means "not fetched by this sync run"; only the archive workflow
   // populates real event totals. Treat null as "preserve the existing value."
   events_count: number | null;

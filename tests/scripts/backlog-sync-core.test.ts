@@ -14,6 +14,9 @@ const cfg: BacklogConfig = Object.freeze({
   ]),
 });
 
+// events_count and comments_count are null here because toGhItem emits null
+// as the "not fetched by this run" sentinel. buildNextFrontmatter resolves
+// null → prev value → 0 when building the output frontmatter.
 const ghIssue: GhItem = {
   kind: "issue",
   number: 100,
@@ -29,8 +32,8 @@ const ghIssue: GhItem = {
   created_at: "2026-05-01T00:00:00Z",
   updated_at: "2026-05-02T00:00:00Z",
   closed_at: null,
-  comments_count: 0,
-  events_count: 0,
+  comments_count: null,
+  events_count: null,
   locked: false,
 };
 
@@ -52,7 +55,8 @@ function buildBaseFrontmatter(gh: GhItem) {
     created_at: gh.created_at,
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
-    comments_count: gh.comments_count,
+    // null from GhItem resolves to 0 (no prior value) in buildNextFrontmatter
+    comments_count: gh.comments_count ?? 0,
     events_count: gh.events_count ?? 0,
     locked: gh.locked,
     feature_slug: null,
@@ -207,4 +211,40 @@ test("planBacklogSync renames 0000-<slug>.md to <real>-<slug>.md on first match"
   if (plan[0].action !== "rename") return;
   expect(plan[0].targetSlug).toBe("100-sample-issue");
   expect(plan[0].nextFrontmatter.number).toBe(100);
+});
+
+test("planBacklogSync preserves archived events_count when GhItem.events_count is null", () => {
+  const local: LocalFile = {
+    filePath: "100-sample-issue.md",
+    slug: "100-sample-issue",
+    frontmatter: {
+      ...buildBaseFrontmatter(ghIssue),
+      events_count: 42,
+    },
+    body: "issue body",
+  };
+  // ghIssue.events_count is null (not fetched by this run)
+  const plan = planBacklogSync({ ghItems: [ghIssue], localFiles: [local], config: cfg });
+  if (plan[0].action !== "noop" && plan[0].action !== "update") throw new Error("expected noop or update");
+  if (plan[0].action === "update") {
+    expect(plan[0].nextFrontmatter.events_count).toBe(42);
+  }
+});
+
+test("planBacklogSync preserves archived comments_count when GhItem.comments_count is null", () => {
+  const local: LocalFile = {
+    filePath: "100-sample-issue.md",
+    slug: "100-sample-issue",
+    frontmatter: {
+      ...buildBaseFrontmatter(ghIssue),
+      comments_count: 7,
+    },
+    body: "issue body",
+  };
+  // ghIssue.comments_count is null (not fetched by this run)
+  const plan = planBacklogSync({ ghItems: [ghIssue], localFiles: [local], config: cfg });
+  if (plan[0].action !== "noop" && plan[0].action !== "update") throw new Error("expected noop or update");
+  if (plan[0].action === "update") {
+    expect(plan[0].nextFrontmatter.comments_count).toBe(7);
+  }
 });

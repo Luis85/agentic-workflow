@@ -261,10 +261,12 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     created_at: raw.createdAt,
     updated_at: raw.updatedAt,
     closed_at: raw.closedAt ?? null,
-    // gh list returns `comments` as an array of comment objects, not a count.
+    // Use the count from the REST response when present; emit null (not 0)
+    // when absent so buildNextFrontmatter preserves the previously-archived
+    // value rather than overwriting it with a spurious zero.
     comments_count: Array.isArray(raw.comments)
       ? raw.comments.length
-      : (raw.comments ?? 0),
+      : (raw.comments != null ? raw.comments : null),
     // null signals "not fetched by this sync run" — the archive workflow is
     // the only source of real event totals. buildNextFrontmatter preserves
     // the existing archived value when it sees null here.
