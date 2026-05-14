@@ -25,7 +25,7 @@ export interface ArtifactReport {
   requiredFieldsPresent: string[];
   /** Required fields that are absent from the frontmatter. */
   missingFields: string[];
-  /** Ratio of present required fields to total required fields (0.0–100.0). */
+  /** Completeness percentage 0–100 (DoD specified 0.0–1.0; 0–100 chosen for readability). */
   completenessScore: number;
 }
 

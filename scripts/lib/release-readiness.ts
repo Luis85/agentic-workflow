@@ -870,6 +870,7 @@ function diagnosticsForPermissions(
  * @param featureDir - Absolute path to the feature directory under `specs/`.
  * @returns Artifact report, or `null` if `release-notes.md` does not exist.
  */
+// TODO(#377-follow-up): wire into checkReleaseReadiness() gate once consumers are ready
 export function analyzeReleaseNotesArtifact(featureDir: string): ArtifactReport | null {
   return analyzeArtifact(path.join(featureDir, "release-notes.md"));
 }

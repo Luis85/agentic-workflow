@@ -12,7 +12,7 @@
 
 > **completenessScore**: `number`
 
-Ratio of present required fields to total required fields (0.0–100.0).
+Completeness percentage 0–100 (DoD specified 0.0–1.0; 0–100 chosen for readability).
 
 ***
 
