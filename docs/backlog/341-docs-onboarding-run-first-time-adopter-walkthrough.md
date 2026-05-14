@@ -7,7 +7,7 @@ title: "docs(onboarding): run first-time adopter walkthrough"
 aliases:
   - "docs(onboarding): run first-time adopter walkthrough"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/341
 author: Luis85
 labels:

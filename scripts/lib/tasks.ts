@@ -1,3 +1,24 @@
+import type { Check } from "./check-contract.js";
+
+/**
+ * Registry of composable checks registered at module load time.
+ *
+ * Checks registered here are available to `checksForChangedPaths` in
+ * `changed-checks.ts` for file-scoped incremental verification.
+ *
+ * @type {Check[]}
+ */
+export const registry: Check[] = [];
+
+/**
+ * Register a composable check in the global registry.
+ *
+ * @param {Check} check - Check to register.
+ */
+export function registerCheck(check: Check): void {
+  registry.push(check);
+}
+
 /**
  * Script task consumed by the shared Node task runner.
  *

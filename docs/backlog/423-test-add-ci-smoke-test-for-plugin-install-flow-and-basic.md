@@ -7,7 +7,7 @@ title: "test: add CI smoke test for plugin install flow and basic CLI command ex
 aliases:
   - "test: add CI smoke test for plugin install flow and basic CLI command execution"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/423
 author: Luis85
 labels:

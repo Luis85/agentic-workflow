@@ -32,7 +32,11 @@ export interface GhItem {
   created_at: string;
   updated_at: string;
   closed_at: string | null;
-  comments_count: number;
+  // null means "not fetched by this sync run"; the REST list endpoint may not
+  // return a reliable value. Treat null as "preserve the existing value."
+  comments_count: number | null;
+  // 0 means "not fetched by this sync run"; only the archive workflow
+  // populates real event totals. Treat 0 as "preserve the existing value."
   events_count: number;
   locked: boolean;
   // PR-only:
@@ -131,9 +135,15 @@ function buildNextFrontmatter(
     created_at: gh.created_at,
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
-    comments_count: gh.comments_count,
+    // Use the API value when it is an explicit number (including 0). Only fall
+    // back to the previous value when the API returned null or undefined, which
+    // signals "not fetched / unknown" rather than a genuine zero. This avoids
+    // permanent drift when an issue's comment count genuinely reaches 0 while
+    // still protecting against list-endpoint truncation that omits the field.
+    comments_count: gh.comments_count != null ? gh.comments_count : (prev?.comments_count ?? 0),
     // events_count is not fetched by sync (only by the archive workflow).
-    // Preserve the existing value; default to 0 for newly created items.
+    // When gh.events_count is 0 (the "not fetched" sentinel), preserve the
+    // existing archived value; default to 0 for newly created items.
     events_count: gh.events_count !== 0 ? gh.events_count : (prev?.events_count ?? 0),
     locked: gh.locked,
     feature_slug: prev?.feature_slug ?? null,

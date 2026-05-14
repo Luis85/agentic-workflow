@@ -7,7 +7,7 @@ title: "chore(ci): bump actions/setup-node to v6 in pages.yml + sync-github-arch
 aliases:
   - "chore(ci): bump actions/setup-node to v6 in pages.yml + sync-github-archive.yml"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/472
 author: Luis85
 labels:

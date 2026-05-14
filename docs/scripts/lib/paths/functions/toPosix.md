@@ -2,7 +2,7 @@
 
 ***
 
-[specorator](../../../modules.md) / [lib/repo](../README.md) / toPosix
+[specorator](../../../modules.md) / [lib/paths](../README.md) / toPosix
 
 # Function: toPosix()
 

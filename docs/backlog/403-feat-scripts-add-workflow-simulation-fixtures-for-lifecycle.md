@@ -7,7 +7,7 @@ title: "feat(scripts): add workflow simulation fixtures for lifecycle and tracea
 aliases:
   - "feat(scripts): add workflow simulation fixtures for lifecycle and traceability failures"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/403
 author: Luis85
 labels:

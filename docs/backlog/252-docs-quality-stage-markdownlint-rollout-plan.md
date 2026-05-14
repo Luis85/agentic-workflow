@@ -7,7 +7,7 @@ title: "docs(quality): stage markdownlint rollout plan"
 aliases:
   - "docs(quality): stage markdownlint rollout plan"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/252
 author: Luis85
 labels:

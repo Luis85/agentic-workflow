@@ -1,4 +1,5 @@
 import type { Diagnostic } from "./diagnostics.js";
+import { parseMarkdown } from "./markdown-parser.js";
 
 export type LinkDiagnosticCode = "LINK_URI" | "LINK_FILE" | "LINK_ANCHOR";
 
@@ -197,10 +198,8 @@ export function shouldIgnoreTarget(target: string): boolean {
 export function collectAnchors(markdown: string): Set<string> {
   const anchors = new Set<string>();
   const used = new Map<string, number>();
-  for (const line of markdown.split(/\r?\n/)) {
-    const match = line.match(/^(#{1,6})\s+(.+)$/);
-    if (!match) continue;
-    for (const base of slugVariants(match[2])) {
+  for (const heading of parseMarkdown(markdown).headings) {
+    for (const base of slugVariants(heading.text)) {
       const count = used.get(base) || 0;
       used.set(base, count + 1);
       anchors.add(count === 0 ? base : `${base}-${count}`);

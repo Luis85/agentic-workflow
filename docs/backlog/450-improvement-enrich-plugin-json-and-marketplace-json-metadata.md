@@ -7,7 +7,7 @@ title: "improvement: enrich plugin.json and marketplace.json metadata"
 aliases:
   - "improvement: enrich plugin.json and marketplace.json metadata"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/450
 author: Luis85
 labels:

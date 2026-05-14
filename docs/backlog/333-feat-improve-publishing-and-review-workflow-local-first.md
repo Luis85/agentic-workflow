@@ -7,7 +7,7 @@ title: "feat: improve publishing and review workflow — local-first, GitHub-com
 aliases:
   - "feat: improve publishing and review workflow — local-first, GitHub-compatible issue/PR lifecycle"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/333
 author: Luis85
 labels:

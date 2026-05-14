@@ -7,7 +7,7 @@ title: Regenerate script API docs for the current TypeDoc output
 aliases:
   - Regenerate script API docs for the current TypeDoc output
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/357
 author: Luis85
 labels:

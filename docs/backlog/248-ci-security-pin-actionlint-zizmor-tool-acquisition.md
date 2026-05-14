@@ -7,7 +7,7 @@ title: "ci(security): pin actionlint + zizmor tool acquisition"
 aliases:
   - "ci(security): pin actionlint + zizmor tool acquisition"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/248
 author: Luis85
 labels:

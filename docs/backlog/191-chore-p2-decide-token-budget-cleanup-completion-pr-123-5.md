@@ -7,7 +7,7 @@ title: "chore(P2): Decide token-budget cleanup completion (PR #123 + 5 chunks)"
 aliases:
   - "chore(P2): Decide token-budget cleanup completion (PR #123 + 5 chunks)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/191
 author: Luis85
 labels:

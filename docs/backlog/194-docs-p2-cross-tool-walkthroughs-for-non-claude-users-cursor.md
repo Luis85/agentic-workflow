@@ -7,7 +7,7 @@ title: "docs(P2): Cross-tool walkthroughs for non-Claude users (Cursor/Aider/Cod
 aliases:
   - "docs(P2): Cross-tool walkthroughs for non-Claude users (Cursor/Aider/Codex/Copilot/Gemini)"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/194
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "feat(workflow): adopt issue-first interaction model"
 aliases:
   - "feat(workflow): adopt issue-first interaction model"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/274
 author: Luis85
 labels:

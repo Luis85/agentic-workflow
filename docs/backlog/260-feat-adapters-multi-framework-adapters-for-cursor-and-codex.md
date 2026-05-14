@@ -7,7 +7,7 @@ title: "feat(adapters): multi-framework adapters for Cursor and Codex"
 aliases:
   - "feat(adapters): multi-framework adapters for Cursor and Codex"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/260
 author: Luis85
 labels:

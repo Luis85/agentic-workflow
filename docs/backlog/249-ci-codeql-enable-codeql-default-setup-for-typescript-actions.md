@@ -7,7 +7,7 @@ title: "ci(codeql): enable CodeQL default setup for TypeScript + Actions"
 aliases:
   - "ci(codeql): enable CodeQL default setup for TypeScript + Actions"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/249
 author: Luis85
 labels:
