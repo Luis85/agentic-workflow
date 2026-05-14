@@ -158,6 +158,11 @@ export const checkTasks = [
     label: "Claude Code plugin package",
     command: ["npm", "run", "check:claude-plugin"],
   },
+  {
+    name: "check:schemas",
+    label: "Plugin schema freshness",
+    command: ["npm", "run", "check:schemas"],
+  },
   // TODO(#453): Activate once the Claude CLI is available in CI.
   // Gate condition: add a `claude` install step to .github/workflows/verify.yml
   // (e.g. `npm install -g @anthropic-ai/claude-code`) OR add `claude` as a

@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "knowledge-management",
   "version": "1.0.0",
   "description": "Knowledge Management — ADR authoring, glossary terms, domain context mapping, and arc42 architecture documentation.",
@@ -53,7 +54,11 @@
             "description": "What we are doing — active voice, present tense."
           }
         },
-        "required": ["title", "context", "decision"]
+        "required": [
+          "title",
+          "context",
+          "decision"
+        ]
       }
     },
     {
@@ -71,7 +76,10 @@
             "description": "The definition of the term."
           }
         },
-        "required": ["term", "definition"]
+        "required": [
+          "term",
+          "definition"
+        ]
       }
     }
   ]

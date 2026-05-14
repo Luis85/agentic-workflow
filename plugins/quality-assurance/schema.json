@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "quality-assurance",
   "version": "1.0.0",
   "description": "Quality Assurance Track — ISO 9001-aligned readiness review producing a QA plan, evidence-backed checklist, readiness verdict, and improvement plan.",
@@ -15,7 +16,9 @@
     ".claude/skills/quality-assurance",
     ".claude/skills/quality-metrics"
   ],
-  "commands": [".claude/commands/quality"],
+  "commands": [
+    ".claude/commands/quality"
+  ],
   "inputs": [
     "feature, project, release, or portfolio under review"
   ],
@@ -39,7 +42,14 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "plan", "check", "review", "improve", "status"],
+            "enum": [
+              "start",
+              "plan",
+              "check",
+              "review",
+              "improve",
+              "status"
+            ],
             "description": "The quality assurance phase to execute."
           },
           "review_slug": {
@@ -47,7 +57,10 @@
             "description": "The kebab-case slug of the quality review (used as quality/<review_slug>/)."
           }
         },
-        "required": ["phase", "review_slug"]
+        "required": [
+          "phase",
+          "review_slug"
+        ]
       }
     }
   ]

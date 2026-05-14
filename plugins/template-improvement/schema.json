@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "template-improvement",
   "version": "1.0.0",
   "description": "Specorator self-improvement capabilities — modify the template's scripts, tooling, workflows, docs, agents, skills, and templates.",
@@ -12,7 +13,9 @@
   "skills": [
     ".claude/skills/specorator-improvement"
   ],
-  "commands": [".claude/commands/specorator"],
+  "commands": [
+    ".claude/commands/specorator"
+  ],
   "inputs": [
     "improvement proposal, new capability requirement, or template self-change request"
   ],
@@ -34,7 +37,12 @@
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["update", "add-script", "add-workflow", "add-tooling"],
+            "enum": [
+              "update",
+              "add-script",
+              "add-workflow",
+              "add-tooling"
+            ],
             "description": "The template improvement command to execute."
           },
           "scope": {
@@ -42,7 +50,10 @@
             "description": "A brief description of the improvement scope (e.g., 'add plugin manifest validator script')."
           }
         },
-        "required": ["command", "scope"]
+        "required": [
+          "command",
+          "scope"
+        ]
       }
     }
   ]

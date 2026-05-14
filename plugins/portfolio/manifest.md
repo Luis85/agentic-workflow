@@ -16,16 +16,34 @@ commands:
 inputs:
   - multi-feature or multi-program state across specs/ and projects/
 outputs:
-  - portfolio/<slug>/ (portfolio-definition.md, portfolio-roadmap.md, portfolio-progress.md, portfolio-improvements.md, portfolio-log.md)
+  - portfolio/<slug>/portfolio-definition.md
+  - portfolio/<slug>/portfolio-roadmap.md
+  - portfolio/<slug>/portfolio-progress.md
+  - portfolio/<slug>/portfolio-improvements.md
+  - portfolio/<slug>/portfolio-log.md
 quality_gates:
   - Portfolio manager is read-only on specs/ — never modifies spec artifacts
   - portfolio-log.md is append-only (no editing of previous entries)
 mcp_tools:
   - name: run_portfolio_cycle
     description: Execute a named Portfolio Track cycle for a given portfolio slug.
-    inputs:
-      - cycle
-      - portfolio_slug
+    inputSchema:
+      type: object
+      properties:
+        cycle:
+          type: string
+          enum:
+            - start
+            - x
+            - y
+            - z
+          description: "The portfolio cycle to execute (start bootstraps; x/y/z are cadence cycles)."
+        portfolio_slug:
+          type: string
+          description: "The kebab-case slug of the portfolio (used as portfolio/<portfolio_slug>/)."
+      required:
+        - cycle
+        - portfolio_slug
 ---
 
 # portfolio

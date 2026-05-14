@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "core-lifecycle",
   "version": "1.0.0",
   "description": "Full 11-stage spec-driven development lifecycle — from idea through retrospective.",
@@ -41,7 +42,9 @@
     ".claude/skills/tracer-bullet",
     ".claude/skills/verify"
   ],
-  "commands": [".claude/commands/spec"],
+  "commands": [
+    ".claude/commands/spec"
+  ],
   "inputs": [
     "feature brief or discovery/*/chosen-brief.md",
     "optional: sales/<deal>/order.md for service-provider mandates"
@@ -75,7 +78,22 @@
         "properties": {
           "stage": {
             "type": "string",
-            "enum": ["start", "idea", "research", "requirements", "design", "specify", "tasks", "implement", "test", "review", "release", "retro", "analyze", "clarify"],
+            "enum": [
+              "start",
+              "idea",
+              "research",
+              "requirements",
+              "design",
+              "specify",
+              "tasks",
+              "implement",
+              "test",
+              "review",
+              "release",
+              "retro",
+              "analyze",
+              "clarify"
+            ],
             "description": "The spec stage to execute."
           },
           "feature_slug": {
@@ -83,7 +101,10 @@
             "description": "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
           }
         },
-        "required": ["stage", "feature_slug"]
+        "required": [
+          "stage",
+          "feature_slug"
+        ]
       }
     }
   ]

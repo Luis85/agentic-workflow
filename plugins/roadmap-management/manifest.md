@@ -17,16 +17,36 @@ commands:
 inputs:
   - product strategy, delivery plan, and stakeholder context
 outputs:
-  - roadmaps/<slug>/ (roadmap-strategy.md, roadmap-board.md, delivery-plan.md, stakeholder-map.md, communication-log.md, decision-log.md)
+  - roadmaps/<slug>/roadmap-strategy.md
+  - roadmaps/<slug>/roadmap-board.md
+  - roadmaps/<slug>/delivery-plan.md
+  - roadmaps/<slug>/stakeholder-map.md
+  - roadmaps/<slug>/communication-log.md
+  - roadmaps/<slug>/decision-log.md
 quality_gates:
   - Roadmap items do not become accepted requirements until human gate and downstream workflow accepts them
   - Roadmap manager is read-only toward specs/, projects/, portfolio/, and discovery/
 mcp_tools:
   - name: run_roadmap_command
     description: Execute a named Roadmap Management Track command for a given roadmap slug.
-    inputs:
-      - command
-      - roadmap_slug
+    inputSchema:
+      type: object
+      properties:
+        command:
+          type: string
+          enum:
+            - start
+            - shape
+            - align
+            - communicate
+            - review
+          description: The roadmap management command to execute.
+        roadmap_slug:
+          type: string
+          description: "The kebab-case slug of the roadmap (used as roadmaps/<roadmap_slug>/)."
+      required:
+        - command
+        - roadmap_slug
 ---
 
 # roadmap-management

@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "project-management",
   "version": "1.0.0",
   "description": "Project Manager, Project Review, Project Scaffolding, and Stock-taking tracks — P3.Express-based client engagement governance with legacy system inventory.",
@@ -83,7 +84,15 @@
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["start", "initiate", "weekly", "report", "change", "post", "close"],
+            "enum": [
+              "start",
+              "initiate",
+              "weekly",
+              "report",
+              "change",
+              "post",
+              "close"
+            ],
             "description": "The project manager command to execute."
           },
           "project_slug": {
@@ -91,7 +100,10 @@
             "description": "The kebab-case slug of the project (used as projects/<project_slug>/)."
           }
         },
-        "required": ["command", "project_slug"]
+        "required": [
+          "command",
+          "project_slug"
+        ]
       }
     },
     {
@@ -102,7 +114,14 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "plan", "inspect", "synthesize", "propose", "handoff"],
+            "enum": [
+              "start",
+              "plan",
+              "inspect",
+              "synthesize",
+              "propose",
+              "handoff"
+            ],
             "description": "The project review phase to execute."
           },
           "review_slug": {
@@ -110,7 +129,10 @@
             "description": "The kebab-case slug of the quality review (used as quality/<review_slug>/)."
           }
         },
-        "required": ["phase", "review_slug"]
+        "required": [
+          "phase",
+          "review_slug"
+        ]
       }
     },
     {
@@ -121,7 +143,13 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "intake", "extract", "assemble", "handoff"],
+            "enum": [
+              "start",
+              "intake",
+              "extract",
+              "assemble",
+              "handoff"
+            ],
             "description": "The scaffolding phase to execute."
           },
           "scaffold_slug": {
@@ -129,7 +157,10 @@
             "description": "The kebab-case slug of the scaffolding engagement."
           }
         },
-        "required": ["phase", "scaffold_slug"]
+        "required": [
+          "phase",
+          "scaffold_slug"
+        ]
       }
     },
     {
@@ -140,7 +171,13 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "scope", "audit", "synthesize", "handoff"],
+            "enum": [
+              "start",
+              "scope",
+              "audit",
+              "synthesize",
+              "handoff"
+            ],
             "description": "The stock-taking phase to execute."
           },
           "engagement_slug": {
@@ -148,7 +185,10 @@
             "description": "The kebab-case slug of the system or system cluster being inventoried."
           }
         },
-        "required": ["phase", "engagement_slug"]
+        "required": [
+          "phase",
+          "engagement_slug"
+        ]
       }
     }
   ]

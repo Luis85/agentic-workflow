@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "design",
   "version": "1.0.1",
   "description": "Design Track — brand-aware surface creation producing UX flows, UI components, design tokens, and a handoff artifact for /spec:design.",
@@ -50,7 +51,14 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "frame", "sketch", "mock", "handoff", "product:page"],
+            "enum": [
+              "start",
+              "frame",
+              "sketch",
+              "mock",
+              "handoff",
+              "product:page"
+            ],
             "description": "The design phase or product page capability to execute."
           },
           "design_slug": {
@@ -58,7 +66,10 @@
             "description": "The kebab-case slug of the design surface (used as designs/<design_slug>/)."
           }
         },
-        "required": ["phase", "design_slug"]
+        "required": [
+          "phase",
+          "design_slug"
+        ]
       }
     }
   ]

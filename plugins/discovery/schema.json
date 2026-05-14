@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "discovery",
   "version": "1.0.0",
   "description": "Discovery Track — 5-phase ideation and validation sprint before Stage 1.",
@@ -20,8 +21,12 @@
     ".claude/agents/prototyper.md",
     ".claude/agents/user-researcher.md"
   ],
-  "skills": [".claude/skills/discovery-sprint"],
-  "commands": [".claude/commands/discovery"],
+  "skills": [
+    ".claude/skills/discovery-sprint"
+  ],
+  "commands": [
+    ".claude/commands/discovery"
+  ],
   "inputs": [
     "blank-page opportunity or problem framing from humans"
   ],
@@ -47,7 +52,15 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["start", "frame", "diverge", "converge", "prototype", "validate", "handoff"],
+            "enum": [
+              "start",
+              "frame",
+              "diverge",
+              "converge",
+              "prototype",
+              "validate",
+              "handoff"
+            ],
             "description": "The discovery phase to execute."
           },
           "sprint_slug": {
@@ -55,7 +68,10 @@
             "description": "The kebab-case slug of the discovery sprint (used as discovery/<sprint_slug>/)."
           }
         },
-        "required": ["phase", "sprint_slug"]
+        "required": [
+          "phase",
+          "sprint_slug"
+        ]
       }
     }
   ]

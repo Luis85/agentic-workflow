@@ -339,6 +339,26 @@ entries:
     emits_json: false
     used_by: [human, agent, ci]
     rerun_command: npm run check:claude-plugin
+  - id: check:schemas
+    kind: check
+    command: npm run check:schemas
+    path: scripts/generate-plugin-schemas.ts
+    purpose: Verify that all plugins/*/schema.json files are in sync with their manifest.md frontmatter.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent, ci]
+    rerun_command: npm run check:schemas
+  - id: generate:schemas
+    kind: script
+    command: npm run generate:schemas
+    path: scripts/generate-plugin-schemas.ts
+    purpose: Generate plugins/*/schema.json from manifest.md frontmatter YAML for all 12 plugin directories.
+    read_only: false
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [human, agent]
+    rerun_command: npm run generate:schemas
   - id: validate:claude-plugin
     kind: check
     command: npm run validate:claude-plugin

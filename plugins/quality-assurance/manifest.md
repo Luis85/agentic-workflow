@@ -9,6 +9,7 @@ capabilities:
   - quality:review
   - quality:improve
   - quality:status
+agents: []
 skills:
   - .claude/skills/quality-assurance
   - .claude/skills/quality-metrics
@@ -17,17 +18,36 @@ commands:
 inputs:
   - feature, project, release, or portfolio under review
 outputs:
-  - quality/<review>/ (quality-plan.md, checklists/project-execution.md, quality-review.md, improvement-plan.md)
+  - quality/<review>/quality-plan.md
+  - quality/<review>/checklists/project-execution.md
+  - quality/<review>/quality-review.md
+  - quality/<review>/improvement-plan.md
 quality_gates:
   - All checklist items evidenced or explicitly marked as gap before Review
   - Improvement plan corrective actions remain open until effectiveness verified
-  - Track does not grant ISO 9001 certification — it supports internal readiness only
+  - Track does not grant ISO 9001 certification — supports internal readiness only
 mcp_tools:
   - name: run_quality_phase
     description: Execute a named Quality Assurance Track phase for a given review slug.
-    inputs:
-      - phase
-      - review_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - plan
+            - check
+            - review
+            - improve
+            - status
+          description: The quality assurance phase to execute.
+        review_slug:
+          type: string
+          description: "The kebab-case slug of the quality review (used as quality/<review_slug>/)."
+      required:
+        - phase
+        - review_slug
 ---
 
 # quality-assurance

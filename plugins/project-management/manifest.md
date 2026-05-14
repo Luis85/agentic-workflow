@@ -46,10 +46,23 @@ inputs:
   - existing system documentation (for stock-taking)
   - collected docs, briefs, or notes (for scaffolding)
 outputs:
-  - projects/<slug>/ (project-description.md, deliverables-map.md, followup-register.md, health-register.md, weekly-log.md, status-report.md, project-closure.md)
+  - projects/<slug>/project-description.md
+  - projects/<slug>/deliverables-map.md
+  - projects/<slug>/followup-register.md
+  - projects/<slug>/health-register.md
+  - projects/<slug>/weekly-log.md
+  - projects/<slug>/status-report.md
+  - projects/<slug>/project-closure.md
   - quality/<slug>/ (project-review artifacts)
-  - scaffolding/<slug>/ (intake.md, source-inventory.md, extraction.md, starter-pack.md, handoff.md)
-  - stock-taking/<slug>/ (scope.md, audit.md, synthesis.md, stock-taking-inventory.md)
+  - scaffolding/<slug>/intake.md
+  - scaffolding/<slug>/source-inventory.md
+  - scaffolding/<slug>/extraction.md
+  - scaffolding/<slug>/starter-pack.md
+  - scaffolding/<slug>/handoff.md
+  - stock-taking/<slug>/scope.md
+  - stock-taking/<slug>/audit.md
+  - stock-taking/<slug>/synthesis.md
+  - stock-taking/<slug>/stock-taking-inventory.md
 quality_gates:
   - Project Manager never writes to specs/ or discovery/ artifacts
   - Stock-taking inventory is the only permitted handoff to Discovery or Stage 1
@@ -57,24 +70,87 @@ quality_gates:
 mcp_tools:
   - name: run_project_command
     description: Execute a named Project Manager Track command for a given project slug.
-    inputs:
-      - command
-      - project_slug
+    inputSchema:
+      type: object
+      properties:
+        command:
+          type: string
+          enum:
+            - start
+            - initiate
+            - weekly
+            - report
+            - change
+            - post
+            - close
+          description: The project manager command to execute.
+        project_slug:
+          type: string
+          description: "The kebab-case slug of the project (used as projects/<project_slug>/)."
+      required:
+        - command
+        - project_slug
   - name: run_project_review
     description: Execute a named Project Review phase for a given review slug.
-    inputs:
-      - phase
-      - review_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - plan
+            - inspect
+            - synthesize
+            - propose
+            - handoff
+          description: The project review phase to execute.
+        review_slug:
+          type: string
+          description: "The kebab-case slug of the quality review (used as quality/<review_slug>/)."
+      required:
+        - phase
+        - review_slug
   - name: run_scaffold_phase
     description: Execute a named Project Scaffolding phase for a given scaffolding slug.
-    inputs:
-      - phase
-      - scaffold_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - intake
+            - extract
+            - assemble
+            - handoff
+          description: The scaffolding phase to execute.
+        scaffold_slug:
+          type: string
+          description: The kebab-case slug of the scaffolding engagement.
+      required:
+        - phase
+        - scaffold_slug
   - name: run_stock_taking_phase
     description: Execute a named Stock-taking phase for a given engagement slug.
-    inputs:
-      - phase
-      - engagement_slug
+    inputSchema:
+      type: object
+      properties:
+        phase:
+          type: string
+          enum:
+            - start
+            - scope
+            - audit
+            - synthesize
+            - handoff
+          description: The stock-taking phase to execute.
+        engagement_slug:
+          type: string
+          description: The kebab-case slug of the system or system cluster being inventoried.
+      required:
+        - phase
+        - engagement_slug
 ---
 
 # project-management

@@ -7,6 +7,7 @@ capabilities:
   - specorator:add-script
   - specorator:add-workflow
   - specorator:add-tooling
+agents: []
 skills:
   - .claude/skills/specorator-improvement
 commands:
@@ -23,9 +24,23 @@ quality_gates:
 mcp_tools:
   - name: improve_template
     description: Execute a named Specorator template improvement command.
-    inputs:
-      - command
-      - scope
+    inputSchema:
+      type: object
+      properties:
+        command:
+          type: string
+          enum:
+            - update
+            - add-script
+            - add-workflow
+            - add-tooling
+          description: The template improvement command to execute.
+        scope:
+          type: string
+          description: "A brief description of the improvement scope (e.g., 'add plugin manifest validator script')."
+      required:
+        - command
+        - scope
 ---
 
 # template-improvement

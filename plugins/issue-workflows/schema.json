@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json-schema.org/draft-07/schema#",
   "name": "issue-workflows",
   "version": "1.0.0",
   "description": "Issue Breakdown and Issue Draft tracks — decompose features into draft PRs and maintain living PRD issue bodies.",
@@ -15,14 +16,16 @@
     ".claude/skills/issue-draft",
     ".claude/skills/issue-pr-sync"
   ],
-  "commands": [".claude/commands/issue"],
+  "commands": [
+    ".claude/commands/issue"
+  ],
   "inputs": [
     "GitHub issue number and completed specs/<slug>/tasks.md (breakdown)",
     "GitHub issue number and completed specs/<slug>/idea.md (draft)"
   ],
   "outputs": [
     "Draft PR body and branch (issue:draft)",
-    "Issue PRD sentinel block (issue:draft, updated by stages 2-6)",
+    "Issue PRD sentinel block (issue:draft, updated by stages 2–6)",
     "specs/<slug>/issue-breakdown-log.md (breakdown)"
   ],
   "quality_gates": [
@@ -35,11 +38,17 @@
       "name": "run_issue_command",
       "description": "Execute a named Issue Workflow command.",
       "inputSchema": {
+        "$comment": "feature_slug is optional — inferred from issue context when omitted",
         "type": "object",
+        "title": "RunIssueCommandInput",
+        "description": "Input schema for Issue Workflow command invocation.",
         "properties": {
           "command": {
             "type": "string",
-            "enum": ["breakdown", "draft"],
+            "enum": [
+              "breakdown",
+              "draft"
+            ],
             "description": "The issue workflow command to execute."
           },
           "issue_number": {
@@ -48,10 +57,14 @@
           },
           "feature_slug": {
             "type": "string",
-            "description": "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
+            "description": "The feature slug (specs/<slug>/ directory name). Optional — inferred from the issue when omitted."
           }
         },
-        "required": ["command", "issue_number", "feature_slug"]
+        "additionalProperties": false,
+        "required": [
+          "command",
+          "issue_number"
+        ]
       }
     }
   ]
