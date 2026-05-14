@@ -70,21 +70,20 @@ tools:
   - Read
   - Write
   - Edit
-  - Bash
-  - WebSearch
-  - WebFetch
-  - TodoWrite
-  - mcp__github__*
 ```
 
-> **Rationale:** `Agent` is required for explicit subagent dispatch per ADR-0046. `AskUserQuestion` is required for all HITL gates (REQ-ORCH-008 and §2.4). Bash is required for `workflow-state.md` writes and git operations. WebSearch/WebFetch enable autonomous research. Wildcard `mcp__github__*` covers all current and future GitHub MCP operations without needing per-tool enumeration. See ADR-0046 §4.
+> **Rationale:** `Agent` is required for explicit subagent dispatch per ADR-0046. `AskUserQuestion` is required for all HITL gates (REQ-ORCH-008 and §2.4). ADR-0046 explicitly limits the orchestrator to these five tools and states it should not gain Bash, WebSearch, WebFetch, or GitHub tools — those capabilities are delegated to specialist subagents. See ADR-0046 §4.
 
 ### 1.2 Prohibited tools
 
 The orchestrator agent MUST NOT declare:
 - `Task` (use `Agent` for subagent dispatch per ADR-0046)
+- `Bash` (delegate to specialist subagents)
+- `WebSearch` or `WebFetch` (delegate to research subagents)
+- `TodoWrite` (not an orchestrator concern)
+- `mcp__github__*` (delegate to specialist subagents)
 - `NotebookEdit` or any Jupyter-specific tool
-- Any tool not in the list above
+- Any tool not in the list in §1.1
 
 ### 1.3 Verification
 
@@ -391,6 +390,22 @@ goal_loop:
     gate_1: pending | approved | rejected
     gate_2: pending | approved | rejected
     gate_3: pending | approved | rejected
+  hitl_state:
+    pending_question: <string or null — active AskUserQuestion prompt>
+    last_response: <string or null — last user response>
+  researcher_count: <integer — number of research subagents spawned this session>
+  wave_schedule:
+    - wave_id: <string>
+      phase: research | implement
+      task_ids: [<T-ID>, ...]
+      started_at: <ISO-8601 or null>
+      completed_at: <ISO-8601 or null>
+  stall_counters:
+    <T-ID>:
+      stall_count: <integer>
+      last_stall_at: <ISO-8601 or null>
+  artifacts_produced:
+    - <relative file path>
   tasks:
     <T-ID>:
       status: pending | running | done | failed | skipped
@@ -399,11 +414,18 @@ goal_loop:
       agent: <string>
 ```
 
+> **Rationale:** `hitl_state`, `researcher_count`, `wave_schedule`, `stall_counters`, and `artifacts_produced` are required by ADR-0047 to support session resume (REQ-ORCH-014) and stall recovery (REQ-ORCH-022). Without these fields the orchestrator cannot reliably reconstruct execution context across restarts.
+
 ### 11.2 Write rules
 
 - The orchestrator MUST initialise the `goal_loop` block at session start.
 - The orchestrator MUST update `current_phase` on every phase transition.
 - The orchestrator MUST update gate status immediately after user approval/rejection.
+- The orchestrator MUST update `hitl_state` before and after every `AskUserQuestion` call.
+- The orchestrator MUST increment `researcher_count` each time a research subagent is spawned.
+- The orchestrator MUST append to `wave_schedule` when each wave starts and update `completed_at` when it ends.
+- The orchestrator MUST increment `stall_counters.<T-ID>.stall_count` on each stall detection event.
+- The orchestrator MUST append each written file path to `artifacts_produced`.
 - The orchestrator MUST NOT read `goal_loop` from a previous session without explicit user instruction to resume.
 
 ---
@@ -580,7 +602,7 @@ On violation, the script MUST emit:
 
 ```
 ERROR [R-ORCH-TOOLS] .claude/agents/orchestrator.md: tools list does not match SPEC-ORCH-001.
-  Expected: Agent, AskUserQuestion, Read, Write, Edit, Bash, WebSearch, WebFetch, TodoWrite, mcp__github__*
+  Expected: Agent, AskUserQuestion, Read, Write, Edit
   Found:    <actual list>
 ```
 
@@ -605,6 +627,14 @@ interface GoalLoopState {
     gate2: 'pending' | 'approved' | 'rejected';
     gate3: 'pending' | 'approved' | 'rejected';
   };
+  hitlState: {
+    pendingQuestion: string | null; // active AskUserQuestion prompt
+    lastResponse: string | null;    // last user response
+  };
+  researcherCount: number; // number of research subagents spawned this session
+  waveSchedule: WaveRecord[];
+  stallCounters: Record<string, StallCounter>;
+  artifactsProduced: string[]; // relative file paths written this session
   tasks: Record<string, TaskState>;
 }
 ```
@@ -620,7 +650,28 @@ interface TaskState {
 }
 ```
 
-### 18.3 ScopeDoc
+### 18.3 WaveRecord
+
+```typescript
+interface WaveRecord {
+  waveId: string;
+  phase: 'research' | 'implement';
+  taskIds: string[];
+  startedAt: string | null;   // ISO-8601
+  completedAt: string | null; // ISO-8601
+}
+```
+
+### 18.4 StallCounter
+
+```typescript
+interface StallCounter {
+  stallCount: number;
+  lastStallAt: string | null; // ISO-8601
+}
+```
+
+### 18.5 ScopeDoc
 
 ```typescript
 interface ScopeDoc {
@@ -640,7 +691,7 @@ interface ScopeDoc {
 }
 ```
 
-### 18.4 AcceptanceCriterion
+### 18.6 AcceptanceCriterion
 
 ```typescript
 interface AcceptanceCriterion {
@@ -650,7 +701,7 @@ interface AcceptanceCriterion {
 }
 ```
 
-### 18.5 ResearchFinding
+### 18.7 ResearchFinding
 
 ```typescript
 interface ResearchFinding {
@@ -661,7 +712,7 @@ interface ResearchFinding {
 }
 ```
 
-### 18.6 ResearchSummary
+### 18.8 ResearchSummary
 
 ```typescript
 interface ResearchSummary {
@@ -670,7 +721,7 @@ interface ResearchSummary {
 }
 ```
 
-### 18.7 DesignDecision
+### 18.9 DesignDecision
 
 ```typescript
 interface DesignDecision {
@@ -681,7 +732,7 @@ interface DesignDecision {
 }
 ```
 
-### 18.8 TaskPlan
+### 18.10 TaskPlan
 
 ```typescript
 interface TaskPlan {
@@ -693,7 +744,7 @@ interface TaskPlan {
 }
 ```
 
-### 18.9 ReviewFinding
+### 18.11 ReviewFinding
 
 ```typescript
 interface ReviewFinding {
@@ -704,7 +755,7 @@ interface ReviewFinding {
 }
 ```
 
-### 18.10 ReviewSummary
+### 18.12 ReviewSummary
 
 ```typescript
 interface ReviewSummary {
@@ -887,5 +938,5 @@ These acceptance criteria gate the `/spec:review` stage. Each maps to one or mor
 - [x] No acceptance criterion is untestable (no "the system should feel responsive" style criteria).
 - [x] All error codes (§20) reference a triggering condition and a recovery action.
 - [x] NFRs are quantified (time bounds, concurrency limits, size limits).
-- [x] Data structures specified — 9 TypeScript-style type definitions with validation rules.
+- [x] Data structures specified — 12 TypeScript-style type definitions with validation rules.
 - [x] ADR references included — ADR-0046, ADR-0047, ADR-0048 referenced at relevant interfaces.
