@@ -131,16 +131,15 @@ function buildNextFrontmatter(
     created_at: gh.created_at,
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
-    // Preserve the existing nonzero comments_count when the freshly fetched
-    // value is 0. The REST list endpoint occasionally returns 0 for items
-    // that genuinely have comments (e.g. rate-limit truncation or a cached
-    // zero from a paginated response). Writing 0 in that case corrupts
-    // historical comment data and misleads triage/metrics. Only write 0
-    // when there is no prior value to preserve.
-    comments_count: gh.comments_count !== 0 ? gh.comments_count : (prev?.comments_count ?? 0),
+    // Use the API value when it is an explicit number (including 0). Only fall
+    // back to the previous value when the API returned null or undefined, which
+    // signals "not fetched / unknown" rather than a genuine zero. This avoids
+    // permanent drift when an issue's comment count genuinely reaches 0 while
+    // still protecting against list-endpoint truncation that omits the field.
+    comments_count: gh.comments_count != null ? gh.comments_count : (prev?.comments_count ?? 0),
     // events_count is not fetched by sync (only by the archive workflow).
     // Preserve the existing value; default to 0 for newly created items.
-    events_count: gh.events_count !== 0 ? gh.events_count : (prev?.events_count ?? 0),
+    events_count: gh.events_count != null ? gh.events_count : (prev?.events_count ?? 0),
     locked: gh.locked,
     feature_slug: prev?.feature_slug ?? null,
     stage: (prev?.stage ?? null) as Stage | null,
