@@ -1,7 +1,11 @@
 import { spawnSync } from "node:child_process";
 import { NodeTask } from "./runner.js";
-import { checkTasks } from "./tasks.js";
+import { checkTasks, registry } from "./tasks.js";
 import { repoRoot, toPosix } from "./repo.js";
+import type { Check } from "./check-contract.js";
+// Side-effect imports register built-in checks so checksForChangedPaths returns them.
+import "../check-frontmatter.js";
+import "../check-markdown-links.js";
 
 export type ChangedCheckPlan = {
   files: string[];
@@ -134,4 +138,15 @@ function isSpecSurface(file: string): boolean {
 
 function isRoadmapSurface(file: string): boolean {
   return file.startsWith("roadmaps/");
+}
+
+/**
+ * Select the registered checks whose `match` predicate matches at least one of
+ * the supplied changed paths.
+ *
+ * @param {string[]} changedPaths - POSIX-style repository-relative paths.
+ * @returns {Check[]} Registered checks triggered by the changed paths.
+ */
+export function checksForChangedPaths(changedPaths: string[]): Check[] {
+  return registry.filter((c) => changedPaths.some((p) => c.match(p)));
 }

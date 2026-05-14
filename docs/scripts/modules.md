@@ -57,6 +57,7 @@
 - [lib/artifact-reader](lib/artifact-reader/README.md)
 - [lib/automation-registry](lib/automation-registry/README.md)
 - [lib/changed-checks](lib/changed-checks/README.md)
+- [lib/check-contract](lib/check-contract/README.md)
 - [lib/commands](lib/commands/README.md)
 - [lib/diagnostics](lib/diagnostics/README.md)
 - [lib/doctor](lib/doctor/README.md)
