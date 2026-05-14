@@ -259,18 +259,20 @@ function marketplaceFixture() {
 
 function hooksFixture() {
   return {
-    SessionStart: [
-      {
-        matcher: "*",
-        hooks: [{ type: "command", command: "echo ok" }],
-      },
-    ],
-    PreToolUse: [
-      {
-        matcher: "Bash",
-        hooks: [{ type: "command", command: "python3 -c 'import sys; sys.exit(2)'" }],
-      },
-    ],
+    hooks: {
+      SessionStart: [
+        {
+          matcher: "*",
+          hooks: [{ type: "command", command: "echo ok" }],
+        },
+      ],
+      PreToolUse: [
+        {
+          matcher: "Bash",
+          hooks: [{ type: "command", command: "python3 -c 'import sys; sys.exit(2)'" }],
+        },
+      ],
+    },
   };
 }
 
