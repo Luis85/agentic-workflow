@@ -303,7 +303,10 @@ function warnMissingSkillDescriptions(): void {
   const skillsDirRel = path.relative(repoRoot, skillsDir);
   for (const skillPath of walkFiles(skillsDirRel, (f) => path.basename(f) === "SKILL.md")) {
     const text = readText(skillPath);
-    if (!text.startsWith("---\n")) continue;
+    if (!text.startsWith("---\n")) {
+      console.warn(`[warn] check:claude-plugin: ${path.relative(repoRoot, skillPath)} missing frontmatter (no description:)`);
+      continue;
+    }
     const endFm = text.indexOf("\n---\n", 4);
     if (endFm === -1) continue;
     const fm = text.slice(4, endFm);
