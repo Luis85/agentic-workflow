@@ -84,7 +84,7 @@ function runCheck(): void {
       errors.push(`${schemaPath}: missing — run \`npm run generate:schemas\` to create it`);
       continue;
     }
-    const committed = readText(schemaPath);
+    const committed = readText(schemaPath).replace(/\r\n/g, "\n");
     if (generated !== committed) {
       const pluginName = path.basename(pluginDir);
       errors.push(
