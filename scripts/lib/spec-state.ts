@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   artifactSet,
   artifactStatuses,
@@ -8,6 +9,19 @@ import {
   workflowStatuses,
 } from "./workflow-schema.js";
 import { extractFrontmatter, parseSimpleYaml } from "./repo.js";
+
+// Schema for workflow-state.md frontmatter fields validated by specStateDiagnosticsForText.
+// The function API receives pre-read text (not a file path), so readArtifact does not apply;
+// parseSimpleYaml + schema.parse is used instead.
+const WorkflowStateFrontmatterSchema = z.object({
+  feature: z.string().optional(),
+  area: z.string().optional(),
+  current_stage: z.string().optional(),
+  status: z.string().optional(),
+  last_updated: z.string().optional(),
+  last_agent: z.string().optional(),
+  artifacts: z.unknown().optional(),
+});
 
 export type SpecStateOptions = {
   artifactExists?: (artifact: string) => boolean;
@@ -43,7 +57,8 @@ export function specStateDiagnosticsForText(
     return errors;
   }
 
-  const data = parseSimpleYaml(frontmatter.raw);
+  const rawData = parseSimpleYaml(frontmatter.raw);
+  const data = WorkflowStateFrontmatterSchema.parse(rawData);
   validateRequiredFields(rel, data, errors);
   validateFeatureIdentity(rel, featureDir, data, errors);
   validateArtifactMap(rel, data, artifactExists, errors);

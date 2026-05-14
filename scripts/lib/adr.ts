@@ -1,6 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { extractFrontmatter, parseSimpleYaml, readText, repoRoot } from "./repo.js";
+import { z } from "zod";
+import { readArtifactOrNull } from "./artifact-reader.js";
+import { readText, repoRoot } from "./repo.js";
+
+const AdrFrontmatterSchema = z.object({
+  title: z.string().optional(),
+  status: z.string().optional(),
+});
 
 export type AdrRecord = {
   number: string;
@@ -33,11 +40,10 @@ export function getAdrs(): AdrRecord[] {
     .map((fileName) => {
       const filePath = path.join(dir, fileName);
       const text = readText(filePath);
-      const frontmatter = extractFrontmatter(text);
-      const yaml = frontmatter ? parseSimpleYaml(frontmatter.raw) : {};
+      const parsed = readArtifactOrNull(filePath, AdrFrontmatterSchema);
       const number = fileName.slice(0, 4);
-      const title = yaml.title || titleFromHeading(text) || fileName;
-      const status = normalizeStatus(yaml.status || statusFromBody(text) || "unknown");
+      const title = parsed?.data.title || titleFromHeading(text) || fileName;
+      const status = normalizeStatus(parsed?.data.status || statusFromBody(text) || "unknown");
       return { number, fileName, title, status };
     });
 }

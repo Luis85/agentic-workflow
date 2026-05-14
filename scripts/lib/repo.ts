@@ -129,6 +129,7 @@ export function markdownFiles(): string[] {
 /**
  * Extract YAML frontmatter from a Markdown document.
  *
+ * @internal Use readArtifact<T> from ./artifact-reader.ts for file-based reads.
  * @param {string} text - Markdown document contents.
  * @returns {FrontmatterBlock | null} Frontmatter and body, or null when no frontmatter block exists.
  */
@@ -150,6 +151,7 @@ export function extractFrontmatter(text: string): FrontmatterBlock | null {
  * checks: scalar keys, one-level nested maps, inline arrays, quoted strings,
  * integers, and null markers.
  *
+ * @internal Use readArtifact<T> from ./artifact-reader.ts for file-based reads.
  * @param {string} raw - Raw frontmatter without delimiter lines.
  * @returns {Record<string, unknown>} Parsed YAML data.
  */

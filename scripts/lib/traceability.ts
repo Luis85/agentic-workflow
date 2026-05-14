@@ -1,4 +1,19 @@
+import { z } from "zod";
 import { extractFrontmatter, parseSimpleYaml } from "./repo.js";
+
+// Schema for workflow-state frontmatter fields used by traceability checks.
+// The traceabilityDiagnosticsForFeature API receives pre-read text (not a file
+// path), so readArtifact does not apply; parseSimpleYaml + schema.parse is used.
+const TraceabilityStateFrontmatterSchema = z.object({
+  feature: z.string().optional(),
+  area: z.string().optional(),
+});
+
+// Schema for per-artifact frontmatter fields checked during traceability.
+const TraceabilityArtifactFrontmatterSchema = z.object({
+  feature: z.string().optional(),
+  id: z.string().optional(),
+});
 import {
   traceabilityIdDefinitionPattern,
   traceabilityIdPattern,
@@ -77,8 +92,9 @@ export function traceabilityDiagnosticsForFeature(
     return errors;
   }
 
-  const state = parseSimpleYaml(stateFrontmatter.raw);
-  const area = String(state.area || "");
+  const stateRaw = parseSimpleYaml(stateFrontmatter.raw);
+  const state = TraceabilityStateFrontmatterSchema.parse(stateRaw);
+  const area = String(state.area ?? "");
   if (!area) {
     errors.push(`${stateRel} missing frontmatter key: area`);
     return errors;
@@ -136,13 +152,14 @@ export function idsIn(value: string): string[] {
 
 function validateDocumentFrontmatter(
   record: ArtifactRecord,
-  state: Record<string, unknown>,
+  state: z.infer<typeof TraceabilityStateFrontmatterSchema>,
   errors: string[],
 ): void {
   const frontmatter = extractFrontmatter(record.text);
   if (!frontmatter) return;
 
-  const data = parseSimpleYaml(frontmatter.raw);
+  const rawData = parseSimpleYaml(frontmatter.raw);
+  const data = TraceabilityArtifactFrontmatterSchema.parse(rawData);
   if (data.feature && data.feature !== state.feature) {
     errors.push(`${record.rel} frontmatter feature must match workflow feature: ${state.feature}`);
   }
@@ -163,7 +180,8 @@ function collectDocumentDefinition(
   const frontmatter = extractFrontmatter(record.text);
   if (!frontmatter) return;
 
-  const data = parseSimpleYaml(frontmatter.raw);
+  const rawData = parseSimpleYaml(frontmatter.raw);
+  const data = TraceabilityArtifactFrontmatterSchema.parse(rawData);
   if (!data.id) return;
 
   const match = String(data.id).match(traceabilityIdDefinitionPattern);
