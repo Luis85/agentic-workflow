@@ -8,6 +8,12 @@ on:
       - 'sites/**'
       - 'docs/adr/**'
       - 'docs/glossary/**'
+      - 'docs/backlog/**'
+      - 'docs/specorator.md'
+      - 'docs/user-manuals/**'
+      - 'docs/steering/**'
+      - 'specs/**'
+      - 'issues/**'
   workflow_dispatch: {}
   workflow_call: {}
 
