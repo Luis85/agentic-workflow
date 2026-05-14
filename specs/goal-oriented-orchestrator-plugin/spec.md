@@ -1110,7 +1110,7 @@ This specification covers the behavioural contracts for the goal-oriented orches
 - **Side effects:** None (read-only script).
 
 - **Errors:**
-  - YAML parse error on a frontmatter block: emit a warning (not an error) naming the file; treat as no frontmatter; continue. Do not fail the build for an unparseable frontmatter.
+  - YAML parse error on a frontmatter block: emit a warning (not an error) naming the file; treat as no frontmatter; continue. Do not fail the build for an unparsable frontmatter.
   - Directory not found: emit `AGENTS_DIR_NOT_FOUND: <path>` and exit with code 1.
 
 - **Satisfies:** REQ-ORCH-020
@@ -1505,14 +1505,14 @@ stateDiagram-v2
 | TEST-ORCH-035 | Session resume — interrupted at Gate 1: re-open session; resume prompt displayed; user chooses Continue; Gate 1 re-presented with original criteria from gate content in workflow-state.md | integration | REQ-ORCH-022, NFR-ORCH-008 |
 | TEST-ORCH-036 | Session resume — interrupted at Gate 2: user chooses Continue; Gate 2 re-presented with original design summary from gate content | integration | REQ-ORCH-022, NFR-ORCH-008 |
 | TEST-ORCH-037 | Session resume — interrupted at Gate 3: user chooses Continue; Gate 3 re-presented with original verdict table from gate content | integration | REQ-ORCH-022, NFR-ORCH-008 |
-| TEST-ORCH-038 | Error case — empty problem statement: orchestrator displays welcome message; session does not start | unit | EC-ORCH-001 |
-| TEST-ORCH-039 | Error case — non-existent issue reference: GitHub returns 404; orchestrator displays "Could not fetch issue" with "does not exist" message; paste-as-text fallback offered | unit | EC-ORCH-002 |
-| TEST-ORCH-040 | Error case — corrupted workflow-state.md: YAML parse fails; "Session state unreadable" message displayed; user offered restart/check-again/abandon options | unit | EC-ORCH-009 |
+| TEST-ORCH-038 | Error case — empty problem statement: orchestrator displays welcome message; session does not start | unit | REQ-ORCH-006, EC-ORCH-001 |
+| TEST-ORCH-039 | Error case — non-existent issue reference: GitHub returns 404; orchestrator displays "Could not fetch issue" with "does not exist" message; paste-as-text fallback offered | unit | REQ-ORCH-007, EC-ORCH-002 |
+| TEST-ORCH-040 | Error case — corrupted workflow-state.md: YAML parse fails; "Session state unreadable" message displayed; user offered restart/check-again/abandon options | unit | REQ-ORCH-022, EC-ORCH-009 |
 | TEST-ORCH-041 | SPECORATOR_HEAVY_MODEL valid: architect and reviewer subagents receive the specified model in their Agent call parameters | unit | REQ-ORCH-004 |
-| TEST-ORCH-042 | SPECORATOR_HEAVY_MODEL invalid: orchestrator emits inline warning; proceeds with session default model; no abort | unit | EC-ORCH-010 |
+| TEST-ORCH-042 | SPECORATOR_HEAVY_MODEL invalid: orchestrator emits inline warning; proceeds with session default model; no abort | unit | REQ-ORCH-004, EC-ORCH-010 |
 | TEST-ORCH-043 | workflow-state.md written before EVERY AskUserQuestion call: for each of the 4 gate types (1, 2, 3, stall), assert that workflow-state.md is written (or updated) before the gate call is issued | unit | REQ-ORCH-022, NFR-ORCH-008 |
-| TEST-ORCH-044 | Worktree conflict: two agents in same wave modify the same file; orchestrator surfaces conflict notice naming both tasks and the file; waits for user "done"; lower-indexed task's changes applied first | integration | EC-ORCH-007 |
-| TEST-ORCH-045 | Skip cascade: task T-A skipped via stall gate; tasks T-B and T-C have T-A in depends_on; both T-B and T-C added to deferred_tasks; neither is dispatched in subsequent waves | unit | SPEC-ORCH-007 §Skip semantics |
+| TEST-ORCH-044 | Worktree conflict: two agents in same wave modify the same file; orchestrator surfaces conflict notice naming both tasks and the file; waits for user "done"; lower-indexed task's changes applied first | integration | REQ-ORCH-013, EC-ORCH-007 |
+| TEST-ORCH-045 | Skip cascade: task T-A skipped via stall gate; tasks T-B and T-C have T-A in depends_on; both T-B and T-C added to deferred_tasks; neither is dispatched in subsequent waves | unit | REQ-ORCH-013, SPEC-ORCH-007 §Skip semantics |
 
 ---
 

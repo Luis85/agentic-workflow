@@ -1219,11 +1219,11 @@ goal_loop:
   researcher_count: 3               # how many analyst subagents were dispatched
   wave_schedule:
     - wave: 1
-      task_ids: [T-AUTH-001, T-AUTH-002]
+      task_ids: [T-ORCH-001, T-ORCH-002]
     - wave: 2
-      task_ids: [T-AUTH-003]
+      task_ids: [T-ORCH-003]
   stall_counters:
-    T-AUTH-003: 1                   # retry count per task ID; reset on progress
+    T-ORCH-003: 1                   # retry count per task ID; reset on progress
   artifacts_produced:
     - specs/auth-rework/scope.md
     - specs/auth-rework/research.md
