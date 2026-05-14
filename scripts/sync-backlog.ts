@@ -70,7 +70,7 @@ interface RawGhListItem {
   createdAt: string;
   updatedAt: string;
   closedAt?: string | null;
-  comments?: number;
+  comments?: number | null;
   locked?: boolean;
 }
 
@@ -191,7 +191,7 @@ function fetchAllIssues(repoSlug: string): RawGhListItem[] {
       createdAt: it.created_at,
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
-      comments: it.comments ?? 0,
+      comments: it.comments ?? null,
       locked: it.locked ?? false,
     });
   }
@@ -229,7 +229,7 @@ function fetchAllPrs(repoSlug: string): RawGhPrItem[] {
       createdAt: it.created_at,
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
-      comments: it.comments ?? 0,
+      comments: it.comments ?? null,
       locked: it.locked ?? false,
       isDraft: it.draft ?? false,
       mergedAt: it.merged_at ?? null,
