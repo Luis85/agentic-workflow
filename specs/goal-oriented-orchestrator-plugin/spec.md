@@ -207,17 +207,18 @@ After all research subagents complete, the orchestrator MUST:
 ### 5.2 Design synthesis outputs
 
 The design synthesis phase MUST produce:
-- `specs/<feature-slug>/design.md` containing key design decisions and their rationale.
+- `specs/<feature-slug>/design.md` containing key design decisions and their rationale. This is the canonical design artifact; Gate 2 edits MUST update `design.md` directly.
+- `scope.md` updated with a `design_summary` cross-reference section pointing to `design.md`.
 - If new irreversible decisions are made: ADR stubs in `docs/adr/`.
 
 ### 5.3 Gate 2 — design approval
 
 Gate 2 is a blocking human-approval gate. The orchestrator MUST:
 
-1. Present the `design_decisions` section to the user.
+1. Present the `design_decisions` section from `design.md` to the user.
 2. Ask: `"Do these design decisions look right? (yes / edit / abort)"`
 3. On `"yes"`: proceed to Plan phase.
-4. On `"edit"`: accept edits, update `scope.md`, re-present, repeat.
+4. On `"edit"`: accept edits, update `design.md`, re-present, repeat.
 5. On `"abort"`: terminate the session, write `status: aborted` to `workflow-state.md`.
 
 **Contract:** The orchestrator MUST NOT proceed past Gate 2 without explicit user approval.
@@ -252,7 +253,7 @@ The plan phase MUST produce `specs/<feature-slug>/tasks.md` with the following t
 
 The implement wave executor MUST:
 
-1. Topologically sort tasks from `scope.md plan` section.
+1. Topologically sort tasks from `tasks.md`.
 2. Execute independent tasks in parallel (max concurrency: 3 simultaneous `Agent` calls).
 3. Execute dependent tasks only after all dependencies complete with status `done`.
 
@@ -606,6 +607,8 @@ When invoked with `--check`:
 
 **R-ORCH-FRONTMATTER** — no agent file may declare prohibited tools in its `tools:` frontmatter field. Prohibited values: `Bash`, `WebSearch`, `WebFetch`, `mcp__github__*` (any). These tools belong to specialist subagents, not the orchestrator.
 
+**R-ORCH-PROHIBITED-FRONTMATTER** — no orchestrator agent file (`name: orchestrator`) may contain `hooks:`, `mcpServers:`, or `permissionMode:` at the frontmatter level. These keys alter agent trust boundaries; their presence MUST cause `check-agents.ts` to emit an error and exit non-zero.
+
 ### 17.2 Error message format
 
 On violation, the script MUST emit:
@@ -830,7 +833,7 @@ interface ReviewSummary {
 | TEST-ORCH-009 | Concurrency cap: max 3 running tasks during implement wave | SPEC-ORCH-007 §7.1, REQ-ORCH-013 |
 | TEST-ORCH-010 | Concurrency cap: max 5 running tasks during research wave | SPEC-ORCH-004 §4.1, REQ-ORCH-009 |
 | TEST-ORCH-011 | Stall detection — timeout: task stalled after 5 min with no output | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
-| TEST-ORCH-012 | Stall detection — identical output: 10 consecutive identical outputs | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
+| TEST-ORCH-012 | Stall detection — identical output: > 3 consecutive identical outputs triggers stall gate | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
 | TEST-ORCH-013 | Stall detection — tool repeat: 20 identical tool calls | SPEC-ORCH-008 §8.1, REQ-ORCH-014 |
 | TEST-ORCH-014 | Error code EC-ORCH-008 emitted on DAG cycle | SPEC-ORCH-006, REQ-ORCH-012 |
 | TEST-ORCH-015 | Error code EC-ORCH-009 emitted when concurrency limit hit | SPEC-ORCH-007, REQ-ORCH-013 |
@@ -896,7 +899,7 @@ These acceptance criteria gate the `/spec:review` stage. Each maps to one or mor
 | REQ-ORCH-001 | SPEC-ORCH-001 §1.1 |
 | REQ-ORCH-002 | SPEC-ORCH-001 §1.1, SPEC-ORCH-011 §11.1 |
 | REQ-ORCH-003 | SPEC-ORCH-001 §1.1 |
-| REQ-ORCH-004 | SPEC-ORCH-001 §1.1, SPEC-ORCH-007 §7.1 |
+| REQ-ORCH-004 | SPEC-ORCH-001 §1.1, SPEC-ORCH-007 §7.4 |
 | REQ-ORCH-005 | SPEC-ORCH-002 (command-passthrough route); TEST-ORCH-033, TEST-ORCH-034 |
 | REQ-ORCH-006 | SPEC-ORCH-002 §2.1 |
 | REQ-ORCH-007 | SPEC-ORCH-002 §2.4, NFR-ORCH-001 |
