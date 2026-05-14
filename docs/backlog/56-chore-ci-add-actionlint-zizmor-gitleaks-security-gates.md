@@ -16,7 +16,7 @@ assignees: []
 created_at: 2026-04-28T21:25:00Z
 updated_at: 2026-04-28T21:36:57Z
 closed_at: 2026-04-28T21:36:55Z
-comments_count: 1
+comments_count: 0
 events_count: 3
 locked: false
 feature_slug: null

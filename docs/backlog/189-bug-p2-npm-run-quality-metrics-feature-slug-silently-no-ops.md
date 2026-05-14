@@ -7,7 +7,7 @@ title: "bug(P2): npm run quality:metrics --feature=<slug> silently no-ops"
 aliases:
   - "bug(P2): npm run quality:metrics --feature=<slug> silently no-ops"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/189
 author: Luis85
 labels:

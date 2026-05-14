@@ -7,7 +7,7 @@ title: "improvement: generate schema.json from manifest.md frontmatter"
 aliases:
   - "improvement: generate schema.json from manifest.md frontmatter"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/452
 author: Luis85
 labels:

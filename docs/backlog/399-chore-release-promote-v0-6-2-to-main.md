@@ -16,7 +16,7 @@ assignees: []
 created_at: 2026-05-08T22:49:44Z
 updated_at: 2026-05-08T22:53:26Z
 closed_at: 2026-05-08T22:53:26Z
-comments_count: 1
+comments_count: 0
 events_count: 0
 locked: false
 feature_slug: null
@@ -25,7 +25,7 @@ roadmap_status: cancelled
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: 92bdb568931a986835e332b7217e8c6e5b382099
 base_ref: main
 head_ref: develop
 review_count: null

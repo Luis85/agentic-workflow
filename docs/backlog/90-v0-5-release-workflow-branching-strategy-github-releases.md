@@ -7,7 +7,7 @@ title: v0.5 — Release workflow, branching strategy, GitHub Releases and Packag
 aliases:
   - v0.5 — Release workflow, branching strategy, GitHub Releases and Packages
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/90
 author: Luis85
 labels:

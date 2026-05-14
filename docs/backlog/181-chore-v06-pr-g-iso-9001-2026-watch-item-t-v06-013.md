@@ -16,7 +16,7 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:41:04Z
-updated_at: 2026-05-09T12:00:47Z
+updated_at: 2026-05-14T03:20:44Z
 closed_at: null
 comments_count: 0
 events_count: 2
@@ -24,10 +24,10 @@ locked: false
 feature_slug: null
 stage: null
 roadmap_status: planned
-draft: true
+draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: 7fc083a7865fe9f02ef2649b96d324b32063fea9
 base_ref: develop
 head_ref: chore/v06-iso-9001-watch
 review_count: 0
@@ -45,26 +45,40 @@ tags:
 
 Source: https://github.com/Luis85/agentic-workflow/pull/181
 
-## Current branch context
+## Status — READY FOR PICKUP
 
-- Base retargeted to `develop` on 2026-05-04 after Shape B became the repository default.
-- Merged `origin/develop` into head branch `chore/v06-iso-9001-watch` and pushed `fe3a253` during this refresh.
-- PR remains draft until its scope-specific CLAR and Definition of Done items are complete.
-
-## Refs
-
-- Tracking issue: [[91-v0-6-productization-cross-tool-adapters-live-proof-hooks]]
-- Milestone: v0.6
-- Tasks: **T-V06-013**
-- Plan: [`specs/version-0-6-plan/pr-plan-g-iso-9001-watch.md`](https://github.com/Luis85/agentic-workflow/blob/chore/v06-iso-9001-watch/specs/version-0-6-plan/pr-plan-g-iso-9001-watch.md)
+- **Slice:** PR-G ISO 9001:2026 watch item (v0.6)
+- **Tracking issue:** [[91-v0-6-productization-cross-tool-adapters-live-proof-hooks]] · **Milestone:** v0.6
+- **Tasks:** T-V06-013 (qa)
+- **Plan file:** [`specs/version-0-6-plan/pr-plan-g-iso-9001-watch.md`](https://github.com/Luis85/agentic-workflow/blob/chore/v06-iso-9001-watch/specs/version-0-6-plan/pr-plan-g-iso-9001-watch.md)
+- **Scope-cut verdict (workflow-state.md):** Ships in v0.6 — watch item + follow-up trigger only. **No premature ISO requirement / compliance change.**
+- **CLARs:** none required.
 
 ## Scope
 
-Record a watch item / follow-up so the QA track is reviewed when ISO 9001:2026 is published or before v1.0 readiness — without making premature compliance changes.
+Record a watch item so the QA track is reviewed when ISO 9001:2026 is published or before v1.0 readiness. Documentation + tracking issue only.
 
-| Task | Owner role | Description |
+## Tasks
+
+| Task | Owner | Description |
 |---|---|---|
 | T-V06-013 | qa | Watch item + tracking issue + review trigger |
+
+## Implementation outline (pickup order)
+
+1. **Pick watch-item home** — prefer `docs/quality-assurance-track.md` *Watch items* section (new sub-section if absent). Alternative: dedicated `docs/iso-9001-watch.md`.
+2. **Capture content** — publication timeline (currently expected late 2026), affected QA sections, explicit review trigger (date OR event = ISO 9001:2026 publication).
+3. **Tracking GitHub issue** — open with labels `roadmap`, `qa`; link from the watch-item doc; link doc back from the issue.
+4. **Light annotation** — one-line pointer in `docs/quality-framework.md` if the watch doc is not its sibling.
+5. **No requirement / compliance changes** — explicitly assert this in the watch item.
+6. **Stage 7 logging** — append to `specs/version-0-6-plan/implementation-log.md`.
+
+## Files of interest
+
+- `docs/quality-assurance-track.md` (preferred home)
+- `docs/iso-9001-watch.md` (alternative home)
+- `docs/quality-framework.md` (pointer only)
+- New GitHub tracking issue
 
 ## Spec references
 
@@ -73,48 +87,25 @@ Record a watch item / follow-up so the QA track is reviewed when ISO 9001:2026 i
 - [spec.md](https://github.com/Luis85/agentic-workflow/blob/develop/specs/version-0-6-plan/spec.md) — SPEC-V06-008
 - [tasks.md](https://github.com/Luis85/agentic-workflow/blob/develop/specs/version-0-6-plan/tasks.md) — T-V06-013
 
-## Requirements satisfied
-
-- **REQ-V06-011** — Track ISO 9001:2026 impact (event-driven, should)
-- **SPEC-V06-008** — ISO 9001:2026 watch item
-
 ## Test scenario
 
 | ID | Scenario | Expected |
 |---|---|---|
 | TEST-V06-011 | ISO 9001:2026 publication status changes | Tracked follow-up prompts QA track review before v1.0 or next QA release |
 
-## Implementation outline
-
-1. Pick watch-item home — `docs/quality-assurance-track.md` *Watch items* (preferred) or new `docs/iso-9001-watch.md`.
-2. Capture publication timeline, affected sections, review trigger.
-3. Open tracking GitHub issue labelled `roadmap`, `qa`; link from doc.
-4. One-line annotation in `docs/quality-framework.md` if needed.
-5. **No** requirement / compliance changes.
-
-## Files of interest
-
-- `docs/quality-assurance-track.md`
-- `docs/iso-9001-watch.md` (alternative)
-- `docs/quality-framework.md`
-- New GitHub tracking issue
-
 ## Definition of Done
 
 - [ ] Watch item recorded in chosen doc
-- [ ] Tracking issue opened + linked
+- [ ] Tracking issue opened + cross-linked
 - [ ] Review trigger explicit (date or event)
 - [ ] No premature requirement changes
+- [ ] Stage 7 entry in `implementation-log.md`
 - [ ] `npm run verify` green
-- [ ] PR title matches `chore(v06): ...`
-
-## CLAR resolution
-
-None required.
+- [ ] PR title `chore(v06): ...`
 
 ## Coordination
 
-- No file overlap with other Wave 1 PRs.
+- `docs/quality-framework.md` / `docs/quality-assurance-track.md` collision with PR-E ([[179-feat-v06-pr-e-agentic-security-review-path-t-v06-010]]). Memory rule: merge not rebase.
 - T-V06-014 (release readiness) confirms the watch item exists.
 
 ## Workflow refs

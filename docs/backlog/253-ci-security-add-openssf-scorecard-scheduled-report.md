@@ -7,7 +7,7 @@ title: "ci(security): add OpenSSF Scorecard scheduled report"
 aliases:
   - "ci(security): add OpenSSF Scorecard scheduled report"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/253
 author: Luis85
 labels:

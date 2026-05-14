@@ -7,7 +7,7 @@ title: "bug(ci): sync-github-archive workflow fails on existing branch — missi
 aliases:
   - "bug(ci): sync-github-archive workflow fails on existing branch — missing git identity before merge"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/466
 author: Luis85
 labels:

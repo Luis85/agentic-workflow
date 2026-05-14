@@ -8,7 +8,7 @@ aliases:
   - "feat: Add Specorator MCP Server v1 capability broker for workflow discovery and safe local execution"
   - "feat: Add Specorator MCP Server v1 — capability broker for workflow discovery and safe local execution"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/316
 author: Luis85
 labels:

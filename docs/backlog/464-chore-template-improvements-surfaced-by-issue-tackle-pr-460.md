@@ -7,7 +7,7 @@ title: "chore(template): improvements surfaced by /issue:tackle PR #460"
 aliases:
   - "chore(template): improvements surfaced by /issue:tackle PR #460"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/464
 author: Luis85
 labels:

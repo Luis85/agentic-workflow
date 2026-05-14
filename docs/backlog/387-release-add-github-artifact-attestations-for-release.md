@@ -7,7 +7,7 @@ title: "release: add GitHub artifact attestations for release tarballs"
 aliases:
   - "release: add GitHub artifact attestations for release tarballs"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/387
 author: Luis85
 labels:

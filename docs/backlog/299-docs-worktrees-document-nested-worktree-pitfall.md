@@ -7,7 +7,7 @@ title: "docs(worktrees): document nested-worktree pitfall"
 aliases:
   - "docs(worktrees): document nested-worktree pitfall"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/299
 author: Luis85
 labels:

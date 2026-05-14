@@ -7,7 +7,7 @@ title: "improvement: add claude plugin validate to CI pipeline"
 aliases:
   - "improvement: add claude plugin validate to CI pipeline"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/453
 author: Luis85
 labels:

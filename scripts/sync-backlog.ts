@@ -70,7 +70,7 @@ interface RawGhListItem {
   createdAt: string;
   updatedAt: string;
   closedAt?: string | null;
-  comments?: number;
+  comments?: number | null;
   locked?: boolean;
 }
 
@@ -191,7 +191,7 @@ function fetchAllIssues(repoSlug: string): RawGhListItem[] {
       createdAt: it.created_at,
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
-      comments: it.comments ?? 0,
+      comments: it.comments ?? null,
       locked: it.locked ?? false,
     });
   }
@@ -229,7 +229,7 @@ function fetchAllPrs(repoSlug: string): RawGhPrItem[] {
       createdAt: it.created_at,
       updatedAt: it.updated_at,
       closedAt: it.closed_at ?? null,
-      comments: it.comments ?? 0,
+      comments: it.comments ?? null,
       locked: it.locked ?? false,
       isDraft: it.draft ?? false,
       mergedAt: it.merged_at ?? null,
@@ -261,10 +261,13 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     created_at: raw.createdAt,
     updated_at: raw.updatedAt,
     closed_at: raw.closedAt ?? null,
-    // gh list returns `comments` as an array of comment objects, not a count.
-    comments_count: Array.isArray(raw.comments)
-      ? raw.comments.length
-      : (raw.comments ?? 0),
+    // Use the count from the REST response when present; emit null (not 0)
+    // when absent so buildNextFrontmatter preserves the previously-archived
+    // value rather than overwriting it with a spurious zero.
+    comments_count: raw.comments != null ? raw.comments : null,
+    // 0 signals "not fetched by this sync run" — the archive workflow is
+    // the only source of real event totals. buildNextFrontmatter preserves
+    // the existing archived value when it sees 0 here.
     events_count: 0,
     locked: raw.locked ?? false,
   };

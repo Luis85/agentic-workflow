@@ -7,7 +7,7 @@ title: "bug(P1): ADR-0019 slot collision blocks v0.8.1 product-box plan"
 aliases:
   - "bug(P1): ADR-0019 slot collision blocks v0.8.1 product-box plan"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/187
 author: Luis85
 labels:

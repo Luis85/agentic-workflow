@@ -7,7 +7,7 @@ title: "bug(agents): Opus-model subagents hard-fail on subscription plans withou
 aliases:
   - "bug(agents): Opus-model subagents hard-fail on subscription plans without Opus access"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/425
 author: Luis85
 labels:

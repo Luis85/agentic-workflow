@@ -7,7 +7,7 @@ title: "fix(fix-script-docs): atomic staging or prominent doc note — git add d
 aliases:
   - "fix(fix-script-docs): atomic staging or prominent doc note — git add docs/scripts/ not per-file"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/322
 author: Luis85
 labels:

@@ -7,7 +7,7 @@ title: "chore(templates): add TEST-ID column placement comment to test-plan/test
 aliases:
   - "chore(templates): add TEST-ID column placement comment to test-plan/test-report templates"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/323
 author: Luis85
 labels:

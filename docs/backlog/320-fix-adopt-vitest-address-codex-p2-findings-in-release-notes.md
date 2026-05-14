@@ -16,7 +16,7 @@ assignees: []
 created_at: 2026-05-06T18:27:45Z
 updated_at: 2026-05-10T13:38:34Z
 closed_at: 2026-05-06T23:09:22Z
-comments_count: 2
+comments_count: 0
 events_count: 3
 locked: false
 feature_slug: null
@@ -25,7 +25,7 @@ roadmap_status: cancelled
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: null
+merge_commit_sha: 0adfb279853bfee559bc2341438ba4f7ff2f11ce
 base_ref: chore/retro-adopt-vitest
 head_ref: claude/resolve-pr-315-nbzH8
 review_count: 0

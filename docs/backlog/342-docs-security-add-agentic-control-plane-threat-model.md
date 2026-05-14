@@ -7,7 +7,7 @@ title: "docs(security): add agentic control-plane threat model"
 aliases:
   - "docs(security): add agentic control-plane threat model"
 state: closed
-state_reason: COMPLETED
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/342
 author: Luis85
 labels:

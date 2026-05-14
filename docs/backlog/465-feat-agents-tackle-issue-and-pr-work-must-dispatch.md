@@ -7,7 +7,7 @@ title: "feat(agents): tackle-issue and PR work must dispatch subagents whenever 
 aliases:
   - "feat(agents): tackle-issue and PR work must dispatch subagents whenever possible"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/465
 author: Luis85
 labels:

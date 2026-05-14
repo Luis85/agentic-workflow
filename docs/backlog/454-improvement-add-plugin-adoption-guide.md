@@ -7,7 +7,7 @@ title: "improvement: add plugin adoption guide"
 aliases:
   - "improvement: add plugin adoption guide"
 state: open
-state_reason: ""
+state_reason: null
 url: https://github.com/Luis85/agentic-workflow/issues/454
 author: Luis85
 labels:
