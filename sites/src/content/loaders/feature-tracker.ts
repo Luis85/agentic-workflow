@@ -237,6 +237,23 @@ const BacklogTrackerSchema = z.object({
   stage: z.string().optional().nullable(),
 });
 
+/**
+ * Zod schema for the legacy `issues/*.md` frontmatter format.
+ *
+ * Legacy files use `issue_number` (not `number`), `github_url` (not `url`),
+ * and do not carry a `kind` field. The `feature_slug` field is still required
+ * — files without it are skipped by the caller before this schema is applied.
+ */
+const LegacyIssueTrackerSchema = z.object({
+  issue_number: z.number().int().positive(),
+  title: z.string().min(1),
+  feature_slug: z.string().regex(/^[a-z0-9][a-z0-9-]*/),
+  roadmap_status: z.string(),
+  github_url: z.string().url().nullable().optional(),
+  labels: z.array(z.string()).nullable().default([]).transform((v) => v ?? []),
+  stage: z.string().optional().nullable(),
+});
+
 /** Map a backlog `type` value to the narrower `FeatureTypeEnum` set. */
 function mapBacklogTypeToFeatureType(
   backlogType: string,
@@ -335,6 +352,93 @@ async function readBacklogEntries(
 }
 
 /**
+ * Read legacy `issues/*.md` files using the pre-backlog frontmatter format.
+ *
+ * Legacy files use `issue_number` (not `number`) and `github_url` (not `url`)
+ * and carry no `kind` field. Any file that has a non-null `feature_slug` is
+ * included — the `kind` requirement that guards `readBacklogEntries` is
+ * intentionally absent here.
+ */
+async function readLegacyIssueEntries(
+  issuesDir: string,
+  log: (message: string) => void,
+): Promise<Map<number, ResolvedTrackerEntry>> {
+  const entries = new Map<number, ResolvedTrackerEntry>();
+  if (!existsSync(issuesDir)) return entries;
+
+  const files = (await readdir(issuesDir))
+    .filter((name) => name.endsWith(".md") && name !== "README.md" && !name.startsWith("."))
+    .map((name) => resolve(issuesDir, name));
+
+  for (const file of files) {
+    let text: string;
+    try {
+      text = await readFile(file, "utf8");
+    } catch (err: unknown) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+        log(`[astro-product-page] features: skipping ${file}: file removed during scan`);
+        continue;
+      }
+      throw err;
+    }
+    const fm = parseFrontmatter(text);
+    if (!fm) continue;
+    // Only include files with a feature_slug (the primary filter for legacy issues).
+    if (!fm["feature_slug"] || fm["feature_slug"] === null) continue;
+
+    const parsed = LegacyIssueTrackerSchema.safeParse(fm);
+    if (!parsed.success) {
+      log(
+        `[astro-product-page] features: skipping legacy issue ${file}: ${parsed.error.issues
+          .map((issue: ZodIssue) => issue.path.join(".") + ":" + issue.message)
+          .join("; ")}`,
+      );
+      continue;
+    }
+    const data = parsed.data;
+
+    // Map roadmap_status to RoadmapStatusEnum; default to 'planned' if unknown.
+    const VALID_ROADMAP = new Set([
+      "proposed", "planned", "in-progress", "in-review", "shipped", "cancelled", "parked",
+    ]);
+    const roadmapStatus = VALID_ROADMAP.has(data.roadmap_status)
+      ? (data.roadmap_status as "proposed" | "planned" | "in-progress" | "in-review" | "shipped" | "cancelled" | "parked")
+      : "planned";
+
+    // Map stage; null if not set or unrecognized.
+    const VALID_STAGES = new Set([
+      "idea", "research", "requirements", "design", "specification", "tasks",
+      "implementation", "testing", "review", "release", "learning", "done",
+    ]);
+    const rawStage = data.stage ?? null;
+    const stageNormalized = rawStage === "spec" ? "specification" : rawStage;
+    const stage =
+      stageNormalized && VALID_STAGES.has(stageNormalized)
+        ? (stageNormalized as z.infer<typeof StageEnum>)
+        : null;
+
+    if (entries.has(data.issue_number)) {
+      log(`[astro-product-page] features: skipping ${file}: duplicate issue number ${data.issue_number}`);
+      continue;
+    }
+    entries.set(data.issue_number, {
+      issue_number: data.issue_number,
+      title: data.title,
+      feature_slug: data.feature_slug,
+      type: mapBacklogTypeToFeatureType((fm["type"] as string | undefined) ?? "issue"),
+      roadmap_status: roadmapStatus,
+      stage,
+      github_url: data.github_url ?? `https://github.com/Luis85/agentic-workflow/issues/${data.issue_number}`,
+      labels: data.labels,
+      body_excerpt: null,
+      last_seen_at: null,
+      source: "local",
+    });
+  }
+  return entries;
+}
+
+/**
  * Pure async resolver — the unit-test seam. Implements the seven-step
  * sequence from SPEC-SITE-004 §Behaviour.
  */
@@ -357,7 +461,7 @@ export async function resolveTrackerData(
       log(
         `[astro-product-page] features: backlog empty or absent; falling back to legacy ${issuesDir}`,
       );
-      localEntries = await readBacklogEntries(issuesDir, log);
+      localEntries = await readLegacyIssueEntries(issuesDir, log);
       log(
         `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${issuesDir}`,
       );
