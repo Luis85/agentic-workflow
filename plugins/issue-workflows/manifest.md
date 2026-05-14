@@ -40,13 +40,9 @@ mcp_tools:
         issue_number:
           type: integer
           description: The GitHub issue number.
-        feature_slug:
-          type: string
-          description: "The kebab-case slug of the feature (used as specs/<feature_slug>/)."
       required:
         - command
         - issue_number
-        - feature_slug
 ---
 
 # issue-workflows
