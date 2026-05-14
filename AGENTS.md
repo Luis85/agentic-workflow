@@ -21,6 +21,7 @@ Repo = **template for spec-driven, agentic software development**. Defines workf
 - **Stay in scope.** Each agent role has a defined responsibility (see `.claude/agents/`). No code in research; no requirement changes during implementation.
 - **Specs = source of truth.** Implementation reveals a missing requirement → escalate, no silent invent. Update spec first, then code.
 - **Respect quality gates.** Acceptance criteria in `docs/quality-framework.md` are non-negotiable.
+- **Agentic security review** — opt-in for any feature with autonomous tool-using agents. Invoke from Stage 9 (Review) or QA track. See [`docs/agentic-security-review.md`](docs/agentic-security-review.md).
 - **Trace everything.** `REQ-<AREA>-NNN`, `T-<AREA>-NNN`, `TEST-<AREA>-NNN`, `ADR-NNNN`. Reference IDs in commits, PRs, artifacts. See [`docs/traceability.md`](docs/traceability.md).
 - **EARS for requirements.** Functional requirements use EARS notation — map 1:1 to tests. See [`docs/ears-notation.md`](docs/ears-notation.md).
 - **ADRs for irreversible decisions.** Architecturally load-bearing → ADR in `docs/adr/`. Use `templates/adr-template.md`. ADR bodies are immutable; supersede to change.
@@ -57,6 +58,7 @@ Track taxonomy frozen in [`ADR-0026`](docs/adr/0026-freeze-v1-workflow-track-tax
 | **Portfolio** *(opt-in)* | `.claude/agents/portfolio-manager.md` | P5 Express X/Y/Z cycles. Reads `specs/*/workflow-state.md`; never modifies spec artifacts. | [`docs/portfolio-track.md`](docs/portfolio-track.md) ([ADR-0009](docs/adr/0009-add-portfolio-manager-role.md)) |
 | **Project scaffolder** *(opt-in)* | `.claude/agents/project-scaffolder.md` | Source-led onboarding from collected docs/folders. State lives `scaffolding/<slug>/`. | [`docs/project-scaffolding-track.md`](docs/project-scaffolding-track.md) ([ADR-0011](docs/adr/0011-add-project-scaffolding-track.md)) |
 | **Quality assurance** *(opt-in)* | `.claude/skills/quality-assurance/SKILL.md` | ISO 9001-aligned readiness review. State lives `quality/<slug>/`. | [`docs/quality-assurance-track.md`](docs/quality-assurance-track.md) |
+| **Agentic security** *(opt-in)* | `.claude/skills/agentic-security-review/SKILL.md` | OWASP-aligned review path for autonomous agent risks. Produces `quality/<slug>/agentic-security-findings.md`. Invocable from Stage 9 or QA track. | [`docs/agentic-security-review.md`](docs/agentic-security-review.md) |
 | **Project review** *(opt-in)* | `.claude/skills/project-review/SKILL.md` | Evidence-backed project history review. Captures learnings, proposes improvements, opens an issue, and creates the first draft PR from its own worktree. State lives `quality/<slug>/`. | [`docs/project-review-workflow.md`](docs/project-review-workflow.md) |
 | **Issue-breakdown** *(opt-in)* | `.claude/agents/issue-breakdown.md` | Post-tasks. Issue → draft PRs. Appends log + hand-off. | [`docs/issue-breakdown-track.md`](docs/issue-breakdown-track.md) |
 | **Issue-draft** *(opt-in)* | `.claude/agents/issue-draft.md` | Post-Stage-1. Early draft PR from `idea.md`; living-PRD issue body. | [`docs/issue-draft-track.md`](docs/issue-draft-track.md) |

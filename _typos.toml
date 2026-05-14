@@ -24,6 +24,7 @@ arc42 = "arc42"
 RTO = "RTO"          # Recovery Time Objective
 ND = "ND"            # placeholder NFR identifier ("ND1") in design template
 IST = "IST"          # area code for the improve-specorator-tooling feature
+AGS = "AGS"          # agentic security checklist item prefix
 
 # Tool / library names
 wrk = "wrk"          # HTTP load-testing tool
