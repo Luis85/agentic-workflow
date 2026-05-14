@@ -23,4 +23,5 @@ entry_point: true
 ## Functions
 
 - [changedCheckPlan](functions/changedCheckPlan.md)
+- [checksForChangedPaths](functions/checksForChangedPaths.md)
 - [tasksForChangedFiles](functions/tasksForChangedFiles.md)
