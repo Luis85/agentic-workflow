@@ -82,6 +82,7 @@
 - [lib/tasks](lib/tasks/README.md)
 - [lib/traceability](lib/traceability/README.md)
 - [lib/workflow-schema](lib/workflow-schema/README.md)
+- [markdown-parser](markdown-parser/README.md)
 - [quality-metrics](quality-metrics/README.md)
 - [roadmap-digest](roadmap-digest/README.md)
 - [roadmap-evidence](roadmap-evidence/README.md)
