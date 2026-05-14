@@ -51,7 +51,7 @@ Record a watch item or follow-up issue so QA-track requirements are reviewed whe
 - [ ] Tracking issue opened + linked
 - [ ] Review trigger explicit (date or event)
 - [ ] No premature requirement changes
-- [ ] Append entry to `specs/version-0-6-plan/implementation-log.md` per Stage 7
+- [ ] Append a Stage 7 entry to `specs/version-0-6-plan/implementation-log.md` (file already exists — do not recreate it)
 - [ ] `npm run verify` green
 - [ ] PR title matches `chore(v06): ...` Conventional Commit pattern
 
