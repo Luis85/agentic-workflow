@@ -247,16 +247,39 @@ function checkPluginHooks(): void {
   if (!hooksJson.hooks?.["PreToolUse"]) {
     errors.push("claude-plugin/specorator/hooks/hooks.json must define PreToolUse (branch guard requires it)");
   }
-  const preToolUseStr = JSON.stringify(hooksJson.hooks?.["PreToolUse"] ?? "");
+
+  // Extract command strings only from Bash-matcher PreToolUse hooks to
+  // avoid false positives from non-Bash hooks that happen to mention
+  // sys.exit(2) in a non-command field.
+  const preToolUseHooks = hooksJson.hooks?.["PreToolUse"];
+  const bashCommands: string[] = Array.isArray(preToolUseHooks)
+    ? preToolUseHooks
+        .filter((h: unknown): h is Record<string, unknown> =>
+          !!h && typeof h === "object" && !Array.isArray(h) &&
+          (h as Record<string, unknown>)["matcher"] === "Bash"
+        )
+        .flatMap((h) => {
+          const inner = h["hooks"];
+          return Array.isArray(inner)
+            ? inner
+                .filter((ih: unknown): ih is Record<string, unknown> =>
+                  !!ih && typeof ih === "object"
+                )
+                .map((ih) => (typeof ih["command"] === "string" ? ih["command"] : ""))
+            : [];
+        })
+    : [];
+
   // PreToolUse must use sys.exit(2) for blocking semantics — catches absent,
   // empty, and wrong-exit-code commands in one check.
-  if (!preToolUseStr.includes("sys.exit(2)")) {
-    errors.push("claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must use sys.exit(2) for blocking semantics");
+  if (!bashCommands.some((cmd) => cmd.includes("sys.exit(2)"))) {
+    errors.push("hooks/hooks.json: PreToolUse branch guard must use sys.exit(2) for blocking semantics");
   }
+
   // Verify no swallowed-failure suffix: `|| exit N` after the hook command
   // would neutralise sys.exit(2) blocking semantics and allow commits on
   // protected branches to pass through silently.
-  if (/\|\|\s*exit\s+\d/.test(preToolUseStr)) {
+  if (bashCommands.some((cmd) => /\|\|\s*exit\s+\d/.test(cmd))) {
     errors.push(
       "claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must not end with || exit <N> — " +
         "this swallows the blocking exit code and neutralises branch protection"
