@@ -247,10 +247,11 @@ function checkPluginHooks(): void {
   if (!hooks["PreToolUse"]) {
     errors.push("claude-plugin/specorator/hooks/hooks.json must define PreToolUse (branch guard requires it)");
   }
-  // Verify branch guard uses exit 2 (blocking), not exit 1
   const preToolUseStr = JSON.stringify(hooks["PreToolUse"] ?? "");
-  if (preToolUseStr.includes("sys.exit") && !preToolUseStr.includes("sys.exit(2)")) {
-    errors.push("claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must exit 2, not exit 1");
+  // PreToolUse must use sys.exit(2) for blocking semantics — catches absent,
+  // empty, and wrong-exit-code commands in one check.
+  if (!preToolUseStr.includes("sys.exit(2)")) {
+    errors.push("claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must use sys.exit(2) for blocking semantics");
   }
   // Verify no swallowed-failure suffix: `|| exit N` after the hook command
   // would neutralise sys.exit(2) blocking semantics and allow commits on
