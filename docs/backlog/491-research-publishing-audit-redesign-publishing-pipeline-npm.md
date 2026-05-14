@@ -6,8 +6,8 @@ type_locked: false
 title: "research(publishing): audit & redesign publishing pipeline — npm · Claude plugin · product page"
 aliases:
   - "research(publishing): audit & redesign publishing pipeline — npm · Claude plugin · product page"
-state: open
-state_reason: null
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/491
 author: Luis85
 labels:
@@ -19,8 +19,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-11T12:29:47Z
-updated_at: 2026-05-11T12:32:40Z
-closed_at: null
+updated_at: 2026-05-14T10:20:20Z
+closed_at: 2026-05-14T10:20:20Z
 comments_count: 0
 events_count: 0
 locked: false

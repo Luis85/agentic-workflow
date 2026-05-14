@@ -14,7 +14,7 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:38:42Z
-updated_at: 2026-05-14T03:24:52Z
+updated_at: 2026-05-14T12:29:46Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: feedb366c635fdc085fb6945acc7e643abba2474
+merge_commit_sha: cbe17187730950672df8afa84745e57b56a10980
 base_ref: develop
 head_ref: claude/issue-501-JM4TJ
 review_count: null

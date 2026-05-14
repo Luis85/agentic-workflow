@@ -14,7 +14,7 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:34:08Z
-updated_at: 2026-05-14T03:23:51Z
+updated_at: 2026-05-14T16:17:59Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: e5563e6e344e5516f2ceed1d5f0287f8b5a72d3a
+merge_commit_sha: 6b5a9b5569018e6fe2ebcb8f26f73a9553bcb1a4
 base_ref: develop
 head_ref: feat/p1-plugin-bin-scripts
 review_count: null

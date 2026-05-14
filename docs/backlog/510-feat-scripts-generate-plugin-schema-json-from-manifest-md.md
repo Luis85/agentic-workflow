@@ -14,7 +14,7 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:42:29Z
-updated_at: 2026-05-14T03:22:15Z
+updated_at: 2026-05-14T17:29:39Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 95cd4e5ba4fe2e3d2259043965ec0a20d43dc40c
+merge_commit_sha: 4fdcd3e7976f3be9e5b2e429cc4748ecd60248da
 base_ref: develop
 head_ref: feat/p1-schema-generation
 review_count: null

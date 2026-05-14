@@ -6,7 +6,7 @@ type_locked: false
 title: "fix(site): make docs/backlog/ the default feature-tracker source (#496)"
 aliases:
   - "fix(site): make docs/backlog/ the default feature-tracker source (#496)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/504
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:24:34Z
-updated_at: 2026-05-14T03:23:55Z
-closed_at: null
+updated_at: 2026-05-14T10:07:08Z
+closed_at: 2026-05-14T10:07:06Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 074a826493de43cea5bb48541973e0795aa2cfc9
+merged: true
+merged_at: 2026-05-14T10:07:06Z
+merge_commit_sha: 6c73898ba19ccdb6a49b4832718b2efb09a62bbf
 base_ref: develop
 head_ref: claude/triage-github-issues-x6zn1
 review_count: null

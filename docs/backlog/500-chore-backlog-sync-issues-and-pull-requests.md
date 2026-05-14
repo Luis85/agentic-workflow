@@ -6,7 +6,7 @@ type_locked: false
 title: "chore(backlog): sync issues and pull requests"
 aliases:
   - "chore(backlog): sync issues and pull requests"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/500
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-12T21:10:56Z
-updated_at: 2026-05-14T04:06:16Z
-closed_at: null
+updated_at: 2026-05-14T11:29:47Z
+closed_at: 2026-05-14T11:29:44Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 0efe385d10e84cbbb997fbf40f705e8f4514de5d
+merged: true
+merged_at: 2026-05-14T11:29:44Z
+merge_commit_sha: 33dee4608c1d486f205b851402dccd3ce99f1389
 base_ref: develop
 head_ref: automation/backlog-sync
 review_count: null
