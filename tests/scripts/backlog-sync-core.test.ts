@@ -53,7 +53,7 @@ function buildBaseFrontmatter(gh: GhItem) {
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
     comments_count: gh.comments_count,
-    events_count: gh.events_count,
+    events_count: gh.events_count ?? 0,
     locked: gh.locked,
     feature_slug: null,
     stage: null,
