@@ -57,7 +57,14 @@ export function analyzeArtifact(
   filePath: string,
   requiredFields: readonly string[] = KNOWN_REQUIRED_FIELDS,
 ): ArtifactReport | null {
-  const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
+  let artifact;
+  try {
+    artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
+  } catch {
+    // readArtifactSafe re-throws non-Zod I/O errors (EACCES, EISDIR, etc.);
+    // analyzeArtifact's contract is null-on-unreadable for diagnostic callers.
+    return null;
+  }
   if (!artifact) return null;
 
   const hasFm = artifact.frontmatterRaw !== "";
@@ -92,6 +99,10 @@ export function analyzeArtifact(
  * @returns `true` if the file exists, is readable, and has a non-empty YAML frontmatter block.
  */
 export function hasFrontmatter(filePath: string): boolean {
-  const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
-  return artifact !== null && artifact.frontmatterRaw !== "";
+  try {
+    const artifact = readArtifactSafe(filePath, ArtifactFrontmatterSchema);
+    return artifact !== null && artifact.frontmatterRaw !== "";
+  } catch {
+    return false;
+  }
 }
