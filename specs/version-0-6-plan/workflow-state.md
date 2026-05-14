@@ -1,7 +1,7 @@
 ---
 feature: version-0-6-plan
 area: V06
-current_stage: learning
+current_stage: release
 status: active
 last_updated: 2026-05-14
 last_agent: release-manager
@@ -17,7 +17,7 @@ artifacts:
   test-report.md: complete
   review.md: complete
   traceability.md: complete
-  release-notes.md: complete
+  release-notes.md: in-progress
   retrospective.md: pending
 ---
 
@@ -36,7 +36,7 @@ artifacts:
 | 7. Implementation | `implementation-log.md` + code/docs | complete |
 | 8. Testing | `test-plan.md`, `test-report.md` | complete |
 | 9. Review | `review.md`, `traceability.md` | complete |
-| 10. Release | `release-notes.md` | complete |
+| 10. Release | `release-notes.md` | in-progress |
 | 11. Learning | `retrospective.md` | pending |
 
 ## Skips
