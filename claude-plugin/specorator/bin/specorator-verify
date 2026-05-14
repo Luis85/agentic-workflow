@@ -5,6 +5,10 @@ ROOT="$SCRIPT_DIR"
 while [ ! -f "$ROOT/package.json" ] && [ "$(dirname "$ROOT")" != "$ROOT" ]; do
   ROOT="$(dirname "$ROOT")"
 done
-[ -f "$ROOT/package.json" ] || { echo "specorator: could not find repo root" >&2; exit 1; }
+if [ ! -f "$ROOT/package.json" ]; then
+  echo "specorator: repo root not found. These commands require a full Specorator repository install." >&2
+  echo "For a Claude Marketplace install, run npm scripts directly: cd <your-project> && npm run verify" >&2
+  exit 1
+fi
 cd "$ROOT"
 exec npm run verify "$@"
