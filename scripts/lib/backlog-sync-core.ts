@@ -35,9 +35,9 @@ export interface GhItem {
   // null means "not fetched by this sync run"; the REST list endpoint may not
   // return a reliable value. Treat null as "preserve the existing value."
   comments_count: number | null;
-  // null means "not fetched by this sync run"; only the archive workflow
-  // populates real event totals. Treat null as "preserve the existing value."
-  events_count: number | null;
+  // 0 means "not fetched by this sync run"; only the archive workflow
+  // populates real event totals. Treat 0 as "preserve the existing value."
+  events_count: number;
   locked: boolean;
   // PR-only:
   draft?: boolean;
@@ -142,9 +142,9 @@ function buildNextFrontmatter(
     // still protecting against list-endpoint truncation that omits the field.
     comments_count: gh.comments_count != null ? gh.comments_count : (prev?.comments_count ?? 0),
     // events_count is not fetched by sync (only by the archive workflow).
-    // When gh.events_count is null (the "not fetched" sentinel), preserve the
+    // When gh.events_count is 0 (the "not fetched" sentinel), preserve the
     // existing archived value; default to 0 for newly created items.
-    events_count: gh.events_count != null ? gh.events_count : (prev?.events_count ?? 0),
+    events_count: gh.events_count !== 0 ? gh.events_count : (prev?.events_count ?? 0),
     locked: gh.locked,
     feature_slug: prev?.feature_slug ?? null,
     stage: (prev?.stage ?? null) as Stage | null,
