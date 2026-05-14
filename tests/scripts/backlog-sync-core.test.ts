@@ -14,9 +14,11 @@ const cfg: BacklogConfig = Object.freeze({
   ]),
 });
 
-// events_count and comments_count are null here because toGhItem emits null
-// as the "not fetched by this run" sentinel. buildNextFrontmatter resolves
-// null → prev value → 0 when building the output frontmatter.
+// comments_count is null here because toGhItem emits null as the
+// "not fetched by this run" sentinel for that field. buildNextFrontmatter
+// resolves null → prev value → 0 when building the output frontmatter.
+// events_count uses 0 (not null) as its sentinel; GhItem.events_count is
+// typed as `number` and sync-backlog always emits 0 for it.
 const ghIssue: GhItem = {
   kind: "issue",
   number: 100,
@@ -33,7 +35,7 @@ const ghIssue: GhItem = {
   updated_at: "2026-05-02T00:00:00Z",
   closed_at: null,
   comments_count: null,
-  events_count: null,
+  events_count: 0,
   locked: false,
 };
 
@@ -55,9 +57,10 @@ function buildBaseFrontmatter(gh: GhItem) {
     created_at: gh.created_at,
     updated_at: gh.updated_at,
     closed_at: gh.closed_at,
-    // null from GhItem resolves to 0 (no prior value) in buildNextFrontmatter
+    // comments_count null resolves to 0 (no prior value) in buildNextFrontmatter
     comments_count: gh.comments_count ?? 0,
-    events_count: gh.events_count ?? 0,
+    // events_count is always a number; 0 means "not fetched" (sentinel)
+    events_count: gh.events_count,
     locked: gh.locked,
     feature_slug: null,
     stage: null,
@@ -213,7 +216,7 @@ test("planBacklogSync renames 0000-<slug>.md to <real>-<slug>.md on first match"
   expect(plan[0].nextFrontmatter.number).toBe(100);
 });
 
-test("planBacklogSync preserves archived events_count when GhItem.events_count is null", () => {
+test("planBacklogSync preserves archived events_count when GhItem.events_count is 0 (not-fetched sentinel)", () => {
   const local: LocalFile = {
     filePath: "100-sample-issue.md",
     slug: "100-sample-issue",
@@ -223,7 +226,7 @@ test("planBacklogSync preserves archived events_count when GhItem.events_count i
     },
     body: "issue body",
   };
-  // ghIssue.events_count is null (not fetched by this run)
+  // ghIssue.events_count is 0 (not fetched by this sync run; 0 is the sentinel)
   const plan = planBacklogSync({ ghItems: [ghIssue], localFiles: [local], config: cfg });
   if (plan[0].action !== "noop" && plan[0].action !== "update") throw new Error("expected noop or update");
   if (plan[0].action === "update") {
