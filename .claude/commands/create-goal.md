@@ -1,7 +1,8 @@
 ---
 description: Run a focused goal-design interview and save the result to docs/goals/<slug>.md. Wraps the create-goal skill.
 argument-hint: "[goal-slug]"
-allowed-tools: [Read, Write, AskUserQuestion]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
+model: sonnet
 ---
 
 # /create-goal

@@ -82,6 +82,7 @@ Look-it-up, normative. Authoritative; not narrative.
 - [`sink.md#readme-entry-points`](./sink.md#readme-entry-points) — folder `README.md` entry-point and frontmatter convention.
 - [`quality-framework.md`](./quality-framework.md) — quality dimensions, gates, and Definition of Done per stage.
 - [`glossary/`](./glossary/) — plain-English glossary, one file per term (per [ADR-0010](./adr/0010-shard-glossary-into-one-file-per-term.md)). The directory listing is the index; add a term with `/glossary:new "<term>"`.
+- [`goals/`](./goals/) — session goal documents produced by `/create-goal`. Each file captures objective, scope, success criteria, and a stop-hook condition string for `/goal`.
 - [`scripts/`](./scripts/) — generated TypeDoc API reference for the Node integrity scripts under `scripts/`. *Regenerable — `npm run fix:script-docs` rebuilds it from JSDoc.*
 - [`adr/`](./adr/) — index of every Architecture Decision Record. (Each ADR's *rationale* is an Explanation doc; this is the index.)
 

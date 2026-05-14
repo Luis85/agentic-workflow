@@ -1,0 +1,27 @@
+filters:
+  and:
+    - 'file.path.startsWith("docs/goals/")'
+    - 'file.ext == "md"'
+    - 'file.name != "README"'
+formulas:
+  title: 'note.title'
+  status: 'note.status'
+  session_horizon: 'note.session_horizon'
+  created: 'note.created'
+properties:
+  formula.title:
+    displayName: Goal
+  formula.status:
+    displayName: Status
+  formula.session_horizon:
+    displayName: Horizon
+  formula.created:
+    displayName: Created
+views:
+  - type: table
+    name: Session Goals
+    order:
+      - formula.title
+      - formula.status
+      - formula.session_horizon
+      - formula.created

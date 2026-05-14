@@ -26,7 +26,7 @@ Modelled on the grill interview pattern — one question at a time, always with 
 
 2. **Read context before interviewing.** Before asking any question, read:
    - `memory/constitution.md` (governing principles)
-   - Any in-flight `specs/<slug>/workflow-state.md` (active stage + intent)
+   - Any in-flight `specs/<slug>/workflow-state.md` (active stage + intent). If multiple specs are active, list them and ask the user which one is the target. If none are active, skip this read.
    - `CLAUDE.md` and `AGENTS.md` (tech stack, project conventions)
    Anything you can answer from these, answer yourself and confirm with the user rather than asking blind.
 
@@ -54,11 +54,12 @@ Modelled on the grill interview pattern — one question at a time, always with 
 
 4. **Write the goal file.**
    - Slugify the goal name to kebab-case (lowercase, alphanumerics and hyphens only).
-   - Check `docs/goals/` exists; if not, create it (it is a LAZY directory).
-   - Check `docs/goals/<slug>.md` does not already exist. If it does, propose `<slug>-2.md`.
+   - `docs/goals/` is pre-seeded in the template. If absent, stop and report — do not attempt to recreate it.
+   - Check `docs/goals/<slug>.md` does not already exist. If it does, propose `<slug>-2.md`; if that also exists, ask the user for a new slug.
    - Copy `templates/goal-template.md` to `docs/goals/<slug>.md`.
    - Fill in all frontmatter fields and all body sections from the interview answers.
    - Keep the file under 200 lines — prune self-evident content ruthlessly.
+   - **Hand-off note:** If an active `specs/<slug>/workflow-state.md` was found in step 2, append a dated one-line entry to its `## Hand-off notes` section: `YYYY-MM-DD (create-goal): created session goal docs/goals/<slug>.md`.
 
 5. **Report.**
    ```
@@ -69,8 +70,9 @@ Modelled on the grill interview pattern — one question at a time, always with 
    To activate this goal:
      /goal <paste condition string here>
    ```
+   For multi-session goals, remind the user to append a dated entry to the `## Session log` section at the end of each sitting: `YYYY-MM-DD: <decision or constraint discovered>`.
 
-6. **Offer to activate.** Ask: "Should I activate this goal now with `/goal <condition>`?" Do NOT invoke `/goal` or modify `settings.json` without explicit user confirmation. Activating a stop hook is a session-state side effect the user must consciously choose.
+6. **Offer to activate.** Ask: "Should I activate this goal now with `/goal <condition>`?" Do NOT invoke `/goal` without explicit user confirmation. Activating a stop hook changes session state; the user must choose.
 
 ## Goal quality criteria
 
@@ -84,7 +86,7 @@ A well-formed stop-hook condition:
 - Avoids vague language:
   - ✗ "everything works"
   - ✗ "the feature is finished"
-  - ✓ "npm test exits 0, git status is clean, and the PR at docs/goals/<slug>.md is open"
+  - ✓ "npm test exits 0, git status is clean, and a PR is open on GitHub for this branch"
   - ✓ "all acceptance criteria in docs/goals/<slug>.md are checked off and `npm run verify` exits 0"
 
 ## Rules
@@ -100,5 +102,6 @@ A well-formed stop-hook condition:
 ## When not to invoke
 
 - The user already has a running `/goal` with a well-formed condition. Don't re-elicit.
+- The user has an existing goal file in `docs/goals/` that is still relevant — offer to activate it with `/goal <condition>` rather than re-running the interview.
 - The session is short and tactical (a quick fix, a one-off query). `/create-goal` is for substantial, multi-step work.
 - You are already inside a stage agent's prescribed flow that owns the conversation.

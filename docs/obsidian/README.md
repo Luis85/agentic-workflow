@@ -25,6 +25,7 @@ Obsidian stores user-specific workspace state in `.obsidian/` and deleted files 
 | `bases/specs.base` | Shows lifecycle state files under `specs/`. |
 | `bases/adrs.base` | Shows ADR records under `docs/adr/`. |
 | `bases/glossary.base` | Shows glossary entries under `docs/glossary/`. |
+| `bases/goals.base` | Shows session goal documents under `docs/goals/`. |
 | `canvas/home.canvas` | Landing hub for primary repository navigation. |
 | `canvas/lifecycle.canvas` | Visual map of the lifecycle and optional companion tracks. |
 
