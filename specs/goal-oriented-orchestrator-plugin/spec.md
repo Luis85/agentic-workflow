@@ -130,13 +130,11 @@ On goal-loop activation, the orchestrator MUST:
 
 ### 2.4 AskUserQuestion gate
 
-Before entering the goal-loop, the orchestrator MUST call `AskUserQuestion` with:
+If the user's initial message does not already contain an unambiguous goal statement, the orchestrator MUST call `AskUserQuestion` with:
 
 ```
 "What is the goal for this session? (Describe the feature or change you want to achieve.)"
 ```
-
-If the user's initial message already contains an unambiguous goal statement, the gate is satisfied and the question MUST be skipped.
 
 ---
 
@@ -192,7 +190,7 @@ Each research subagent MUST return a structured finding block:
 
 After all research subagents complete, the orchestrator MUST:
 
-1. Consolidate findings into a `research-summary` section in `scope.md`.
+1. Consolidate findings into `specs/<feature-slug>/research.md`.
 2. Identify gaps that require design decisions.
 3. Proceed to Design synthesis phase.
 
@@ -209,7 +207,7 @@ After all research subagents complete, the orchestrator MUST:
 ### 5.2 Design synthesis outputs
 
 The design synthesis phase MUST produce:
-- Updated `scope.md` with `design_decisions` section listing key choices and their rationale.
+- `specs/<feature-slug>/design.md` containing key design decisions and their rationale.
 - If new irreversible decisions are made: ADR stubs in `docs/adr/`.
 
 ### 5.3 Gate 2 — design approval
@@ -230,15 +228,14 @@ Gate 2 is a blocking human-approval gate. The orchestrator MUST:
 
 ### 6.1 Plan outputs
 
-The plan phase MUST produce a task list in `scope.md` under a `plan` section:
+The plan phase MUST produce `specs/<feature-slug>/tasks.md` with the following task entry format:
 
 ```yaml
-plan:
-  - id: T-ORCH-NNN
-    description: <imperative sentence>
-    depends_on: []   # list of T-ORCH-NNN IDs
-    agent: <agent-role>
-    estimated_complexity: low | medium | high
+- id: T-ORCH-NNN
+  description: <imperative sentence>
+  depends_on: []   # list of T-ORCH-NNN IDs
+  agent: <agent-role>
+  estimated_complexity: low | medium | high
 ```
 
 ### 6.2 Plan constraints
@@ -283,6 +280,14 @@ On task failure:
 5. On `skip`: mark task `status: skipped`, continue with non-dependent tasks.
 6. On `abort`: terminate session, write `status: aborted`.
 
+### 7.4 Model selection for heavy-tier subagents
+
+WHEN `SPECORATOR_HEAVY_MODEL` is set and non-empty, the orchestrator MUST pass that model identifier to the `Agent` tool when dispatching architect, dev, and reviewer subagents.
+
+WHEN `SPECORATOR_HEAVY_MODEL` is absent or empty, the orchestrator uses the session default model for all subagents.
+
+**Satisfies:** REQ-ORCH-004
+
 ---
 
 ## 8 Stall detector and stall gate (SPEC-ORCH-008)
@@ -294,7 +299,7 @@ A task is considered stalled when ANY of:
 | Condition | Threshold |
 |---|---|
 | Task has been `running` with no output | > 5 minutes |
-| Task has produced > 10 consecutive identical outputs | — |
+| Task has produced > 3 consecutive identical outputs | — |
 | Task has called the same tool > 20 times | — |
 
 ### 8.2 Stall gate behaviour
@@ -781,6 +786,7 @@ interface ReviewSummary {
 | NFR-ORCH-004 | Slash-command passthrough MUST add < 200ms latency vs direct subagent invocation. | REQ-ORCH-005 |
 | NFR-ORCH-005 | `--check` MUST pass (exit 0) before any write to `dist/claude-plugin`. | REQ-ORCH-019 |
 | NFR-ORCH-006 | `check-agents.ts` rules R-ORCH-TOOLS and R-ORCH-FRONTMATTER MUST both run in < 2 seconds total on repos with ≤ 200 agent files. | REQ-ORCH-020 |
+| NFR-ORCH-007 | WHEN `SPECORATOR_HEAVY_MODEL` is set and non-empty, the orchestrator MUST apply that model identifier when dispatching architect, dev, and reviewer subagents; WHEN absent or empty, the session default model is used. | REQ-ORCH-004 |
 
 ---
 

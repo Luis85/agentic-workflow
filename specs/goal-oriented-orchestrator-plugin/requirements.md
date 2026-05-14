@@ -86,7 +86,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And specialist subagents do not write stage transitions to `workflow-state.md`
 - **Priority:** must
 - **Satisfies:** IDEA-ORCH-001, RESEARCH-ORCH-001
-- **Downstream:** SPEC-ORCH-002
+- **Downstream:** SPEC-ORCH-001
 
 ---
 
@@ -131,7 +131,7 @@ We are building two tightly coupled deliverables that ship as one feature: (1) a
   - And no orchestrator goal-loop logic is inserted into the command's execution path
 - **Priority:** must
 - **Satisfies:** IDEA-ORCH-001
-- **Downstream:** SPEC-ORCH-005
+- **Downstream:** SPEC-ORCH-002
 
 ---
 
@@ -452,7 +452,7 @@ What must be true to ship this specification (and, by extension, the implementat
 - [ ] All 85 existing slash commands verified to produce identical outputs to their pre-feature behaviour (REQ-ORCH-005, REQ-ORCH-021, NFR-ORCH-004).
 - [ ] Test plan executed against goal-loop phases with no critical bugs open against `must` requirements.
 - [ ] `workflow-state.md` Zod schema (ADR-0042 prerequisite) is in place before implementation of REQ-ORCH-002 and REQ-ORCH-022.
-- [ ] `specs/goal-oriented-orchestrator-plugin/session-summary.md` format documented in the spec (SPEC-ORCH-016).
+- [ ] `specs/goal-oriented-orchestrator-plugin/session-summary.md` format documented in the spec (SPEC-ORCH-013).
 - [ ] No open clarifications remain in this document.
 
 ## Open questions / clarifications
