@@ -3,8 +3,25 @@ name: Deploy GitHub Pages
 on:
   push:
     branches:
-      - product-page
-  workflow_dispatch:
+      - main
+    paths:
+      # source roots that feed the deployed Astro site
+      - 'sites/**'
+      - 'docs/adr/**'
+      - 'docs/glossary/**'
+      - 'docs/backlog/**'
+      - 'docs/specorator.md'
+      - 'docs/user-manuals/**'
+      - 'docs/steering/**'
+      - 'specs/**'
+      - 'issues/**'
+      - 'scripts/snapshot.ts'
+      - 'scripts/lib/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.claude/skills/specorator-design/colors_and_type.css'
+  workflow_dispatch: {}
+  workflow_call: {}
 
 permissions: {}
 
