@@ -31,6 +31,7 @@ mcp_tools:
     inputSchema:
       type: object
       title: RunIssueCommandInput
+      description: Input schema for Issue Workflow command invocation.
       properties:
         command:
           type: string

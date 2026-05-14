@@ -62,9 +62,11 @@ function runDryRun(dirArg: string): void {
   if (path.isAbsolute(dirArg)) {
     pluginDir = dirArg;
   } else {
-    // Strip "plugins/" prefix so repo-relative paths like "plugins/core-lifecycle"
-    // resolve the same as bare names like "core-lifecycle".
-    const name = dirArg.startsWith("plugins/") ? dirArg.slice("plugins/".length) : dirArg;
+    // Normalize separators and strip leading "./" so repo-relative paths like
+    // "plugins/core-lifecycle", "./plugins/core-lifecycle", or the Windows form
+    // "plugins\core-lifecycle" resolve the same as bare names like "core-lifecycle".
+    const posix = dirArg.replace(/\\/g, "/").replace(/^\.\//, "");
+    const name = posix.startsWith("plugins/") ? posix.slice("plugins/".length) : posix;
     pluginDir = path.resolve(PLUGINS_DIR, name);
   }
   const output = generateSchema(pluginDir);
