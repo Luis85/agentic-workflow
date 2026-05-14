@@ -58,7 +58,12 @@ export function specStateDiagnosticsForText(
   }
 
   const rawData = parseSimpleYaml(frontmatter.raw);
-  const data = WorkflowStateFrontmatterSchema.parse(rawData);
+  const parseResult = WorkflowStateFrontmatterSchema.safeParse(rawData);
+  if (!parseResult.success) {
+    errors.push(`${rel} frontmatter is invalid: ${parseResult.error.issues.map((i) => i.message).join("; ")}`);
+    return errors;
+  }
+  const data = parseResult.data;
   validateRequiredFields(rel, data, errors);
   validateFeatureIdentity(rel, featureDir, data, errors);
   validateArtifactMap(rel, data, artifactExists, errors);

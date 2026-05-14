@@ -93,7 +93,12 @@ export function traceabilityDiagnosticsForFeature(
   }
 
   const stateRaw = parseSimpleYaml(stateFrontmatter.raw);
-  const state = TraceabilityStateFrontmatterSchema.parse(stateRaw);
+  const stateParseResult = TraceabilityStateFrontmatterSchema.safeParse(stateRaw);
+  if (!stateParseResult.success) {
+    errors.push(`${stateRel} frontmatter is invalid: ${stateParseResult.error.issues.map((i) => i.message).join("; ")}`);
+    return errors;
+  }
+  const state = stateParseResult.data;
   const area = String(state.area ?? "");
   if (!area) {
     errors.push(`${stateRel} missing frontmatter key: area`);
@@ -159,7 +164,9 @@ function validateDocumentFrontmatter(
   if (!frontmatter) return;
 
   const rawData = parseSimpleYaml(frontmatter.raw);
-  const data = TraceabilityArtifactFrontmatterSchema.parse(rawData);
+  const parseResult = TraceabilityArtifactFrontmatterSchema.safeParse(rawData);
+  if (!parseResult.success) return;
+  const data = parseResult.data;
   if (data.feature && data.feature !== state.feature) {
     errors.push(`${record.rel} frontmatter feature must match workflow feature: ${state.feature}`);
   }
@@ -181,7 +188,9 @@ function collectDocumentDefinition(
   if (!frontmatter) return;
 
   const rawData = parseSimpleYaml(frontmatter.raw);
-  const data = TraceabilityArtifactFrontmatterSchema.parse(rawData);
+  const parseResult = TraceabilityArtifactFrontmatterSchema.safeParse(rawData);
+  if (!parseResult.success) return;
+  const data = parseResult.data;
   if (!data.id) return;
 
   const match = String(data.id).match(traceabilityIdDefinitionPattern);
