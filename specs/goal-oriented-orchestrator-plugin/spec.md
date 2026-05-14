@@ -385,7 +385,7 @@ goal_loop:
   status: active | completed | aborted
   goal: <string — original goal statement>
   session_id: <ISO-8601 datetime — session start>
-  current_phase: scope | research | design | plan | implement | review | summary
+  current_phase: scope | research | design | plan | implement | review | complete | aborted
   gates:
     gate_1: pending | approved | rejected
     gate_2: pending | approved | rejected
@@ -464,7 +464,7 @@ gate_2_approved: false | true
 Each acceptance criterion MUST use EARS notation and have a unique `AC-NNN` ID:
 
 ```
-AC-001: WHEN the user invokes /goal-loop, the system SHALL present a scope document within 60 seconds.
+AC-001: WHEN the user invokes /goal-loop, the system SHALL present a scope document within 30 seconds.
 ```
 
 ---
@@ -524,7 +524,7 @@ Each entry in `agents` MUST conform to:
 
 ### 14.4 Completeness requirement
 
-The `commands` array MUST contain one entry for every `.md` file under `.claude/commands/` (recursively). The `agents` array MUST contain one entry for every `.md` file under `.claude/agents/`.
+The `commands` array MUST contain one entry for every `.md` file under `.claude/commands/` (recursively), except `README.md` files at any level. The `agents` array MUST contain one entry for every `.md` file under `.claude/agents/`, except `README.md` files.
 
 **Contract:** No command or agent may be omitted from the manifest.
 
@@ -621,7 +621,7 @@ interface GoalLoopState {
   status: 'active' | 'completed' | 'aborted';
   goal: string;
   sessionId: string; // ISO-8601 datetime
-  currentPhase: 'scope' | 'research' | 'design' | 'plan' | 'implement' | 'review' | 'summary';
+  currentPhase: 'scope' | 'research' | 'design' | 'plan' | 'implement' | 'review' | 'complete' | 'aborted';
   gates: {
     gate1: 'pending' | 'approved' | 'rejected';
     gate2: 'pending' | 'approved' | 'rejected';
@@ -770,7 +770,7 @@ interface ReviewSummary {
 
 | ID | Requirement | Source |
 |---|---|---|
-| NFR-ORCH-001 | Goal-loop session initialisation (scope.md creation) MUST complete within 60 seconds of user approval. | REQ-ORCH-007 |
+| NFR-ORCH-001 | Goal-loop session initialisation (scope.md creation) MUST complete ≤30 seconds from initial problem submission to first AskUserQuestion. | REQ-ORCH-007 |
 | NFR-ORCH-002 | Max 5 parallel Agent calls during research wave; max 3 during implement wave. | REQ-ORCH-009, REQ-ORCH-013 |
 | NFR-ORCH-003 | Stall detection MUST trigger within 30 seconds of threshold breach. | REQ-ORCH-014 |
 | NFR-ORCH-004 | Slash-command passthrough MUST add < 200ms latency vs direct subagent invocation. | REQ-ORCH-005 |
