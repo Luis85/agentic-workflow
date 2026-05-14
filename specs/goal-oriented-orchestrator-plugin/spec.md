@@ -572,9 +572,10 @@ When invoked with `--check`:
 
 1. Generate the manifest in memory.
 2. Compare against the on-disk `.claude-plugin/plugin.json`.
-3. If identical: exit code 0.
-4. If different: exit code 1; print a unified diff to stdout.
-5. Write nothing to disk.
+3. Validate `settings.json` structure against SPEC-ORCH-015 §15.1 (in memory; no write).
+4. If manifest identical and `settings.json` valid: exit code 0.
+5. If either is invalid or stale: exit code 1; print a unified diff to stdout.
+6. Write nothing to disk.
 
 ### 16.3 Error codes
 
@@ -594,7 +595,11 @@ When invoked with `--check`:
 
 ### 17.1 New validation rule
 
-`check-agents.ts` MUST add a validation rule: **R-ORCH-TOOLS** — for any agent file with `name: orchestrator`, the `tools:` list MUST exactly match the list in SPEC-ORCH-001 §1.1.
+`check-agents.ts` MUST add two validation rules:
+
+**R-ORCH-TOOLS** — for any agent file with `name: orchestrator`, the `tools:` list MUST exactly match the list in SPEC-ORCH-001 §1.1.
+
+**R-ORCH-FRONTMATTER** — no agent file may declare prohibited tools in its `tools:` frontmatter field. Prohibited values: `Bash`, `WebSearch`, `WebFetch`, `mcp__github__*` (any). These tools belong to specialist subagents, not the orchestrator.
 
 ### 17.2 Error message format
 
@@ -775,7 +780,7 @@ interface ReviewSummary {
 | NFR-ORCH-003 | Stall detection MUST trigger within 30 seconds of threshold breach. | REQ-ORCH-014 |
 | NFR-ORCH-004 | Slash-command passthrough MUST add < 200ms latency vs direct subagent invocation. | REQ-ORCH-005 |
 | NFR-ORCH-005 | `--check` MUST pass (exit 0) before any write to `dist/claude-plugin`. | REQ-ORCH-019 |
-| NFR-ORCH-006 | `check-agents.ts` rule R-ORCH-TOOLS MUST run in < 2 seconds on repos with ≤ 200 agent files. | REQ-ORCH-020 |
+| NFR-ORCH-006 | `check-agents.ts` rules R-ORCH-TOOLS and R-ORCH-FRONTMATTER MUST both run in < 2 seconds total on repos with ≤ 200 agent files. | REQ-ORCH-020 |
 
 ---
 
