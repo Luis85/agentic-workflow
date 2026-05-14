@@ -6,6 +6,7 @@ import {
   checkReleasePackageContents,
   type ReleasePackageReport,
 } from "./release-package-contract.js";
+import { analyzeArtifact, type ArtifactReport } from "./artifact-analysis.js";
 
 /**
  * Diagnostic codes emitted by {@link checkReleaseReadiness}.
@@ -856,6 +857,21 @@ function diagnosticsForPermissions(
     }
   }
   return out;
+}
+
+/**
+ * Analyze a feature's `release-notes.md` spec artifact for frontmatter
+ * completeness using the shared {@link analyzeArtifact} core.
+ *
+ * This is the release-readiness consumer of `artifact-analysis.ts` — it lets
+ * release operators verify that the workflow artifact produced at the Release
+ * stage is present and has required frontmatter before dispatch.
+ *
+ * @param featureDir - Absolute path to the feature directory under `specs/`.
+ * @returns Artifact report, or `null` if `release-notes.md` does not exist.
+ */
+export function analyzeReleaseNotesArtifact(featureDir: string): ArtifactReport | null {
+  return analyzeArtifact(path.join(featureDir, "release-notes.md"));
 }
 
 function checkQualitySignals(signals: QualitySignals | undefined): Diagnostic[] {

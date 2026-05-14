@@ -54,6 +54,7 @@
 - [init-project](init-project/README.md)
 - [lib/adr](lib/adr/README.md)
 - [lib/agent-artifacts](lib/agent-artifacts/README.md)
+- [lib/artifact-analysis](lib/artifact-analysis/README.md)
 - [lib/artifact-reader](lib/artifact-reader/README.md)
 - [lib/automation-registry](lib/automation-registry/README.md)
 - [lib/changed-checks](lib/changed-checks/README.md)
