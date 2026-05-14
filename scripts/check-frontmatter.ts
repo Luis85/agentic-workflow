@@ -1,28 +1,32 @@
 import path from "node:path";
+import { z } from "zod";
 import type { Diagnostic } from "./lib/diagnostics.js";
 import { frontmatterDiagnostic, futureDateDiagnostics, requiredKeyDiagnostics } from "./lib/frontmatter.js";
+import { readArtifactOrNull } from "./lib/artifact-reader.js";
 import {
-  FrontmatterBlock,
-  extractFrontmatter,
   failIfErrors,
   markdownFiles,
-  parseSimpleYaml,
-  readText,
   relativeToRoot,
 } from "./lib/repo.js";
 import { artifactStatuses, workflowStages, workflowStatuses } from "./lib/workflow-schema.js";
+
+// Passthrough schema: check-frontmatter validates field presence and values
+// across many different file types. readArtifact provides frontmatterRaw and
+// the body; the per-type validators receive data as Record<string, unknown>.
+const AnyFrontmatterSchema = z.object({}).passthrough();
 
 const errors: Diagnostic[] = [];
 const readmeDirs = new Map<string, string[]>();
 
 for (const filePath of markdownFiles()) {
   const rel = relativeToRoot(filePath);
-  const text = readText(filePath);
-  const frontmatter = extractFrontmatter(text);
   const basename = path.basename(rel);
   const dirname = path.dirname(rel) === "." ? "." : path.dirname(rel);
 
-  if (frontmatter) errors.push(...futureDateDiagnostics(rel, frontmatter.raw));
+  const artifact = readArtifactOrNull(filePath, AnyFrontmatterSchema);
+  const hasFrontmatter = artifact !== null && artifact.frontmatterRaw !== "";
+
+  if (hasFrontmatter) errors.push(...futureDateDiagnostics(rel, artifact!.frontmatterRaw));
 
   if (basename.toLowerCase() === "readme.md") {
     const siblings = readmeDirs.get(dirname) || [];
@@ -32,29 +36,29 @@ for (const filePath of markdownFiles()) {
     if (basename !== "README.md") {
       errors.push(frontmatterDiagnostic("FM_README_NAME", rel, "must be named README.md"));
     } else if (rel !== "README.md") {
-      requireFrontmatter(rel, frontmatter);
-      if (frontmatter) validateReadme(rel, parseSimpleYaml(frontmatter.raw));
+      requireFrontmatter(rel, hasFrontmatter);
+      if (hasFrontmatter) validateReadme(rel, artifact!.data as Record<string, unknown>);
     }
   }
 
   if (isAdr(rel)) {
-    requireFrontmatter(rel, frontmatter);
-    if (frontmatter) validateAdr(rel, parseSimpleYaml(frontmatter.raw));
+    requireFrontmatter(rel, hasFrontmatter);
+    if (hasFrontmatter) validateAdr(rel, artifact!.data as Record<string, unknown>);
   }
 
   if (rel.endsWith("workflow-state.md")) {
-    requireFrontmatter(rel, frontmatter);
-    if (frontmatter) validateWorkflowState(rel, parseSimpleYaml(frontmatter.raw));
+    requireFrontmatter(rel, hasFrontmatter);
+    if (hasFrontmatter) validateWorkflowState(rel, artifact!.data as Record<string, unknown>);
   }
 
   if (isTrackState(rel)) {
-    requireFrontmatter(rel, frontmatter);
-    if (frontmatter) validateTrackState(rel, parseSimpleYaml(frontmatter.raw));
+    requireFrontmatter(rel, hasFrontmatter);
+    if (hasFrontmatter) validateTrackState(rel, artifact!.data as Record<string, unknown>);
   }
 
   if (rel.startsWith("docs/daily-reviews/") && path.basename(rel) !== "README.md") {
-    requireFrontmatter(rel, frontmatter);
-    if (frontmatter) validateDailyReview(rel, parseSimpleYaml(frontmatter.raw));
+    requireFrontmatter(rel, hasFrontmatter);
+    if (hasFrontmatter) validateDailyReview(rel, artifact!.data as Record<string, unknown>);
   }
 }
 
@@ -72,8 +76,8 @@ function isAdr(rel: string): boolean {
   return /^docs\/adr\/0\d{3}-.+\.md$/.test(rel);
 }
 
-function requireFrontmatter(rel: string, frontmatter: FrontmatterBlock | null): void {
-  if (!frontmatter) errors.push(frontmatterDiagnostic("FM_MISSING", rel, "is missing YAML frontmatter"));
+function requireFrontmatter(rel: string, hasFrontmatter: boolean): void {
+  if (!hasFrontmatter) errors.push(frontmatterDiagnostic("FM_MISSING", rel, "is missing YAML frontmatter"));
 }
 
 function validateReadme(rel: string, data: Record<string, unknown>): void {

@@ -23,9 +23,9 @@ entry_point: true
 
 ## Functions
 
-- [extractFrontmatter](functions/extractFrontmatter.md)
+- [~~extractFrontmatter~~](functions/extractFrontmatter.md)
 - [markdownFiles](functions/markdownFiles.md)
-- [parseSimpleYaml](functions/parseSimpleYaml.md)
+- [~~parseSimpleYaml~~](functions/parseSimpleYaml.md)
 - [relativeToRoot](functions/relativeToRoot.md)
 - [walkFiles](functions/walkFiles.md)
 

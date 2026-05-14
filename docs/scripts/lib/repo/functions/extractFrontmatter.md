@@ -4,7 +4,7 @@
 
 [specorator](../../../modules.md) / [lib/repo](../README.md) / extractFrontmatter
 
-# Function: extractFrontmatter()
+# ~~Function: extractFrontmatter()~~
 
 > **extractFrontmatter**(`text`): [`FrontmatterBlock`](../type-aliases/FrontmatterBlock.md) \| `null`
 
@@ -23,3 +23,7 @@ Markdown document contents.
 [`FrontmatterBlock`](../type-aliases/FrontmatterBlock.md) \| `null`
 
 Frontmatter and body, or null when no frontmatter block exists.
+
+## Deprecated
+
+Use readArtifact<T> from ./artifact-reader.ts for file-based reads.

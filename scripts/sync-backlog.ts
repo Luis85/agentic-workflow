@@ -21,7 +21,13 @@
 import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { repoRoot, extractFrontmatter } from "./lib/repo.js";
+import { z } from "zod";
+import { readArtifactOrNull } from "./lib/artifact-reader.js";
+import { repoRoot } from "./lib/repo.js";
+
+// Passthrough schema: readArtifact provides frontmatterRaw; backlog parsing
+// uses the full YAML library (parseBacklogFrontmatter) rather than parseSimpleYaml.
+const BacklogRawSchema = z.object({}).passthrough();
 import { loadBacklogConfig } from "./lib/backlog-config.js";
 import {
   parseBacklogFrontmatter,
@@ -296,12 +302,19 @@ function readLocalFiles(): LocalFile[] {
   for (const entry of fs.readdirSync(dir)) {
     if (!entry.endsWith(".md") || entry === "README.md" || entry.startsWith(".")) continue;
     const full = path.join(dir, entry);
-    const text = fs.readFileSync(full, "utf8");
-    const fm = extractFrontmatter(text);
-    if (!fm) continue;
+    const artifact = readArtifactOrNull(full, BacklogRawSchema);
+    if (!artifact) continue;
+    if (artifact.frontmatterRaw === "") {
+      // Empty frontmatter is the same corruption class as a parse error: if we
+      // proceed without this record, planBacklogSync treats it as missing and may
+      // overwrite it, destroying Specorator-owned fields (feature_slug, stage,
+      // roadmap_status). Abort rather than silently drop.
+      console.error(`sync:backlog: empty frontmatter block in ${full} — treating as corrupted and aborting`);
+      process.exit(1);
+    }
     let frontmatter: ReturnType<typeof parseBacklogFrontmatter>;
     try {
-      frontmatter = parseBacklogFrontmatter(fm.raw);
+      frontmatter = parseBacklogFrontmatter(artifact.frontmatterRaw);
     } catch (err: unknown) {
       // A corrupted local file must abort the sync rather than being silently
       // dropped. If we proceed without it, planBacklogSync treats that record
@@ -317,7 +330,7 @@ function readLocalFiles(): LocalFile[] {
       filePath: full,
       slug: entry.replace(/\.md$/, ""),
       frontmatter,
-      body: fm.body,
+      body: artifact.body,
     });
   }
   return out;

@@ -1,15 +1,25 @@
 import fs from "node:fs";
 import path from "node:path";
+import { z } from "zod";
+import { readArtifactSafe } from "./artifact-reader.js";
 import {
-  extractFrontmatter,
   markdownFiles,
-  parseSimpleYaml,
   readText,
   relativeToRoot,
   repoRoot,
   walkFiles,
   writeText,
 } from "./repo.js";
+
+// z.unknown() on scalar fields prevents schema failure when a field has an
+// unexpected type (e.g. `status: true`), keeping the file in the metrics scan.
+const WorkflowStateFrontmatterSchema = z.object({
+  feature: z.unknown().optional(),
+  area: z.unknown().optional(),
+  current_stage: z.unknown().optional(),
+  status: z.unknown().optional(),
+  artifacts: z.unknown().optional(),
+});
 import { parseMarkdown } from "./markdown-parser.js";
 import {
   canonicalArtifacts,
@@ -626,17 +636,17 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw err;
   }
-  const frontmatter = extractFrontmatter(text);
-  if (!frontmatter) return null;
+  const artifact = readArtifactSafe(statePath, WorkflowStateFrontmatterSchema);
+  if (!artifact || artifact.frontmatterRaw === "") return null;
 
-  const state = parseSimpleYaml(frontmatter.raw);
-  const feature = String(state.feature || path.basename(path.dirname(statePath)));
-  const area = String(state.area || "");
-  const artifacts = (state.artifacts || {}) as WorkflowArtifacts;
+  const state = artifact.data;
+  const feature = String(state.feature ?? path.basename(path.dirname(statePath)));
+  const area = String(state.area ?? "");
+  const artifacts = (state.artifacts ?? {}) as WorkflowArtifacts;
   const featureDir = path.dirname(statePath);
   const artifactNames = canonicalArtifacts;
-  const currentStage = String(state.current_stage || "unknown");
-  const workflowStatus = String(state.status || "unknown");
+  const currentStage = String(state.current_stage ?? "unknown");
+  const workflowStatus = String(state.status ?? "unknown");
   const expectedArtifacts = expectedArtifactsForStage(currentStage, workflowStatus);
   const existingArtifacts = artifactNames.filter((artifact) => fs.existsSync(path.join(featureDir, artifact)));
   const existingExpectedArtifacts = expectedArtifacts.filter((artifact) => fs.existsSync(path.join(featureDir, artifact)));
@@ -708,13 +718,14 @@ function readWorkflowMetric(statePath: string): WorkflowMetric | null {
   };
 }
 
-function safeExtractFrontmatter(filePath: string): ReturnType<typeof extractFrontmatter> {
-  try {
-    return extractFrontmatter(readText(filePath));
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw err;
-  }
+// Passthrough schema used only to detect whether frontmatter is present —
+// the result is cast to a boolean by callers, so the field types don't matter.
+const AnyFrontmatterSchema = z.object({}).passthrough();
+
+function safeExtractFrontmatter(filePath: string): { raw: string; body: string } | null {
+  const artifact = readArtifactSafe(filePath, AnyFrontmatterSchema);
+  if (!artifact || artifact.frontmatterRaw === "") return null;
+  return { raw: artifact.frontmatterRaw, body: artifact.body };
 }
 
 function safeReadText(filePath: string): string {

@@ -1,5 +1,18 @@
 import path from "node:path";
+import { z } from "zod";
 import { extractFrontmatter, parseSimpleYaml, toPosix } from "./repo.js";
+
+// Schema for fields extracted from codebase-form docs during stubification.
+// Used with parseSimpleYaml on text content (not a file path — stubifyDoc is
+// a pure text transform; readArtifact does not apply here).
+// z.unknown() for scalar fields: a single mistyped key (e.g. `title: 42`) must
+// not drop valid sibling fields. stringFrom() already handles non-string values.
+const StubifyFrontmatterSchema = z.object({
+  title: z.unknown().optional(),
+  folder: z.unknown().optional(),
+  description: z.unknown().optional(),
+  entry_point: z.unknown().optional(),
+});
 
 /**
  * Required frontmatter keys on a stubified shipping doc.
@@ -71,7 +84,14 @@ const SECTION_TODO = `<!-- TODO: replace with consumer-facing content for this s
 export function stubifyDoc(input: StubifyInput): StubifyOutput {
   const normalized = input.text.replace(/\r\n/g, "\n");
   const fm = extractFrontmatter(normalized);
-  const codebaseFrontmatter = fm ? parseSimpleYaml(fm.raw) : {};
+  const rawFm = fm ? parseSimpleYaml(fm.raw) : {};
+  const parseResult = StubifyFrontmatterSchema.safeParse(rawFm);
+  const codebaseFrontmatter: {
+    title?: unknown;
+    folder?: unknown;
+    description?: unknown;
+    entry_point?: unknown;
+  } = parseResult.success ? parseResult.data : {};
   const body = fm ? fm.body : normalized;
 
   const stripped = stripFencedCodeBlocks(body);
