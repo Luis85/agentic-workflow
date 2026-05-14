@@ -244,8 +244,8 @@ function checkPluginHooks(): void {
   const hooksPath = path.join(pluginRoot, "hooks", "hooks.json");
   const hooks = readJson<Record<string, unknown>>(hooksPath, "claude-plugin/specorator/hooks/hooks.json");
   if (!hooks) return;
-  if (!hooks["SessionStart"] && !hooks["PreToolUse"]) {
-    errors.push("claude-plugin/specorator/hooks/hooks.json must define at least SessionStart or PreToolUse");
+  if (!hooks["PreToolUse"]) {
+    errors.push("claude-plugin/specorator/hooks/hooks.json must define PreToolUse (branch guard requires it)");
   }
   // Verify branch guard uses exit 2 (blocking), not exit 1
   const preToolUseStr = JSON.stringify(hooks["PreToolUse"] ?? "");
