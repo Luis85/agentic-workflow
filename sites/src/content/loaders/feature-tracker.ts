@@ -39,7 +39,6 @@ import { resolveSnapshot, type SnapshotState } from "./snapshot-resolver.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultBacklogDir = resolve(here, "../../../../docs/backlog");
-const defaultIssuesDir = resolve(here, "../../../../issues");
 const defaultSnapshotPath = resolve(here, "../../../src/data/issues.json");
 const defaultSpecsDir = resolve(here, "../../../../specs");
 
@@ -66,9 +65,10 @@ export interface ResolveTrackerDataInput {
   /** Canonical backlog directory. Defaults to `docs/backlog/`. */
   backlogDir?: string;
   /**
-   * Legacy fallback directory. Defaults to `issues/`.
-   * Used automatically when `docs/backlog/` is absent or yields no entries.
-   * Pass explicitly to override the fallback path in tests.
+   * Legacy fallback directory (`issues/`). When provided and backlog yields
+   * no entries, the loader falls back to reading this directory using the
+   * pre-backlog frontmatter format. Pass explicitly in tests or for repos
+   * that still carry a legacy `issues/` folder alongside `docs/backlog/`.
    */
   issuesDir?: string;
   snapshotPath: string;
@@ -448,15 +448,16 @@ export async function resolveTrackerData(
   const log = input.log ?? defaultLog;
 
   // Step 1 — read feature-tracked entries from docs/backlog/.
-  // If backlog is absent or yields no entries, fall back to issues/ (legacy).
+  // If backlog is absent or yields no entries and issuesDir was explicitly
+  // provided, fall back to that legacy directory.
   const backlogDir = input.backlogDir ?? defaultBacklogDir;
   let localEntries = await readBacklogEntries(backlogDir, log);
   log(
     `[astro-product-page] features: loaded ${localEntries.size} feature-tracked entries from ${backlogDir}`,
   );
 
-  if (localEntries.size === 0) {
-    const issuesDir = input.issuesDir ?? defaultIssuesDir;
+  if (localEntries.size === 0 && input.issuesDir !== undefined) {
+    const issuesDir = input.issuesDir;
     if (existsSync(issuesDir)) {
       log(
         `[astro-product-page] features: backlog empty or absent; falling back to legacy ${issuesDir}`,
