@@ -39,6 +39,7 @@ The v1.0 track taxonomy is frozen in [ADR-0026](docs/adr/0026-freeze-v1-workflow
 - Where every markdown artifact lands is documented in [`docs/sink.md`](docs/sink.md). Don't invent new sink locations.
 - New work packages (briefs, RFPs, zips, reference material) land in [`inputs/`](inputs/). Every conductor consults `inputs/` at the start of its scope phase. No auto-extract — see [`docs/inputs-ingestion.md`](docs/inputs-ingestion.md).
 - Don't add `.claudeignore` exclusions silently — note them in `docs/steering/tech.md`.
+- For agentic security review (opt-in for agent-facing features), use [`/agentic-security-review`](.claude/skills/agentic-security-review/SKILL.md). Procedure and checklists in [`docs/agentic-security-review.md`](docs/agentic-security-review.md).
 
 ## What not to do
 
