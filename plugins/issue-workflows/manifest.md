@@ -42,6 +42,9 @@ mcp_tools:
         issue_number:
           type: integer
           description: The GitHub issue number.
+        feature_slug:
+          type: string
+          description: The feature slug (specs/<slug>/ directory name). Optional — inferred from the issue when omitted.
       additionalProperties: false
       required:
         - command
