@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { WorkflowStateSchema } from "../schemas.ts";
+import { parseFrontmatter } from "./parse-frontmatter.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultSpecsDir = resolve(here, "../../../../specs");
@@ -26,52 +27,6 @@ export interface WorkflowStatesLoaderOptions {
 }
 
 const DEFAULTS: WorkflowStatesLoaderOptions = { specsDir: defaultSpecsDir };
-
-function stripInlineComment(value: string): string {
-  let quote: string | null = null;
-  for (let i = 0; i < value.length; i += 1) {
-    const ch = value[i];
-    const prev = value[i - 1];
-    if ((ch === '"' || ch === "'") && prev !== "\\") {
-      quote = quote === ch ? null : quote ?? ch;
-      continue;
-    }
-    if (ch === "#" && !quote && (i === 0 || /\s/.test(prev ?? ""))) {
-      return value.slice(0, i).trimEnd();
-    }
-  }
-  return value;
-}
-
-function parseFrontmatter(text: string): Record<string, unknown> {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return {};
-  const raw = match[1] ?? "";
-  const data: Record<string, unknown> = {};
-  for (const line of raw.split(/\r?\n/)) {
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    const m = line.match(/^([A-Za-z_][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (!m) continue;
-    const key = m[1] as string;
-    const value = stripInlineComment((m[2] ?? "").trim()).trim();
-    data[key] = parseScalar(value);
-  }
-  return data;
-}
-
-function parseScalar(value: string): unknown {
-  if (value === "" || value === "~" || value === "null") return null;
-  if (value === "true") return true;
-  if (value === "false") return false;
-  if (/^-?\d+$/.test(value)) return Number(value);
-  if (
-    (value.startsWith('"') && value.endsWith('"')) ||
-    (value.startsWith("'") && value.endsWith("'"))
-  ) {
-    return value.slice(1, -1);
-  }
-  return value;
-}
 
 export function workflowStatesLoader(opts?: Partial<WorkflowStatesLoaderOptions>): Loader {
   const merged: WorkflowStatesLoaderOptions = { ...DEFAULTS, ...(opts ?? {}) };
@@ -102,7 +57,7 @@ export function workflowStatesLoader(opts?: Partial<WorkflowStatesLoaderOptions>
           continue;
         }
         const text = await readFile(file, "utf8");
-        const fm = parseFrontmatter(text);
+        const fm = (parseFrontmatter(text, { stripInlineComments: true }) ?? { frontmatter: {}, body: text }).frontmatter;
         const parsed = WorkflowStateSchema.safeParse(fm);
         if (!parsed.success) {
           logger.warn(
