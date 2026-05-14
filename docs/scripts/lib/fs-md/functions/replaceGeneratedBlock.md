@@ -2,7 +2,7 @@
 
 ***
 
-[specorator](../../../modules.md) / [lib/repo](../README.md) / replaceGeneratedBlock
+[specorator](../../../modules.md) / [lib/fs-md](../README.md) / replaceGeneratedBlock
 
 # Function: replaceGeneratedBlock()
 
