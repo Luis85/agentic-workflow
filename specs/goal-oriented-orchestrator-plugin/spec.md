@@ -1,3 +1,4 @@
+---
 id: SPECDOC-ORCH-001
 title: Goal-oriented orchestrator plugin — Specification
 stage: specification
@@ -64,7 +65,8 @@ The orchestrator agent frontmatter MUST declare exactly the following tools and 
 
 ```
 tools:
-  - Task
+  - Agent
+  - AskUserQuestion
   - Read
   - Write
   - Edit
@@ -75,11 +77,12 @@ tools:
   - mcp__github__*
 ```
 
-> **Rationale:** Bash is required for `workflow-state.md` writes and git operations. WebSearch/WebFetch enable autonomous research. Wildcard `mcp__github__*` covers all current and future GitHub MCP operations without needing per-tool enumeration. See ADR-0046 §4.
+> **Rationale:** `Agent` is required for explicit subagent dispatch per ADR-0046. `AskUserQuestion` is required for all HITL gates (REQ-ORCH-008 and §2.4). Bash is required for `workflow-state.md` writes and git operations. WebSearch/WebFetch enable autonomous research. Wildcard `mcp__github__*` covers all current and future GitHub MCP operations without needing per-tool enumeration. See ADR-0046 §4.
 
 ### 1.2 Prohibited tools
 
 The orchestrator agent MUST NOT declare:
+- `Task` (use `Agent` for subagent dispatch per ADR-0046)
 - `NotebookEdit` or any Jupyter-specific tool
 - Any tool not in the list above
 
@@ -171,7 +174,7 @@ Gate 1 is a blocking human-approval gate. The orchestrator MUST:
 
 The research wave MUST:
 
-1. Spawn one or more specialist subagents via `Task` tool in parallel (max concurrency: 5).
+1. Spawn one or more specialist subagents via `Agent` tool in parallel (max concurrency: 5).
 2. Each subagent receives: goal statement, scope.md, relevant prior artifacts.
 3. Subagents operate within their defined tool lists (see AGENTS.md agent-class table).
 
@@ -254,7 +257,7 @@ plan:
 The implement wave executor MUST:
 
 1. Topologically sort tasks from `scope.md plan` section.
-2. Execute independent tasks in parallel (max concurrency: 3 simultaneous `Task` calls).
+2. Execute independent tasks in parallel (max concurrency: 3 simultaneous `Agent` calls).
 3. Execute dependent tasks only after all dependencies complete with status `done`.
 
 ### 7.2 Task status tracking
@@ -464,13 +467,14 @@ See §10.1 for the full schema. Additional constraints:
 {
   "schema_version": "1",
   "name": "specorator",
+  "version": "<semver>",
   "description": "<string, non-empty>",
   "commands": [ ... ],
   "agents": [ ... ]
 }
 ```
 
-All five fields are required. Missing or empty fields MUST cause `build-claude-plugin.ts --check` to exit non-zero.
+All six fields are required. Missing or empty fields MUST cause `build-claude-plugin.ts --check` to exit non-zero.
 
 ### 14.2 commands array entry schema
 
@@ -506,19 +510,19 @@ The `commands` array MUST contain one entry for every `.md` file under `.claude/
 
 ## 15 settings.json agent declaration (SPEC-ORCH-015)
 
-**Governs:** `.claude/settings.json` `mcpServers` and agent fields.
+**Governs:** Plugin-bundle `settings.json` (the `settings.json` packaged inside the plugin bundle, not `.claude/settings.json`).
 
 ### 15.1 Orchestrator agent entry
 
-The orchestrator agent MUST appear in `.claude/settings.json` under `agents`:
+The plugin-bundle `settings.json` MUST declare the orchestrator at the top level:
 
 ```json
 {
-  "name": "orchestrator",
-  "description": "Goal-oriented session orchestrator. Routes slash commands to specialist subagents; drives goal-loop for open-ended goals.",
-  "agent_file": ".claude/agents/orchestrator.md"
+  "agent": "orchestrator"
 }
 ```
+
+This top-level `"agent"` key identifies the primary agent for the plugin bundle, satisfying REQ-ORCH-018. It MUST NOT be nested under an `agents` array.
 
 ### 15.2 No MCP server changes
 
@@ -576,7 +580,7 @@ On violation, the script MUST emit:
 
 ```
 ERROR [R-ORCH-TOOLS] .claude/agents/orchestrator.md: tools list does not match SPEC-ORCH-001.
-  Expected: Task, Read, Write, Edit, Bash, WebSearch, WebFetch, TodoWrite, mcp__github__*
+  Expected: Agent, AskUserQuestion, Read, Write, Edit, Bash, WebSearch, WebFetch, TodoWrite, mcp__github__*
   Found:    <actual list>
 ```
 
@@ -716,7 +720,7 @@ interface ReviewSummary {
 | ID | Requirement | Source |
 |---|---|---|
 | NFR-ORCH-001 | Goal-loop session initialisation (scope.md creation) MUST complete within 60 seconds of user approval. | REQ-ORCH-007 |
-| NFR-ORCH-002 | Max 5 parallel Task calls during research wave; max 3 during implement wave. | REQ-ORCH-009, REQ-ORCH-013 |
+| NFR-ORCH-002 | Max 5 parallel Agent calls during research wave; max 3 during implement wave. | REQ-ORCH-009, REQ-ORCH-013 |
 | NFR-ORCH-003 | Stall detection MUST trigger within 30 seconds of threshold breach. | REQ-ORCH-014 |
 | NFR-ORCH-004 | Slash-command passthrough MUST add < 200ms latency vs direct subagent invocation. | REQ-ORCH-005 |
 | NFR-ORCH-005 | `--check` MUST pass (exit 0) before any write to `dist/claude-plugin`. | REQ-ORCH-019 |
@@ -814,8 +818,8 @@ These acceptance criteria gate the `/spec:review` stage. Each maps to one or mor
 | AC-ORCH-004 | WHEN `build-claude-plugin.ts --check` is run against a valid manifest, the system SHALL exit 0 with no writes. | TEST-ORCH-027 |
 | AC-ORCH-005 | WHEN `build-claude-plugin.ts --check` detects a diff, the system SHALL exit 1 and print a unified diff. | TEST-ORCH-028 |
 | AC-ORCH-006 | WHEN a slash command is received, the system SHALL route it to the specialist subagent without orchestration scaffolding. | TEST-ORCH-034 |
-| AC-ORCH-007 | WHEN the implement wave runs, the system SHALL not exceed 3 concurrent Task calls. | TEST-ORCH-009 |
-| AC-ORCH-008 | WHEN the research wave runs, the system SHALL not exceed 5 concurrent Task calls. | TEST-ORCH-010 |
+| AC-ORCH-007 | WHEN the implement wave runs, the system SHALL not exceed 3 concurrent Agent calls. | TEST-ORCH-009 |
+| AC-ORCH-008 | WHEN the research wave runs, the system SHALL not exceed 5 concurrent Agent calls. | TEST-ORCH-010 |
 | AC-ORCH-009 | WHEN check-agents.ts runs, the system SHALL flag any orchestrator.md tools deviation as a CI failure. | TEST-ORCH-032 |
 | AC-ORCH-010 | WHEN a full session completes, the system SHALL write session-summary.md before terminating. | TEST-ORCH-033 |
 
