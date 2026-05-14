@@ -264,9 +264,7 @@ function toGhItem(kind: "issue" | "pull-request", raw: RawGhListItem | RawGhPrIt
     // Use the count from the REST response when present; emit null (not 0)
     // when absent so buildNextFrontmatter preserves the previously-archived
     // value rather than overwriting it with a spurious zero.
-    comments_count: Array.isArray(raw.comments)
-      ? raw.comments.length
-      : (raw.comments != null ? raw.comments : null),
+    comments_count: raw.comments != null ? raw.comments : null,
     // 0 signals "not fetched by this sync run" — the archive workflow is
     // the only source of real event totals. buildNextFrontmatter preserves
     // the existing archived value when it sees 0 here.
