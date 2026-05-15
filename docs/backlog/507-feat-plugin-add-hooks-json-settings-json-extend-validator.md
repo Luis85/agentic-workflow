@@ -14,7 +14,7 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:38:25Z
-updated_at: 2026-05-14T03:24:20Z
+updated_at: 2026-05-14T18:10:29Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 5f2b1248fe89967a2a9dba313ed2894cc7754d0f
+merge_commit_sha: 4ab6e74a3ce7cbbb33eb4ba2fc1b7dca8457e915
 base_ref: develop
 head_ref: feat/p1-plugin-foundations
 review_count: null

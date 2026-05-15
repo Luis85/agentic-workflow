@@ -6,8 +6,8 @@ type_locked: false
 title: "improvement: expose Specorator scripts via bin/ in plugin package"
 aliases:
   - "improvement: expose Specorator scripts via bin/ in plugin package"
-state: open
-state_reason: null
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/449
 author: Luis85
 labels:
@@ -19,8 +19,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-09T22:59:57Z
-updated_at: 2026-05-09T23:02:58Z
-closed_at: null
+updated_at: 2026-05-14T17:53:10Z
+closed_at: 2026-05-14T17:53:10Z
 comments_count: 0
 events_count: 0
 locked: false

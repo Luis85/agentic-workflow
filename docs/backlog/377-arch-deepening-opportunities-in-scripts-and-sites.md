@@ -6,8 +6,8 @@ type_locked: false
 title: "arch: deepening opportunities in scripts/ and sites/ — frontmatter, check-runner, markdown reader"
 aliases:
   - "arch: deepening opportunities in scripts/ and sites/ — frontmatter, check-runner, markdown reader"
-state: open
-state_reason: null
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/377
 author: Luis85
 labels:
@@ -21,8 +21,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-08T14:40:08Z
-updated_at: 2026-05-09T16:51:10Z
-closed_at: null
+updated_at: 2026-05-14T15:31:56Z
+closed_at: 2026-05-14T15:31:56Z
 comments_count: 1
 events_count: 0
 locked: false

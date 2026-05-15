@@ -6,7 +6,7 @@ type_locked: false
 title: "fix(ci): fix pages.yml trigger — main+paths, add workflow_call (#491)"
 aliases:
   - "fix(ci): fix pages.yml trigger — main+paths, add workflow_call (#491)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/509
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:40:58Z
-updated_at: 2026-05-14T03:27:56Z
-closed_at: null
+updated_at: 2026-05-14T10:20:21Z
+closed_at: 2026-05-14T10:20:18Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: aed5f967e2c6d4c8c9a472eef64ea10de681c504
+merged: true
+merged_at: 2026-05-14T10:20:18Z
+merge_commit_sha: 34ccffa784efda768a22166d470d5cef2bf2ee15
 base_ref: develop
 head_ref: feat/p1-pages-trigger-fix
 review_count: null
