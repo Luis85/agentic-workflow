@@ -2,7 +2,7 @@ filters:
   and:
     - 'file.path.startsWith("docs/goals/")'
     - 'file.ext == "md"'
-    - 'file.name != "README"'
+    - 'file.name != "README.md"'
 formulas:
   title: 'note.title'
   status: 'note.status'
