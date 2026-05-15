@@ -1,9 +1,10 @@
 {
   "name": "developer-tools",
   "version": "1.0.0",
-  "description": "Developer utilities and scheduled operational bots — compression, commit messages, code review, token management, dependency triage, and documentation drift detection.",
+  "description": "Developer utilities and scheduled operational bots — compression, commit messages, code review, token management, session goal design, dependency triage, and documentation drift detection.",
   "capabilities": [
-    "token-review"
+    "token-review",
+    "create-goal"
   ],
   "agents": [],
   "skills": [
@@ -11,12 +12,16 @@
     ".claude/skills/caveman-commit",
     ".claude/skills/caveman-help",
     ".claude/skills/caveman-review",
+    ".claude/skills/create-goal",
     ".claude/skills/github-project-setup",
     ".claude/skills/grill",
     ".claude/skills/review-fix",
     ".claude/skills/token-budget-review"
   ],
-  "commands": [".claude/commands/token-review.md"],
+  "commands": [
+    ".claude/commands/create-goal.md",
+    ".claude/commands/token-review.md"
+  ],
   "bots": [
     "agents/operational/actions-bump-bot",
     "agents/operational/dep-triage-bot",
@@ -33,7 +38,8 @@
     "Commit messages (caveman-commit)",
     "Review findings and isolated worktree plans (review-fix)",
     "Token budget audit report (token-budget-review)",
-    "GitHub Projects setup (github-project-setup)"
+    "GitHub Projects setup (github-project-setup)",
+    "Session goal document at docs/goals/<slug>.md with stop-hook condition string (create-goal)"
   ],
   "quality_gates": [
     "Operational bots run via scheduled workflow — not triggered by spec stages",
@@ -48,7 +54,7 @@
         "properties": {
           "tool": {
             "type": "string",
-            "enum": ["caveman", "caveman-commit", "caveman-help", "caveman-review", "github-project-setup", "grill", "review-fix", "token-budget-review"],
+            "enum": ["caveman", "caveman-commit", "caveman-help", "caveman-review", "create-goal", "github-project-setup", "grill", "review-fix", "token-budget-review"],
             "description": "The developer tool skill to invoke."
           },
           "args": {

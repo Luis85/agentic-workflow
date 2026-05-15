@@ -44,6 +44,9 @@ Where every markdown artifact in this kit lives, who owns it, and how it evolves
 │   │   └── <name>.md
 │   ├── glossary/                            # one file per term (per ADR-0010)
 │   │   └── <slug>.md                        # docs/glossary/<slug>.md, e.g. quality-gate.md
+│   ├── goals/                               # session goal documents (owned by /create-goal skill)
+│   │   ├── README.md                        # entry point: naming rules, status values, session log convention
+│   │   └── <slug>.md                        # one file per goal; living — append session log entries at each sitting
 │   ├── backlog/                             # Obsidian-compatible mirror of every GitHub issue and PR with Specorator roadmap overlay (sync:backlog + agents)
 │   │   ├── README.md                        # entry point: naming rules, schema, sync and drift-check commands
 │   │   └── <number>-<slug>.md               # one file per issue or PR; sync-owned fields + Specorator-owned fields
@@ -240,6 +243,8 @@ The root `README.md` is the public repository entry point and is exempt from thi
 | `docs/steering/*` | Human | Updated as project evolves |
 | `docs/adr/NNNN-*.md` | Architect / any agent that flags | **Immutable from creation** per ADR-0001: only YAML `status` (proposed → accepted → deprecated → superseded) and `supersedes` / `superseded-by` pointers may change. Body (Context, Decision, Alternatives, Consequences) is frozen on creation. To revise rationale, supersede via new ADR. |
 | `docs/CONTEXT.md`, `docs/CONTEXT-MAP.md`, `docs/contexts/*.md` | `domain-context` skill | Additive, agent-updated |
+| `docs/goals/README.md` | `create-goal` skill (initial); Repo maintainers | Living entry point; updated when conventions change |
+| `docs/goals/<slug>.md` | `create-goal` skill | Living — refine in place; session log section is append-only |
 | `docs/glossary/<slug>.md` | `new-glossary-entry` skill | Additive, agent-updated; refine in place with dated note. Renames create a new file with the old slug in `aliases:`; deprecated entries remain as historical record |
 | `docs/UBIQUITOUS_LANGUAGE.md` | `ubiquitous-language` skill (**deprecated by [ADR-0010](adr/0010-shard-glossary-into-one-file-per-term.md)**) | Frozen for new content; kept readable for projects on earlier template versions |
 | `docs/obsidian/README.md` | Repo maintainers | Living setup guide for the optional Obsidian UI layer |
@@ -525,6 +530,7 @@ The 11 intake folders enumerated in this sink (`inputs/`, `specs/`, `discovery/`
 
 These skills append to cross-workflow files:
 
+- `create-goal` → `docs/goals/<slug>.md` (via `/create-goal`). Goal documents are living — refine in place; append session log entries at each sitting boundary.
 - `record-decision` → `docs/adr/NNNN-<slug>.md` (via `/adr:new`).
 - `product-page` → `sites/src/` (Astro pages, components, content collections), `sites/public/` assets, and optionally `.github/workflows/pages.yml`.
 - `domain-context` → `docs/CONTEXT.md` (or `CONTEXT-MAP.md` + `contexts/<name>.md`).

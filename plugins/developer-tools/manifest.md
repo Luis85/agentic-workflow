@@ -1,19 +1,22 @@
 ---
 name: developer-tools
 version: 1.0.0
-description: Developer utilities and scheduled operational bots — compression, commit messages, code review, token management, dependency triage, and documentation drift detection.
+description: Developer utilities and scheduled operational bots — compression, commit messages, code review, token management, session goal design, dependency triage, and documentation drift detection.
 capabilities:
   - token-review
+  - create-goal
 skills:
   - .claude/skills/caveman
   - .claude/skills/caveman-commit
   - .claude/skills/caveman-help
   - .claude/skills/caveman-review
+  - .claude/skills/create-goal
   - .claude/skills/github-project-setup
   - .claude/skills/grill
   - .claude/skills/review-fix
   - .claude/skills/token-budget-review
 commands:
+  - .claude/commands/create-goal.md
   - .claude/commands/token-review.md
 bots:
   - agents/operational/actions-bump-bot
@@ -30,6 +33,7 @@ outputs:
   - Review findings and isolated worktree plans (review-fix)
   - Token budget audit report (token-budget-review)
   - GitHub Projects setup (github-project-setup)
+  - Session goal document at docs/goals/<slug>.md with stop-hook condition string (create-goal)
 quality_gates:
   - Operational bots run via scheduled workflow — not triggered by spec stages
   - Bot PROMPT.md is the source of truth the scheduled run loads
@@ -57,6 +61,7 @@ The developer-tools plugin provides developer utilities and scheduled operationa
 | `caveman-commit` | Compressed conventional commit message generator |
 | `caveman-help` | Help for caveman mode commands |
 | `caveman-review` | Compressed code review output |
+| `create-goal` | Interview-driven session goal design; produces docs/goals/<slug>.md and a /goal stop-hook condition |
 | `github-project-setup` | Configure GitHub Projects board for a feature |
 | `grill` | Interrogate a plan/design/requirement one question at a time |
 | `review-fix` | Turn a review finding into an isolated worktree + plan |

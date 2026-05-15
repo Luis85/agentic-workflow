@@ -24,6 +24,7 @@ One-line pointers into `.claude/memory/`. Read first. See [`README.md`](./README
 - **Memory edits are docs-only** — no changeset, no bundling with code. See [`feedback_memory_edits.md`](./feedback_memory_edits.md).
 - **No premature draft PRs** — open PRs only when the slice is actively in flight; not as speculative breakdown. See [`feedback_no_premature_draft_prs.md`](./feedback_no_premature_draft_prs.md).
 - **Token-budget review** — run `/token-review` quarterly or pre-release; emits per-area cleanup plan. See [`token-budget-review`](../skills/token-budget-review/SKILL.md).
+- **Session goals** — design a verifiable stop-hook condition before a long session with `/create-goal [slug]`; produces `docs/goals/<slug>.md`. See [`create-goal`](../skills/create-goal/SKILL.md).
 - **Inputs ingestion** — land work packages in `inputs/`; consult at intake; no auto-extract. See [`docs/inputs-ingestion.md`](../../docs/inputs-ingestion.md).
 - **Release dispatch** — 4 gotchas (default-branch ref, prerelease `--tag`, job-perm equality, TP Environment field). See [`feedback_release_dispatch.md`](./feedback_release_dispatch.md).
 
