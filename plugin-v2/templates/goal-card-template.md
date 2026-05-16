@@ -94,7 +94,7 @@ Where a reviewer goes to reconstruct what this goal did.
 - **State:** `goals/<slug>/goal-state.md` — frontmatter, body sections, and `## History` (append-only).
 - **Reviews:** `goals/<slug>/reviews/*.md` — one per iteration, per-criterion verdicts.
 - **Decisions:** `goals/<slug>/decisions.md` — appended each iteration, including `## Human Approval` blocks.
-- **Actions:** `goals/<slug>/actions/*.md` — one log per executed action set, with evidence links.
+- **Actions:** `goals/<slug>/actions/iter-<n>/*.md` — one log per executed action, namespaced by iteration to keep recurring-goal evidence immutable.
 - **Trace command:** `/goal:trace <slug> [iter]` reconstructs end-to-end.
 
 ## See also

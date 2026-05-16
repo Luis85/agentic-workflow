@@ -41,7 +41,7 @@ Confirm before starting:
 ### 3. Decide
 
 - Spawn one decider.
-- Reads `orientation.md`, `goal-state.md`, prior `decisions.md` blocks, prior `actions/*`, prior `reviews/*`.
+- Reads `orientation.md`, `goal-state.md`, prior `decisions.md` blocks, prior `actions/iter-*/*` (cross-iteration glob), prior `reviews/*`.
 - Appends a new decision-set block to `goals/<slug>/decisions.md` shaped per [`../../templates/decision-template.md`](../../templates/decision-template.md).
 - Reports the decision-set id and the gate breakdown to the human.
 

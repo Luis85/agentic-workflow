@@ -17,7 +17,7 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 
 - `goals/<slug>/goal-state.md` — intent, constraints, current iteration, and the act-gate-cleared row in `## History` that names the approved decision-set id.
 - `goals/<slug>/decisions.md` — the decision set you are executing. Read the entire block, not just your action.
-- The previous `goals/<slug>/actions/*.md` for prior iterations — to know what was done before, what failed, what was skipped.
+- The previous `goals/<slug>/actions/iter-*/*.md` (cross-iteration glob; action logs are namespaced by iteration per Step 9 below) — to know what was done before, what failed, what was skipped.
 - `goals/<slug>/orientation.md` — for context only; do not re-derive decisions from it.
 - `../templates/action-log-template.md` — the canonical shape of your output.
 

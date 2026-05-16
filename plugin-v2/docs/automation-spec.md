@@ -142,7 +142,7 @@ Each agent's `## Procedure` and `## Outputs` MUST only reference write paths the
 | `observer` | `goals/<slug>/observations/*.md` |
 | `orienter` | `goals/<slug>/orientation.md` (+ archive of prior) |
 | `decider` | `goals/<slug>/decisions.md` |
-| `actor` | `goals/<slug>/actions/*.md` |
+| `actor` | `goals/<slug>/actions/iter-<n>/<action-id>.md` |
 | `loop-reviewer` | `goals/<slug>/reviews/*.md` |
 | `goal-critic`, `signal-deduper`, `risk-scout` | — (consult-only) |
 

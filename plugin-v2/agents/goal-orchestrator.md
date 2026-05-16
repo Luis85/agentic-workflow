@@ -17,7 +17,7 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
 
 - `docs/method.md` (the Goal Loop definition — especially the four phases, the goal and act gates, and the four loop-closure outcomes).
 - `goals/<slug>/goal-state.md` (the active goal and current phase pointer).
-- The most recent artifact for the current phase (e.g. latest `observations/*.md`, current `orientation.md`, latest entry in `decisions.md`, latest `actions/*.md`, latest `reviews/*.md`).
+- The most recent artifact for the current phase (e.g. latest `observations/*.md`, current `orientation.md`, latest entry in `decisions.md`, latest `actions/iter-<n>/*.md` for the current iteration, latest `reviews/*.md`).
 - `../templates/goal-state-template.md` — the canonical shape of the state file.
 
 ## Procedure

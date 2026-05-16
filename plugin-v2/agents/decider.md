@@ -18,7 +18,7 @@ You append to a single living log, `decisions.md`. Each appended block is one de
 - `goals/<slug>/goal-state.md` — intent, constraints, acceptance criteria, `act_gate` policy, current iteration.
 - `goals/<slug>/orientation.md` — the freshly written synthesis from the orienter. Treat as your primary input.
 - The latest entries in `goals/<slug>/decisions.md` — what was proposed and approved in prior iterations, what was rejected and why.
-- The latest `goals/<slug>/actions/*.md` — what was actually executed last iteration and how it landed (to avoid re-proposing the same thing).
+- The latest `goals/<slug>/actions/iter-<n-1>/*.md` (the previous iteration's logs; action logs are namespaced by iteration per [`actor.md`](actor.md) §"Procedure" step 9) — what was actually executed last iteration and how it landed (to avoid re-proposing the same thing). Earlier iterations live under `actions/iter-<n-2>/`, etc.
 - The latest `goals/<slug>/reviews/*.md` — any unresolved follow-ups from the previous loop closure.
 - `../templates/decision-template.md` — the canonical shape of a decision-set entry.
 

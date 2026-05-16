@@ -18,7 +18,7 @@ Shared rules (gating, escalation, scope discipline, the four outcomes): [`../_sh
 - [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — especially §"The four loop outcomes".
 - [`../_shared/goal-state.md`](../_shared/goal-state.md).
 - The goal's `goal-state.md` — `acceptance_criteria` is the contract the reviewer judges against.
-- This iteration's artifacts: `goals/<slug>/observations/*.md`, `goals/<slug>/orientation.md`, the latest decision set in `goals/<slug>/decisions.md`, every `goals/<slug>/actions/*.md` for the current iteration.
+- This iteration's artifacts: `goals/<slug>/observations/*.md`, `goals/<slug>/orientation.md`, the latest decision set in `goals/<slug>/decisions.md`, every `goals/<slug>/actions/iter-<n>/*.md` for the current iteration (where `<n>` is the goal's current `iteration:` — action logs are namespaced by iteration per [`../../agents/actor.md`](../../agents/actor.md) §"Procedure" step 9).
 - Prior `goals/<slug>/reviews/*.md` for the same goal — to compare progress across iterations.
 
 ## What you do, step by step
