@@ -55,6 +55,7 @@ A working Goal Loop session typically looks like this:
 
 Beyond the primary context above, the plugin ships:
 
+- [`docs/domain-model.md`](docs/domain-model.md) — single-read type map of every domain entity. Use to onboard fast.
 - [`docs/glossary.md`](docs/glossary.md) — 5-minute orientation for domain-neutral readers.
 - [`docs/troubleshooting.md`](docs/troubleshooting.md) — problem → cause → fix for common blockers.
 - [`docs/usage-patterns.md`](docs/usage-patterns.md) — the canonical five (six with policy-consultation) patterns the loop drives.

@@ -15,6 +15,7 @@ entry_point: true
 |---|---|
 | [`getting-started.md`](getting-started.md) | Guided first-loop walkthrough. Pairs with [`/goal:welcome`](../commands/goal/welcome.md). Reads in 5–10 minutes; runs in 15. **Start here on day one.** |
 | [`method.md`](method.md) | Canonical definition of the Goal Loop — phases, agents, gates, state model. The contract. |
+| [`domain-model.md`](domain-model.md) | The single-read mental model. Every domain type — Goal, Iteration, Phase, Observation, Orientation, DecisionSet, ActionLog, Review, History, Health — documented with shape, ownership, lifecycle, transformations. Read this once before deep work. |
 | [`ooda-foundations.md`](ooda-foundations.md) | Background primer on Boyd's OODA loop and how Goal Loop instantiates it. |
 | [`goal-orientation.md`](goal-orientation.md) | Why explicit goals beat implicit ones, what makes an acceptance criterion falsifiable, plus the Goal Quality Checklist. |
 | [`session-goal-best-practices.md`](session-goal-best-practices.md) | How to formulate a high-quality session goal — falsifiable, bounded, single-outcome, with a clear stop condition. Pairs with `/create-goal` and `/set-goal`; complements but does not replace Goal Loop iteration goals. |
@@ -64,6 +65,7 @@ entry_point: true
 
 ## Reading paths
 
+- **Need the whole mental model in one read.** Open `domain-model.md` — every type, every relationship, every transformation in a single page. The map; `method.md` and the per-template files are the territory.
 - **Brand new — first 10 minutes.** Run [`/goal:welcome`](../commands/goal/welcome.md) — it walks you through the concept and runs a hello-world iteration with you. Reading-first equivalent: [`getting-started.md`](getting-started.md). Either path gets you to a working loop without reading the rest of the docs.
 - **Brand new to the plugin.** Read `method.md`, then `glossary.md` (5 minutes), then pick a pattern in `usage-patterns.md`, then read the example that matches.
 - **Need OODA context.** Read `ooda-foundations.md` first, then `method.md`.

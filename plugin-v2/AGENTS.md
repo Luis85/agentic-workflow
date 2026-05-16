@@ -19,9 +19,10 @@ The authoritative method definition is [`docs/method.md`](docs/method.md). Read 
 
 1. **`memory/constitution.md`** — ten governing principles. Override only with explicit human approval and an amendment.
 2. **`docs/method.md`** — the full Goal Loop method, vocabulary, and state model.
-3. **`docs/goal-orientation.md`** — what makes a goal worth running and an acceptance criterion falsifiable. Helpful before the first `/goal:start`.
-4. **`docs/usage-patterns.md`** — the canonical use-case patterns (issue resolution, daily brief, incident triage, release readiness, continuous awareness).
-5. **The active goal's `goals/<slug>/goal-state.md`** — current phase, iteration, and history.
+3. **`docs/domain-model.md`** — the single-read type map. Read this once; use the targeted docs after. Saves you from chasing cross-references across 20 files to assemble the mental model.
+4. **`docs/goal-orientation.md`** — what makes a goal worth running and an acceptance criterion falsifiable. Helpful before the first `/goal:start`.
+5. **`docs/usage-patterns.md`** — the canonical use-case patterns (issue resolution, daily brief, incident triage, release readiness, continuous awareness).
+6. **The active goal's `goals/<slug>/goal-state.md`** — current phase, iteration, and history.
 
 ## Operating rules
 
