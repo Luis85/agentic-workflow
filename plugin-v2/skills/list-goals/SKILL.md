@@ -60,7 +60,13 @@ Then print the table:
 The `next_command` per row:
 
 - `status: active` → `/goal:status <slug>`
-- `status: paused` → `/goal:run <slug>`
+- `status: paused` → derive from `current_phase` (pause is allowed mid-iteration per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Re-entry / resume rules"; `/goal:run` rejects every mid-iteration phase):
+  - `scope` or `observe` (head of a fresh iteration) → `/goal:run <slug>`
+  - `orient` → `/goal:orient <slug>`
+  - `decide` → `/goal:decide <slug>`
+  - `act` → `/goal:act <slug>`
+  - `review` → `/goal:review <slug>`
+  - `closed` → `(terminal; treat as done — should not normally pair with `paused`, surface as state drift)`
 - `status: blocked` → `/goal:trace <slug>`
 - `status: done` → `(closed; archive only)`
 - `status: cancelled` → `(closed; archive only)`
