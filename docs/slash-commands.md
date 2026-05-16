@@ -10,7 +10,7 @@ Claude Code users can invoke these commands directly. Non-Claude users should tr
 <!-- BEGIN GENERATED: slash-commands -->
 ```
 # Top-level:
-/token-review
+/create-goal   /token-review
 
 # Decisions:
 /adr:new

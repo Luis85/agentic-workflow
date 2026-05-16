@@ -117,7 +117,7 @@ Plus body sections (Skips, Blocks, Hand-off notes, Open clarifications). Canonic
 <!-- BEGIN GENERATED: slash-commands -->
 ```
 # Top-level:
-/token-review
+/create-goal   /token-review
 
 # Decisions:
 /adr:new

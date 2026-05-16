@@ -78,6 +78,7 @@ The canonical v1.0 track taxonomy is frozen in [ADR-0026](../../docs/adr/0026-fr
 
 | Skill | Triggers when… | Output |
 |---|---|---|
+| [`create-goal/`](create-goal/SKILL.md) | "create a goal", "set session goal", "help me define a goal", `/create-goal`, before starting a long session | `docs/goals/<slug>.md` (lazy); emits stop-hook condition string for `/goal` |
 | [`product-page/`](product-page/SKILL.md) | "product page", "landing page", "homepage", "website", "GitHub Pages", or new project/product start | `sites/index.html` + `sites/` assets; optional `.github/workflows/pages.yml` |
 | [`domain-context/`](domain-context/SKILL.md) | new domain concept; context boundary shifts; "context map" | `docs/CONTEXT.md` (lazy) |
 | [`new-glossary-entry/`](new-glossary-entry/SKILL.md) | new term coined; terminology disagreement; "glossary"; `/glossary:new "<term>"` | `docs/glossary/<slug>.md` (one file per term, per [ADR-0010](../../docs/adr/0010-shard-glossary-into-one-file-per-term.md)) |

@@ -69,6 +69,7 @@ Each "work happens here" folder ships either absent or containing only its top-l
 | `stock-taking/` | Per-engagement legacy inventories. | `stock-taking/README.md` only (or absent). No `stock-taking/<slug>/`. |
 | `sales/` | Per-deal sales cycle state. | `sales/README.md` only (or absent). No `sales/<deal>/`. |
 | `docs/backlog/` | Canonical Obsidian-compatible mirror of every GitHub issue and PR, with Specorator roadmap overlay. Replaces ADR-0031's `issues/` root folder and the `sync-github-archive` archive folders (`docs/issues/`, `docs/pull-requests/`). | `docs/backlog/README.md` only (or absent). No `docs/backlog/<number>-<slug>.md`. |
+| `docs/goals/` | Session goal documents produced by `/create-goal`; project-specific state that must not leak into the template release. | `docs/goals/README.md` only (stubified). No `docs/goals/<slug>.md`. |
 
 `examples/` is **not** an intake folder. It is a demonstration zone whose purpose is to show consumers what a real project that adopted the template would produce. `examples/` ships as authored.
 
