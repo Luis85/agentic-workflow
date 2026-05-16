@@ -173,8 +173,13 @@ Ten short articles govern the method. Read them before deviating: [`memory/const
 
 MIT — see [`LICENSE`](LICENSE).
 
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) — the short version — and [`docs/contributing.md`](docs/contributing.md) — the deep dive (fork-vs-overlay decision, per-surface rubric, verification checklist).
+
 ## Project files
 
 - [`CHANGELOG.md`](CHANGELOG.md) — versioned release history.
 - [`SECURITY.md`](SECURITY.md) — security policy and vulnerability disclosure.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contributor entry point.
 - [`LICENSE`](LICENSE) — MIT.

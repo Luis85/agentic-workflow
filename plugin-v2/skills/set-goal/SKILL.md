@@ -1,6 +1,6 @@
 ---
 name: set-goal
-description: Run a structured intake interview to draft a well-formed Goal Loop goal — intent, constraints, falsifiable acceptance criteria, mode, cadence, observe sources, and act-gate policy — then write or amend goals/<slug>/goal-state.md from the canonical template. Enforces the clarity gate on acceptance criteria (loops on any criterion that is not falsifiable) and the goal gate (no advance until the human signs off). Use when starting a new goal, scoping a problem, defining acceptance, amending an existing goal mid-loop, or when the user mentions "/goal:start", "define a goal", "scope this problem", "draft a goal", "amend the goal", "tighten the acceptance criteria", "set goal", "set the goal".
+description: Run a structured intake interview to draft a well-formed Goal Loop goal — intent, constraints, falsifiable acceptance criteria, mode, cadence, observe sources, and act-gate policy — then write or amend goals/<slug>/goal-state.md from the canonical template. Enforces the clarity gate on acceptance criteria (loops on any criterion that is not falsifiable) and the goal gate (no advance until the human signs off). Use when starting a new goal, scoping a problem, defining acceptance, amending an existing goal mid-loop, or when the user mentions "/goal:start", "define a goal", "scope this problem", "draft a goal", "amend the goal", "tighten the acceptance criteria".
 argument-hint: [goal-slug]
 ---
 

@@ -126,3 +126,20 @@ These rules apply to every recipe above. Violating any one of them collapses the
 - [`customizing.md`](customizing.md) — broader extension points.
 - [`usage-patterns.md`](usage-patterns.md) — which goal shapes typically need a cadence.
 - [`memory/constitution.md`](../memory/constitution.md) — the gates a scheduler must not weaken.
+
+## Periodic Notes integration (Obsidian)
+
+For recurring goals on a daily cadence, adopters can wire daily briefs to Obsidian's **Periodic Notes** plugin (`liamcain/obsidian-periodic-notes`) so each day's brief shows up in the Daily Notes calendar.
+
+**Setup:**
+
+1. Install Periodic Notes.
+2. In its Settings, set **Daily Notes folder** to `goals/<your-recurring-goal-slug>/archive/brief/`.
+3. Set **Daily Notes format** to `YYYY-MM-DD`.
+4. Configure your scheduler (cron / GitHub Actions / systemd from the recipes above) to also write a date-only-named copy of `brief.md` to `goals/<slug>/archive/brief/<YYYY-MM-DD>.md` after each `/goal:run`.
+
+Now your daily briefs surface in Obsidian's calendar view; clicking a date opens the brief from that day.
+
+**Why date-only filenames here**
+
+The brief archive convention in the plugin is `<iso-timestamp>.md` (e.g. `2026-01-15T07-30-00.md`). Periodic Notes only matches date-only filenames. Adopters who want both keep the iso-timestamp archive **and** symlink (or duplicate, if symlinks aren't an option on their platform) to a date-only filename in the same folder. The plugin itself doesn't ship this — it's a per-adopter scheduler concern.

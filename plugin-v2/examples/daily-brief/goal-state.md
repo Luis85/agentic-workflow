@@ -3,6 +3,8 @@ title: "EXAMPLE — Goal State — atlas-daily-brief"
 description: "EXAMPLE — do not consume. Worked goal-state.md for the daily-brief narrative in docs/examples/daily-brief.md."
 example: true
 slug: atlas-daily-brief
+aliases:
+  - "Keep me oriented across project Atlas every morning so I know the day's top three actions."
 intent: "Keep me oriented across project Atlas every morning so I know the day's top three actions."
 constraints:
   - No actions taken without the human approving each one.
@@ -42,7 +44,8 @@ updated_at: 2026-01-15T08:00:00Z
 
 # Goal — atlas-daily-brief
 
-> **EXAMPLE — do not consume.** This file is a worked example referenced from [`../../docs/examples/daily-brief.md`](../../docs/examples/daily-brief.md).
+> [!warning] Example only — do not consume
+> This file is a worked example referenced from [`../../docs/examples/daily-brief.md`](../../docs/examples/daily-brief.md). Do not point a live orchestrator at this file.
 
 Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; only the orchestrator writes here.
 

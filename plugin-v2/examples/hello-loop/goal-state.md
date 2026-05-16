@@ -3,6 +3,8 @@ title: "EXAMPLE — Goal State — hello-loop"
 description: "EXAMPLE — seed for /goal:welcome's hello-world path. The welcome skill copies this file into goals/hello-loop/goal-state.md (stripping example: true and the body notice) so a brand-new user can run one full iteration end-to-end."
 example: true
 slug: hello-loop
+aliases:
+  - "Confirm the goal-loop plugin runs end-to-end in this project."
 intent: "Confirm the goal-loop plugin runs end-to-end in this project."
 constraints:
   - Do not edit anything outside goals/hello-loop/.
@@ -28,7 +30,8 @@ updated_at: 2026-05-16T00:00:00Z
 
 # Goal — hello-loop
 
-> **EXAMPLE — this is the seed for /goal:welcome's hello-world path.** The welcome skill copies this file into `goals/hello-loop/goal-state.md` (removing the `example: true` frontmatter line and this body notice) so a brand-new user can run one full iteration end-to-end. Do not point a live orchestrator at this file directly; let the welcome skill scaffold a clean copy.
+> [!warning] Example only — do not consume
+> Seed for `/goal:welcome`'s hello-world path. The welcome skill copies this file into `goals/hello-loop/goal-state.md` (removing the `example: true` frontmatter line and this body notice) so a brand-new user can run one full iteration end-to-end. Do not point a live orchestrator at this file directly; let the welcome skill scaffold a clean copy.
 
 Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; only the orchestrator writes here.
 

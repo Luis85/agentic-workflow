@@ -84,7 +84,7 @@ For each phase in order (Observe → Orient → Decide → Act → Review):
 
 After [`review-loop`](../review-loop/SKILL.md) finishes, it reports one of four outcomes (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"The four loop outcomes"):
 
-- **`continue`** → dispatch `goal-orchestrator` to bump `iteration`, set `current_phase: observe`, append a `## History` row. For wall-clock cadence (`mode: recurring`, scheduled), pause and report next scheduled time; for `ad-hoc` or `event-driven`, immediately loop back to Step 4 Observe.
+- **`continue`** → dispatch `goal-orchestrator` to bump `iteration`, set `current_phase: observe`, append a `## History` row. Then **stop and hand control back to the user** with the recommended next command (`/goal:run <slug>` to drive the next iteration, or wait for cadence). This skill **never auto-loops** — `/goal:run` is contractually one Observe→Review pass per invocation, even for `ad-hoc` or `event-driven` cadences. Re-invocation is the user's call.
 - **`close-met`** → dispatch `goal-orchestrator` to set `status: done`, append closing `## History` row. Report a 3-line closing summary to the user (acceptance criteria met, iterations run, artifact count). Exit.
 - **`close-abandon`** → dispatch `goal-orchestrator` to set `status: cancelled` with the abandonment rationale from the review captured in `## History`. Report and exit.
 - **`amend`** → gate with the user via `AskUserQuestion` to confirm the proposed amendment. On confirmation, dispatch [`set-goal`](../set-goal/SKILL.md) in **amend mode** against the same slug; it updates the relevant body sections and `goal-orchestrator` appends an `amend` `## History` row. Then ask whether to resume Observe immediately or pause.

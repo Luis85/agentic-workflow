@@ -3,6 +3,9 @@ goal_slug: <goal-slug>
 iteration: <n>
 action_id: <a-id from decision set>
 reversible: <Y | N>
+tags:
+  - goal-loop/artifact/action-spec
+  - goal-loop/iteration/<n>
 ---
 
 # Action Spec — <goal-slug> / iter <n> / <action_id>

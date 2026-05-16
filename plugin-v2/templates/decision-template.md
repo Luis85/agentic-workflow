@@ -1,7 +1,10 @@
 ---
 goal_slug: <goal-slug>
 iteration: <n>
-proposed_at: <ISO-8601 timestamp>
+proposed_at: <YYYY-MM-DDTHH:MM:SSZ>
+tags:
+  - goal-loop/artifact/decisions
+  - goal-loop/iteration/<n>
 ---
 
 # Decision — <goal-slug> / iter <n>
@@ -10,10 +13,36 @@ Proposed decision set for this iteration. Appended to `decisions.md` history. Ac
 
 ## Decision Set
 
-| id | action | rationale | impact (H/M/L) | confidence (H/M/L) | cost (H/M/L) | reversible (Y/N) | dependencies | gate (auto/human) |
-|---|---|---|---|---|---|---|---|---|
-| <a-1> | <one-line action> | <why — tied to orientation> | <H/M/L> | <H/M/L> | <H/M/L> | <Y/N> | <none | a-X> | <auto | human> |
-| <a-2> | <action> | <rationale> | <H/M/L> | <H/M/L> | <H/M/L> | <Y/N> | <deps> | <gate> |
+The **definition-list block(s) below are the canonical record** for each action. The summary table is for human scanning only; if it ever disagrees with the definition list, the definition list wins.
+
+### Summary (scan only)
+
+| id | action | impact | reversible | gate |
+|---|---|---|---|---|
+| <a-1> | <one-line action> | <H/M/L> | <Y/N> | <auto/human> |
+| <a-2> | <one-line action> | <H/M/L> | <Y/N> | <auto/human> |
+
+### Action `<a-1>`
+
+- **Action:** <one-line action>
+- **Rationale:** <why — tied to orientation>
+- **Impact:** <H/M/L>
+- **Confidence:** <H/M/L>
+- **Cost:** <H/M/L>
+- **Reversible:** <Y/N>
+- **Dependencies:** <none | a-X>
+- **Gate:** <auto | human>
+
+### Action `<a-2>`
+
+- **Action:** <one-line action>
+- **Rationale:** <why — tied to orientation>
+- **Impact:** <H/M/L>
+- **Confidence:** <H/M/L>
+- **Cost:** <H/M/L>
+- **Reversible:** <Y/N>
+- **Dependencies:** <none | a-X>
+- **Gate:** <auto | human>
 
 ## Recommendation
 

@@ -3,6 +3,8 @@ title: "EXAMPLE — Goal State — policy-review"
 description: "EXAMPLE — do not consume. Worked goal-state.md for the policy-consultation narrative in docs/examples/policy-consultation.md."
 example: true
 slug: policy-review
+aliases:
+  - "Synthesise stakeholder feedback on the v3 draft into a defensible v4 revision within 4 weeks."
 intent: "Synthesise stakeholder feedback on the v3 draft into a defensible v4 revision within 4 weeks."
 constraints:
   - Statutory consultation window has closed; no new submissions accepted.
@@ -43,7 +45,8 @@ updated_at: 2026-04-22T10:00:00Z
 
 # Goal — policy-review
 
-> **EXAMPLE — do not consume.** This file is a worked example referenced from [`../../docs/examples/policy-consultation.md`](../../docs/examples/policy-consultation.md).
+> [!warning] Example only — do not consume
+> This file is a worked example referenced from [`../../docs/examples/policy-consultation.md`](../../docs/examples/policy-consultation.md). Do not point a live orchestrator at this file.
 
 Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; only the orchestrator writes here.
 

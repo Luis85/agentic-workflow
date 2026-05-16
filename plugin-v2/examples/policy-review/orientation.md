@@ -4,12 +4,13 @@ description: "EXAMPLE — do not consume. Worked orientation.md for the policy-c
 example: true
 goal_slug: policy-review
 iteration: 1
-synthesised_at: 2026-04-22T09-20-00Z
+synthesised_at: 2026-04-22T09:20:00Z
 ---
 
 # Orientation — policy-review / iter 1
 
-> **EXAMPLE — do not consume.** Worked example referenced from [`../../docs/examples/policy-consultation.md`](../../docs/examples/policy-consultation.md).
+> [!warning] Example only — do not consume
+> Worked example referenced from [`../../docs/examples/policy-consultation.md`](../../docs/examples/policy-consultation.md). Do not point a live orchestrator at this file.
 
 Synthesis across all observations in this iteration. Every claim cites an observation by source-id and signal line; no speculation.
 

@@ -17,16 +17,21 @@ A session goal is a session-scoped intent — distinct from a [Goal Loop iterati
 
 ## Procedure
 
-1. **Resolve the slug.** If `$1` is `--clear`, jump to the tear-down branch in step 4. Otherwise resolve from `$1`; if missing, `Bash` `ls session-goals/*.md 2>/dev/null` and gate with `AskUserQuestion` on the discovered list. If `session-goals/` is empty, surface that and recommend [`/create-goal`](create-goal.md).
-2. **Read the session-goal file.** Verify frontmatter is complete (`slug`, `intent`, `success_criterion`, `stop_condition`, `reversibility`, `status`). Verify the body has `## Intent`, `## Success criterion`, `## Stop condition`. If anything is missing or `status: cancelled | done`, surface the gap and stop — recommend `/create-goal <slug>` to fix.
-3. **Local rubric check.** Apply the same falsifiability rubric the [`set-goal`](../skills/set-goal/SKILL.md) skill uses on `acceptance_criteria` to the session goal's `success_criterion` and `stop_condition`. If either fails, gate with `AskUserQuestion`: `Edit the goal first (recommended)` / `Activate as-is` / `Cancel`. On `Edit`, hand off to `/create-goal <slug>`.
-4. **Dispatch the [`activate-goal`](../skills/activate-goal/SKILL.md) skill.** The skill owns the tool-adapter branch:
+1. **Resolve the slug.** If `$1` is `--clear`, jump to the tear-down branch in step 5. Otherwise resolve from `$1`; if missing, `Bash` `ls session-goals/*.md 2>/dev/null` and gate with `AskUserQuestion` on the discovered list. If `session-goals/` is empty, surface that and recommend [`/create-goal`](create-goal.md).
+2. **Compose check.** Before activating, scan `goals/*/goal-state.md` for any goal with `status: active | paused | blocked`. If one or more exist, surface via `AskUserQuestion`:
+   - `Activate session goal alongside the active Goal Loop` (Recommended — they are orthogonal: one is conversation-scoped, the other is iteration-scoped)
+   - `Pause the Goal Loop while the session runs` (advanced — only useful for short sessions where loop work would distract)
+   - `Cancel — review the Goal Loop first via /goal:status`
+   Do not silently activate over an active Goal Loop.
+3. **Read the session-goal file.** Verify frontmatter is complete (`slug`, `intent`, `success_criterion`, `stop_condition`, `reversibility`, `status`). Verify the body has `## Intent`, `## Success criterion`, `## Stop condition`. If anything is missing or `status: cancelled | done`, surface the gap and stop — recommend `/create-goal <slug>` to fix.
+4. **Local rubric check.** Apply the same falsifiability rubric the [`set-goal`](../skills/set-goal/SKILL.md) skill uses on `acceptance_criteria` to the session goal's `success_criterion` and `stop_condition`. If either fails, gate with `AskUserQuestion`: `Edit the goal first (recommended)` / `Activate as-is` / `Cancel`. On `Edit`, hand off to `/create-goal <slug>`.
+5. **Dispatch the [`activate-goal`](../skills/activate-goal/SKILL.md) skill.** The skill owns the tool-adapter branch:
    - **Claude Code.** Invoke the native `/goal "<stop-condition>"` slash command (the activation skill quotes the goal's body `stop_condition` field verbatim). The native `/goal` sets the stop-hook for the session. If programmatic invocation is not available in the host's Claude Code build, fall back to printing the exact line the user should paste, e.g. `/goal "<stop-condition>"`, and ask them to confirm with `AskUserQuestion`.
    - **Codex.** Write or update top-level `SESSION-GOAL.md` with the goal's frontmatter + body. Codex reads `AGENTS.md` and `SESSION-GOAL.md` per [`.codex/instructions.md`](../.codex/instructions.md).
    - **Cursor.** Write `.cursor/rules/session-goal.mdc` with `alwaysApply: true` and the goal contents. Tear down on `/set-goal --clear` deletes the file.
-5. **Stamp the file.** `Edit` `session-goals/<slug>.md`: set `status: active`, set `activated_at` to a fresh ISO-8601 timestamp, append the activation row to `## Activation notes` with `Activated at:`, `Mechanism:`, `Cleared at: null`.
-6. **Reversibility warning.** If `reversibility: irreversible_actions_present`, surface a stronger one-line caution: "This session has irreversible actions in scope. Confirm per-action before executing." For `mixed`, surface a one-line caution. For `mostly_reversible`, skip the warning.
-7. **Confirmation.** Print one line: `Session goal active: <intent>. Stop condition: <condition>. Until stop (or /set-goal --clear).`
+6. **Stamp the file.** `Edit` `session-goals/<slug>.md`: set `status: active`, set `activated_at` to a fresh ISO-8601 timestamp, append the activation row to `## Activation notes` with `Activated at:`, `Mechanism:`, `Cleared at: null`.
+7. **Reversibility warning.** If `reversibility: irreversible_actions_present`, surface a stronger one-line caution: "This session has irreversible actions in scope. Confirm per-action before executing." For `mixed`, surface a one-line caution. For `mostly_reversible`, skip the warning.
+8. **Confirmation.** Print one line: `Session goal active: <intent>. Stop condition: <condition>. Until stop (or /set-goal --clear).`
 
 ### Tear-down branch (`/set-goal --clear`)
 

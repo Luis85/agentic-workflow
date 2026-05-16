@@ -3,6 +3,8 @@ title: "EXAMPLE — Goal State — wiki-redirect-fix"
 description: "EXAMPLE — do not consume. Worked goal-state.md for the issue-resolution narrative in docs/examples/issue-resolution.md."
 example: true
 slug: wiki-redirect-fix
+aliases:
+  - "Resolve the wiki-redirect breakage so legacy URLs land on the new article slugs without 404s."
 intent: "Resolve the wiki-redirect breakage so legacy URLs land on the new article slugs without 404s."
 constraints:
   - No changes to article content; redirect mapping only.
@@ -40,7 +42,8 @@ updated_at: 2026-01-15T11:30:00Z
 
 # Goal — wiki-redirect-fix
 
-> **EXAMPLE — do not consume.** This file is a worked example referenced from [`../../docs/examples/issue-resolution.md`](../../docs/examples/issue-resolution.md).
+> [!warning] Example only — do not consume
+> This file is a worked example referenced from [`../../docs/examples/issue-resolution.md`](../../docs/examples/issue-resolution.md). Do not point a live orchestrator at this file.
 
 Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; only the orchestrator writes here.
 

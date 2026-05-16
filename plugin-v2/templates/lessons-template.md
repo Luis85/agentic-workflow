@@ -2,8 +2,11 @@
 title: Lessons — <goal-slug>
 goal_slug: <goal-slug>
 iteration_count: <total iterations run, including the closing one>
-closed_at: <ISO-8601 timestamp of close-met or close-abandon>
+closed_at: <YYYY-MM-DDTHH:MM:SSZ>
 outcome: <close-met | close-abandon>
+tags:
+  - goal-loop/artifact/lessons
+  - goal-loop/outcome/<outcome>
 ---
 
 > Filled by the human at goal closure (and optionally every Nth iteration on long-running goals). In extended mode, the `loop-reviewer` may draft this file from `reviews/*.md`; the human owns the final wording.

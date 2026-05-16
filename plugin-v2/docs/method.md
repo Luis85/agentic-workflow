@@ -134,6 +134,24 @@ After Review, one of four outcomes:
                                                   current_phase: closed)            scope re-entry)
 ```
 
+> **Modern renderer / mobile?** The same flow as a Mermaid diagram:
+
+```mermaid
+flowchart TD
+    scope[scope<br/>set-goal owns] --> goal["GOAL<br/>intent + constraints +<br/>acceptance + mode"]
+    goal -->|human-signed| orch[goal-orchestrator<br/>conductor / gating]
+    orch --> obs[OBSERVE<br/>observer × N<br/>parallel scan]
+    obs --> ori[ORIENT<br/>orienter<br/>synthesise vs<br/>goal + history]
+    ori --> dec[DECIDE<br/>decider<br/>rank options]
+    dec -->|human gate Act| act[ACT<br/>actor × M<br/>execute approved set]
+    act --> rev[REVIEW<br/>loop-reviewer<br/>vs acceptance]
+    rev -->|continue| obs
+    rev -->|close-met / close-abandon| closed[closed<br/>status: done / cancelled]
+    rev -->|amend| goal
+```
+
+The ASCII version above remains canonical; the Mermaid version renders on GitHub, Obsidian, and mobile readers that support it.
+
 ## Use-case patterns
 
 The loop is the same; the goal shape and cadence differ.

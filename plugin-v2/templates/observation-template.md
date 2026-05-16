@@ -3,8 +3,12 @@ goal_slug: <goal-slug>
 iteration: <n>
 observer_id: <observer-instance-id>     # e.g., observer-1, observer-src-inbox
 source_id: <src-id from goal-state.md>
-started_at: <ISO-8601 timestamp>
-ended_at: <ISO-8601 timestamp>
+started_at: <YYYY-MM-DDTHH:MM:SSZ>
+ended_at: <YYYY-MM-DDTHH:MM:SSZ>
+tags:
+  - goal-loop/artifact/observation
+  - goal-loop/iteration/<n>
+  - goal-loop/source/<src-id>
 ---
 
 # Observation — <goal-slug> / iter <n> / <source_id>

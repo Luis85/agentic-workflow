@@ -1,5 +1,6 @@
 ---
 slug: <goal-slug>
+# aliases: [<intent first line>]   # optional — surfaces the goal in Obsidian quick-switcher by intent
 intent: <one-line statement of the outcome wanted>
 constraints:
   - <hard limit (time, budget, scope, policy) — at least one required>
@@ -16,9 +17,13 @@ act_gate: <always | low-risk-auto | never>
 status: <draft | active | paused | blocked | done | cancelled>
 current_phase: <scope | observe | orient | decide | act | review | closed>
 iteration: 0
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/<status>
+  - goal-loop/phase/<current_phase>
 goal_signed_off: false
-created_at: <ISO-8601 timestamp>
-updated_at: <ISO-8601 timestamp>
+created_at: <YYYY-MM-DDTHH:MM:SSZ>
+updated_at: <YYYY-MM-DDTHH:MM:SSZ>
 
 # --- optional frontmatter (uncomment as needed) ---
 # escalation_contact: <name or role to escalate to on block>

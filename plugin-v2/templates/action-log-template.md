@@ -2,9 +2,13 @@
 goal_slug: <goal-slug>
 iteration: <n>
 action_id: <a-id>
-started_at: <ISO-8601 timestamp>
-ended_at: <ISO-8601 timestamp>
+started_at: <YYYY-MM-DDTHH:MM:SSZ>
+ended_at: <YYYY-MM-DDTHH:MM:SSZ>
 status: <done | partial | stopped | blocked | failed>
+tags:
+  - goal-loop/artifact/action-log
+  - goal-loop/iteration/<n>
+  - goal-loop/status/<status>
 ---
 
 # Action Log — <goal-slug> / iter <n> / <action_id>

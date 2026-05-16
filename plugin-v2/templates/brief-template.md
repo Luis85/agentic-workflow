@@ -2,9 +2,14 @@
 goal_slug: <goal-slug>
 brief_date: <YYYY-MM-DD>
 iteration: <n>
+tags:
+  - goal-loop/artifact/brief
+  - goal-loop/iteration/<n>
 ---
 
 # Brief — <goal-slug> / <brief_date>
+
+**Periodic Notes adopters:** for recurring goals on a daily cadence, archive daily briefs as `goals/<slug>/archive/brief/<YYYY-MM-DD>.md` (date-only filenames; Periodic Notes plugin convention).
 
 Scannable summary for the human. Designed to be read in under 60 seconds. Use only for recurring goals.
 

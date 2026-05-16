@@ -1,8 +1,12 @@
 ---
 goal_slug: <goal-slug>
 iteration: <n>
-reviewed_at: <ISO-8601 timestamp>
+reviewed_at: <YYYY-MM-DDTHH:MM:SSZ>
 outcome: <continue | close-met | close-abandon | amend>
+tags:
+  - goal-loop/artifact/review
+  - goal-loop/iteration/<n>
+  - goal-loop/outcome/<outcome>
 ---
 
 # Review — <goal-slug> / iter <n>

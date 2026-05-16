@@ -20,7 +20,8 @@ example: true
 
 # Session goal — draft-q3-priorities
 
-> **EXAMPLE — do not consume.** Reference shape for `/create-goal` output. Used by the [`create-goal`](../skills/create-goal/SKILL.md) skill as a worked illustration; do not point `/set-goal` at this file directly. To use it, copy under `session-goals/<your-slug>.md`, strip the `example: true` frontmatter line and this body notice, and adjust to your scenario.
+> [!warning] Example only — do not consume
+> Reference shape for `/create-goal` output. Used by the [`create-goal`](../skills/create-goal/SKILL.md) skill as a worked illustration; do not point `/set-goal` at this file directly. To use it, copy under `session-goals/<your-slug>.md`, strip the `example: true` frontmatter line and this body notice, and adjust to your scenario.
 
 ## Intent
 

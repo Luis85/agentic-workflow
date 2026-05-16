@@ -1,7 +1,10 @@
 ---
 goal_slug: <goal-slug>
 iteration: <n>
-synthesised_at: <ISO-8601 timestamp>
+synthesised_at: <YYYY-MM-DDTHH:MM:SSZ>
+tags:
+  - goal-loop/artifact/orientation
+  - goal-loop/iteration/<n>
 ---
 
 # Orientation — <goal-slug> / iter <n>

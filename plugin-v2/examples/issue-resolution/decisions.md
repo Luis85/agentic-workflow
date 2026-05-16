@@ -7,7 +7,8 @@ goal_slug: wiki-redirect-fix
 
 # Decisions — wiki-redirect-fix
 
-> **EXAMPLE — do not consume.** Worked example referenced from [`../../docs/examples/issue-resolution.md`](../../docs/examples/issue-resolution.md).
+> [!warning] Example only — do not consume
+> Worked example referenced from [`../../docs/examples/issue-resolution.md`](../../docs/examples/issue-resolution.md). Do not point a live orchestrator at this file.
 
 Appended log of decision sets. Each block represents one iteration's proposed actions. Never edit prior blocks; supersede with a new block and cross-reference.
 
@@ -15,7 +16,7 @@ Appended log of decision sets. Each block represents one iteration's proposed ac
 
 - **id:** ds-iter1-2026-01-15T10-15-00
 - **iteration:** 1
-- **proposed_at:** 2026-01-15T10-15-00Z
+- **proposed_at:** 2026-01-15T10:15:00Z
 
 ### Proposals
 
@@ -49,4 +50,4 @@ Approve a-1, a-2, and a-3 as a set. They are tightly coupled — a-3 carries a-1
 - [ ] Defer to next iteration
 
 Approver: reporter (issue #1187 author)
-Approved at: 2026-01-15T10-20-00Z
+Approved at: 2026-01-15T10:20:00Z

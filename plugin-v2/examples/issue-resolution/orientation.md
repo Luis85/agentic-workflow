@@ -4,12 +4,13 @@ description: "EXAMPLE — do not consume. Worked orientation.md for the issue-re
 example: true
 goal_slug: wiki-redirect-fix
 iteration: 1
-synthesised_at: 2026-01-15T10-00-00Z
+synthesised_at: 2026-01-15T10:00:00Z
 ---
 
 # Orientation — wiki-redirect-fix / iter 1
 
-> **EXAMPLE — do not consume.** Worked example referenced from [`../../docs/examples/issue-resolution.md`](../../docs/examples/issue-resolution.md).
+> [!warning] Example only — do not consume
+> Worked example referenced from [`../../docs/examples/issue-resolution.md`](../../docs/examples/issue-resolution.md). Do not point a live orchestrator at this file.
 
 Synthesis across all observations in this iteration. Every claim cites an observation; no speculation.
 

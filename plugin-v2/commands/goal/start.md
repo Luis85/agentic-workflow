@@ -19,15 +19,19 @@ This command is the single entry point for **new** goals. For amendments to an e
 
 1. If `$1` is missing, ask for it.
 2. Detect whether `goals/$1/` already exists. Three cases:
-   - **New goal (`goals/$1/` does not exist)** — proceed to step 3.
-   - **Existing active goal (`goals/$1/goal-state.md` present, `status: active | paused | blocked`)** — surface the current state via `AskUserQuestion`: `Amend the goal` (Recommended when called from `/goal:review` or `/goal:close` with `amend`) / `Inspect status only` / `Pick a different slug`. On `Amend`, skip the directory scaffold and jump to step 4 with `mode: amend`. On `Inspect`, recommend `/goal:status $1` and stop. On `Pick a different slug`, ask for a new slug and restart.
-   - **Closed goal (`status: done | cancelled`)** — surface that and ask `Reopen via amend` / `Pick a different slug` / `Stop`. On reopen, jump to step 4 with `mode: amend` and prepare to set `status: active` after the gate signs.
-3. (New goals only.) Create the directory `goals/$1/` (Bash, `mkdir -p`), plus the standard sub-directories: `goals/$1/observations/`, `goals/$1/actions/`, `goals/$1/reviews/`, `goals/$1/archive/`.
-4. Invoke the [`set-goal`](../../skills/set-goal/SKILL.md) skill. Pass `slug: $1`, `intent: $2` (when provided), and `mode: create | amend` per step 2.
+   - **New goal (`goals/$1/` does not exist)** — proceed to step 4.
+   - **Existing active goal (`goals/$1/goal-state.md` present, `status: active | paused | blocked`)** — surface the current state via `AskUserQuestion`: `Amend the goal` (Recommended when called from `/goal:review` or `/goal:close` with `amend`) / `Inspect status only` / `Pick a different slug`. On `Amend`, skip the directory scaffold and jump to step 5 with `mode: amend`. On `Inspect`, recommend `/goal:status $1` and stop. On `Pick a different slug`, ask for a new slug and restart.
+   - **Closed goal (`status: done | cancelled`)** — surface that and ask `Reopen via amend` / `Pick a different slug` / `Stop`. On reopen, jump to step 5 with `mode: amend` and prepare to set `status: active` after the gate signs.
+3. **Compose check.** Scan `session-goals/*.md` for an active session goal. If present, surface via `AskUserQuestion`:
+   - `Continue with Goal Loop start — the session goal stays active` (Recommended)
+   - `Clear the session goal first via /set-goal --clear, then resume here`
+   Do not auto-clear the session goal.
+4. (New goals only.) Create the directory `goals/$1/` (Bash, `mkdir -p`), plus the standard sub-directories: `goals/$1/observations/`, `goals/$1/actions/`, `goals/$1/reviews/`, `goals/$1/archive/`.
+5. Invoke the [`set-goal`](../../skills/set-goal/SKILL.md) skill. Pass `slug: $1`, `intent: $2` (when provided), and `mode: create | amend` per step 2.
    - **Create mode** — walks the user through intent, constraints, acceptance criteria, mode (one-shot vs recurring), cadence (for recurring), observe sources, and act-gate policy. Writes `goals/$1/goal-state.md` with `current_phase: scope` and `iteration: 0` (per the [`_shared/goal-state.md`](../../skills/_shared/goal-state.md) schema; the first Observe transitions it to `observe`).
    - **Amend mode** — reads the existing `goals/$1/goal-state.md`, presents each scope section in turn, and lets the user accept, edit, or replace it. Bumps the goal version and appends an `amend` row to `## History`. Never silently overwrites — every changed section is shown back for re-confirmation.
    - Both modes surface the resulting goal for human sign-off (the **Goal gate**). The first (or next) loop iteration must not run until the user approves the contract.
-5. Print a summary: goal slug, create-or-amend, mode, cadence, number of observe sources, act-gate policy, and the next recommended command:
+6. Print a summary: goal slug, create-or-amend, mode, cadence, number of observe sources, act-gate policy, and the next recommended command:
    - New / amended one-shot goal → `/goal:run $1`.
    - New / amended recurring goal → `/goal:run $1` to drive the first iteration, or `/goal:observe $1` to start the loop manually.
    - Reopened goal → `/goal:run $1` after the Goal gate signs.

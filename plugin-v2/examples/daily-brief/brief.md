@@ -9,7 +9,8 @@ iteration: 1
 
 # Brief — atlas-daily-brief / 2026-01-15
 
-> **EXAMPLE — do not consume.** Worked example referenced from [`../../docs/examples/daily-brief.md`](../../docs/examples/daily-brief.md). The current `brief.md` is overwritten each morning; archived dated copies preserve history.
+> [!warning] Example only — do not consume
+> Worked example referenced from [`../../docs/examples/daily-brief.md`](../../docs/examples/daily-brief.md). Do not point a live orchestrator at this file. The current `brief.md` is overwritten each morning; archived dated copies preserve history.
 
 ## TL;DR
 

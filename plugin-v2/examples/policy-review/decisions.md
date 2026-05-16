@@ -7,15 +7,16 @@ goal_slug: policy-review
 
 # Decisions — policy-review
 
-> **EXAMPLE — do not consume.** Worked example referenced from [`../../docs/examples/policy-consultation.md`](../../docs/examples/policy-consultation.md).
+> [!warning] Example only — do not consume
+> Worked example referenced from [`../../docs/examples/policy-consultation.md`](../../docs/examples/policy-consultation.md). Do not point a live orchestrator at this file.
 
 Appended log of decision sets. Each block represents one iteration's proposed actions. Never edit prior blocks; supersede with a new block and cross-reference.
 
-## Decision set — iter 1 — 2026-04-22T09-45-00Z
+## Decision set — iter 1 — 2026-04-22T09:45:00Z
 
 - **id:** ds-iter1-2026-04-22T09-45-00
 - **iteration:** 1
-- **proposed_at:** 2026-04-22T09-45-00Z
+- **proposed_at:** 2026-04-22T09:45:00Z
 
 ### Proposals
 
@@ -51,7 +52,7 @@ Approve **d-1 and d-2 now**. They are foundational, mutually reinforcing (d-2 ci
 - [x] Defer d-3 and d-4 to iteration 2
 
 **Approver:** head of policy
-**Approved at:** 2026-04-22T09-48-00Z
+**Approved at:** 2026-04-22T09:48:00Z
 **Approved ids:** d-1, d-2
 **Deferred ids:** d-3, d-4 — to iteration 2 after register and record of decision are reviewed
 **Edits applied:**
