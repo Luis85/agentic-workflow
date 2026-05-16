@@ -31,6 +31,11 @@ updated_at: <YYYY-MM-DDTHH:MM:SSZ>
 # parallel_act: false                     # defaults to false; opt in for fan-out across independent approved actions
 # last_review: reviews/<iso-timestamp>.md # relative path; appended after Review
 # decision_dimensions: ["impact", "confidence", "cost", "reversibility"]   # optional — override the decider's default ranking dimensions; see docs/customizing.md
+#
+# --- hard-stop caps (optional — defaults are conservative) ---
+# max_iterations: 25                      # default 25; surfaces AskUserQuestion at 80% threshold. Recurring goals can raise; one-shot goals rarely need >5.
+# max_consecutive_rejects: 3              # default 3; surfaces if 3 decision sets in a row are rejected at the act gate. Bounds the decision-quality death spiral.
+# max_failed_acts: 5                      # default 5 across the goal's lifetime. Bounds the act-quality death spiral.
 ---
 
 # Goal — <goal-slug>
@@ -49,9 +54,9 @@ Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; 
 
 ## Acceptance Criteria
 
-Each item must be falsifiable — an outside observer can verify met or unmet.
+Each item must be falsifiable — an outside observer can verify met or unmet. The recommended shape is one of the five EARS patterns documented in [`acceptance-criteria-template.md`](acceptance-criteria-template.md) (Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behaviour). Free-form is allowed, but carries an explicit deviation reason per that template's "When EARS does not fit" section.
 
-1. <Criterion 1 — observable, binary or measurable.>
+1. <Criterion 1 — observable, binary or measurable. Recommended shape: EARS Ubiquitous / Event-driven / State-driven / Optional feature / Unwanted behaviour.>
 2. <Criterion 2.>
 3. <Criterion 3.>
 
@@ -74,6 +79,15 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible actions:** <auto-approve | human-approve>
 - **Irreversible actions:** human-approve (non-negotiable)
 - **Escalation contact:** <name or role>
+
+## Health
+
+Hard-stop counters. Updated by `goal-orchestrator` on every phase transition. See [`../docs/method.md` §Hard-stop gates](../docs/method.md#hard-stop-gates).
+
+- **Iteration count:** <n> of <max_iterations> (default 25)
+- **Consecutive rejects:** <n> of <max_consecutive_rejects> (default 3)
+- **Failed acts (lifetime):** <n> of <max_failed_acts> (default 5)
+- **Hard-stop status:** <healthy | approaching-cap | at-cap | over-cap-amend-pending>
 
 ## History
 

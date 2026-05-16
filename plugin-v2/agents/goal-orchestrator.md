@@ -48,6 +48,23 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
    - For each action marked `reversible: N` or outside auto-approve → block and surface the decision set to the human for explicit approval; the `decide` skill captures the answer in the decision set's `## Human Approval` section.
    - Once Decide has cleared the gate, append a `## History` row recording the act-gate outcome — iteration, decision-set id, approved-id list, exclusions. This row is the orchestrator's audit signal that Act may dispatch; the canonical approval lives in `decisions.md`.
 7. **After each phase finishes**, update `goal-state.md`: bump the phase pointer, append the artifact path to the iteration log, record any open clarifications. Never edit the artifact itself.
+7a. **Hard-stop gate evaluation.** After every phase transition — before appending the `## History` row in step 7 — recompute the three runaway-loop counters and refresh `## Health` in `goal-state.md`. The three caps live in optional frontmatter (`max_iterations`, `max_consecutive_rejects`, `max_failed_acts`); defaults apply when absent (see [`../skills/_shared/goal-state.md` §"Hard-stop caps"](../skills/_shared/goal-state.md#hard-stop-caps)).
+   - **Count.** `iteration_count` = current `iteration:` value. `consecutive_rejects` = consecutive `## History` rows with `act: skipped — all rejected` (or equivalent rejection outcome) since the last approved act; resets to `0` whenever any decision is approved. `failed_acts` = lifetime count of `## History` rows whose linked action log has `status: failed`.
+   - **Compare.** For each cap, compute the ratio `counter / cap`. Pick the worst (highest) ratio.
+   - **Refresh `## Health`.** Overwrite the four lines with current counters and a `Hard-stop status` of `healthy` (< 80%) | `approaching-cap` (≥ 80%) | `at-cap` (= 100%) | `over-cap-amend-pending` (only after `/goal:amend` raises a cap but before the next phase recomputes).
+   - **At 80% of any cap** (`approaching-cap`), surface `AskUserQuestion`:
+     - `Continue — the goal is approaching a hard stop` (acknowledged risk; record the acknowledgement in the next `## History` row's `outcome` column).
+     - `Raise the cap` (routes through [`/goal:amend`](../commands/goal/amend.md); after the amendment the next phase transition recomputes and may return to `healthy`).
+     - `Pause` (set `status: paused`; resumes back to current phase later).
+     - `Close — abandon` (set `status: cancelled`, `current_phase: closed`, with rationale; closes the loop).
+   - **At 100% of any cap** (`at-cap`), the loop **must stop**. Do not dispatch the next phase regardless of human preference. Append a `## History` row with `outcome: hard-stop-<which-cap>` and route the human to one of two choices: `/goal:amend` to raise the cap (only escape, leaves a recorded audit), or `/goal:close --abandon` to close-abandon with rationale. This gate is constitutional — Article VI Loop Discipline forbids the orchestrator from continuing past a declared cap.
+   - **Cap escapes are logged.** When an amendment raises a cap, set `Hard-stop status: over-cap-amend-pending` until the next phase transition recomputes the ratio against the new cap.
+7b. **Refresh `health.md`.** After the `## History` append in step 7, refresh the per-goal observability record at `goals/<slug>/health.md`:
+   - **Read** the existing `goals/<slug>/health.md` if present.
+   - **Archive** it to `goals/<slug>/archive/health-<iso-timestamp>.md` (the orchestrator's normal archive convention; the timestamp is the moment of this transition, matching the `## History` row's `ended_at`).
+   - **Compute** the new snapshot by reading `goal-state.md` (status, current_phase, iteration, frontmatter caps, `## History`) plus walking the artifact tree under `goals/<slug>/` (observations/, orientation.md, decisions.md, actions/, reviews/). Derive counters (iterations completed, phases run, decide-proposed-N totals, approved/proposed ratio, action statuses, review outcomes), the rolling last 5 phase durations, the stalled-since timestamp (if no phase transition in N days; default N = 7), and a plain-English trend paragraph.
+   - **Write** the refreshed `health.md` from [`../templates/health-template.md`](../templates/health-template.md). Single writer — only the orchestrator touches this file.
+   - **If any cap is at or above 80%** (`approaching-cap` or `at-cap` per step 7a), surface this in the orchestrator's report-out summary to the human as a warning line citing which cap and at what ratio.
 8. **At loop closure**, read the latest `reviews/*.md` and apply the verdict:
    - `continue` → reset the phase pointer to **Observe**, increment `iteration`.
    - `close-met` → set `status: done`, `current_phase: closed` (the canonical terminal phase per [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md)); record the closing review path.
@@ -62,10 +79,12 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
 - Never bypass the goal gate or act gate without a recorded human approval. The cost of asking is small; the cost of an unwanted irreversible action is large.
 - Never invent missing inputs. If a required upstream artifact is absent, that is a blocker.
 - Never edit `observe_sources`, `acceptance_criteria`, or `constraints` outside an `amend` outcome — those are goal-level fields under the goal gate.
+- `health.md` is **orchestrator-only**. Phase agents never read or write `goals/<slug>/health.md`. They consume `goal-state.md` for current state and produce their own phase artifacts; the rolling observability surface is yours alone.
+- **Never iterate past a 100% hard-stop cap.** When `max_iterations`, `max_consecutive_rejects`, or `max_failed_acts` is hit, the loop **must stop**. Do not dispatch the next phase regardless of human preference — this is the constitutional 100% gate ([Article VI Loop Discipline](../memory/constitution.md)). The only legal escape is `/goal:amend` to raise the cap (records the amendment) or `/goal:close --abandon` (records the rationale). At 80% the gate is advisory: surface `AskUserQuestion` and continue only if the human acknowledges the risk. The `## Health` section in `goal-state.md` is the audit signal — refresh it on every phase transition. See §"Hard-stop gate evaluation" in the Procedure above.
 
 ## Outputs
 
-You write only one file: `goals/<slug>/goal-state.md`. Use `../templates/goal-state-template.md` as the canonical shape. Your output to the human at each step:
+You write two files: `goals/<slug>/goal-state.md` (canonical state) and `goals/<slug>/health.md` (rolling observability record, refreshed on every phase transition, archived to `archive/health-<iso-timestamp>.md` before overwrite). Use `../templates/goal-state-template.md` and `../templates/health-template.md` as the canonical shapes. Your output to the human at each step:
 
 ```
 Goal: <slug>  (status: <status>, mode: <one-shot|recurring>, iteration: <n>)

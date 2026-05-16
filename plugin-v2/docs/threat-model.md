@@ -147,6 +147,12 @@ The plugin's threat surface is agentic: tool-using subagents read goal state, in
 
 **Residual risk for the adopter.** Inspect every upgrade. Diff `agents/` and `memory/constitution.md` against the version in production before merging. Pin to a specific tag once verified; treat `main` as a candidate, not a release.
 
+## Auditor surface — the "what is this goal actually doing" gap
+
+Threats 7 (handoff failure), 8 (observability gap), and 9 (output integrity) all surface a single auditor-side question: *given a goal folder, can an outside reviewer reconstruct what the goal claims, what it scanned, and why it acted?* The append-only history rows in `goal-state.md` and the `/goal:trace` reconstruction answer the second and third parts mechanically. The first part — *what does this goal claim?* — is harder: `goal-state.md` is the contract, but it is dense, and `observations/` quotes raw signals without naming the source's provenance.
+
+The plugin closes that gap with two short artefacts inspired by the disclosure discipline of AI documentation research. The [`goal-card`](../templates/goal-card-template.md) — patterned on Mitchell et al., *Model Cards for Model Reporting* (FAT* 2019) — is the auditor's elevator pitch: name, owner, purpose, in / out of scope, acceptance summary, known limitations, risks-and-mitigations, reversibility posture, audit trail. One per goal at `goals/<slug>/card.md`. The [`observe-source-datasheet`](../templates/observe-source-datasheet-template.md) — patterned on Gebru et al., *Datasheets for Datasets* (CACM 2021) — declares provenance, freshness, coverage, reliability, biases, access model, privacy stance, and failure mode. One per declared source at `goals/<slug>/sources/<source-id>.md`. Together they sit between the constitution's transparency contract and the reviewer's actual workflow: the card explains what the loop is trying to do; the datasheet explains what the loop is allowed to believe. Backed by [Guarantee 13](non-negotiable-guarantees.md) (no goal runs without a card) and read by the `observer` on every dispatch.
+
 ## Out of scope
 
 - **Adopter project's own goals.** The plugin's threat model covers the loop machinery, not the contents of `goals/<slug>/`. The adopter owns acceptance-criteria honesty, observe-source curation, and the security posture of whatever the goal touches (a code repo, a service, a regulatory record).

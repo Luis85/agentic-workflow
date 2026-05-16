@@ -62,6 +62,10 @@ A short, concrete description of how to undo an irreversible action if it produc
 
 A falsifiable condition that decides whether the goal is met. **Falsifiable** means an outside observer, given the artifact under review, can mark it met or unmet without consulting the author. The canonical example: "Make it better" is not falsifiable; "engagement on landing page > 8% by end of month, measured by event X in tool Y" is. The clarity gate in `set-goal` loops on a criterion until it is falsifiable. See [`goal-orientation.md` §What "falsifiable" means here](goal-orientation.md#what-falsifiable-means-here).
 
+## EARS (Easy Approach to Requirements Syntax)
+
+Five-pattern structured syntax for writing unambiguous acceptance criteria (Mavin et al., 2009): Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behaviour. Each pattern is a single sentence with named slots. Used by [`../templates/acceptance-criteria-template.md`](../templates/acceptance-criteria-template.md) and surfaced as `AskUserQuestion` options by [`../skills/acceptance-criteria-helper/SKILL.md`](../skills/acceptance-criteria-helper/SKILL.md).
+
 ## Constraint
 
 A hard limit the goal must respect: time, budget, scope, policy, tempo, blackout window, escalation rule. Mirrors the `constraints` frontmatter list. Constraint violations drop an action entirely; ranking dimensions only reorder. See [`method.md` §Goal](method.md#goal) and [the schema](../skills/_shared/goal-state.md#constraints).
@@ -73,6 +77,18 @@ One of two shapes a goal can take: **one-shot** (close the loop after one Act+Re
 ## Cadence
 
 For recurring goals: how often a loop runs — `daily 09:00 local`, `weekly Monday`, `ad-hoc`, `event-driven`, etc. **Informational only.** The plugin schedules nothing; cadence is a contract the adopter wires to their own scheduler. See [`cadence-recipes.md`](cadence-recipes.md).
+
+## Cap (hard-stop)
+
+One of three pre-declared limits (`max_iterations`, `max_consecutive_rejects`, `max_failed_acts`) that force the loop to a controlled close. Caps are advisory at 80% (the `goal-orchestrator` surfaces `AskUserQuestion` with continue / amend / pause / close-abandon choices); mandatory at 100% (the loop stops unless `/goal:amend` raises the cap). Cap values live in optional frontmatter on `goal-state.md`; counters live in `## Health`. The 100% gate is constitutional — see [Article VI](../memory/constitution.md). See [`method.md` §Hard-stop gates](method.md#hard-stop-gates) and [the schema](../skills/_shared/goal-state.md#hard-stop-caps).
+
+## Death spiral
+
+A loop that keeps iterating without progressing on its acceptance criteria. The three hard-stop caps detect the three canonical shapes: **time spiral** (iteration count grows without convergence, bounded by `max_iterations`), **decision spiral** (consecutive decision sets keep being rejected at the act gate, bounded by `max_consecutive_rejects`), **act spiral** (actors keep returning `status: failed`, bounded by `max_failed_acts`). When any cap reaches 100% the loop must stop and either amend the goal or close-abandon — continuing past the cap is forbidden by [Article VI](../memory/constitution.md).
+
+## Health (loop)
+
+The cap-counter snapshot recorded in the `## Health` section of `goal-state.md`. Owned exclusively by `goal-orchestrator` and refreshed on every phase transition. Surfaces three counters (iteration count, consecutive rejects, lifetime failed acts) against their caps plus a `Hard-stop status` of `healthy` (< 80% of every cap) | `approaching-cap` (≥ 80% of any cap) | `at-cap` (= 100% of any cap) | `over-cap-amend-pending` (after `/goal:amend` raises the cap but before the next phase transition recomputes). See [the schema](../skills/_shared/goal-state.md#health) and [`method.md` §Hard-stop gates](method.md#hard-stop-gates).
 
 ## Loop closure outcomes
 
@@ -113,6 +129,14 @@ Session-scoped intent that keeps an agentic tool aligned on what the user wants 
 ## Stop condition
 
 The concrete trigger that ends a session goal. In Claude Code, the native `/goal` command holds the assistant in the session until the stop condition is met (or `/set-goal --clear` is run). In Codex and Cursor, the stop condition is part of the activated `SESSION-GOAL.md` or `.cursor/rules/session-goal.mdc` directive — the tool honours it for the rest of the session. The condition is observer-checkable, like a Goal Loop acceptance criterion: "Until I'm done" is not a stop condition; "docs/prd.md exists, signed off, with section X populated" is.
+
+## Goal card
+
+One-page summary of what a Goal Loop goal is, who owns it, what it claims, and what it cannot do. Inspired by Mitchell et al. (Model Cards, 2019). Lives at `goals/<slug>/card.md`. Filled at goal creation by [`set-goal`](../skills/set-goal/SKILL.md) (extended mode); refreshed on amendment via [`/goal:amend`](../commands/goal/amend.md). The card is the auditor's first surface and the adopter's elevator pitch; the full contract lives in `goal-state.md`. See [`../templates/goal-card-template.md`](../templates/goal-card-template.md) and [Guarantee 13](non-negotiable-guarantees.md).
+
+## Observe-source datasheet
+
+Provenance + reliability sheet for one observe source. Inspired by Gebru et al. (Datasheets for Datasets, 2021). One sheet per declared `observe_source`. Lives at `goals/<slug>/sources/<source-id>.md`. Declares provenance, freshness, coverage, reliability, biases, access model, privacy stance, and failure mode. Read by the [`observer`](../agents/observer.md) on every dispatch so it knows the source's profile before it scans. See [`../templates/observe-source-datasheet-template.md`](../templates/observe-source-datasheet-template.md).
 
 ## `current_phase` enum
 

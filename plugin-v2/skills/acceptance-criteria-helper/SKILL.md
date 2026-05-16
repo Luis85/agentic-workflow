@@ -14,7 +14,8 @@ This skill does not write `goal-state.md`. Changes to a live goal route through 
 
 - [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — gating, escalation, and scope-discipline rules.
 - [`../_shared/goal-state.md`](../_shared/goal-state.md) — the `## Acceptance Criteria` section contract and the clarity gate rule.
-- [`../../docs/goal-orientation.md`](../../docs/goal-orientation.md) §"What 'falsifiable' means here" and §"Goal Quality Checklist".
+- [`../../docs/goal-orientation.md`](../../docs/goal-orientation.md) §"What 'falsifiable' means here", §"EARS — a structured pattern for falsifiable criteria", and §"Goal Quality Checklist".
+- [`../../templates/acceptance-criteria-template.md`](../../templates/acceptance-criteria-template.md) — the five EARS patterns (Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behaviour) this skill surfaces as multi-choice options on each rewrite.
 - The active `goals/<slug>/goal-state.md` (if a slug is given) — read it before proposing rewrites so existing criteria stay in scope.
 
 ## What you do, step by step
@@ -30,27 +31,28 @@ This skill does not write `goal-state.md`. Changes to a live goal route through 
    - **Bounded** — when does verification run — every iteration / once at close / on demand?
    - **Evidence-source named** — which declared observe source produces the signal? (Cross-reference `## Observe Sources` in `goal-state.md` when targeting an existing goal.)
 3. **For each failing rubric item, offer 2-3 reframed candidates** as multi-choice options in the same `AskUserQuestion`, plus a free-text "Other". Show the original criterion verbatim and one-line why it failed (e.g., "no threshold", "no observer-visible signal", "two clauses — split required").
-4. **Loop until the criterion passes all five rubric items**, or the user explicitly opts out. If the user opts out, record the opt-out reason in the rendered block so the goal gate sees it before signing.
-5. **Render the passing criterion in the canonical shape** for `## Acceptance Criteria` in `goal-state.md`:
+4. **Anchor the rewrite on an EARS pattern.** Before proposing the final rewrite for a failing criterion, load [`../../templates/acceptance-criteria-template.md`](../../templates/acceptance-criteria-template.md). Present the five EARS patterns from the template as multi-choice options in a single `AskUserQuestion`: `Ubiquitous (always true)` / `Event-driven` / `State-driven` / `Optional feature` / `Unwanted behaviour` / `None of these — write free-form (falsifiability still required)`. On the user's pick, show the canonical shape of the chosen pattern (e.g., `When <trigger>, the <system> shall <response>.`) and propose a rewrite that fills the named slots. If the user picks the free-form option, record the deviation reason in the rendered block per the template's "When EARS does not fit" guidance, and still require the rewrite to pass the five-item rubric.
+5. **Loop until the criterion passes all five rubric items**, or the user explicitly opts out. If the user opts out, record the opt-out reason in the rendered block so the goal gate sees it before signing.
+6. **Render the passing criterion in the canonical shape** for `## Acceptance Criteria` in `goal-state.md`:
 
    ```
-   <n>. <criterion in one sentence>
+   <n>. <criterion in one sentence — EARS-shaped where applicable>
         verified by: <observe-source-id> at <when>
    ```
 
-   Where `<n>` is the criterion's number in the goal's existing list (or `1` for a fresh draft), `<observe-source-id>` is one declared row from `## Observe Sources`, and `<when>` is `every iteration` / `at close` / `on demand`.
-6. **If targeting an existing goal:** emit an **amend block** the user can paste into `/goal:amend <slug>`. Format:
+   Where `<n>` is the criterion's number in the goal's existing list (or `1` for a fresh draft), `<observe-source-id>` is one declared row from `## Observe Sources`, and `<when>` is `every iteration` / `at close` / `on demand`. The criterion sentence itself should follow the EARS shape chosen in step 4 (or carry the free-form deviation reason recorded there).
+7. **If targeting an existing goal:** emit an **amend block** the user can paste into `/goal:amend <slug>`. Format:
 
    ```
    Section to amend: Acceptance Criteria
    Action: replace criterion #<n>  |  add criterion  |  split criterion #<n> into <n> and <n+1>
    New text:
-   <rendered block from step 5>
-   Rationale: <one line — which rubric items the original failed>
+   <rendered block from step 6>
+   Rationale: <one line — which rubric items the original failed; EARS pattern chosen>
    ```
 
    Do **not** edit `goal-state.md` directly. Tell the user the amend block goes through `/goal:amend <slug>` (or `/goal:start <slug>` in amend mode), which re-runs the goal gate.
-7. **If drafting standalone** (no slug): print the rendered block plus a one-line note that the user can paste it into their next `/goal:start` Round B answer.
+8. **If drafting standalone** (no slug): print the rendered block plus a one-line note that the user can paste it into their next `/goal:start` Round B answer.
 
 ## Outputs
 

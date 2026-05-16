@@ -81,6 +81,23 @@ After Review, one of four outcomes:
 - **Continue** → start next iteration (re-enter Observe).
 - **Amend** → revise goal definition (human-approved), then continue.
 
+### Hard-stop gates
+
+Three pre-declared caps bound the loop's lifetime against the three canonical death-spiral shapes (see [`research-goal-oriented-ai.md` §H-3](research-goal-oriented-ai.md)). Each cap is optional frontmatter on `goal-state.md`; defaults apply when omitted.
+
+| Cap | Default | Shape it prevents |
+|---|---|---|
+| `max_iterations` | `25` | **Time spiral** — the loop runs without converging. Recurring goals can raise this; one-shot goals rarely need >5. |
+| `max_consecutive_rejects` | `3` | **Decision spiral** — the decider keeps proposing acts the human keeps rejecting. Signals a mis-scoped goal, not a tactical fix. Resets when any decision is approved. |
+| `max_failed_acts` | `5` | **Act spiral** — actors keep `status: failed`. An upstream problem (decision, observation, or goal) is more likely than another retry. Counted across the goal's lifetime. |
+
+The orchestrator recomputes counters at every phase transition and refreshes `## Health` in `goal-state.md`. Two thresholds apply:
+
+- **80% of any cap** (`approaching-cap`) — the orchestrator surfaces `AskUserQuestion` with four choices: continue with acknowledged risk, raise the cap via `/goal:amend`, pause the goal, or close-abandon with rationale.
+- **100% of any cap** (`at-cap`) — the loop **must stop**. The orchestrator does not dispatch the next phase regardless of human preference. The only escape is `/goal:amend` to raise the cap (leaves an audit trail) or `/goal:close --abandon` (records rationale).
+
+The 100% gate is constitutional — [Article VI Loop Discipline](../memory/constitution.md) forbids the orchestrator from iterating past a declared cap without a recorded amendment. See [`agents/goal-orchestrator.md`](../agents/goal-orchestrator.md) §"Hard-stop gate evaluation".
+
 ## The full loop
 
 ```
@@ -194,10 +211,13 @@ goals/<slug>/
 ├── reviews/
 │   └── 2026-05-16T10-30-00.md
 ├── brief.md                 # current brief (recurring goals only)
+├── health.md                # rolling per-goal observability record (orchestrator-only)
 └── archive/                 # rolled history for long-running goals
 ```
 
 The orchestrator owns `goal-state.md`. Each phase agent writes its own artifacts and never edits others.
+
+Per-goal observability: `goals/<slug>/health.md` (rolling snapshot of counters and trend; refreshed by orchestrator on every phase transition).
 
 ## Quality gates
 

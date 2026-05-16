@@ -29,8 +29,10 @@ Report the current state of a goal. **Read-only** — no artifact is written or 
    - Last action file under `goals/<slug>/actions/`.
    - Last review under `goals/<slug>/reviews/` and its recommended outcome.
 4. Compute the **open acceptance criteria**: from `goal-state.md`'s declared criteria, filter to those not marked `met` in the most recent review (criteria the loop is still working on).
-5. Print a compact, human-readable report:
+5. **Read `health.md` if present.** Read `goals/<slug>/health.md`. Extract its `## Snapshot` line (status, last phase, last updated, stalled-since, iteration) and its `## Trend` paragraph. Surface these at the **top** of the status report — before the structured per-phase details — so an SRE or operator gets the rolling observability summary first. If `health.md` is absent (goal was created before this template shipped, or no phase transition has run yet), note that explicitly with a one-line "no `health.md` present yet (will be written on the next phase transition)" and skip the snapshot block.
+6. Print a compact, human-readable report:
    - Print a 1-line headline first, then the structured report. Headline format: *"`<slug>` @ iter `<n>`, phase `<X>`, `<K>`/`<N>` criteria green, gate pending: `<none | act-gate for decision-set <id>>`, last activity `<H>` ago."* The 1-line headline answers "where am I?" before the structured report fills in the rest.
+   - Health — `health.md` `## Snapshot` block (status, last phase, last updated, stalled-since, iteration) followed by the `## Trend` paragraph. Skip with a one-line note if `health.md` is absent.
    - Phase — `current_phase`, `iteration`, count of approved action IDs in the latest decision set's `## Human Approval` section (if any).
    - Last activity — timestamps and paths for the most recent observation, orientation, decision block, action, and review.
    - Last verdict — the `loop-reviewer`'s recommended outcome and per-criterion verdicts (one line each).

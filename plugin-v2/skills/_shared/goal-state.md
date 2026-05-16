@@ -44,6 +44,18 @@ These keys may be present and are owned by `goal-orchestrator` unless noted.
 - `parallel_observe` (boolean) — whether Observe may fan out (defaults to `true` if more than one observe source is declared).
 - `parallel_act` (boolean) — whether Act may fan out across independent approved actions (defaults to `false`; opt in during `set-goal` or via amend).
 
+#### Hard-stop caps
+
+Three optional caps bound the loop's lifetime against the three canonical death-spiral shapes. Defaults apply when omitted. The orchestrator surfaces `AskUserQuestion` at 80% of any cap and forces a controlled close at 100%. The only escape from a 100% cap is `/goal:amend` to raise it. See [`../../docs/method.md` §Hard-stop gates](../../docs/method.md#hard-stop-gates) and [`agents/goal-orchestrator.md` §"Hard-stop gate evaluation"](../../agents/goal-orchestrator.md).
+
+| Field | Type | Default | Intent | Owner |
+|---|---|---|---|---|
+| `max_iterations` | integer | `25` | Bounds the loop's lifetime. Recurring goals can raise this; one-shot goals rarely need >5. Counted against `iteration:` frontmatter. | `set-goal` (set at creation or via `/goal:amend`) |
+| `max_consecutive_rejects` | integer | `3` | Bounds the decision-quality death spiral. If the decider keeps proposing acts the human keeps rejecting, the goal is mis-scoped. Counted from consecutive `## History` rows with `act: skipped — all rejected` (or equivalent). Resets to `0` when any act is approved. | `set-goal` (set at creation or via `/goal:amend`) |
+| `max_failed_acts` | integer | `5` | Bounds the act-quality death spiral. If actors keep `status: failed`, an upstream problem (decision, observation, or goal) is more likely than a tactical fix. Counted from `## History` rows with action-log `status: failed` across the goal's lifetime; does not reset. | `set-goal` (set at creation or via `/goal:amend`) |
+
+The orchestrator records the live counters in `## Health` of the same file on every phase transition; the cap values themselves live in frontmatter.
+
 Do not add fields outside this schema without revising this file first. Stage agents read into a known shape; new keys silently break readers.
 
 ## Body sections
@@ -94,6 +106,19 @@ Four lines:
 
 Owned by `set-goal`. The act gate is one of two non-negotiable human gates in the method (the other being the goal gate).
 
+### `## Health`
+
+Hard-stop counter snapshot. Surfaces the three cap counters for human review inline with the goal contract. Owned by `goal-orchestrator` exclusively — refreshed on every phase transition. The companion rolling observability record lives at `goals/<slug>/health.md` (see [Related artifact — `health.md`](#related-artifact--healthmd) below); this section is the snapshot, that file is the rolling record.
+
+Four lines:
+
+- `Iteration count:` current `iteration:` value against `max_iterations` (default `25`).
+- `Consecutive rejects:` consecutive rejected decision sets against `max_consecutive_rejects` (default `3`).
+- `Failed acts (lifetime):` lifetime count of failed action logs against `max_failed_acts` (default `5`).
+- `Hard-stop status:` `healthy` (< 80%) | `approaching-cap` (≥ 80%) | `at-cap` (= 100%) | `over-cap-amend-pending` (after `/goal:amend` raises the cap but before the next phase transition recomputes).
+
+The cap values are frontmatter; the counters are body. See the [Hard-stop caps](#hard-stop-caps) frontmatter table above.
+
 ### `## History`
 
 Append-only table. One row per phase transition or loop-closure outcome. Owned by `goal-orchestrator` exclusively.
@@ -111,8 +136,8 @@ Never rewrite a History row. Append-only is the contract — auditability depend
 
 | Writer | Frontmatter fields it may set | Body sections it owns |
 |---|---|---|
-| `set-goal` | `slug`, `intent`, `constraints`, `acceptance_criteria`, `mode`, `cadence`, `observe_sources`, `act_gate`, `created_at`, `updated_at` (on amend), `status: draft` at creation and `status: active` at goal-gate sign-off, optional `escalation_contact`, `parallel_observe`, `parallel_act` | `Intent`, `Constraints`, `Acceptance Criteria`, `Mode & Cadence`, `Observe Sources`, `Act Gate Policy` |
-| `goal-orchestrator` | `status` post-sign-off (`paused` / `blocked` / `done` / `cancelled`, and `active` on resume), `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review` | `History` only |
+| `set-goal` | `slug`, `intent`, `constraints`, `acceptance_criteria`, `mode`, `cadence`, `observe_sources`, `act_gate`, `created_at`, `updated_at` (on amend), `status: draft` at creation and `status: active` at goal-gate sign-off, optional `escalation_contact`, `parallel_observe`, `parallel_act`, `max_iterations`, `max_consecutive_rejects`, `max_failed_acts` | `Intent`, `Constraints`, `Acceptance Criteria`, `Mode & Cadence`, `Observe Sources`, `Act Gate Policy` |
+| `goal-orchestrator` | `status` post-sign-off (`paused` / `blocked` / `done` / `cancelled`, and `active` on resume), `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review` | `History`, `Health` |
 | All phase agents (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) | none | none — read-only |
 | Phase skills (`observe`, `orient`, `decide`, `act`, `review-loop`) | none — they dispatch `goal-orchestrator` for state updates | none |
 
@@ -121,6 +146,28 @@ A phase agent that needs to update `goal-state.md` is drifting — surface the n
 ### Related ownership — `decisions.md` `## Human Approval`
 
 The matrix above governs `goal-state.md`. One adjacent contract lives in a different file but is worth pinning here to prevent confusion at the act gate: the `## Human Approval` section of each decision set in `goals/<slug>/decisions.md` is owned exclusively by [`skills/decide/SKILL.md`](../decide/SKILL.md). The `decider` writes the rest of the decision-set block and stops at the gate; the `decide` skill `Edit`s the file to record the act-gate result (approver, ISO-8601 timestamp, approved-id list, exclusions, edits). No agent — `decider`, `actor`, or `goal-orchestrator` — and no other skill writes that section. The `actor` only **reads** it to validate approval; the `goal-orchestrator` records an act-gate `## History` row in `goal-state.md` that cites the approved decision-set id.
+
+### Related artifact — `health.md`
+
+A second adjacent contract: the per-goal **observability record** at `goals/<slug>/health.md`. Owned exclusively by `goal-orchestrator` and refreshed on every phase transition (the same step that appends a `## History` row). Schema: [`templates/health-template.md`](../../templates/health-template.md). Read by `/goal:status` and external SRE / observability tooling (tail-able, scrape-able). Phase agents never read or write it.
+
+The relationship to the `## Health` body section in `goal-state.md` matters:
+
+- `## Health` (in `goal-state.md`) — the **snapshot**: three cap counters plus `Hard-stop status`. Inline with the goal contract.
+- `health.md` (separate file) — the **rolling record**: snapshot status, running counters (iterations, approval ratio, action statuses, review outcomes), cap progress, last 5 phase durations, plain-English trend paragraph. The orchestrator overwrites it on every phase transition; the previous version rolls into `archive/health-<iso-timestamp>.md`.
+
+Per-goal artifact inventory under `goals/<slug>/`:
+
+- **`goal-state.md`** — canonical goal contract + state. Owned by `set-goal` (body sections) + `goal-orchestrator` (frontmatter transitions, `## History`, `## Health`).
+- **`observations/<iso-timestamp>.md`** — observer artifacts. Owned by `observer`.
+- **`orientation.md`** — current synthesis. Owned by `orienter`; prior versions archive under `archive/`.
+- **`decisions.md`** — appended decision sets. Owned by `decider` + `decide` skill (`## Human Approval` only).
+- **`actions/<id>.md`** — action logs. Owned by `actor`.
+- **`reviews/<iso-timestamp>.md`** — iteration reviews. Owned by `loop-reviewer`.
+- **`brief.md`** — recurring goal brief (recurring goals only). Owned by `/goal:brief`.
+- **`health.md`** — per-goal observability record. Owned by `goal-orchestrator`. Refreshed on every phase transition. Read by `/goal:status` and external SRE / observability tooling. Schema: [`templates/health-template.md`](../../templates/health-template.md).
+- **`lessons.md`** — close-time learnings. Owned by user (or `loop-reviewer` in extended mode).
+- **`archive/`** — rolled history (orientation, brief, health, etc.).
 
 ## Status state machine
 

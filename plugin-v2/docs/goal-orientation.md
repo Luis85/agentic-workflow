@@ -28,6 +28,20 @@ A criterion is **falsifiable** if an outside observer, given the artifact under 
 
 Falsifiability is harder than precision. A criterion can be precise and still unmeasurable. The test is: *can someone disprove this without re-running the loop?*
 
+## EARS — a structured pattern for falsifiable criteria
+
+When falsifiability is the goal but the user is stuck on phrasing, EARS (Easy Approach to Requirements Syntax — Mavin, Wilkinson, Harwood and Novak, 2009) gives five canonical sentence shapes that, slot-filled correctly, are falsifiable by construction. The plugin's `acceptance-criteria-helper` skill surfaces these as multi-choice options when sharpening a vague criterion.
+
+| Pattern | Shape | Use when |
+|---|---|---|
+| Ubiquitous | `The <system> shall <response>.` | Invariant — holds at all times. |
+| Event-driven | `When <trigger>, the <system> shall <response>.` | A discrete event must cause a defined response. |
+| State-driven | `While <state>, the <system> shall <response>.` | A sustained state must hold a defined response in place. |
+| Optional feature | `Where <feature> is enabled, the <system> shall <response>.` | A configurable feature or flag must produce the response when on. |
+| Unwanted behaviour | `If <trigger>, then the <system> shall <response>.` | A safety-net response on error, failure, or ambiguity. |
+
+The full template lives at [`../templates/acceptance-criteria-template.md`](../templates/acceptance-criteria-template.md), including anti-patterns, worked rewrite examples, and the legitimate cases when EARS does not fit (emergent acceptance, counterfactual reasoning, multi-criterion compound goals, aesthetic-only judgement). EARS is the default, not a mandate — record a deviation reason when it is set aside so the goal gate sees it.
+
 ## How Goal Loop relates to OKRs
 
 [Objectives and Key Results](https://en.wikipedia.org/wiki/Objectives_and_key_results) (Andy Grove, John Doerr) sit one level above Goal Loop:
@@ -57,6 +71,7 @@ Before signing off a goal at the goal gate, the human should be able to answer y
 5. **Observe sources are concrete** — paths, URLs, channels, or named contacts — not vague categories.
 6. **Act gate is declared** — always-human, low-risk-auto, or never — with explicit handling for irreversible actions.
 7. **The goal is one goal.** If it has "and" between two outcomes, split it.
+8. **Each acceptance criterion has named its EARS pattern** (Ubiquitous / Event-driven / State-driven / Optional feature / Unwanted behaviour), or carries an explicit free-form deviation reason per [`../templates/acceptance-criteria-template.md`](../templates/acceptance-criteria-template.md) §"When EARS does not fit".
 
 A goal that fails any line is sent back to the intake skill (`set-goal`) before the first iteration runs.
 

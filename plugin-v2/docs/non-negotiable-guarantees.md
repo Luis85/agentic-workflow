@@ -9,7 +9,7 @@ entry_point: false
 
 This doc consolidates the plugin's hard promises into a single page. It does not replace [`../memory/constitution.md`](../memory/constitution.md); it makes the constitution legible at a glance for adopters, auditors, and security reviewers. Every guarantee below cites the constitution article it derives from and the implementation surface (agent, skill, command, or contract file) that refuses to violate it. If you find behaviour that contradicts one of these, treat it as a defect, not an edge case.
 
-## The eleven guarantees
+## The thirteen guarantees
 
 1. **The plugin will never run a phase agent without a human-signed goal.**
    *Backing article:* [`Article I — Goal Primacy`](../memory/constitution.md), §1–3 (every loop runs against an explicit goal recorded in `goal-state.md`; no phase agent runs until the goal gate is human-signed).
@@ -54,6 +54,14 @@ This doc consolidates the plugin's hard promises into a single page. It does not
 11. **The plugin will never broaden an agent's tool list silently.**
     *Backing article:* [`Article II — Phase Isolation`](../memory/constitution.md) and [`Article VI — Agent Specialisation`](../memory/constitution.md) (tool restrictions are deliberate; do not broaden without an amendment).
     *Enforcement surface:* [`customizing.md`](customizing.md) §"subagent tool-list rule" — narrowing is fine, broadening requires an amendment; [`maintenance.md`](maintenance.md) §"Security review" runs a per-release agent-surface audit; [`automation-spec.md`](automation-spec.md) §B7 (`verify.tool-list-discipline`) enforces consistency between declared `tools:` and procedure verbs at PR time.
+
+12. **The plugin will never iterate past a declared hard-stop cap without an explicit amendment.**
+    *Backing article:* [`Article VI — Loop Discipline`](../memory/constitution.md), §1–4 (one iteration at a time; phases run in order; sequencing is the orchestrator's responsibility).
+    *Enforcement surface:* [`agents/goal-orchestrator.md`](../agents/goal-orchestrator.md) §"Hard-stop gate evaluation" forces the loop to close at 100% of any cap; [`templates/goal-state-template.md`](../templates/goal-state-template.md) §Health records the counters; [`docs/method.md`](method.md#hard-stop-gates) §"Hard-stop gates" documents the contract. The only escape is `/goal:amend` to raise the cap (recorded amendment) or `/goal:close --abandon` (recorded rationale).
+
+13. **The plugin will never run a goal without a one-page card summarising what it does, who owns it, and what it cannot do.**
+    *Backing article:* [`Article VIII — Transparency`](../memory/constitution.md), §1–4 (every decision and every action is logged; evidence is linked; the trail must reconstruct the reasoning end-to-end).
+    *Enforcement surface:* [`templates/goal-card-template.md`](../templates/goal-card-template.md) defines the card shape; the `set-goal` skill scaffolds it at creation; [`/goal:amend`](../commands/goal/amend.md) refreshes it on amendment; the card is the auditor's first surface and the adopter's elevator pitch. One [`observe-source-datasheet`](../templates/observe-source-datasheet-template.md) accompanies the card per declared source. Without a card, an outside reviewer cannot understand what the goal claims — making Article VIII unenforceable in practice.
 
 ## Cross-references
 
