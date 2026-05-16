@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 # Canonical roster — keep in sync with ../docs/tool-matrix.md.
 declare_canonical() {
   case "$1" in
-    goal-orchestrator) echo "Read Grep Edit Write" ;;
+    goal-orchestrator) echo "Read Grep Edit Write AskUserQuestion" ;;
     observer)          echo "Read Grep Write Bash WebFetch WebSearch" ;;
     orienter)          echo "Read Edit Write" ;;
     decider)           echo "Read Edit Write" ;;
