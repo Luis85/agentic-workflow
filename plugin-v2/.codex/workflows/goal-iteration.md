@@ -67,12 +67,12 @@ Confirm before starting:
 
 ### 7. Apply the verdict
 
-The orchestrator applies the review's `outcome` to `goal-state.md`:
+The orchestrator applies the review's `outcome` to `goal-state.md`. The iteration counter is owned by Observe (per [`../../skills/_shared/goal-state.md`](../../skills/_shared/goal-state.md): `iteration` increments only at each new Observe dispatch). Goal-body amendments are owned by `set-goal` (per the two-writer ownership matrix in the same schema: `set-goal` writes Intent / Constraints / Acceptance Criteria / Mode & Cadence / Observe Sources / Act Gate Policy; `goal-orchestrator` writes frontmatter + `## History` only). The orchestrator never edits goal-body fields directly.
 
-- `continue` — reset phase pointer to `observe`, increment iteration counter.
-- `close-met` — set `status: done`, record the review path, archive working files.
-- `close-abandon` — set `status: cancelled`, record rationale, archive.
-- `amend` — block on human approval; once approved, edit the relevant goal-level fields and resume at Observe with iteration incremented.
+- `continue` — set `current_phase: observe`, append `## History` row citing the review path. **Do not bump `iteration` here** — the next Observe dispatch increments per the canonical rule.
+- `close-met` — set `status: done`, `current_phase: closed`, record the review path in `## History`, archive working files.
+- `close-abandon` — set `status: cancelled`, `current_phase: closed`, record rationale in `## History`, archive.
+- `amend` — block on human approval; once approved, route the body-section edits through the [`set-goal`](../../skills/set-goal/SKILL.md) skill in **amend mode** (which re-runs the clarity gate on any new acceptance criterion and re-presents the updated goal for the Goal gate). The orchestrator's own edits are limited to frontmatter (`current_phase: scope` to re-bracket the gate, `updated_at`, `last_review`, and on the revive branch `status: done | cancelled → active`) and one `## History` row recording `outcome: amend` with the amendment record artifact. **`iteration` is NOT bumped at amend time** — Observe owns the increment. Resume Observe via `/goal:run <slug>` or the next-iteration command after `set-goal` clears the Goal gate.
 
 ## Reporting
 
