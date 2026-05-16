@@ -106,7 +106,7 @@ Dispatch the `goal-orchestrator` subagent to:
 
 - Set `current_phase: review`.
 - Bump `updated_at`.
-- Append one `## History` row per action log, citing the action id, outcome, and artifact path.
+- Append **one** `## History` row for the Act phase transition, regardless of how many actions fanned out. The shared schema contract is one row per phase transition (per [`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`"); appending one row per action log would inflate phase/counter metrics (`max_failed_acts`, action-status totals in `## Health`) and desynchronise readers that expect one Act handoff per iteration. The single row's `outcome` column aggregates the fan-in summary (`done × N`, `failed × M`, `skipped × P`); the `artifact` column lists the comma-separated action-log paths under `actions/iter-<n>/` so the iteration's full action set is recoverable from `## History`. Matches the Observe-fan-in rule in [`../observe/SKILL.md`](../observe/SKILL.md) §"Step 5".
 
 If every action ended `skipped` (the act-gate-cleared decision set was empty or all skipped), still advance to `review` — the loop never ends inside Act.
 

@@ -33,6 +33,7 @@ Every `goal-state.md` opens with a YAML frontmatter block. Field order is not si
 | `iteration` | integer | yes | starts at `0` (set during `set-goal`), incremented by `goal-orchestrator` at each new Observe | `goal-orchestrator` |
 | `created_at` | ISO-8601 timestamp | yes | UTC, set once at creation | `set-goal` |
 | `updated_at` | ISO-8601 timestamp | yes | UTC, refreshed on every state change | `goal-orchestrator` (and `set-goal` on amend) |
+| `tags` | list of strings | yes | Obsidian-compatible tag list — the canonical entries are `goal-loop/artifact/goal-state`, `goal-loop/status/<status>`, `goal-loop/phase/<current_phase>` (regenerated whenever `status` or `current_phase` changes). Additional adopter tags are allowed. | `goal-orchestrator` (regenerates on every state/phase transition); `set-goal` writes the initial set at creation |
 
 ### Optional frontmatter
 
