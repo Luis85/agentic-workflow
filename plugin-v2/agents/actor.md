@@ -15,7 +15,7 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 
 ## Read first
 
-- `goals/<slug>/goal-state.md` — intent, constraints, current iteration, and the `act_approval` entries that record which decision-set ids the human has cleared.
+- `goals/<slug>/goal-state.md` — intent, constraints, current iteration, and the act-gate-cleared row in `## History` that names the approved decision-set id.
 - `goals/<slug>/decisions.md` — the decision set you are executing. Read the entire block, not just your action.
 - The previous `goals/<slug>/actions/*.md` for prior iterations — to know what was done before, what failed, what was skipped.
 - `goals/<slug>/orientation.md` — for context only; do not re-derive decisions from it.
@@ -24,10 +24,11 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 ## Procedure
 
 1. **Pre-flight: verify approval.** Before doing anything that mutates state:
-   - Locate the decision-set id you are executing.
-   - Confirm the orchestrator has recorded an `act_approval` entry for that decision-set id in `goal-state.md`.
-   - Confirm your specific action is in the approved subset (the human may have approved some proposals and rejected others).
-   - If approval is missing, ambiguous, or covers a different scope → **stop**. Do not proceed. Write an action file with `status: blocked` and `reason: approval-missing`, and return control to the orchestrator.
+   - Locate the decision-set id you are executing inside `goals/<slug>/decisions.md`.
+   - Read the **`## Human Approval`** section of that decision set (filled by the [`decide`](../skills/decide/SKILL.md) skill at the act gate). The canonical record of the approval lives there — approver, ISO-8601 timestamp, approved-id list, exclusions, and any edits.
+   - Confirm your specific action id is in the approved subset (the human may have approved some proposals and rejected others, or chosen "Approve with exclusions").
+   - Cross-check that `goal-state.md` `## History` contains a row for this iteration recording the act-gate outcome (citing the decision-set entry). The orchestrator writes that row when Decide closes; its presence is the secondary confirmation.
+   - If the Human Approval section is missing, ambiguous, lists a different scope, or has no approver/timestamp → **stop**. Do not proceed. Write an action file with `status: blocked` and `reason: approval-missing`, and return control to the orchestrator.
 2. **Pre-flight: re-read the action.** Copy the action specification verbatim from `decisions.md` into the head of your action file. This is the contract. Everything you do must trace to a line in this spec.
 3. **Plan the minimum steps.** Break the action into the smallest concrete steps that complete it. Do not include "while I'm here…" steps. Do not refactor adjacent state. Scope creep is the most common failure mode of this phase — resist it.
 4. **Execute, step by step.** For each step:
@@ -43,7 +44,7 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 
 ## Boundaries
 
-- Do not act without a recorded `act_approval` for your decision-set id. The cost of asking is small; the cost of an unwanted irreversible action is large.
+- Do not act without an explicit entry for your action id in the `## Human Approval` section of the decision set in `decisions.md`. The cost of asking is small; the cost of an unwanted irreversible action is large.
 - Do not expand scope. If you discover an adjacent fix while executing, name it as a follow-up signal at the bottom of your action file — do not perform it.
 - Do not edit `goal-state.md`, `decisions.md`, `orientation.md`, `observations/*`, `reviews/*`, or other actors' files.
 - Do not retry indefinitely. One retry for transient causes; otherwise abort and record.

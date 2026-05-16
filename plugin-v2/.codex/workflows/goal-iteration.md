@@ -49,7 +49,7 @@ Confirm before starting:
 
 - Stop. Surface the decision set to the human.
 - For each proposal: confirm gate (`auto` or `human`). Auto-approved items may proceed; human items wait.
-- Record the approval against the decision-set id in `goal-state.md` as an `act_approval` entry. Without this entry, no actor runs.
+- Record the approval in the `## Human Approval` section of the decision set in `decisions.md` (approver, ISO-8601 timestamp, approved-id list, exclusions). The orchestrator then appends a `## History` row in `goal-state.md` referencing the approved decision-set id. Without the Human Approval entry, no actor runs.
 
 ### 5. Act
 
@@ -85,7 +85,7 @@ After the iteration, report:
 
 ## Safety rails
 
-- Never advance to Act without a recorded `act_approval` entry against the decision-set id.
+- Never advance to Act without a filled `## Human Approval` section in the decision set covering the action's id.
 - Never run an irreversible action whose `reversible: false` proposal was not in the human-approved subset.
 - Never edit another agent's artifact. Surface defects; do not patch them silently.
 - Never abandon a loop without writing `outcome: close-abandon` and the rationale.

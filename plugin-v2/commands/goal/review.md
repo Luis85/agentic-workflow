@@ -18,9 +18,10 @@ Run the **Review** phase of the Goal Loop and close the current iteration.
 
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
-   - `current_phase` is `review` (i.e. Act has just completed).
-   - The latest action set under `goals/<slug>/actions/` is recorded.
-   - If `current_phase` is anything else, stop and surface the mismatch — `/goal:review` only runs after Act.
+   - `current_phase` is `review`. This phase is set either by [`act`](../../skills/act/SKILL.md) after fan-in (the normal post-Act case) **or** by [`decide`](../../skills/decide/SKILL.md) when the act gate produced no executable actions (rejected, deferred, or `act_gate: never`). Both cases are valid entries to Review.
+   - **For the post-Act case** — the latest action set under `goals/<slug>/actions/` for the current iteration is present.
+   - **For the no-action case** — `## History` records an `act: skipped` row for the current iteration with the reason (`all rejected` / `deferred` / `policy forbids`). The review will still grade against acceptance criteria using observations + orientation + the decision set; the action log is simply absent.
+   - If `current_phase` is anything else, stop and surface the mismatch — `/goal:review` only runs after Act (or after Decide produced no actions).
 3. Invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill. The skill:
    - Reads the goal's acceptance criteria from `goal-state.md`.
    - Reads the latest `orientation.md`, the approved block from `decisions.md`, and the per-action files under `goals/<slug>/actions/`.

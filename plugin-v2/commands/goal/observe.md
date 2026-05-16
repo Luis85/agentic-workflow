@@ -19,7 +19,7 @@ Run the **Observe** phase of the Goal Loop.
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - Goal gate is signed (`goal_signed_off: true`); if not, stop and recommend `/goal:start` or surface the sign-off prompt.
-   - `current_phase` is `goal`, `review`, or `observe` (a new iteration may begin here). If the phase is `orient`, `decide`, or `act`, warn the user — Observe should not re-run mid-iteration unless they explicitly want to refresh signals.
+   - `current_phase` is `scope` (the post-`set-goal` entry state for a freshly signed goal), `review` (last iteration just closed with `continue`), or `observe` (resume). If the phase is `orient`, `decide`, or `act`, warn the user — Observe should not re-run mid-iteration unless they explicitly want to refresh signals.
 3. Invoke the [`observe`](../../skills/observe/SKILL.md) skill. The skill:
    - Reads the goal's declared observe sources from `goal-state.md`.
    - Dispatches one `observer` subagent per source, in parallel where supported.

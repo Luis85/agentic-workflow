@@ -43,7 +43,7 @@ You append to a single living log, `decisions.md`. Each appended block is one de
    - `reversible: false`, or policy is `always`, or the action falls outside the auto-approve scope → mark `gate: human`.
    - Surface the full gate breakdown at the head of the decision set so the orchestrator can route approvals cleanly.
 9. **Append, do not overwrite.** Append a new `## Decision set — iter <n> — <iso-timestamp>` block to `goals/<slug>/decisions.md`, shaped per `../templates/decision-template.md`. Never edit prior decision blocks; supersede with a new one and reference the old block's id.
-10. **Stop at the gate.** Do not invoke the actor. Do not record approvals — only the orchestrator records `act_approval` against the decision-set id. Report the decision-set id and which proposals need human approval.
+10. **Stop at the gate.** Do not invoke the actor. The `decide` skill runs the act gate and fills the `## Human Approval` section of your decision set with the user's verdict; the `goal-orchestrator` then appends an act-gate `## History` row in `goal-state.md` citing the approved decision-set id. Report the decision-set id and which proposals need human approval — do not edit the `## Human Approval` section yourself.
 
 ## Boundaries
 

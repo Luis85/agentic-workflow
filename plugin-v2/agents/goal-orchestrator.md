@@ -43,9 +43,10 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
    - The quality gate that ends the phase.
    - Whether parallelism applies — if `observe_sources` lists more than one source and the goal allows fan-out, propose **N parallel observers**, one per source. If a decision set contains independent actions and the goal allows fan-out, propose **M parallel actors**.
 6. **Handle the act gate explicitly.** Before any `actor` dispatch:
-   - Read the latest decision set in `decisions.md`.
+   - Read the latest decision set in `decisions.md`, including its `## Human Approval` section — that is where the [`decide`](../skills/decide/SKILL.md) skill records the canonical approval (approver, ISO-8601 timestamp, approved-id list, exclusions, edits).
    - For each action marked `reversible: true` and matching the goal's auto-approve policy → may proceed.
-   - For each action marked `reversible: false` or outside auto-approve → block and surface the decision set to the human for explicit approval. Record approval as an `act_approval` entry in `goal-state.md` referencing the decision-set id.
+   - For each action marked `reversible: false` or outside auto-approve → block and surface the decision set to the human for explicit approval; the `decide` skill captures the answer in the decision set's `## Human Approval` section.
+   - Once Decide has cleared the gate, append a `## History` row recording the act-gate outcome — iteration, decision-set id, approved-id list, exclusions. This row is the orchestrator's audit signal that Act may dispatch; the canonical approval lives in `decisions.md`.
 7. **After each phase finishes**, update `goal-state.md`: bump the phase pointer, append the artifact path to the iteration log, record any open clarifications. Never edit the artifact itself.
 8. **At loop closure**, read the latest `reviews/*.md` and apply the verdict:
    - `continue` → reset the phase pointer to **Observe**, increment `iteration`.
