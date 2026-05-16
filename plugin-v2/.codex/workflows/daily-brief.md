@@ -22,9 +22,9 @@ A Codex playbook for producing the daily brief for a recurring Goal Loop. For th
 
 ### 2. Observe (parallel where independent)
 
-- For each entry in `observe_sources`, spawn an observer scoped to that source. Always include the prior brief itself as an observe source — it tells you what carried over.
+- For each entry in `observe_sources`, spawn an observer scoped to that source. Observers run **only against declared sources** — never against an undeclared file (the `observe` skill's Boundaries forbid it; see [`../../skills/observe/SKILL.md`](../../skills/observe/SKILL.md) §Boundaries).
 - Each observer writes `goals/<slug>/observations/<iso-timestamp>--<source-slug>.md`. Raw signals only.
-- Note explicitly which items rolled forward from the prior brief and have not yet been acted on.
+- **Roll-forward handling without violating Observe boundaries.** The prior `brief.md` is NOT itself an observe source. If you want carry-over to surface in this iteration, either (a) declare `brief-archive` as an `observe_sources` entry (`type: archive`, `target: goals/<slug>/archive/`) in `goal-state.md` via `/goal:amend <slug>` so the observer can legitimately scan prior briefs, or (b) let the **orienter** read the prior `brief.md` directly in Step 3 (orient is allowed to read any artifact under `goals/<slug>/` per its contract; it just must not call out into other observe sources itself). The default daily-brief example uses option (b) — the orienter reads `archive/brief/<YYYY-MM-DD>.md` to compute the "what carried over" delta, no Observe boundary violated.
 
 ### 3. Orient
 
@@ -44,11 +44,19 @@ A Codex playbook for producing the daily brief for a recurring Goal Loop. For th
   - **TL;DR** — three bullets max, the changes that matter and the calls to action.
   - **What's New** — material changes since the prior brief, with observation refs.
   - **Recommended Today** — copy the approved decision set's actions in priority order.
-  - **Watching** — open risks, partials, and items rolled forward.
+  - **Watching** — open risks, partials, and items rolled forward (the orienter reconstructs this from the prior `archive/brief/<YYYY-MM-DD>.md`).
   - **Optional Actions** — proposals weighed but not promoted, surfaced so the human can pull them in.
-- Archive a dated copy at `goals/<slug>/archive/brief-<YYYY-MM-DD>.md` (or the equivalent under `goal-state.md`'s declared archive path). The current `brief.md` is overwritten daily; the archive preserves history.
+- Archive a dated copy at `goals/<slug>/archive/brief/<YYYY-MM-DD>.md`. The current `brief.md` is overwritten on each cadence run; the archive preserves history (matches the Periodic Notes-compatible date-only filename per [`../../docs/cadence-recipes.md`](../../docs/cadence-recipes.md)).
 
-### 6. Review
+### 6. Act phase — typically skipped for daily briefs
+
+Daily briefs are advisory: the *human* acts, the loop does not. But `review-loop` preflight ([`../../skills/review-loop/SKILL.md`](../../skills/review-loop/SKILL.md) §Step 1) requires either (a) at least one action log under `goals/<slug>/actions/` for the current iteration, or (b) an explicit `act: skipped` `## History` row recording the skip reason. Skipping Act without the history record leaves Review dead-ended.
+
+- **If every decision-set proposal carries `gate: human`** (the typical daily-brief shape), the `decide` skill's act gate resolves to "Reject all" or "Defer to next iteration", and `decide` then dispatches `goal-orchestrator` to set `current_phase: review` and append an `act: skipped — recommended for human action` row to `## History`. Review then runs cleanly with no action artifacts expected.
+- **If `act_gate: never`** is set on the goal (decisions are surfaced but not executed), the same `act: skipped — policy forbids` row is recorded.
+- **Never** jump straight from brief rendering to Review without one of these two paths — the orchestrator's `## History` row is what makes the skip auditable.
+
+### 7. Review
 
 - One loop-reviewer writes `goals/<slug>/reviews/<iso-timestamp>.md`.
 - Verify the brief's acceptance criteria are met (e.g. ≤ N recommended-today items, freshness, rollover discipline).
