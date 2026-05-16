@@ -52,14 +52,14 @@ Every conductor that can be entered standalone runs the same detection step at t
 
 ## The four loop outcomes
 
-After Review (`review-loop`), `loop-reviewer` reports one of four outcomes. Every conductor that can land on Review must handle all four:
+After Review (`review-loop`), `loop-reviewer` reports one of four outcomes. **`review-loop` is the sole writer of the iteration-closure state transition** — by the time it returns, it has already dispatched `goal-orchestrator` to apply the verdict (see `skills/review-loop/SKILL.md` §"Step 4 — Apply the outcome" for the canonical contract). The conductor's job here is **report and route only** — re-dispatching the orchestrator would double-write the `## History` row, double-advance `current_phase`, or stamp conflicting terminal state. Every conductor that lands on Review must handle all four outcomes:
 
-| Outcome | Meaning | What the conductor does |
+| Outcome | What `review-loop` already did (do NOT re-dispatch) | What the conductor does next (report/route only) |
 |---|---|---|
-| **continue** | Acceptance criteria not yet met; the loop should iterate. | Dispatch `goal-orchestrator` to set `current_phase: observe` and append a `## History` entry. **Do not bump `iteration` here** — the canonical rule from [`goal-state.md`](goal-state.md) is that `iteration` increments only at each new Observe dispatch (per [`../../commands/goal/observe.md`](../../commands/goal/observe.md) §"Step 3"). Then either dispatch the next iteration (if cadence is "immediate") or pause for cadence (if recurring on a schedule). |
-| **close-met** | Acceptance criteria are satisfied. | Dispatch `goal-orchestrator` to set `status: done`, set `current_phase: closed` (the canonical terminal phase per the schema), append a closing `## History` entry. Report the closing summary to the user. |
-| **close-abandon** | Goal no longer worth pursuing. | Dispatch `goal-orchestrator` to set `status: cancelled`, set `current_phase: closed`, append a `## History` entry that captures the abandonment rationale verbatim from the review. Report the closure to the user. |
-| **amend** | Goal definition needs revision before the loop can continue. | Gate with the user via `AskUserQuestion` to confirm the proposed amendment. On confirmation, dispatch `set-goal` in amend mode against the same slug; it updates the relevant body sections and `goal-orchestrator` appends a `## History` entry recording the amendment. Then offer to resume from Observe. |
+| **continue** | Dispatched `goal-orchestrator` to set `current_phase: observe` and append a `## History` row. `iteration` is NOT bumped at closure — the next Observe dispatch owns the increment per [`goal-state.md`](goal-state.md). | Report the verdict and either dispatch the next iteration (if cadence is "immediate") or pause for cadence (if recurring on a schedule). |
+| **close-met** | Dispatched `goal-orchestrator` to set `status: done`, `current_phase: closed`, append a closing `## History` row. | Report the closing summary to the user. Exit. |
+| **close-abandon** | Dispatched `goal-orchestrator` to set `status: cancelled`, `current_phase: closed`, append a `## History` row capturing the abandonment rationale verbatim. | Report the closure with rationale to the user. Exit. |
+| **amend** | Already gated the user via `AskUserQuestion`, dispatched `set-goal` in amend mode, and dispatched `goal-orchestrator` to append the `amend` row + set `current_phase: scope`. | Report the amendment summary; offer to resume from Observe (re-invoke the conductor) or pause. |
 
 The conductor never invents a fifth outcome. If `loop-reviewer` returns something ambiguous, escalate to the user as a clarification rather than guessing.
 
