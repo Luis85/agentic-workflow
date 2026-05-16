@@ -91,6 +91,7 @@ A **session goal** is a session-scoped intent that keeps the assistant aligned o
 
 | Command | What it does |
 |---|---|
+| `/goal:demo [slug]` | Zero-input first-touch — scaffolds `goals/hello-loop/` from the canonical seed and drives one full iteration end-to-end. The fastest way to confirm the plugin works in your project. |
 | `/goal:welcome [tour\|hello\|docs]` | First-time guided welcome — plain-language tour, hello-world iteration, or hand-off to `docs/getting-started.md`. **Start here for the Goal Loop.** |
 | `/goal:start <slug>` | Bootstrap and define a new goal (also amend-mode entry for an existing slug). |
 | `/goal:observe [slug]` | Run the Observe phase. |

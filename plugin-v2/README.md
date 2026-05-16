@@ -64,6 +64,14 @@ Session goals are session-scoped guard rails. They are **distinct from a Goal Lo
 
 ## Quick start (5 minutes)
 
+### Want to see it run in 30 seconds?
+
+```
+/goal:demo
+```
+
+[`/goal:demo`](commands/goal/demo.md) scaffolds `goals/hello-loop/` from the canonical seed and runs one complete Observe → Orient → Decide → Act → Review iteration end-to-end with zero input. Use it as the fastest first-touch — *does the plugin even work in my project?*. For the guided walkthrough with explanations between phases, use `/goal:welcome` below.
+
 ### First time? Start with the welcome flow
 
 ```

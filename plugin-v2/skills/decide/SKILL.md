@@ -79,6 +79,10 @@ Wait for the decider to complete. Confirm:
 
 Malformed artifact → re-dispatch once with the failure context (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation").
 
+### Step 3a — Verify required-field completeness
+
+Before opening the act gate, scan the new decision set for **required field completeness**. Every proposal must carry `rationale`, `confidence`, and `reversible: Y | N`. If any is missing, do **not** open the act gate — re-dispatch the decider with the malformed-block context, or escalate to the user via `AskUserQuestion` (`Re-dispatch with the gap surfaced` / `Surface the gap to me and pause`). This is the contract documented in [`../../templates/decision-template.md`](../../templates/decision-template.md) §"Verification"; missing required metadata is a defect, not a silent skip.
+
 ### Step 4 — Act gate (mandatory `AskUserQuestion`)
 
 Present the decision set to the user via a single `AskUserQuestion`. Show:

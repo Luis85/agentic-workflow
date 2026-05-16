@@ -19,7 +19,7 @@ The method's authoritative definition is [`docs/method.md`](docs/method.md). Rea
 Two equivalent entry points:
 
 - **Conversational (recommended):** Say *"set up a goal loop"*, *"run an OODA loop on X"*, or *"kick off a daily brief"* — the [`goal-loop`](skills/goal-loop/SKILL.md) skill gates with `AskUserQuestion` and dispatches the right `/goal:*` command per phase.
-- **Manual:** Start with `/goal:welcome` on a fresh project (tour, hello-world, or docs hand-off). Drive the slash commands in order — `/goal:start`, `/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`. Or `/goal:run` for the full iteration end-to-end. Inspect one goal with `/goal:status` or `/goal:trace`; survey the whole portfolio with `/goal:list`. Amend with `/goal:amend`. Render a brief with `/goal:brief`. Close with `/goal:close`.
+- **Manual:** Run `/goal:demo` first on a fresh project for a zero-input, one-command first-touch (scaffolds + drives one full hello-loop iteration). Then `/goal:welcome` for the guided walkthrough (tour, hello-world, or docs hand-off). Drive the slash commands in order — `/goal:start`, `/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`. Or `/goal:run` for the full iteration end-to-end. Inspect one goal with `/goal:status` or `/goal:trace`; survey the whole portfolio with `/goal:list`. Amend with `/goal:amend`. Render a brief with `/goal:brief`. Close with `/goal:close`.
 
 State lives at `goals/<slug>/goal-state.md`. The orchestrator updates it on phase completion — don't edit it by hand mid-iteration.
 

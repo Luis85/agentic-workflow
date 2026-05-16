@@ -29,10 +29,11 @@ Run `ls goals/ 2>/dev/null`. Three cases:
 
 ### Step 2 — Single gate on the path
 
-Issue **one** `AskUserQuestion` with the three options below. Skip this gate if `$ARGUMENTS` is already `tour`, `hello`, or `docs` — jump straight to Step 3a/3b/3c.
+Issue **one** `AskUserQuestion` with the four options below. Skip this gate if `$ARGUMENTS` is already `tour`, `hello`, or `docs` — jump straight to Step 3a/3b/3c.
 
-- **Take the 60-second tour** (Recommended on first run) — runs Step 3a.
-- **Jump to hello world** — runs Step 3b. Scaffolds `goals/hello-loop/` and drives one iteration.
+- **Just run the demo — one command, no prompts** (Recommended for first-time evaluators) — hands off to [`/goal:demo`](../../commands/goal/demo.md). Scaffolds `goals/hello-loop/` from the canonical seed and drives one iteration end-to-end with zero further input. Use this when the question is "does the plugin even work in my project?".
+- **Take the 60-second tour** — runs Step 3a.
+- **Jump to hello world** — runs Step 3b. Scaffolds `goals/hello-loop/` and drives one iteration with per-phase narration and gates.
 - **Read the docs first** — runs Step 3c. Points at [`../../docs/getting-started.md`](../../docs/getting-started.md) and exits.
 
 In **Welcome back** mode, prepend two extra options at the top: `Resume <most-recent-slug>` (Recommended) and `Walk the trace of <most-recent-slug>` (read-only, hands off to [`/goal:trace`](../../commands/goal/trace.md)). The three original options remain available below.

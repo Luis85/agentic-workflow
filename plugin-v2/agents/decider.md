@@ -35,15 +35,19 @@ You append to a single living log, `decisions.md`. Each appended block is one de
    - Keep top-ranked actions whose rationale is independent of each other (so the human can approve subsets cleanly).
    - Drop actions that depend on the outcome of an earlier action in the same set — defer them to next iteration after observation closes the loop.
    - Include "no action this iteration" as an explicit item when that is the right call; it is a valid decision, not an omission.
-5. **Write a one-line rationale per proposal.** Format: `<action> — because <signal from orientation> → <expected effect on acceptance criterion X>`. No marketing, no hedging. If you cannot write the rationale in one line, the proposal is not yet sharp enough.
-6. **Mark reversibility.** Each action carries `reversible: Y | N` (the canonical enum from [`../templates/decision-template.md`](../templates/decision-template.md); the `decide` skill's parser and the `act` skill's irreversible-action gate both expect Y/N exactly). Apply this rule: an action is `reversible: Y` only if undoing it within the goal's time horizon is cheap and free of external side-effects. Public posts, deletes, deploys, money movement, irreversible communications → `reversible: N`. When in doubt, mark `N`.
-7. **Confidence rating per proposal.** Carry the confidence number (H/M/L) onto the proposal. Low-confidence proposals (≤ 2) must include the observation that would raise confidence — that becomes a candidate observe-source addition for the next iteration.
+5. **Write a one-line rationale per proposal.** **Required.** No proposal ships without a one-line rationale. Format: `<action> — because <signal from orientation> → <expected effect on acceptance criterion X>`. No marketing, no hedging. A proposal lacking a rationale is not yet sharp enough; mark it as deferred until the next iteration.
+6. **Mark reversibility.** **Required.** Every proposal carries `reversible: Y | N` (the canonical enum from [`../templates/decision-template.md`](../templates/decision-template.md); the `decide` skill's parser and the `act` skill's irreversible-action gate both expect Y/N exactly). A proposal without a reversibility mark is not yet a proposal. Apply this rule: an action is `reversible: Y` only if undoing it within the goal's time horizon is cheap and free of external side-effects. Public posts, deletes, deploys, money movement, irreversible communications → `reversible: N`. When in doubt, mark `N`.
+7. **Confidence rating per proposal.** **Required.** Every proposal carries a confidence rating (H/M/L). Low-confidence proposals (`L`) must include the observation that would raise confidence — that becomes a candidate observe-source addition for the next iteration.
 8. **Apply the act gate.** Cross-reference each proposal with `act_gate` policy in `goal-state.md`:
    - `reversible: Y` and policy allows `low-risk-auto` → mark `gate: auto`.
    - `reversible: N`, or policy is `always`, or the action falls outside the auto-approve scope → mark `gate: human`.
    - Surface the full gate breakdown at the head of the decision set so the orchestrator can route approvals cleanly.
 9. **Append, do not overwrite.** Append a new `## Decision set — iter <n> — <iso-timestamp>` block to `goals/<slug>/decisions.md`, shaped per `../templates/decision-template.md`. Never edit prior decision blocks; supersede with a new one and reference the old block's id.
 10. **Stop at the gate.** Do not invoke the actor. The `decide` skill is the **sole writer** of the `## Human Approval` section of your decision set — it runs the act gate, then `Edit`s `decisions.md` to record the user's verdict (approver, ISO-8601 timestamp, approved-id list, exclusions, edits). The `goal-orchestrator` then appends an act-gate `## History` row in `goal-state.md` citing the approved decision-set id. Report the decision-set id and which proposals need human approval — **never** write the `## Human Approval` section yourself, even to scaffold an empty block.
+
+## Validation
+
+Before appending the decision block, verify every proposal carries `rationale`, `confidence`, and `reversible: Y | N`. Missing fields are surfaced as a malformed-block escalation to the `decide` skill, not papered over — a proposal that cannot be validated is dropped from the set and recorded under `## Alternatives Considered` with the missing-field reason, so the loop's reasoning trail remains honest.
 
 ## Boundaries
 

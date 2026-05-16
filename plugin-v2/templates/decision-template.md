@@ -25,22 +25,22 @@ The **definition-list block(s) below are the canonical record** for each action.
 ### Action `<a-1>`
 
 - **Action:** <one-line action>
-- **Rationale:** <why — tied to orientation>
+- **Rationale (required):** <why — tied to orientation>
 - **Impact:** <H/M/L>
-- **Confidence:** <H/M/L>
+- **Confidence (required):** <H/M/L>
 - **Cost:** <H/M/L>
-- **Reversible:** <Y/N>
+- **Reversible (required):** <Y/N>
 - **Dependencies:** <none | a-X>
 - **Gate:** <auto | human>
 
 ### Action `<a-2>`
 
 - **Action:** <one-line action>
-- **Rationale:** <why — tied to orientation>
+- **Rationale (required):** <why — tied to orientation>
 - **Impact:** <H/M/L>
-- **Confidence:** <H/M/L>
+- **Confidence (required):** <H/M/L>
 - **Cost:** <H/M/L>
-- **Reversible:** <Y/N>
+- **Reversible (required):** <Y/N>
 - **Dependencies:** <none | a-X>
 - **Gate:** <auto | human>
 
@@ -69,6 +69,10 @@ Filled by the `risk-scout` subagent when consulted (see [`../skills/decide/SKILL
 | <r-1> | <one-line> | <blast | reversibility | dependency | hidden-constraint | second-order> | <H/M/L> | <orientation.md §X line Y> | <one sentence> |
 
 The decider references these by id in its own `## Risks` section if it incorporates them, or in `## Alternatives Considered` if it sets them aside.
+
+## Verification
+
+Every action MUST carry `rationale`, `confidence`, and `reversible`. The [`decide`](../skills/decide/SKILL.md) skill verifies these before the act gate opens; missing fields block dispatch and surface as a clarification to the user, not as a silent skip. `impact`, `cost`, `dependencies`, and `gate` remain optional and may be left blank when the action is trivially scoped.
 
 ## Human Approval
 

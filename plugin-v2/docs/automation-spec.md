@@ -102,6 +102,8 @@ Tool: Node script using `fast-glob@3.x`. No false-positive policy.
 
 #### B2 — `verify.roster-index-consistency` (error)
 
+> **Status:** implemented — see [`../scripts/check-roster.sh`](../scripts/check-roster.sh). Remaining `[spec]`: the AGENTS.md and root README.md surfaces below; the script today cross-checks `.claude-plugin/plugin.json`, `agents/README.md`, `skills/README.md`, and `commands/goal/README.md`.
+
 The agent / skill / command rosters in five surfaces MUST be set-equal:
 
 - [`AGENTS.md`](../AGENTS.md) — Subagent / Skill / Slash-command roster tables.
@@ -231,6 +233,8 @@ Scan every YAML frontmatter under `plugin-v2/**/*.md` for `status`, `current_pha
 
 #### C5 — `validate.iso-8601-timestamps` (error)
 
+> **Status:** implemented — see [`../scripts/check-iso8601.sh`](../scripts/check-iso8601.sh). Widens the timestamp-shape rule already partially covered by `check-obsidian.sh` (O2) to every artifact frontmatter under `agents/`, `skills/`, `commands/`, `templates/`, `examples/`, and `docs/`.
+
 Every timestamp value in frontmatter (`created_at`, `updated_at`, `captured_at`, `started_at`, `ended_at`, `refreshed_at`, `proposed_at`, `reviewed_at`, `rendered_at`, `archived_at`) MUST match `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$` (colon-bearing form) or be a template placeholder (`<ISO-8601 timestamp>`). Filename timestamps use the colon-free form (`2026-05-16T10-00-00`) — covered by C2 path patterns.
 
 ### D. Formatting
@@ -290,6 +294,8 @@ Tool: `ripgrep@14.x` against `plugin-v2/scripts/.security-destructive-bash.txt`.
 ### G. Self-application meta-check
 
 #### G1 — `self.release-loop` (error, release-blocking)
+
+> **Status:** implemented (static subset) — see [`../scripts/check-self-application.sh`](../scripts/check-self-application.sh). The script enforces the static preconditions the live `/goal:run` would assume: a clean `goals/` shape, template→example coverage, locked-vocabulary references, constitution-article coverage in `non-negotiable-guarantees.md`, and a semver `plugin.json` `version`. The dynamic loop run itself stays `[spec]` — it requires a Claude Code runtime and lands when the maintainer cuts the release.
 
 The plugin MUST be able to run a Goal Loop on its own release. Per [`maintenance.md`](maintenance.md) §Versioning, the maintainer runs `/goal:run plugin-v2-release-<version>` against a goal whose acceptance criteria are this spec. The goal's `goal-state.md` MUST include:
 

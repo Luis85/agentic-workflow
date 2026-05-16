@@ -16,6 +16,7 @@ State for every goal lives under `goals/<slug>/`. The canonical method definitio
 | Command | One-liner | Skill | Dispatches |
 |---|---|---|---|
 | [`/goal:welcome`](welcome.md) | First-time guided tour or one-command hello-world loop. **Start here.** | [`welcome`](../../skills/welcome/SKILL.md) | (sequences other phase skills) |
+| [`/goal:demo`](demo.md) | Zero-input first-touch — scaffolds + runs one iteration of the hello-loop demo. The fastest way to see the plugin in action. | (sequences phase skills via goal-loop) | (via goal-loop) |
 | [`/goal:start`](start.md) | Bootstrap a new goal: scaffold `goals/<slug>/` and define the goal contract. | [`set-goal`](../../skills/set-goal/SKILL.md) | — (skill-only) |
 | [`/goal:observe`](observe.md) | Run the Observe phase: scan configured sources for signals bearing on the goal. | [`observe`](../../skills/observe/SKILL.md) | `observer` |
 | [`/goal:orient`](orient.md) | Run the Orient phase: synthesise signals against goal, history, and context. | [`orient`](../../skills/orient/SKILL.md) | `orienter` |
