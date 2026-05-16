@@ -6,7 +6,7 @@ argument-hint: [goal-slug or candidate criterion text]
 
 # Acceptance Criteria Helper
 
-Sharpen one or more acceptance criteria until each is **falsifiable** — an outside observer can verify met / unmet without consulting the author. Apply a five-item rubric, propose rewrites, and produce a criterion block ready to paste into `/goal:amend <slug>` (or `/goal:start <slug>` in amend mode). This skill is the dedicated affordance behind the clarity gate `set-goal` already enforces; it is invokable directly when the user wants help on a single criterion outside the full intake.
+Sharpen one or more acceptance criteria until each is **falsifiable** — an outside observer can verify met / unmet without consulting the author. Apply a five-item rubric, propose rewrites, and produce a criterion block ready to paste into `/goal:amend <slug>` (or `/goal:start <slug>` in amend mode). This skill is the dedicated affordance behind the clarity gate `set-goal` already enforces; it is invocable directly when the user wants help on a single criterion outside the full intake.
 
 This skill does not write `goal-state.md`. Changes to a live goal route through `set-goal` so the goal gate re-signs on amend.
 
