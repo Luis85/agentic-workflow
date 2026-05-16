@@ -19,13 +19,15 @@ Use this when you want to confirm the plugin works in your project before invest
 
 1. **Detect prior scaffold.** If `goals/<slug>/` already exists, surface via `AskUserQuestion`:
    - `Skip — goal already scaffolded; just run an iteration` (Recommended) — proceed to Step 4 against the existing folder.
-   - `Re-scaffold — archive existing and start fresh` — move the existing folder to `goals/<slug>/archive/<iso-timestamp>/` and continue from Step 2.
+   - `Re-scaffold — archive existing and start fresh` — move the existing folder to a **sibling** archive path `goals/_archive/<slug>-<iso-timestamp>/` (Bash, `mkdir -p goals/_archive && mv goals/<slug> goals/_archive/<slug>-<iso-timestamp>`). `goals/_archive/` is a separate directory from the goal's own `archive/` subfolder — `mv` would fail if asked to move a directory into its own descendant, which is what the previous wording implied. The `_archive` prefix matches the `_session/` convention used elsewhere for non-goal directories under `goals/`. Then continue from Step 2.
    - `Cancel` — exit without changes.
-2. **Scaffold from the seed.** `mkdir -p goals/<slug>/observations goals/<slug>/actions goals/<slug>/reviews goals/<slug>/archive` (Bash). Then `Write` `goals/<slug>/goal-state.md` by copying [`../../examples/hello-loop/goal-state.md`](../../examples/hello-loop/goal-state.md) with four surgical edits:
-   - Remove the `example: true` frontmatter line.
-   - Remove the `EXAMPLE — this is the seed for /goal:welcome's hello-world path` body notice block.
-   - Flip `status: active` (was `draft`).
-   - Flip `goal_signed_off: true` (was `false`). The demo is pre-signed by virtue of being a verified seed — no goal-gate interview.
+2. **Scaffold from the seed.** `mkdir -p goals/<slug>/observations goals/<slug>/actions goals/<slug>/reviews goals/<slug>/archive` (Bash). Then `Write` `goals/<slug>/goal-state.md` by copying [`../../examples/hello-loop/goal-state.md`](../../examples/hello-loop/goal-state.md), then stripping every key that is **not** in the canonical `goal-state.md` schema ([`../../skills/_shared/goal-state.md`](../../skills/_shared/goal-state.md) §"YAML frontmatter"). State readers reject undeclared keys; preserving example metadata produces malformed live state. The required edits:
+   - **Strip example-only frontmatter keys:** `title`, `description`, `aliases`, `example`, plus any other key not in the schema's required-or-optional list. The schema accepts: `slug`, `intent`, `constraints`, `acceptance_criteria`, `mode`, `cadence`, `observe_sources`, `act_gate`, `status`, `current_phase`, `iteration`, `created_at`, `updated_at`, `tags`, plus the optional set `goal_signed_off`, `last_review`, `escalation_contact`, `parallel_observe`, `parallel_act`. Anything else is dropped.
+   - **Strip the EXAMPLE body notice block** (`> [!warning] Example only — do not consume` or the prose-blockquote variant).
+   - **Flip `status: active`** (was `draft`).
+   - **Flip `goal_signed_off: true`** (was `false`). The demo is pre-signed by virtue of being a verified seed — no goal-gate interview.
+   - **Refresh `created_at` and `updated_at`** to the current ISO-8601 timestamp (the seed's timestamps are example-only).
+   - **Update `tags:`** to drop any tag value still referring to `example` (the canonical `goal-loop/...` namespace stays).
 3. **Print the "what you just got" summary** — three lines: slug, intent (from the seed's `intent` field), acceptance criteria (count + first criterion verbatim).
 4. **Dispatch the [`goal-loop`](../../skills/goal-loop/SKILL.md) skill** against `<slug>` to drive **one** iteration end-to-end. The skill sequences `observe` → `orient` → `decide` → (act gate; the seed's `act_gate: always` policy still applies even for the trivial demo set) → `act` → `review-loop`. Required decision-metadata fields (`rationale`, `confidence`, `reversible`) are verified by the `decide` skill before the act gate opens.
 5. **Print the closing summary** — one line for the review outcome and one recommendation: `/goal:trace <slug>` to walk the reasoning trail produced by this run.
