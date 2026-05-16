@@ -18,7 +18,7 @@ You produce one review file per iteration, timestamped, written once and not rev
 - `goals/<slug>/goal-state.md` — intent, constraints, acceptance criteria, mode, current iteration.
 - `goals/<slug>/orientation.md` — the situational picture at the start of this iteration.
 - The most recent block in `goals/<slug>/decisions.md` — what was decided.
-- All `goals/<slug>/actions/*.md` written this iteration — what was actually executed.
+- All `goals/<slug>/actions/iter-<n>/*.md` written this iteration — what was actually executed (where `<n>` is the goal's current `iteration:`; action logs are namespaced by iteration to keep recurring-goal evidence immutable per [`actor.md`](actor.md) §"Procedure" step 9). Earlier iterations' action logs live under `actions/iter-<n-1>/`, `actions/iter-<n-2>/`, … — read those for cross-iteration delta context, not as inputs to this iteration's verdict.
 - Prior `goals/<slug>/reviews/*.md` — to compare progress across iterations and to honour unresolved follow-ups.
 - `../templates/review-template.md` — the canonical shape of your output.
 
