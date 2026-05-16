@@ -78,3 +78,12 @@ This rule applies to every customisation above and is worth stating once, clearl
 - [`method.md`](method.md) — the locked contract for phases, artifacts, and gates.
 - [`usage-patterns.md`](usage-patterns.md) — pick the right shape before customising the parts.
 - [`tool-adapters.md`](tool-adapters.md) — how the same plugin serves Claude Code, Codex, and Cursor.
+
+## See also
+
+When your customisation outgrows your own project and you want to land it upstream in the plugin baseline:
+
+- [`contributing.md`](contributing.md) — the maintainer-level contribution guide. Fork-vs-overlay decision, per-surface rubric (agent / skill / template / command / amendment), verification checklist before PR.
+- [`../templates/agent-template.md`](../templates/agent-template.md) — scaffold for a new consult-only or phase-extension agent.
+- [`../templates/skill-template.md`](../templates/skill-template.md) — scaffold for a new helper, phase, or read-only skill.
+- [`improvement-strategy.md`](improvement-strategy.md) — the rubric the maintainer applies when deciding what enters the baseline vs. what stays an overlay or domain pack.

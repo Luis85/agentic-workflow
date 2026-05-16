@@ -24,6 +24,8 @@ Canonical Markdown templates for every artifact in the Goal Loop. Each file list
 | [`lessons-template.md`](lessons-template.md) | filled by the user (or `loop-reviewer` in extended mode) at close-met or close-abandon | `goals/<slug>/` | `lessons.md` |
 | [`goal-archive-template.md`](goal-archive-template.md) | `goal-orchestrator` (appends a row on each goal closure) | `goals/` (project root) | `INDEX.md` |
 | [`constitution-amendment-template.md`](constitution-amendment-template.md) | the human proposing the amendment (per [`../memory/constitution.md`](../memory/constitution.md) §"Amendment process") | adopter project's `memory/amendments/` | `<date>-<short-slug>.md` |
+| [`agent-template.md`](agent-template.md) | contributor (copied to `agents/` on adoption) — see [`../docs/contributing.md`](../docs/contributing.md) §"Adding a new agent" | `agents/` | `<kebab-case-name>.md` |
+| [`skill-template.md`](skill-template.md) | contributor (copied to `skills/<name>/` on adoption) — see [`../docs/contributing.md`](../docs/contributing.md) §"Adding a new skill" | `skills/<kebab-case-name>/` | `SKILL.md` |
 
 ## Conventions
 

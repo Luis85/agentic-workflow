@@ -113,5 +113,5 @@ Contributor checklist (delete before committing):
 - [ ] Added to agents/README.md roster.
 - [ ] Added to .claude-plugin/plugin.json capabilities.agents.
 - [ ] Added to docs/tool-matrix.md (if present).
-- [ ] Trigger phrases in description, if the agent is invokable by name.
+- [ ] Trigger phrases in description, if the agent is invocable by name.
 -->

@@ -19,6 +19,7 @@ entry_point: true
 | [`goal-orientation.md`](goal-orientation.md) | Why explicit goals beat implicit ones, what makes an acceptance criterion falsifiable, plus the Goal Quality Checklist. |
 | [`usage-patterns.md`](usage-patterns.md) | The five canonical goal patterns (issue resolution, daily brief, incident triage, release readiness, continuous awareness) with a pattern picker. |
 | [`customizing.md`](customizing.md) | How to extend the plugin in your own project — sources, decision criteria, gate policies, subagents, templates. |
+| [`contributing.md`](contributing.md) | How to contribute to the plugin baseline — fork-vs-overlay decision, per-surface contribution rubric (agent / skill / template / command / amendment), and the verification checklist before opening a PR. |
 | [`maintenance.md`](maintenance.md) | How the plugin maintainer keeps the baseline healthy — versioning, deprecation, schema evolution, multi-tool drift, security cadence, contribution model, EOL. |
 | [`improvement-strategy.md`](improvement-strategy.md) | Maintainer-facing forward-looking strategy — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. |
 | [`automation-spec.md`](automation-spec.md) | **Spec** (implementation deferred) for the lint / verify / validate / format / spell-check / security / self-application pipeline that gates every PR touching `plugin-v2/**`. |
@@ -32,17 +33,27 @@ entry_point: true
 | [`hooks-recipes.md`](hooks-recipes.md) | Opt-in Claude Code hook recipes that surface Goal Loop state. The plugin ships no hooks; these are adopter-owned. |
 | [`cadence-recipes.md`](cadence-recipes.md) | Scheduler recipes (cron, GitHub Actions, systemd) for recurring `/goal:run`. The plugin schedules nothing. |
 
+### Security & compliance
+
+| File | One-line description |
+|---|---|
+| [`non-negotiable-guarantees.md`](non-negotiable-guarantees.md) | Distilled hard promises with article and file citations. |
+| [`threat-model.md`](threat-model.md) | OWASP-aligned threat-and-mitigation breakdown. |
+| [`tool-matrix.md`](tool-matrix.md) | Agent-by-agent tool list for compliance audits. |
+
 ## Reading paths
 
 - **Brand new — first 10 minutes.** Run [`/goal:welcome`](../commands/goal/welcome.md) — it walks you through the concept and runs a hello-world iteration with you. Reading-first equivalent: [`getting-started.md`](getting-started.md). Either path gets you to a working loop without reading the rest of the docs.
 - **Brand new to the plugin.** Read `method.md`, then `glossary.md` (5 minutes), then pick a pattern in `usage-patterns.md`, then read the example that matches.
 - **Need OODA context.** Read `ooda-foundations.md` first, then `method.md`.
 - **Want to extend the plugin.** Read `method.md` to lock in the contract, then `customizing.md`. For recurring runs see `cadence-recipes.md`. For hooks that surface state see `hooks-recipes.md`.
+- **Contributing to the plugin baseline.** Read `contributing.md` — fork-vs-overlay decision, per-surface contribution rubric, and the verification checklist. Pair with `improvement-strategy.md` for the maintainer's roadmap rubric and `../templates/agent-template.md` / `../templates/skill-template.md` for the scaffolds.
 - **Maintaining the plugin itself.** Read `maintenance.md` — versioning, deprecation windows, schema migrations, adapter parity, security cadence, contribution model, and EOL signalling.
 - **Improving the plugin (forward-looking).** Read `improvement-strategy.md` — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. Companion to `maintenance.md`.
 - **Shaping plugin UX.** Read `ux-agentic-cowork.md` — twelve agentic-cowork patterns with verdicts against the current plugin, cross-pattern principles, anti-patterns to avoid, and concrete next-step recommendations. Use when designing a new agent, skill, or command surface.
 - **Wiring the quality pipeline.** Read `automation-spec.md` — the contract every PR-blocking lint / verify / validate / format / spell-check / security script must satisfy. Implementation lands in a follow-up PR; the spec is the acceptance contract.
 - **Adopting the plugin in Codex or Cursor.** Read `tool-adapters.md` and the adapter folders ([`.codex/`](../.codex/), [`.cursor/rules/`](../.cursor/rules/)).
+- **Auditing the plugin for adoption in a regulated environment.** Read `non-negotiable-guarantees.md` for the contract level, then `threat-model.md` for the OWASP-aligned threat surface, then `tool-matrix.md` for the per-agent tool audit, then [`../memory/constitution.md`](../memory/constitution.md) for the governing principles every guarantee is read against.
 - **Loop stuck or behaving weirdly.** Open `troubleshooting.md`.
 
 ## Cross-references
