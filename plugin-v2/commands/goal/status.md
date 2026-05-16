@@ -1,7 +1,7 @@
 ---
 description: Print the current state of a goal — phase, iteration, last actions, last review verdict, open acceptance criteria. Read-only.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Grep]
+allowed-tools: [Read, Grep, AskUserQuestion]
 model: haiku
 ---
 

@@ -1,7 +1,7 @@
 ---
 description: Close the loop iteration — compare outcomes to acceptance criteria and choose continue, close, or amend.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write, Grep]
+allowed-tools: [Read, Edit, Write, Grep, AskUserQuestion]
 ---
 
 # /goal:review

@@ -1,7 +1,7 @@
 ---
 description: Run the Observe phase for a goal — scan configured sources in parallel and emit a timestamped observations artifact.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write, Grep, Bash, WebFetch, WebSearch]
+allowed-tools: [Read, Edit, Write, Grep, Bash, WebFetch, WebSearch, AskUserQuestion]
 ---
 
 # /goal:observe

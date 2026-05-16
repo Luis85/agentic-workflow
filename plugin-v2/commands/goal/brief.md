@@ -1,7 +1,7 @@
 ---
 description: Render a brief.md snapshot for a recurring goal from the current orientation and decision set. Render-only — never dispatches a phase agent.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write]
+allowed-tools: [Read, Edit, Write, AskUserQuestion]
 model: haiku
 ---
 

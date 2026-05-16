@@ -1,7 +1,7 @@
 ---
 description: Drive a full Goal Loop iteration end-to-end — Observe → Orient → Decide → human gate → Act → Review.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write, Grep, Bash, WebFetch, WebSearch]
+allowed-tools: [Read, Edit, Write, Grep, Bash, WebFetch, WebSearch, AskUserQuestion]
 ---
 
 # /goal:run

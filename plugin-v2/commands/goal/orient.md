@@ -1,7 +1,7 @@
 ---
 description: Run the Orient phase for a goal — synthesise the latest observations against goal, history, and context, refreshing orientation.md.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write]
+allowed-tools: [Read, Edit, Write, AskUserQuestion]
 ---
 
 # /goal:orient

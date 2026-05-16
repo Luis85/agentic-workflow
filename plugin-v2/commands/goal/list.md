@@ -1,7 +1,7 @@
 ---
 description: List every goal under goals/ with phase, iteration, status, and last-activity. Read-only portfolio view.
 argument-hint: [--all | --active | --stalled | --done | --cancelled]
-allowed-tools: [Read, Grep, Bash]
+allowed-tools: [Read, Grep, Bash, AskUserQuestion]
 model: haiku
 ---
 

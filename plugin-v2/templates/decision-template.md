@@ -76,13 +76,25 @@ Every action MUST carry `rationale`, `confidence`, and `reversible`. The [`decid
 
 ## Human Approval
 
-The user fills this before Act runs. The orchestrator blocks until at least one item is approved or the set is rejected.
+The user fills this before Act runs. The `decide` skill is the sole writer of this section ([`../skills/decide/SKILL.md`](../skills/decide/SKILL.md) §Boundaries). The orchestrator blocks until at least one action id is approved or the set is rejected. Act and Actor both read the **explicit approved-id list** below; without it, Act refuses to dispatch.
+
+**Choose exactly one option:**
 
 - [ ] Approved as recommended
-- [ ] Approved with exclusions: <ids>
-- [ ] Approved with edits (note below)
+- [ ] Approved with exclusions
+- [ ] Approved with edits (describe each edit per id below)
 - [ ] Rejected — rationale: <…>
 - [ ] Defer to next iteration
+
+**Approved action ids:** <a-1, a-2, …>
+*(required when any "Approved" option is checked; the explicit list is the canonical machine-readable record Act and Actor parse. For "Approved as recommended", list the recommended ids verbatim from §Recommendation rather than relying on the textual cross-reference.)*
+
+**Excluded action ids:** <a-3 | none>
+*(required when "Approved with exclusions" is checked; the orchestrator routes excluded items to next-iteration deferral, not silent drop.)*
+
+**Edits per id** *(when "Approved with edits"):*
+
+- `<a-id>` — <one-line description of the edit applied at approval time>
 
 Approver: <name>
 Approved at: <ISO-8601 timestamp>

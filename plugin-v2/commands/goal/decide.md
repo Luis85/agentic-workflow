@@ -1,7 +1,7 @@
 ---
 description: Run the Decide phase for a goal — propose a ranked action set from the current orientation and gate with the user before Act.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write]
+allowed-tools: [Read, Edit, Write, AskUserQuestion]
 ---
 
 # /goal:decide

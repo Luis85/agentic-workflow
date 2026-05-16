@@ -1,7 +1,7 @@
 ---
 description: Manually close or amend a goal outside the normal Review phase. Dispatches the loop-reviewer subagent directly with the canonical close outcome.
 argument-hint: [goal-slug] [outcome]
-allowed-tools: [Read, Edit, Write]
+allowed-tools: [Read, Edit, Write, AskUserQuestion]
 ---
 
 # /goal:close

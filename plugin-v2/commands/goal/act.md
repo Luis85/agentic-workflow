@@ -1,7 +1,7 @@
 ---
 description: Run the Act phase for a goal — execute the human-approved decision set and record exactly what happened in goals/<slug>/actions/.
 argument-hint: [goal-slug]
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 ---
 
 # /goal:act
