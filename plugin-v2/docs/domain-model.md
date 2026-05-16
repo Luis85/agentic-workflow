@@ -305,7 +305,7 @@ Documented in dependency order. Each entry follows the same shape: purpose, live
 ### 23. AmendmentRecord
 
 - **Purpose** — One proposal, one file, for any change to the constitution. Required by [`memory/constitution.md`](../memory/constitution.md) §Amendment process — the constitution may not be edited silently.
-- **Lives at** — `memory/amendments/<YYYY-MM-DD>-<slug>.md`.
+- **Lives at** — `goals/<slug>/amendments/<YYYY-MM-DD>-amend-<n>.md`.
 - **Owned by** — Human proposer.
 - **Shape** — Frontmatter (`title`, `article_touched`, `proposed_at`, `proposed_by`, `status`) + body sections `## Current text`, `## Proposed text`, `## Rationale`, `## Affected templates / agents / skills`, `## Version bump`, `## Human approval`. Template: [`templates/constitution-amendment-template.md`](../templates/constitution-amendment-template.md).
 - **Transitions** — `proposed` → `accepted` | `rejected`. Acceptance requires the `## Human approval` block filled in.

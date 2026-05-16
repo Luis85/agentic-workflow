@@ -10,7 +10,7 @@ status: <proposed | accepted | rejected>
 
 # Constitution Amendment — <one-line summary>
 
-One proposal, one file. Lives alongside the constitution (typically `memory/amendments/<YYYY-MM-DD>-<slug>.md`) and is referenced from the amendment log when accepted.
+One proposal, one file. Lives alongside the constitution (typically `goals/<slug>/amendments/<YYYY-MM-DD>-amend-<n>.md`) and is referenced from the amendment log when accepted.
 
 ## Current text
 

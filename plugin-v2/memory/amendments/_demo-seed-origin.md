@@ -1,13 +1,15 @@
 ---
-title: Demo-seed origin marker (not an amendment)
+title: Demo-seed origin marker — convention reference (not an amendment, not the cited artifact)
 folder: plugin-v2/memory/amendments
-description: Audit marker referenced by every /goal:demo scaffold's first `## History` row. Distinguishes demo-signed goals from human-signed goals; preserves Article III §1 auditability.
+description: Convention reference for the demo-seed origin marker. The actual cited artifact is per-goal at `goals/<slug>/amendments/_demo-seed-origin.md` — this file documents what that marker means and the template demo writes from. Distinguishes demo-signed goals from human-signed goals; preserves Article III §1 auditability.
 entry_point: false
 ---
 
-# Demo-seed origin marker
+# Demo-seed origin marker — convention reference
 
-This file is **not an amendment** to the constitution. It is the artifact every `/goal:demo` scaffold cites in its first `## History` row's `artifact` column, so the audit trail can distinguish a demo-signed goal from a human-signed one without inventing a non-canonical `outcome` value.
+This file is **not an amendment** to the constitution. It is **also not the artifact** any `## History` row directly cites — those rows cite a per-goal copy at `goals/<slug>/amendments/_demo-seed-origin.md` (goal-local so trace/export resolve it cleanly from the goal folder, per the canonical artifact-path convention in [`../../skills/_shared/goal-state.md`](../../skills/_shared/goal-state.md) §"Per-goal artifact map").
+
+This page is the **convention reference** — what the marker means, why it exists, and the body content `/goal:demo` writes into each per-goal copy. Adopters and auditors land here when they want to understand the demo-seed origin convention without opening a specific goal's marker.
 
 ## Why this file exists
 
@@ -20,13 +22,13 @@ The fix is the [demo-seed origin row in `## History`](../../commands/goal/demo.m
 ## What the row looks like
 
 ```
-| 0 | scope | <iso-timestamp> | <iso-timestamp> | amend | memory/amendments/_demo-seed-origin.md |
+| 0 | scope | <iso-timestamp> | <iso-timestamp> | amend | goals/<slug>/amendments/_demo-seed-origin.md |
 ```
 
 - `iteration: 0` — pre-iteration scope state, owned by `set-goal` semantics (the demo bypasses the live `set-goal` skill but inherits its `scope`-state contract).
 - `phase: scope` — canonical pseudo-phase, see [`docs/method.md`](../../docs/method.md) §"The four phases" rows for `scope` and `closed`.
 - `outcome: amend` — the canonical four-value enum (`continue | close-met | close-abandon | amend`). The demo origin is treated as an amend-shaped transition: the seed *amends* the empty-goal state to a signed-but-not-human-approved state.
-- `artifact: memory/amendments/_demo-seed-origin.md` — this file.
+- `artifact: goals/<slug>/amendments/_demo-seed-origin.md` — this file.
 
 ## What it does NOT mean
 

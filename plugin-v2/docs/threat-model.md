@@ -30,7 +30,7 @@ The plugin's threat surface is agentic: tool-using subagents read goal state, in
 **Plugin's exposure.** `goal_signed_off: true` is the load-bearing audit signal for the goal gate. A demo-signed goal whose audit trail looks identical to a human-signed goal breaks the goal-gate guarantee silently.
 
 **Mitigations.**
-- [`commands/goal/demo.md`](../commands/goal/demo.md) §Procedure sets `demo_seed: true` on every scaffolded goal and appends a `## History` row tagged with `outcome: amend` pointing at [`memory/amendments/_demo-seed-origin.md`](../memory/amendments/_demo-seed-origin.md) before any phase runs. The audit trail names the bypass explicitly.
+- [`commands/goal/demo.md`](../commands/goal/demo.md) §Procedure sets `demo_seed: true` on every scaffolded goal and appends a `## History` row tagged with `outcome: amend` pointing at [`goals/<slug>/amendments/_demo-seed-origin.md`](../goals/<slug>/amendments/_demo-seed-origin.md) before any phase runs. The audit trail names the bypass explicitly.
 - [`commands/goal/amend.md`](../commands/goal/amend.md) Step 2 refuses to clear `demo_seed: true` silently — promoting a demo goal to a real goal requires a recorded amendment under [`memory/amendments/`](../memory/amendments/) and re-runs `set-goal`'s full clarity gate.
 - [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"YAML frontmatter" declares `demo_seed` as orchestrator-owned and surfaced in the schema; absence is treated as `false`.
 

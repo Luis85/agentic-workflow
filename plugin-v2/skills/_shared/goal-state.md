@@ -179,6 +179,7 @@ Per-goal artifact inventory under `goals/<slug>/`:
 - **`health.md`** — per-goal observability record. Owned by `goal-orchestrator`. Refreshed on every phase transition. Read by `/goal:status` and external SRE / observability tooling. Schema: [`templates/health-template.md`](../../templates/health-template.md).
 - **`lessons.md`** — close-time learnings. Owned by user (or `loop-reviewer` in extended mode).
 - **`archive/`** — rolled history (orientation, brief, health, etc.).
+- **`amendments/<YYYY-MM-DD>-amend-<n>.md`** — per-goal amendment records (one per `/goal:amend` sign-off; also the demo-seed origin marker at `_demo-seed-origin.md`). Owned by `/goal:amend` (writes the file before the orchestrator hand-off). Cited from `## History` `outcome: amend` rows' `artifact` column. Distinct from `memory/amendments/` (which is reserved for constitution-level amendments to the plugin method itself); goal-local placement keeps the artifact within `trace-loop` / `export-trace` resolution scope.
 
 ## Status state machine
 
