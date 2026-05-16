@@ -412,6 +412,8 @@ Each script MUST:
 
 ### CI workflow shape
 
+> **Status:** implemented — see [`.github/workflows/plugin-v2-quality.yml`](../../.github/workflows/plugin-v2-quality.yml) at the repo root. The landed workflow is the minimum gate: it checks out the tree (SHA-pinned `actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd` — v6.0.2) and runs `bash plugin-v2/scripts/check-all.sh`. Deferred from the spec block below: `actions/setup-node` + `npm ci --prefix plugin-v2/scripts` (no Node deps yet — the seven landed checks are POSIX shell + optional `jq`), `--json` invocation + `findings.json` artifact upload via `actions/upload-artifact`, and the `lib/annotate-pr.js` PR-annotation step. The `permissions: contents: read` floor is in place; `pull-requests: write` will be added when the annotator lands. The reference shape below stays as the acceptance contract for those follow-up slices.
+
 At `.github/workflows/plugin-v2-quality.yml`:
 
 ```yaml

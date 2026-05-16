@@ -41,3 +41,7 @@ These scripts are the **plugin-local** verify gate. They are deliberately thin �
 - **A1 (full schema)** — also delegated to the parent repository's `npm run check:frontmatter`.
 
 Run the full parent-repo gate from the repository root with `npm run verify`. Run this folder's plugin-local floor with `bash scripts/check-all.sh`.
+
+## CI
+
+The same seven checks orchestrated by `check-all.sh` run identically in CI via the workflow at [`../../.github/workflows/plugin-v2-quality.yml`](../../.github/workflows/plugin-v2-quality.yml). The workflow triggers on every pull request and `main` push that touches `plugin-v2/**` (or the workflow file itself), and is PR-blocking — a red `plugin-v2 quality` check stops the merge. Adopters who copy `plugin-v2/` into their own repository should also copy the workflow file, adjusting the path filters to match the destination path of the plugin tree.

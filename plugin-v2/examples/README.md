@@ -24,6 +24,14 @@ Each example folder marks itself with an `EXAMPLE — do not consume` notice. Do
 
 - [`INDEX.md`](INDEX.md) — worked example of [`../templates/goal-archive-template.md`](../templates/goal-archive-template.md), populated with the four shipped example goals above. In a real adopter's project the equivalent file lives at `goals/INDEX.md` and is owned by `goal-orchestrator`.
 
+## Template-specific examples
+
+Single-file worked examples that demonstrate a template's shape without a full per-goal artifact set:
+
+- [`lessons-example.md`](lessons-example.md) — worked example of [`../templates/lessons-template.md`](../templates/lessons-template.md), filled from the closed `wiki-redirect-fix` goal (the `issue-resolution/` folder above).
+- [`constitution-amendment-example.md`](constitution-amendment-example.md) — worked example of [`../templates/constitution-amendment-template.md`](../templates/constitution-amendment-template.md), proposing a canonical-enum lock as a constitutional clause.
+- [`session-goal-example.md`](session-goal-example.md) — worked example of [`../templates/session-goal-template.md`](../templates/session-goal-template.md), filled for a session-scoped intent.
+
 ## What to copy
 
 Use these examples when:

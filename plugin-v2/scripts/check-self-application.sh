@@ -65,8 +65,17 @@ for tpl in templates/*-template.md; do
     session-goal.md)
       # The session-goal flow emits a single example sibling, not a folder.
       hits=$(find examples -name 'session-goal-example.md' -type f 2>/dev/null | wc -l) ;;
-    goal-archive.md|lessons.md|constitution-amendment.md|agent.md|skill.md)
-      # These templates legitimately ship without an example artifact.
+    lessons.md)
+      # Lessons ship a single-file worked example sibling.
+      hits=$(find examples -name 'lessons-example.md' -type f 2>/dev/null | wc -l) ;;
+    constitution-amendment.md)
+      # Constitution amendments ship a single-file worked example sibling.
+      hits=$(find examples -name 'constitution-amendment-example.md' -type f 2>/dev/null | wc -l) ;;
+    goal-archive.md)
+      # The goal-archive (portfolio index) example lives at examples/INDEX.md.
+      hits=$(find examples -maxdepth 1 -name 'INDEX.md' -type f 2>/dev/null | wc -l) ;;
+    agent.md|skill.md)
+      # Author scaffolds with no production-artifact equivalent under examples/.
       hits=0 ;;
     *)
       hits=$(find examples -name "$artifact" -type f 2>/dev/null | wc -l) ;;

@@ -11,8 +11,8 @@ entry_point: true
 
 **Goal Loop** unifies two patterns that are stronger together:
 
-- **Goal-oriented orchestration** — set an explicit goal with constraints and acceptance criteria, then drive a structured resolution cycle.
-- **OODA loop** (Observe → Orient → Decide → Act, John Boyd) — a tempo-driven decision cycle for environments of uncertainty and incomplete information.
+- **Goal-oriented orchestration** — set an explicit goal with constraints and acceptance criteria (falsifiable, observer-checkable conditions that decide "done"; see [glossary](docs/glossary.md)), then drive a structured resolution cycle.
+- **OODA loop** (Observe → Orient → Decide → Act, John Boyd) — a tempo-driven decision cycle for environments of uncertainty and incomplete information; one full pass is one **iteration** (Observe → Orient → Decide → Act → Review).
 
 This is a baseline plugin. It ships everything you need to install, run, and extend — the method, the agents and skills, the slash-command surface, templates, docs, adapters for Codex and Cursor, and worked examples. The full inventory is in the **What you get** table below. The plugin deliberately stays out of the way of your domain — use it for code, content, research, operations, strategy, or anything else.
 
@@ -21,7 +21,7 @@ This is a baseline plugin. It ships everything you need to install, run, and ext
 | Surface | What it does | Where to look |
 |---|---|---|
 | Method | The full Goal Loop method definition + vocabulary | [`docs/method.md`](docs/method.md) |
-| Subagents | `goal-orchestrator` + 5 phase agents + 3 consult-only specialists | [`agents/`](agents/) |
+| Subagents (focused agent roles the plugin dispatches for a specific phase; see [glossary](docs/glossary.md)) | `goal-orchestrator` + 5 phase agents + 3 consult-only specialists | [`agents/`](agents/) |
 | Skills | Conductor + per-phase how-tos + helper skills (`acceptance-criteria-helper`, `trace-loop`) | [`skills/`](skills/) |
 | Slash commands | `/goal:*` namespace plus top-level `/create-goal` and `/set-goal` for cross-tool session goals | [`commands/goal/`](commands/goal/), [`commands/create-goal.md`](commands/create-goal.md), [`commands/set-goal.md`](commands/set-goal.md) |
 | Templates | State, per-phase artifacts, lessons, archive, constitution amendment | [`templates/`](templates/) |
@@ -34,7 +34,7 @@ This folder is a self-contained plugin. To use it in your own project:
 
 1. **Copy the folder.** Copy `plugin-v2/` into your project as a top-level folder (recommended), or merge its `agents/`, `skills/`, `commands/`, `templates/`, and `docs/` into your existing `.claude/`. **Don't blindly merge `CLAUDE.md` or `AGENTS.md`** — if your project already has them, add an `@plugin-v2/AGENTS.md` import line instead of replacing yours.
 2. **Adopt the entry points.** `CLAUDE.md`, `AGENTS.md`, and (optionally) `.codex/`, `.cursor/` import the plugin's rules into the tool's native context.
-3. **Bootstrap a goal.** In Claude Code, the plugin's agents, skills, and slash commands auto-register from the folder layout. Verify with `/help | grep goal:` — you should see at least `/goal:start`. Then run `/goal:start demo-goal` (or your own slug). Codex and Cursor adopters: see [`docs/tool-adapters.md`](docs/tool-adapters.md) for how to drive the loop without slash commands.
+3. **Bootstrap a goal.** In Claude Code, the plugin's agents, skills, and slash commands auto-register from the folder layout. Verify with `/help | grep goal:` — you should see at least `/goal:start`. Then run `/goal:start demo-goal` (or your own slug — a kebab-case short name like `my-goal-slug` that identifies the goal folder under `goals/`). Codex and Cursor adopters: see [`docs/tool-adapters.md`](docs/tool-adapters.md) for how to drive the loop without slash commands.
 
 ### Tool-by-tool
 
@@ -94,7 +94,9 @@ Coming back to the project? Run [`/goal:list`](commands/goal/list.md) for a port
 #   Acceptance — goals/demo/goal-state.md exists with goal_signed_off: true.
 #   Mode — one-shot. Cadence — none.
 #   Observe source — id: demo-folder, type: document, target: goals/demo/.
+#     (An observe source is a declared input the observer scans — a feed, repo, inbox, document, person, command, etc.; see docs/glossary.md.)
 #   Act gate — always.
+#     (The act gate is the human approval before Act executes any decision; see docs/glossary.md.)
 ```
 
 After sign-off you should see:

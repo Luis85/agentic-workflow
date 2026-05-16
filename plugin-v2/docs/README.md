@@ -44,6 +44,7 @@ entry_point: true
 | [`ux-agentic-cowork.md`](ux-agentic-cowork.md) | Deep UX research on agentic-cowork patterns and how they apply to the goal-loop plugin. For the maintainer and for adopters extending the plugin for their own users. |
 | [`troubleshooting.md`](troubleshooting.md) | Problem → cause → fix table for the common loop blockers. |
 | [`hooks-recipes.md`](hooks-recipes.md) | Opt-in Claude Code hook recipes that surface Goal Loop state. The plugin ships no hooks; these are adopter-owned. |
+| [`progress-affordance-recipe.md`](progress-affordance-recipe.md) | Opt-in adopter recipes for surfacing fan-out / async progress during Observe and Act phases — file-system `_progress.md` primitive plus an optional Claude Code heartbeat hook. |
 | [`cadence-recipes.md`](cadence-recipes.md) | Scheduler recipes (cron, GitHub Actions, systemd) for recurring `/goal:run`. The plugin schedules nothing. |
 
 ### Security & compliance
@@ -59,7 +60,7 @@ entry_point: true
 - **Brand new — first 10 minutes.** Run [`/goal:welcome`](../commands/goal/welcome.md) — it walks you through the concept and runs a hello-world iteration with you. Reading-first equivalent: [`getting-started.md`](getting-started.md). Either path gets you to a working loop without reading the rest of the docs.
 - **Brand new to the plugin.** Read `method.md`, then `glossary.md` (5 minutes), then pick a pattern in `usage-patterns.md`, then read the example that matches.
 - **Need OODA context.** Read `ooda-foundations.md` first, then `method.md`.
-- **Want to extend the plugin.** Read `method.md` to lock in the contract, then `customizing.md`. For recurring runs see `cadence-recipes.md`. For hooks that surface state see `hooks-recipes.md`.
+- **Want to extend the plugin.** Read `method.md` to lock in the contract, then `customizing.md`. For recurring runs see `cadence-recipes.md`. For hooks that surface state see `hooks-recipes.md`. For surfacing fan-out / async progress during long observe or act phases see `progress-affordance-recipe.md`.
 - **Contributing to the plugin baseline.** Read `contributing.md` — fork-vs-overlay decision, per-surface contribution rubric, and the verification checklist. Pair with `improvement-strategy.md` for the maintainer's roadmap rubric and `../templates/agent-template.md` / `../templates/skill-template.md` for the scaffolds.
 - **Maintaining the plugin itself.** Read `maintenance.md` — versioning, deprecation windows, schema migrations, adapter parity, security cadence, contribution model, and EOL signalling. Pair with `anti-patterns.md` for the tactical drifts each review pass should resist.
 - **Improving the plugin (forward-looking).** Read `improvement-strategy.md` — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. Companion to `maintenance.md`.

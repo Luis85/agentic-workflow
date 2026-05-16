@@ -10,7 +10,7 @@ Entry point for Claude Code in the `goal-loop` plugin.
 
 ## What this is
 
-The **Goal Loop** plugin — a goal-bounded OODA loop for any decision or delivery cycle. Drops nine specialist subagents (one orchestrator + five phase agents + three consult-only), nine skills, twelve slash commands, eleven templates, and a `/goal:*` slash-command namespace into your project. Domain-agnostic.
+The **Goal Loop** plugin — a goal-bounded OODA loop for any decision or delivery cycle. Drops nine specialist subagents (focused agent roles the plugin dispatches for a specific phase; see [glossary](docs/glossary.md) — one orchestrator + five phase agents + three consult-only), nine skills, twelve slash commands, eleven templates, and a `/goal:*` slash-command namespace into your project. Domain-agnostic.
 
 The method's authoritative definition is [`docs/method.md`](docs/method.md). Read it before deviating from the loop.
 
