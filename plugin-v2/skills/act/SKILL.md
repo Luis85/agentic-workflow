@@ -121,7 +121,7 @@ Report to the user (or calling skill):
 
 ## Outputs
 
-Files written by the dispatched `actor` subagents under `goals/<slug>/actions/`:
+Files written by the dispatched `actor` subagents under `goals/<slug>/actions/iter-<n>/`:
 
 - `goals/<slug>/actions/iter-<n>/<a-id>.md` — one action log per approved (or skipped-with-reason) action; namespaced under `iter-<n>/` so recurring goals do not overwrite prior-iteration evidence.
 - `goals/<slug>/actions/iter-<n>/<a-id>.spec.md` — optional pre-execution spec, when the actor's contract requires one.

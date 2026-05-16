@@ -26,7 +26,7 @@ Drive one full iteration of the Goal Loop.
    - **Orient** — [`orient`](../../skills/orient/SKILL.md) dispatches the `orienter` to refresh `goals/<slug>/orientation.md`.
    - **Decide** — [`decide`](../../skills/decide/SKILL.md) dispatches the `decider` to append a ranked action set to `goals/<slug>/decisions.md`.
    - **Act gate** — [`decide`](../../skills/decide/SKILL.md) presents the proposed set to the user and captures the verdict in the decision set's `## Human Approval` section; the goal's `act_gate` policy may auto-approve reversible items, but irreversible actions always require explicit confirmation.
-   - **Act** — [`act`](../../skills/act/SKILL.md) dispatches one `actor` per approved action (fan-out where independent), recording each under `goals/<slug>/actions/`.
+   - **Act** — [`act`](../../skills/act/SKILL.md) dispatches one `actor` per approved action (fan-out where independent), recording each under `goals/<slug>/actions/iter-<n>/`.
    - **Review** — [`review-loop`](../../skills/review-loop/SKILL.md) dispatches the `loop-reviewer` to grade against acceptance criteria and write `goals/<slug>/reviews/<iso-timestamp>.md`.
 4. After the `goal-loop` skill returns, the iteration is fully closed — `review-loop` has already applied the verdict via `goal-orchestrator` (state, history row, status flip on terminal outcomes). `/goal:run` writes nothing to `goal-state.md`.
 5. Print a summary: iteration number, phase artifacts written, both gate outcomes (Act gate via `decide`, loop outcome via `review-loop` — one of `continue | close-met | close-abandon | amend`), final state, and the next recommended command:

@@ -26,7 +26,7 @@ Report the current state of a goal. **Read-only** — no artifact is written or 
    - Last observation index under `goals/<slug>/observations/`.
    - Current `goals/<slug>/orientation.md` (if any).
    - Last decision block in `goals/<slug>/decisions.md` (and its `status` — proposed / approved / done / failed / rejected / deferred).
-   - Last action file under `goals/<slug>/actions/`.
+   - Last action file under `goals/<slug>/actions/iter-<n>/`.
    - Last review under `goals/<slug>/reviews/` and its recommended outcome.
 4. Compute the **open acceptance criteria**: from `goal-state.md`'s declared criteria, filter to those not marked `met` in the most recent review (criteria the loop is still working on).
 5. **Read `health.md` if present.** Read `goals/<slug>/health.md`. Extract its `## Snapshot` line (status, last phase, last updated, stalled-since, iteration) and its `## Trend` paragraph. Surface these at the **top** of the status report — before the structured per-phase details — so an SRE or operator gets the rolling observability summary first. If `health.md` is absent (goal was created before this template shipped, or no phase transition has run yet), note that explicitly with a one-line "no `health.md` present yet (will be written on the next phase transition)" and skip the snapshot block.

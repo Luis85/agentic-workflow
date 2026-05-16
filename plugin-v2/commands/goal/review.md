@@ -20,12 +20,12 @@ Run the **Review** phase of the Goal Loop and close the current iteration.
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `current_phase` is `review`. This phase is set either by [`act`](../../skills/act/SKILL.md) after fan-in (the normal post-Act case) **or** by [`decide`](../../skills/decide/SKILL.md) when the act gate produced no executable actions (rejected, deferred, or `act_gate: never`). Both cases are valid entries to Review.
-   - **For the post-Act case** — the latest action set under `goals/<slug>/actions/` for the current iteration is present.
+   - **For the post-Act case** — the latest action set under `goals/<slug>/actions/iter-<n>/` for the current iteration is present.
    - **For the no-action case** — `## History` records an `act: skipped` row for the current iteration with the reason (`all rejected` / `deferred` / `policy forbids`). The review will still grade against acceptance criteria using observations + orientation + the decision set; the action log is simply absent.
    - If `current_phase` is anything else, stop and surface the mismatch — `/goal:review` only runs after Act (or after Decide produced no actions).
 3. Invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill. The skill:
    - Reads the goal's acceptance criteria from `goal-state.md`.
-   - Reads the latest `orientation.md`, the approved subset from `decisions.md`'s `## Human Approval` section, and the per-action files under `goals/<slug>/actions/` (or recognises the `act: skipped` row when there are none).
+   - Reads the latest `orientation.md`, the approved subset from `decisions.md`'s `## Human Approval` section, and the per-action files under `goals/<slug>/actions/iter-<n>/` (or recognises the `act: skipped` row when there are none).
    - Dispatches the `loop-reviewer` subagent to produce `goals/<slug>/reviews/<iso-timestamp>.md`. The review references **each acceptance criterion explicitly** and assigns one of: `met | partial | unmet | blocked`.
    - The `loop-reviewer` returns exactly one of the four canonical loop outcomes: `continue | close-met | close-abandon | amend`.
    - The `review-loop` skill itself handles the user gate (presenting the verdict for `close-abandon` and `amend`), dispatches `goal-orchestrator` to apply the resulting state change, and (for `amend`) routes through `set-goal` in amend mode. **`/goal:review` writes nothing to `goal-state.md`**; that is the skill's contract.

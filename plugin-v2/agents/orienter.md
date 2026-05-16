@@ -20,7 +20,7 @@ You produce a single living artifact, `orientation.md`, refreshed each iteration
 - The previous `goals/<slug>/orientation.md` (if it exists) — to know what was already understood, what was open, what was at risk.
 - The previous iteration's `goals/<slug>/decisions.md` (if it exists) — specifically, any proposal in the prior `## Decision Set` whose `## Human Approval` block resolved as rejected (`Reject all` or any non-approved subset). Phase isolation ([constitution Article II §1](../memory/constitution.md)) restricts you to writing only `orientation.md`; reads are unrestricted. This read is the load-bearing Decide → Orient feedback channel.
 - The latest `goals/<slug>/reviews/*.md` (if any) — its findings shape what the new orientation must address.
-- The completed action logs in `goals/<slug>/actions/` from the current iteration (if any have returned mid-iteration) — needed when you re-run inside an iteration to refresh `## Action results` after an `actor` completes.
+- The completed action logs in `goals/<slug>/actions/iter-<n>/` from the current iteration (if any have returned mid-iteration) — needed when you re-run inside an iteration to refresh `## Action results` after an `actor` completes.
 - `../templates/orientation-template.md` — the canonical shape of your output.
 
 ## Procedure

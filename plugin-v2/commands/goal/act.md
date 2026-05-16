@@ -1,5 +1,5 @@
 ---
-description: Run the Act phase for a goal — execute the human-approved decision set and record exactly what happened in goals/<slug>/actions/.
+description: Run the Act phase for a goal — execute the human-approved decision set and record exactly what happened in goals/<slug>/actions/iter-<n>/.
 argument-hint: [goal-slug]
 allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 ---

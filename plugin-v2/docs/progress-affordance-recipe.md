@@ -18,7 +18,7 @@ The recommended baseline. Works in every harness because it relies on the file s
 ### Where the file lives
 
 - During Observe: `goals/<slug>/observations/_progress.md`.
-- During Act: `goals/<slug>/actions/_progress.md`.
+- During Act: `goals/<slug>/actions/iter-<n>/_progress.md`.
 
 The underscore prefix keeps the file out of the artifact namespace so it never collides with an ISO-timestamped observation or an action-id action log. Glob patterns that scan `goals/<slug>/observations/*.md` should explicitly exclude `_*.md`.
 
@@ -116,9 +116,19 @@ for state in "$GOALS_DIR"/*/goal-state.md; do
   slug=$(awk -F': *' '/^slug:/ {print $2; exit}' "$state")
   phase=$(awk -F': *' '/^current_phase:/ {print $2; exit}' "$state")
   iter=$(awk -F': *' '/^iteration:/ {print $2; exit}' "$state")
-  progress="$GOALS_DIR/$slug/$phase/_progress.md"
+  # Map current_phase enum value to artifact-directory name.
+  # current_phase values are singular (observe / act); artifact dirs are pluralised (observations/, actions/iter-<n>/).
+  case "$phase" in
+    observe) phase_dir="observations" ;;
+    orient)  phase_dir="orientation" ;;   # not a directory; progress file lives at orientation_progress (see below)
+    decide)  phase_dir="decisions" ;;     # not a directory; progress file lives at decisions_progress (see below)
+    act)     phase_dir="actions/iter-$iter" ;;
+    review)  phase_dir="reviews" ;;
+    *)       continue ;;
+  esac
+  progress="$GOALS_DIR/$slug/$phase_dir/_progress.md"
   [ -f "$progress" ] || continue
-  running=$(grep -c '^- ' "$GOALS_DIR/$slug/$phase/_progress.md" 2>/dev/null || echo 0)
+  running=$(grep -c '^- ' "$progress" 2>/dev/null || echo 0)
   echo "Goal Loop: $slug / iter $iter / $phase — see $progress ($running rows)."
 done
 exit 0
