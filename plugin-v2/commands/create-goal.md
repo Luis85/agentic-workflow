@@ -14,16 +14,23 @@ This command writes the file. It does **not** activate the goal in the current s
 
 - `$1` — optional. Either a kebab-case slug (e.g. `draft-q3-priorities`, `triage-incident-checkout`) or a free-text one-line intent. When omitted, the [`create-goal`](../skills/create-goal/SKILL.md) skill elicits it.
 
+## When to use this vs. `/goal:start`
+
+Rule of thumb: pick a session goal when the work fits in one sitting and you mostly need the assistant to stay on rails. Pick the Goal Loop (`/goal:start`) when the work spans multiple iterations and needs evidence-based phase artifacts (`observations/`, `orientation.md`, `decisions.md`, `actions/`, `reviews/`).
+
+A session goal has one falsifiable success criterion and one stop condition. A Goal Loop goal has constraints, multiple acceptance criteria, observe sources, an act-gate policy, and a phase state machine. They are different surfaces and live in different folders (`session-goals/` vs. `goals/<slug>/`).
+
 ## Procedure
 
 1. Invoke the [`create-goal`](../skills/create-goal/SKILL.md) skill. Pass `$1` straight through.
-2. The skill detects whether `session-goals/<slug>.md` already exists and gates with `AskUserQuestion` on `Edit existing` / `Replace existing` / `Cancel`.
-3. The skill drives two batched interview rounds:
-   - **Round A** — primary intent, success criterion, stop condition (the falsifiable trigger the assistant blocks on).
-   - **Round B** — anti-goals, time budget, reversibility flag (`mostly_reversible` / `mixed` / `irreversible_actions_present`).
-4. The skill runs a clarity gate on the success criterion and the stop condition. On a second failure it consults [`acceptance-criteria-helper`](../skills/acceptance-criteria-helper/SKILL.md).
-5. The skill drafts the file from [`../templates/session-goal-template.md`](../templates/session-goal-template.md), surfaces it for sign-off, and saves under `session-goals/<slug>.md`. The user may pick `Save and activate now` (which routes through `/set-goal` immediately), `Save without activating`, `Edit before saving`, or `Discard`.
-6. On exit, print a one-line summary with the file path and the recommended next command — typically `/set-goal <slug>` if the user opted out of activating during creation.
+2. The skill detects whether `session-goals/<slug>.md` already exists and gates with `AskUserQuestion` on `Edit existing` / `Replace existing` / `Cancel`. On `Replace`, the prior file is archived under `session-goals/archive/<slug>-<iso-timestamp>.md` before the overwrite.
+3. The skill derives a kebab-case slug from `$1`. If `$1` is free-text intent, it proposes an outcome-named slug and confirms with the user. Slugs that collide with an existing `goals/<slug>/` (a Goal Loop iteration goal) are rejected — the two surfaces must not share a name.
+4. The skill drives two batched interview rounds (one `AskUserQuestion` call per round):
+   - **Round A** — primary intent, success criterion, stop condition (the falsifiable trigger the assistant blocks on; in Claude Code this string is quoted verbatim into the native `/goal` command).
+   - **Round B** — anti-goals (list; empty allowed), time budget (optional), reversibility flag (`mostly_reversible` / `mixed` / `irreversible_actions_present`).
+5. The skill runs a clarity gate on the success criterion and the stop condition. On a second failure it consults [`acceptance-criteria-helper`](../skills/acceptance-criteria-helper/SKILL.md). The same falsifiability rubric the Goal Loop intake skill uses applies here.
+6. The skill drafts the file from [`../templates/session-goal-template.md`](../templates/session-goal-template.md), surfaces it for sign-off via `AskUserQuestion`, and saves under `session-goals/<slug>.md`. The user may pick `Save and activate now` (hands off to [`/set-goal`](set-goal.md) immediately), `Save without activating` (Recommended on first runs), `Edit before saving`, or `Discard`.
+7. On exit, print a one-line summary with the file path and the recommended next command — typically `/set-goal <slug>` if the user opted out of activating during creation, or `/goal:start <slug>` if the session reveals the work is bigger than one sitting.
 
 ## Don't
 
