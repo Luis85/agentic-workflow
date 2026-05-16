@@ -35,10 +35,10 @@ Read `goals/<slug>/goal-state.md`. Confirm:
 
 ### Step 2 — Verify the act gate cleared
 
-Read the latest decision set in `goals/<slug>/decisions.md`. Confirm its **Human Approval** block:
+Read the latest decision set in `goals/<slug>/decisions.md`. Confirm its **`## Human Approval`** block (label-cased to match the canonical [`../../templates/decision-template.md`](../../templates/decision-template.md)):
 
-- Has an `approver`, `approved_at`, and at least one approved `id`.
-- Lists which actions are approved, excluded, or edited.
+- Has an `Approver:` line, an `Approved at:` line (ISO-8601 timestamp), and at least one approved action id.
+- Lists which actions are approved, excluded, or edited (via the checkbox + exclusions list in the template).
 - For every approved action with `reversible: N`, has an explicit irreversible-confirmation note (see [`decide`](../decide/SKILL.md) Step 4).
 
 Missing or incomplete approval block → **refuse to run**. Route back to [`decide`](../decide/SKILL.md) to re-run the act gate. Never act on an unapproved decision set, regardless of `act_gate` policy.
