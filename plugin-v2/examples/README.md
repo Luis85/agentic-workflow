@@ -1,6 +1,8 @@
 ---
 title: Goal Loop — Examples
+folder: plugin-v2/examples
 description: Worked artifact sets demonstrating the Goal Loop in two canonical patterns.
+entry_point: true
 ---
 
 # Goal Loop — Examples

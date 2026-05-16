@@ -1,0 +1,39 @@
+---
+title: Goal Loop — Skills
+folder: plugin-v2/skills
+description: Reusable how-tos for each phase of the Goal Loop, plus shared contracts.
+entry_point: true
+---
+
+# Skills
+
+Reusable how-tos for the Goal Loop. Each skill auto-triggers from natural language via the trigger phrases in its frontmatter, or can be invoked explicitly with `/<skill-name>`. The slash-command surface under `/goal:*` ([`../commands/goal/`](../commands/goal/)) wraps the per-phase skills with thin, scriptable entry points.
+
+## Skill roster
+
+| Skill | When to use | Dispatches |
+|---|---|---|
+| [`goal-loop`](goal-loop/SKILL.md) | Drive a goal end-to-end — detect resume vs. new, iterate Observe → Orient → Decide → Act → Review. The conductor. | `goal-orchestrator` + per-phase skills |
+| [`set-goal`](set-goal/SKILL.md) | Define a new goal or amend an existing one. Structured intake with the falsifiability check. | — (writes `goal-state.md` directly) |
+| [`observe`](observe/SKILL.md) | Run the Observe phase. Parallel-capable when sources are independent. | `observer` × N |
+| [`orient`](orient/SKILL.md) | Run the Orient phase. Synthesise observations vs. goal + history. | `orienter` |
+| [`decide`](decide/SKILL.md) | Run the Decide phase. Propose a ranked decision set and gate the act decision with the user. | `decider` |
+| [`act`](act/SKILL.md) | Run the Act phase against the human-approved decision set. Fan out one actor per independent action. | `actor` × M |
+| [`review-loop`](review-loop/SKILL.md) | Close the iteration. Choose `continue` / `close-met` / `close-abandon` / `amend`. | `loop-reviewer` |
+
+## Shared contracts
+
+Every skill (and every conductor that invokes a skill) reads these first:
+
+- [`_shared/loop-pattern.md`](_shared/loop-pattern.md) — generic rules common to all Goal Loop conductors: how to gate with the user, the four loop-closure outcomes, scope discipline, error escalation, and resume / re-entry rules.
+- [`_shared/goal-state.md`](_shared/goal-state.md) — the schema and ownership contract for `goals/<slug>/goal-state.md`.
+
+## Authoring conventions
+
+- Each skill lives in its own folder with a single `SKILL.md` entry point.
+- Frontmatter must include `name`, `description` (with trigger phrases for natural-language auto-load), and `argument-hint` where applicable.
+- Body order: `# Title` → `## Read first` → `## What you do, step by step` (numbered steps) → `## Outputs` → `## Boundaries` → `## References`.
+- Skills reference templates by relative path: `../../templates/<name>-template.md`.
+- Skills reference the method spec by relative path: `../../docs/method.md`.
+
+See [`../docs/customizing.md`](../docs/customizing.md) for how to add domain-specific skills without forking the plugin.

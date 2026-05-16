@@ -1,6 +1,6 @@
 ---
 title: /goal commands
-folder: commands/goal
+folder: plugin-v2/commands/goal
 description: Slash-command surface for the goal-loop plugin. Each command wraps a skill, which in turn dispatches a specialist subagent.
 entry_point: true
 ---

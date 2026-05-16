@@ -1,3 +1,10 @@
+---
+title: goal-loop
+folder: plugin-v2
+description: A goal-bounded OODA loop plugin for Claude Code, Codex, and Cursor — domain-agnostic, parallel-capable, human-gated.
+entry_point: true
+---
+
 # goal-loop
 
 > A goal-bounded OODA loop for any decision or delivery cycle. Domain-agnostic, parallel-capable, human-gated.

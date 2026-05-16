@@ -1,6 +1,6 @@
 ---
 title: "Codex"
-folder: ".codex"
+folder: "plugin-v2/.codex"
 description: "Entry point for Codex-specific delivery mechanics layered on the shared goal-loop plugin rules."
 entry_point: true
 ---

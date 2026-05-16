@@ -1,5 +1,5 @@
 ---
-description: Render a brief.md snapshot for a recurring goal from the current orientation and decision set. Render-only.
+description: Render a brief.md snapshot for a recurring goal from the current orientation and decision set. Render-only — never dispatches a phase agent.
 argument-hint: [goal-slug]
 allowed-tools: [Read, Edit, Write]
 model: haiku
@@ -7,7 +7,7 @@ model: haiku
 
 # /goal:brief
 
-For recurring-mode goals, produce a human-readable `brief.md` snapshot — a daily, weekly, or per-cadence summary rendered from the most recent orientation and decision set. **Render-only**: this command consumes existing artifacts and emits a brief; it does not run any phase, dispatch any phase agent, or modify upstream artifacts.
+For recurring-mode goals, produce a human-readable `brief.md` snapshot — a daily, weekly, or per-cadence summary rendered from the most recent orientation and decision set. **Pure render**: this command reads existing artifacts and writes `brief.md` directly from [`../../templates/brief-template.md`](../../templates/brief-template.md). It does not run any phase, dispatch any phase agent or skill, and does not modify upstream artifacts.
 
 ## Inputs
 
@@ -21,16 +21,21 @@ For recurring-mode goals, produce a human-readable `brief.md` snapshot — a dai
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `mode: recurring`. If `mode: one-shot`, stop and recommend `/goal:status <slug>` instead — one-shot goals do not produce briefs.
    - `goal_signed_off: true`. If not, stop and recommend `/goal:start <slug>` to sign the contract.
-3. Invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill in **render-only mode**. Pass `slug: <slug>` and `format: brief`. The skill:
-   - Reads `goals/<slug>/orientation.md` (current synthesis).
-   - Reads the most recent approved decision block from `goals/<slug>/decisions.md`.
-   - Reads the most recent review under `goals/<slug>/reviews/` (if any) for trend context.
-   - Reads the prior `goals/<slug>/brief.md` (if any) to compute deltas — "what changed since last brief".
-   - Renders a concise, human-first brief: header (slug, cadence, date), what changed, current orientation summary, top recommended actions (from the latest decision set), open acceptance criteria, and any flags from the last review.
-   - Writes the result to `goals/<slug>/brief.md`, replacing the prior version.
-   - Archives the previous brief to `goals/<slug>/archive/brief/<iso-timestamp>.md` so cadence history is preserved.
-4. Do **not** dispatch `observer`, `orienter`, `decider`, `actor`, or `loop-reviewer`. If the orientation or decision set is stale and the user wants a fresh brief, surface that and recommend `/goal:run <slug>` first.
-5. Print a summary: brief path, what changed since the prior brief, and the next recommended command (`/goal:run <slug>` to advance the loop, or wait for cadence).
+3. Read the source artifacts directly (no skill dispatch):
+   - `goals/<slug>/orientation.md` (current synthesis).
+   - The most recent approved decision block from `goals/<slug>/decisions.md`.
+   - The most recent review under `goals/<slug>/reviews/` (if any) for trend context.
+   - The prior `goals/<slug>/brief.md` (if any) to compute deltas — "what changed since last brief".
+   - If any required source (orientation, decisions) is missing for the current iteration, stop with a note recommending `/goal:run <slug>` to populate them first — `/goal:brief` does not fabricate content.
+4. Render `goals/<slug>/brief.md` from [`../../templates/brief-template.md`](../../templates/brief-template.md), filled from the source artifacts:
+   - Header (slug, cadence, date).
+   - What changed since the prior brief.
+   - Current orientation summary (verbatim or condensed from `orientation.md`).
+   - Top recommended actions from the latest decision set.
+   - Open acceptance criteria (from the latest review's signal map, if available).
+   - Any flags from the last review.
+5. Archive the previous brief to `goals/<slug>/archive/brief/<iso-timestamp>.md` **before** overwriting `brief.md`, so cadence history is preserved.
+6. Print a summary: brief path, what changed since the prior brief, and the next recommended command (`/goal:run <slug>` to advance the loop, or wait for cadence).
 
 ## Don't
 

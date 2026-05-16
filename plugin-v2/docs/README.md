@@ -1,6 +1,8 @@
 ---
 title: Goal Loop — Docs
+folder: plugin-v2/docs
 description: Index of the goal-loop plugin documentation set.
+entry_point: true
 ---
 
 # Goal Loop — Docs

@@ -1,5 +1,5 @@
 ---
-description: Manually close a goal with outcome met, abandoned, or amend. Wraps the review-loop skill in close-only mode.
+description: Manually close or amend a goal outside the normal Review phase. Dispatches the loop-reviewer subagent directly with the canonical close outcome.
 argument-hint: [goal-slug] [outcome]
 allowed-tools: [Read, Edit, Write]
 ---
@@ -8,31 +8,50 @@ allowed-tools: [Read, Edit, Write]
 
 Manually close (or amend) a goal without running a full Review phase. Use when the loop has reached a terminal state outside the normal cycle — for example, the user decides to abandon the goal, the goal's criteria are obviously met from external evidence, or the user wants to amend the contract before the next iteration.
 
+This command is the **out-of-band** close path. The in-band path (close after a normal iteration) flows through the [`review-loop`](../../skills/review-loop/SKILL.md) skill, which requires `current_phase: review` and a full iteration of artifacts. `/goal:close` bypasses those preconditions and dispatches the [`loop-reviewer`](../../agents/loop-reviewer.md) subagent directly with a clear "manual close" context block.
+
 ## Inputs
 
 - `$1` — goal slug (optional). When omitted:
   - If exactly one goal under `goals/` has `status: active`, use it.
   - Otherwise, list the active goals and ask the user to pick.
-- `$2` — outcome (optional, one of `met`, `abandoned`, `amend`). If omitted, ask the user to choose.
+- `$2` — outcome (optional, one of `close-met`, `close-abandon`, `amend` — the canonical four-outcome vocabulary; synonyms `met` → `close-met` and `abandoned` → `close-abandon` are accepted). If omitted, ask the user to choose.
 
 ## Procedure
 
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
-2. Resolve the outcome from `$2` or by prompting the user. Validate it is one of `met | abandoned | amend`; reject any other value.
-3. Read `goals/<slug>/goal-state.md`. Confirm the goal is currently `status: active`. If it is already `done` or `cancelled`, surface that and stop — re-opening a closed goal requires explicit amendment, not `/goal:close`.
-4. Invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill in **close-only mode**. Pass `slug: <slug>`, `outcome: <met|abandoned|amend>`, and a short rationale collected from the user. The skill:
-   - Dispatches the `loop-reviewer` subagent to author a closing review under `goals/<slug>/reviews/<iso-timestamp>-close.md`. The reviewer references each acceptance criterion explicitly and records the user-stated rationale verbatim.
-   - For `outcome: met` — the reviewer must affirm each acceptance criterion is `met` (or `not applicable` with rationale). If any criterion cannot be affirmed, the skill surfaces a warning and asks the user to confirm an exceptional close.
-   - For `outcome: abandoned` — the reviewer records the abandonment rationale; criteria states stay as-is.
-   - For `outcome: amend` — the reviewer captures the proposed amendment scope; the goal is **not** closed. Control returns to the user to re-invoke `/goal:start <slug>` in amend mode or edit `goal-state.md` and re-sign the Goal gate.
-5. Update `goal-state.md`:
-   - `met` → `status: done`, `closed_at: <iso-timestamp>`, link the closing review.
-   - `abandoned` → `status: cancelled`, `closed_at: <iso-timestamp>`, link the closing review and rationale.
-   - `amend` → leave `status: active`, set `current_phase: goal` (re-entry to the Goal gate), record the pending amendment.
-6. Print a summary: outcome, closing review path, and the next recommended command (`/goal:status <slug>` for terminal states, or the amendment flow).
+2. Resolve the outcome from `$2` or by prompting the user. Validate and normalise to one of `close-met | close-abandon | amend`; reject any other value.
+3. Read `goals/<slug>/goal-state.md`. Confirm the goal is currently `status: active | paused | blocked`. If it is already `done` or `cancelled`, surface that and stop — re-opening a closed goal goes through `/goal:start <slug>` in amend mode, not `/goal:close`.
+4. Collect a short user-stated rationale (required for `close-abandon`, recommended for `close-met`, mandatory for `amend`).
+5. Dispatch the [`loop-reviewer`](../../agents/loop-reviewer.md) subagent directly with an explicit **manual-close** context block:
+
+   ```
+   Mode: manual-close (out-of-band; phase preconditions waived).
+   Goal slug: <slug>
+   Iteration: <current iteration from goal-state.md>
+   Required outcome: <close-met | close-abandon | amend>
+   User rationale (verbatim): <…>
+   Acceptance criteria: <numbered list from goal-state.md>
+   Constraints: <list from goal-state.md>
+   Available artifacts (may be partial — manual close does not require a full iteration):
+     - <list of any present observations / orientation / decisions / actions>
+   Output path: goals/<slug>/reviews/<iso-timestamp>-close.md
+   Reminders:
+     - For close-met: affirm each acceptance criterion as met / not applicable (with rationale). Any unaffirmable criterion is a warning the conductor must surface for explicit user confirmation.
+     - For close-abandon: record the user rationale; do not relitigate the criteria.
+     - For amend: capture the proposed amendment scope (which section(s) of goal-state.md change). Do NOT close — status stays active and the goal re-enters the Goal gate via /goal:start <slug> in amend mode.
+   ```
+
+6. After the reviewer writes `reviews/<iso-timestamp>-close.md`, dispatch the [`goal-orchestrator`](../../agents/goal-orchestrator.md) subagent to apply the state change:
+   - `close-met` → `status: done`, `closed_at: <iso-timestamp>`, append `## History` row linking the closing review.
+   - `close-abandon` → `status: cancelled`, `closed_at: <iso-timestamp>`, append `## History` row with rationale and closing review link.
+   - `amend` → leave `status: active`, set `current_phase: goal` (re-entry to the Goal gate), append `## History` row noting the pending amendment.
+7. For `outcome: amend`, recommend `/goal:start <slug>` next — that command handles amend-mode re-entry. For terminal outcomes, recommend `/goal:status <slug>`.
+8. Print a summary: outcome, closing review path, state change applied, and the next recommended command.
 
 ## Don't
 
-- Don't close a goal silently. Every close writes a review artifact and updates `goal-state.md` — no terminal state without an audit trail.
-- Don't mark a goal `met` without per-criterion affirmation. If criteria cannot be checked, prefer `amend` or surface the gap for the user.
-- Don't run any phase work (Observe / Orient / Decide / Act) from this command. `/goal:close` is review-only.
+- Don't close a goal silently. Every close writes a `reviews/<iso-timestamp>-close.md` artifact and updates `goal-state.md` — no terminal state without an audit trail.
+- Don't mark a goal `close-met` without per-criterion affirmation. If criteria cannot be checked, prefer `amend` or surface the gap for the user.
+- Don't run any phase work (Observe / Orient / Decide / Act) from this command. `/goal:close` writes a closing review and updates state; nothing else.
+- Don't invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill from here — that skill enforces in-band Review preconditions which this out-of-band path is explicitly waiving.
