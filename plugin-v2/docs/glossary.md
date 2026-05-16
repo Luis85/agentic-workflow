@@ -90,6 +90,10 @@ A loop that keeps iterating without progressing on its acceptance criteria. The 
 
 The cap-counter snapshot recorded in the `## Health` section of `goal-state.md`. Owned exclusively by `goal-orchestrator` and refreshed on every phase transition. Surfaces three counters (iteration count, consecutive rejects, lifetime failed acts) against their caps plus a `Hard-stop status` of `healthy` (< 80% of every cap) | `approaching-cap` (≥ 80% of any cap) | `at-cap` (= 100% of any cap) | `over-cap-amend-pending` (after `/goal:amend` raises the cap but before the next phase transition recomputes). See [the schema](../skills/_shared/goal-state.md#health) and [`method.md` §Hard-stop gates](method.md#hard-stop-gates).
 
+## Goal health
+
+Per-goal observability surface. The orchestrator refreshes `goals/<slug>/health.md` on every phase transition with counters (iterations, approval ratio, action statuses, review outcomes), cap progress, recent phase durations, and a plain-English trend line. `/goal:status` reads it; external observability tooling (Langfuse, Datadog) can tail or scrape it. Companion to the in-state `## Health` snapshot in `goal-state.md` — the section is the snapshot, the file is the rolling record. See [`templates/health-template.md`](../templates/health-template.md).
+
 ## Loop closure outcomes
 
 After Review, `loop-reviewer` returns exactly one of four outcomes recorded in the review's frontmatter:
