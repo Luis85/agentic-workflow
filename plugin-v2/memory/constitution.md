@@ -1,14 +1,14 @@
 ---
 title: Goal Loop Constitution
 description: Governing principles for the goal-loop plugin. Loaded ahead of every loop iteration and every authored artifact.
-version: 0.1
+version: 0.2
 ---
 
 # Constitution — Goal Loop
 
 Governing principles for the `goal-loop` plugin. Loaded ahead of every command, agent dispatch, and authored artifact. **Override only with explicit human approval and a recorded amendment.**
 
-> **Version:** 0.1 — Foundation. Refine as the method matures; constitution changes themselves must be amendment-tracked.
+> **Version:** 0.2 — accumulates the two 2026-05-16 amendments (canonical enum lock; goal-state.md two-writer ownership clarification). See [`amendments/`](amendments/) for the amendment log.
 
 ## Article I — Goal Primacy
 
@@ -26,8 +26,9 @@ Observe ≠ Orient ≠ Decide ≠ Act ≠ Review
 ```
 
 1. The `observer` writes only observations. The `orienter` writes only `orientation.md`. The `decider` writes only decisions and action specs. The `actor` writes only action logs. The `loop-reviewer` writes only reviews.
-2. Only the `goal-orchestrator` writes `goal-state.md`.
+2. `goal-state.md` has two writers, split by section: the `set-goal` skill writes the body sections at creation and during amend mode (Intent, Constraints, Acceptance Criteria, Mode & Cadence, Observe Sources, Act Gate Policy); the `goal-orchestrator` subagent writes the frontmatter transitions (`status`, `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review`) and the `## History` table. Phase agents (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) read this file but never write it. The full mapping lives in [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"Ownership matrix".
 3. No agent may edit another agent's artifacts. Disagreements are surfaced through the next phase, not by rewriting upstream output.
+4. **Canonical enum lock.** Phase agents and the orchestrator respect canonical enums for `status`, `current_phase`, action-log `status`, per-criterion `verdict`, loop-closure `outcome`, and `reversible`. Drift from these values is treated as a contract defect, not stylistic preference. (Codified by the 2026-05-16 canonical-enum-lock amendment.)
 
 ## Article III — Human Gates
 
