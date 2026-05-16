@@ -15,7 +15,7 @@ The chain mirrors the transparency contract in [`../../memory/constitution.md`](
 - [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — gating, escalation, and the four loop outcomes.
 - [`../_shared/goal-state.md`](../_shared/goal-state.md) — the state-file schema and the ownership matrix that says which artifact owns which claim.
 - The target goal's `goals/<slug>/goal-state.md` — frontmatter (`iteration`, `status`), `## Acceptance Criteria`, and `## History` (the row index for the iteration in question).
-- Every artifact under `goals/<slug>/` for the target iteration: `observations/<iso-timestamp>--<src-id>.md` (and `observations/<iso-timestamp>_merged.md` if present), `orientation.md` (or the archived version `archive/orientation-<iso-timestamp>.md` if a later iteration overwrote it), the decision-set block in `decisions.md` for this iteration, each `actions/iter-<n>/<a-id>.md` executed, and the review at `reviews/<iso-timestamp>.md`.
+- Every artifact under `goals/<slug>/` for the target iteration: `observations/<iso-timestamp>--<src-id>.md` (and `observations/<iso-timestamp>--_merged.md` if present — note the **double-dash** prefix that matches the canonical pattern in [`../../agents/signal-deduper.md`](../../agents/signal-deduper.md); a single-dash `_merged.md` would not resolve and would surface false `[gap]` chains in iterations that ran cross-source dedup), `orientation.md` (or the archived version `archive/orientation-<iso-timestamp>.md` if a later iteration overwrote it), the decision-set block in `decisions.md` for this iteration, each `actions/iter-<n>/<a-id>.md` executed, and the review at `reviews/<iso-timestamp>.md`.
 
 ## What you do, step by step
 
