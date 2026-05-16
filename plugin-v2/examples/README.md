@@ -13,6 +13,7 @@ entry_point: true
 
 | Example | Pattern | Narrative |
 |---|---|---|
+| [`hello-loop/`](hello-loop/) | One-shot, self-referential — the seed for [`/goal:welcome`](../commands/goal/welcome.md)'s hello-world path | [`../docs/getting-started.md`](../docs/getting-started.md) |
 | [`issue-resolution/`](issue-resolution/) | One-shot, bounded | [`../docs/examples/issue-resolution.md`](../docs/examples/issue-resolution.md) |
 | [`daily-brief/`](daily-brief/) | Recurring, awareness | [`../docs/examples/daily-brief.md`](../docs/examples/daily-brief.md) |
 | [`policy-review/`](policy-review/) | Non-software walkthrough — public-policy consultation | [`../docs/examples/policy-consultation.md`](../docs/examples/policy-consultation.md) |

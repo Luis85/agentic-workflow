@@ -68,6 +68,7 @@ Consult-only agents (advise the human or a phase agent at gates; never own phase
 | [`review-loop`](skills/review-loop/SKILL.md) | Close the iteration; choose continue / close / amend. |
 | [`acceptance-criteria-helper`](skills/acceptance-criteria-helper/SKILL.md) | Walk a user through writing or sharpening a falsifiable acceptance criterion. |
 | [`trace-loop`](skills/trace-loop/SKILL.md) | Reconstruct the full reasoning trail for one iteration. Read-only. |
+| [`welcome`](skills/welcome/SKILL.md) | First-time guided welcome: tour, hello-world iteration, or docs hand-off. Invoked by `/goal:welcome`. |
 
 Shared rules every conductor obeys: [`skills/_shared/loop-pattern.md`](skills/_shared/loop-pattern.md).
 State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.md).

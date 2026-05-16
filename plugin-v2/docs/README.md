@@ -13,6 +13,7 @@ entry_point: true
 
 | File | One-line description |
 |---|---|
+| [`getting-started.md`](getting-started.md) | Guided first-loop walkthrough. Pairs with [`/goal:welcome`](../commands/goal/welcome.md). Reads in 5–10 minutes; runs in 15. **Start here on day one.** |
 | [`method.md`](method.md) | Canonical definition of the Goal Loop — phases, agents, gates, state model. The contract. |
 | [`ooda-foundations.md`](ooda-foundations.md) | Background primer on Boyd's OODA loop and how Goal Loop instantiates it. |
 | [`goal-orientation.md`](goal-orientation.md) | Why explicit goals beat implicit ones, what makes an acceptance criterion falsifiable, plus the Goal Quality Checklist. |
@@ -33,6 +34,7 @@ entry_point: true
 
 ## Reading paths
 
+- **Brand new — first 10 minutes.** Run [`/goal:welcome`](../commands/goal/welcome.md) — it walks you through the concept and runs a hello-world iteration with you. Reading-first equivalent: [`getting-started.md`](getting-started.md). Either path gets you to a working loop without reading the rest of the docs.
 - **Brand new to the plugin.** Read `method.md`, then `glossary.md` (5 minutes), then pick a pattern in `usage-patterns.md`, then read the example that matches.
 - **Need OODA context.** Read `ooda-foundations.md` first, then `method.md`.
 - **Want to extend the plugin.** Read `method.md` to lock in the contract, then `customizing.md`. For recurring runs see `cadence-recipes.md`. For hooks that surface state see `hooks-recipes.md`.
