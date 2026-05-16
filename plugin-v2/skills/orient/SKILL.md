@@ -73,7 +73,7 @@ Dispatch the `goal-orchestrator` subagent to:
 
 - Set `current_phase: decide`.
 - Bump `updated_at`.
-- Append a `## History` row citing **both** the current pointer (`orientation.md`) **and** the iteration-specific archive path (`archive/orientation-<iso-timestamp>.md`). The archive path is what `trace-loop` resolves when reconstructing past iterations — `orientation.md` itself is overwritten every iteration, so the History row must record the immutable archive copy to keep historical traces unambiguous.
+- Append a `## History` row whose `artifact` column is **one resolvable goal-relative path** per the canonical row format ([`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`"). For Orient, the immutable per-iteration archive is the right target: `archive/orientation-<iso-timestamp>.md` (the iteration-specific snapshot the orienter wrote in Step 7 before overwriting the live `orientation.md`). The live `orientation.md` itself is intentionally mutable — it gets overwritten every iteration — so it cannot serve as the History artifact (a later iteration's reader would see the wrong content). Trace/export readers resolve the archive path directly; the body of `orientation.md` is current-state, while the History column points to immutable evidence per iteration.
 
 ### Step 5 — Report and hand back
 
