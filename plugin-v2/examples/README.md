@@ -20,6 +20,10 @@ entry_point: true
 
 Each example folder marks itself with an `EXAMPLE — do not consume` notice. Do not point a live orchestrator at these directories — they are reference shapes, not active goals.
 
+## Portfolio index
+
+- [`INDEX.md`](INDEX.md) — worked example of [`../templates/goal-archive-template.md`](../templates/goal-archive-template.md), populated with the four shipped example goals above. In a real adopter's project the equivalent file lives at `goals/INDEX.md` and is owned by `goal-orchestrator`.
+
 ## What to copy
 
 Use these examples when:

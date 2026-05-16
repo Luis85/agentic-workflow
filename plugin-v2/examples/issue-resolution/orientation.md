@@ -18,7 +18,7 @@ Synthesis across all observations in this iteration. Every claim cites an observ
 
 Of the 312 legacy URLs catalogued in the inventory, 271 are correctly mapped in `redirects.yaml`, 38 are mapped to slugs that no longer exist (mapping rot from a prior slug rename), and 3 are unmapped entirely. The 41 distinct 404s observed in the past-week crawl all fall within the 38 + 3 set. The maintainer's hypothesis on the issue thread (`"we shipped the slug rename without regenerating the map"`) aligns with the evidence.
 
-See `observations/2026-01-15T09-00-00--legacy-urls.md` signals 1–4 for inventory counts; `observations/2026-01-15T09-00-00--redirects-yaml.md` signals 1–38 for the broken-target entries; `observations/2026-01-15T09-00-00--crawl-log.md` signals 1–41 for the 404 set.
+See [`observations/2026-01-15T09-00-00--legacy-urls.md`](observations/2026-01-15T09-00-00--legacy-urls.md) signals 1–4 for inventory counts; [`observations/2026-01-15T09-00-00--redirects-yaml.md`](observations/2026-01-15T09-00-00--redirects-yaml.md) signals 1–38 for the broken-target entries; [`observations/2026-01-15T09-00-00--crawl-log.md`](observations/2026-01-15T09-00-00--crawl-log.md) signals 1–41 for the 404 set.
 
 ## What's New
 
@@ -30,7 +30,7 @@ First iteration — full baseline. No prior orientation.
 
 ## What's At Risk
 
-- Criterion #3 (review + merge) requires a maintainer; if the on-rota maintainer is unavailable, merge slips beyond the one-working-day constraint. — source: `observations/2026-01-15T09-00-00--issue-thread.md` signal 4 (maintainer's hypothesis posted, but no commitment to review window).
+- Criterion #3 (review + merge) requires a maintainer; if the on-rota maintainer is unavailable, merge slips beyond the one-working-day constraint. — source: [`observations/2026-01-15T09-00-00--issue-thread.md`](observations/2026-01-15T09-00-00--issue-thread.md) signal 4 (maintainer's hypothesis posted, but no commitment to review window).
 
 ## Signal Map
 
