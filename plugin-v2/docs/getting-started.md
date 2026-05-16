@@ -13,7 +13,7 @@ You have just installed the `goal-loop` plugin. The next ten minutes will:
 
 1. Verify the install is in place.
 2. Define a trivial "hello world" goal so you have a contract for the loop to run against.
-3. Run one full iteration — Observe → Orient → Decide → Act → Review — with you watching every artifact land.
+3. Run one full iteration (one Observe → Orient → Decide → Act → Review pass; see [glossary](glossary.md)) — with you watching every artifact land.
 4. Close the loop and point you at where to go next.
 
 If you would rather have the plugin drive this for you with conductor gating, stop reading and run `/goal:welcome hello`. The reading-along version below covers the same ground at the same depth.
@@ -45,22 +45,22 @@ cp plugin-v2/examples/hello-loop/goal-state.md goals/hello-loop/goal-state.md
 
 Then open `goals/hello-loop/goal-state.md` and surgically remove two lines:
 
-- The `example: true` frontmatter line.
+- The `example: true` frontmatter line (frontmatter — the YAML block at the top of each `.md` file, parsed by Obsidian and Dataview; see [glossary](glossary.md)).
 - The body notice that begins `> **EXAMPLE — this is the seed for /goal:welcome's hello-world path.**` (the whole blockquote).
 
 Everything else is correct as-is. The file declares:
 
 - **Intent.** Confirm the plugin runs end-to-end in this project.
 - **Constraints.** Do not edit anything outside `goals/hello-loop/`. Complete in one iteration.
-- **Acceptance criteria.** Three falsifiable items — sign-off flag set, one observation file produced, one review file with outcome `close-met`.
+- **Acceptance criteria** (falsifiable, observer-checkable conditions that decide "done"; see [glossary](glossary.md))**.** Three falsifiable items — sign-off flag set, one observation file produced, one review file with outcome `close-met`.
 - **Mode.** `one-shot`. Cadence `null`. (Recurring goals carry a cadence; this one closes after a single iteration.)
-- **Observe source.** One — `goals/hello-loop/` as a document target. Trivial because the goal is self-referential.
-- **Act gate.** `always`. Every action is human-gated, even the trivial ones — the point is to exercise the gate.
+- **Observe source** (a declared input the observer scans — a feed, repo, inbox, document, person, command, etc.; see [glossary](glossary.md))**.** One — `goals/hello-loop/` as a document target. Trivial because the goal is self-referential.
+- **Act gate** (the human approval before Act executes any decision; see [glossary](glossary.md))**.** `always`. Every action is human-gated, even the trivial ones — the point is to exercise the gate.
 - **Status.** `draft`. **`goal_signed_off`.** `false`. The loop refuses to advance until you sign off.
 
 ### Sign the goal gate
 
-The **goal gate** is one of two non-negotiable human gates in the method. You read the goal, agree it is the contract you want, and sign off. In a normal run this is `AskUserQuestion` driven by [`set-goal`](../skills/set-goal/SKILL.md); reading along, you flip two fields by hand.
+The **goal gate** (the human approval of the goal contract before the first iteration; see [glossary](glossary.md)) is one of two non-negotiable human gates in the method. You read the goal, agree it is the contract you want, and sign off. In a normal run this is `AskUserQuestion` driven by [`set-goal`](../skills/set-goal/SKILL.md); reading along, you flip two fields by hand.
 
 Edit the frontmatter of `goals/hello-loop/goal-state.md`:
 
@@ -96,7 +96,7 @@ The full iteration is five phases. You can run them one at a time and inspect ea
 /goal:observe hello-loop
 ```
 
-The [`observe`](../skills/observe/SKILL.md) skill dispatches the [`observer`](../agents/observer.md) subagent against the single declared source (`goals/hello-loop/`). The observer scans, records raw signals, and writes one observation file:
+The [`observe`](../skills/observe/SKILL.md) skill dispatches the [`observer`](../agents/observer.md) subagent (a focused agent role the plugin dispatches for a specific phase; see [glossary](glossary.md)) against the single declared source (`goals/hello-loop/`). The observer scans, records raw signals, and writes one observation file:
 
 ```
 goals/hello-loop/observations/2026-05-16T10-00-00.md

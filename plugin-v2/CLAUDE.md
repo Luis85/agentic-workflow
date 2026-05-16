@@ -19,9 +19,9 @@ The method's authoritative definition is [`docs/method.md`](docs/method.md). Rea
 Two equivalent entry points:
 
 - **Conversational (recommended):** Say *"set up a goal loop"*, *"run an OODA loop on X"*, or *"kick off a daily brief"* — the [`goal-loop`](skills/goal-loop/SKILL.md) skill gates with `AskUserQuestion` and dispatches the right `/goal:*` command per phase.
-- **Manual:** Run `/goal:demo` first on a fresh project for a zero-input, one-command first-touch (scaffolds + drives one full hello-loop iteration). Then `/goal:welcome` for the guided walkthrough (tour, hello-world, or docs hand-off). Drive the slash commands in order — `/goal:start`, `/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`. Or `/goal:run` for the full iteration end-to-end. Inspect one goal with `/goal:status` or `/goal:trace`; survey the whole portfolio with `/goal:list`. Amend with `/goal:amend`. Render a brief with `/goal:brief`. Close with `/goal:close`.
+- **Manual:** Run `/goal:demo` first on a fresh project for a zero-input, one-command first-touch (scaffolds + drives one full hello-loop iteration — one Observe → Orient → Decide → Act → Review pass; see [glossary](docs/glossary.md)). Then `/goal:welcome` for the guided walkthrough (tour, hello-world, or docs hand-off). Drive the slash commands in order — `/goal:start`, `/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`. Or `/goal:run` for the full iteration end-to-end. Inspect one goal with `/goal:status` or `/goal:trace`; survey the whole portfolio with `/goal:list`. Amend with `/goal:amend`. Render a brief with `/goal:brief`. Close with `/goal:close`.
 
-State lives at `goals/<slug>/goal-state.md`. The orchestrator updates it on phase completion — don't edit it by hand mid-iteration.
+State lives at `goals/<slug>/goal-state.md` (slug — the kebab-case short name like `my-goal-slug` identifying the goal folder under `goals/`). The orchestrator updates it on phase completion — don't edit it by hand mid-iteration.
 
 **Session goals (cross-tool).** For a session-scoped intent that keeps the assistant on rails for one sitting — without the full Goal Loop ceremony — use `/create-goal` to interview into `session-goals/<slug>.md`, then `/set-goal <slug>` to activate (invokes the native `/goal` stop-hook in Claude Code). Distinct from `/goal:start` (Goal Loop intake); see [`docs/session-goal-best-practices.md`](docs/session-goal-best-practices.md) for when each fits.
 
@@ -32,13 +32,13 @@ State lives at `goals/<slug>/goal-state.md`. The orchestrator updates it on phas
 - Slash commands live in [`commands/goal/`](commands/goal/) — see [commands/goal/README.md](commands/goal/README.md).
 - Templates live in [`templates/`](templates/) — one per artifact type.
 - Each phase agent writes only its own artifacts. Phase isolation is governed by Article II of the constitution.
-- Human gates: the **goal gate** (before the first iteration) and the **act gate** (before irreversible actions) are non-negotiable. Other gates are opt-in per goal.
+- Human gates: the **goal gate** (the human approval of the goal contract before the first iteration; see [glossary](docs/glossary.md)) and the **act gate** (the human approval before Act executes any decision) are non-negotiable. Other gates are opt-in per goal.
 
 ## What success looks like
 
 A working Goal Loop session typically looks like this:
 
-- The user signs the goal gate after a short clarity-gated intake. The acceptance criteria are falsifiable and the constraints are explicit.
+- The user signs the goal gate after a short clarity-gated intake. The acceptance criteria (falsifiable, observer-checkable conditions that decide "done"; see [glossary](docs/glossary.md)) are falsifiable and the constraints are explicit.
 - Each iteration produces one observation set, one refreshed orientation, one decision set (with the user approving the act-gate), one or more action logs, and one review.
 - The review either closes the goal with per-criterion evidence (`close-met`) or recommends `continue` with a concrete next observation focus.
 - The audit trail under `goals/<slug>/` reconstructs every decision the loop made; `/goal:trace` can walk it criterion-by-criterion.

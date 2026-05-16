@@ -8,10 +8,10 @@ Cross-tool root context for AI coding agents using the `goal-loop` plugin (Claud
 
 The **Goal Loop** plugin is a baseline for goal-bounded OODA loops. It unifies:
 
-- **Goal-oriented orchestration** — explicit intent, constraints, and falsifiable acceptance criteria.
-- **OODA loop** (Observe → Orient → Decide → Act) — Boyd's decision cycle, gated by humans at the goal and act stages.
+- **Goal-oriented orchestration** — explicit intent, constraints, and falsifiable acceptance criteria (observer-checkable conditions that decide "done"; see [glossary](docs/glossary.md)).
+- **OODA loop** (Observe → Orient → Decide → Act) — Boyd's decision cycle, gated by humans at the **goal gate** (the approval of the goal contract before the first iteration) and the **act gate** (the approval before Act executes any decision). One full pass is one **iteration** (Observe → Orient → Decide → Act → Review).
 
-The loop runs once for bounded problems and continuously for ongoing situations. It is **domain-agnostic** — use it for code, content, research, operations, strategy, or any knowledge work.
+The loop runs once for bounded problems and continuously for ongoing situations. It is **domain-agnostic** — use it for code, content, research, operations, strategy, or any knowledge work. Each goal lives under `goals/<slug>/` (slug — a kebab-case short name like `my-goal-slug` that identifies the goal folder) with declared **observe sources** (each a feed, repo, inbox, document, person, command, or other input the observer scans).
 
 The authoritative method definition is [`docs/method.md`](docs/method.md). Read it first.
 
