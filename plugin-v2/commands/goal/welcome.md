@@ -1,7 +1,7 @@
 ---
 description: First-time guided welcome for the goal-loop plugin. Walks the user through the concept, optionally runs a "hello world" loop, or hands off to the getting-started doc.
 argument-hint: [tour | hello | docs]
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 model: haiku
 ---
 

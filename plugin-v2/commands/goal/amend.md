@@ -1,7 +1,7 @@
 ---
 description: Amend an existing goal — opens set-goal in amend mode, walks the user through the change, and re-runs the goal gate before the loop continues.
 argument-hint: [slug]
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 ---
 
 # /goal:amend

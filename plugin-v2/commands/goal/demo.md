@@ -1,7 +1,7 @@
 ---
 description: One-command first-touch — scaffolds the hello-loop goal and runs one complete iteration end-to-end. The fastest way to see the plugin work. No prompts; no acceptance-criteria interview; ideal for "does this even work in my project?".
 argument-hint: (none)
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 model: haiku
 ---
 

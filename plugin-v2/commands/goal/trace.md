@@ -1,7 +1,7 @@
 ---
 description: Reconstruct the full reasoning trail for one Goal Loop iteration — read-only walk from acceptance criteria back through observations.
 argument-hint: [slug] [iteration]
-allowed-tools: [Read, Grep]
+allowed-tools: [Read, Grep, AskUserQuestion]
 model: haiku
 ---
 

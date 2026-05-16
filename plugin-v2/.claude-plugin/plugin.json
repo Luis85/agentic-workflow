@@ -48,7 +48,9 @@
       "skills/activate-goal"
     ],
     "commands": [
-      "commands/goal"
+      "commands/goal",
+      "commands/create-goal.md",
+      "commands/set-goal.md"
     ]
   },
   "entrypoints": {

@@ -1,7 +1,7 @@
 ---
 description: Bootstrap a new goal — scaffold goals/<slug>/ and run the set-goal skill to define intent, constraints, acceptance, mode, and cadence.
 argument-hint: <goal-slug> [intent]
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 ---
 
 # /goal:start

@@ -1,7 +1,7 @@
 ---
 description: Activate a session goal. In Claude Code, invokes the native /goal command with the goal's stop-hook condition. In Codex/Cursor, writes the goal as a session directive the tool honours for the duration of the session.
 argument-hint: [slug]
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 ---
 
 # /set-goal

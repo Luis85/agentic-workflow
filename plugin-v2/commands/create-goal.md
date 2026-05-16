@@ -1,7 +1,7 @@
 ---
 description: Interactive interview that produces a comprehensive, best-practices-shaped session-goal file at session-goals/<slug>.md. Pairs with /set-goal which activates the goal in the current session.
 argument-hint: [slug or one-line intent]
-allowed-tools: [Read, Edit, Write, Bash]
+allowed-tools: [Read, Edit, Write, Bash, AskUserQuestion]
 ---
 
 # /create-goal
