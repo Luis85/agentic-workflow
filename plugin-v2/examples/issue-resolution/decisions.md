@@ -12,7 +12,7 @@ goal_slug: wiki-redirect-fix
 
 Appended log of decision sets. Each block represents one iteration's proposed actions. Never edit prior blocks; supersede with a new block and cross-reference.
 
-## Decision set — iter 1 — 2026-01-15T10-15-00Z
+## Decision set — iter 1 — 2026-01-15T10:15:00Z
 
 - **id:** ds-iter1-2026-01-15T10-15-00
 - **iteration:** 1
