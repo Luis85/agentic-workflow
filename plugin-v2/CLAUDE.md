@@ -23,7 +23,7 @@ Two equivalent entry points:
 
 State lives at `goals/<slug>/goal-state.md` (slug — the kebab-case short name like `my-goal-slug` identifying the goal folder under `goals/`). The orchestrator updates it on phase completion — don't edit it by hand mid-iteration.
 
-**Session goals (cross-tool).** For a session-scoped intent that keeps the assistant on rails for one sitting — without the full Goal Loop ceremony — use `/create-goal` to interview into `session-goals/<slug>.md`, then `/set-goal <slug>` to activate (invokes the native `/goal` stop-hook in Claude Code). Distinct from `/goal:start` (Goal Loop intake); see [`docs/session-goal-best-practices.md`](docs/session-goal-best-practices.md) for when each fits.
+**Session goals (cross-tool).** For a session-scoped intent that keeps the assistant on rails for one sitting — without the full Goal Loop ceremony — use `/create-goal` to interview into `session-goals/<slug>.md`, then `/set-goal <slug>` to activate (invokes the native `/goal` stop-hook in Claude Code). Distinct from `/goal:start` (Goal Loop intake); see [`docs/session-vs-iteration-goals.md`](docs/session-vs-iteration-goals.md) for the side-by-side comparison and [`docs/session-goal-best-practices.md`](docs/session-goal-best-practices.md) for shape-by-shape best practices.
 
 ## Conventions specific to Claude Code
 
@@ -55,6 +55,8 @@ A working Goal Loop session typically looks like this:
 
 Beyond the primary context above, the plugin ships:
 
+- [`docs/first-five-minutes.md`](docs/first-five-minutes.md) — 90-second on-ramp. Install verification → `/goal:demo` → what landed → where to go next.
+- [`docs/session-vs-iteration-goals.md`](docs/session-vs-iteration-goals.md) — side-by-side comparison of `/create-goal` (session-scoped) vs. `/goal:start` (iteration-scoped); pick-by-scenario guide.
 - [`docs/domain-model.md`](docs/domain-model.md) — single-read type map of every domain entity. Use to onboard fast.
 - [`docs/glossary.md`](docs/glossary.md) — 5-minute orientation for domain-neutral readers.
 - [`docs/troubleshooting.md`](docs/troubleshooting.md) — problem → cause → fix for common blockers.
