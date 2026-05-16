@@ -30,7 +30,7 @@ updated_at: <YYYY-MM-DDTHH:MM:SSZ>
 # parallel_observe: true                  # defaults to true when more than one observe source is declared
 # parallel_act: false                     # defaults to false; opt in for fan-out across independent approved actions
 # last_review: reviews/<iso-timestamp>.md # relative path; appended after Review
-# decision_dimensions: ["impact", "confidence", "cost", "reversibility"]   # optional — override the decider's default ranking dimensions; see docs/customizing.md
+# decision_dimensions: ["impact", "confidence", "cost"]   # optional — override the decider's default score-dimensions. Defaults to ["impact", "confidence", "cost"]; "reversible" is a separate Y/N gate field, not a scoring axis. See docs/customizing.md and skills/_shared/goal-state.md.
 #
 # --- hard-stop caps (optional — defaults are conservative) ---
 # max_iterations: 25                      # default 25; surfaces AskUserQuestion at 80% threshold. Recurring goals can raise; one-shot goals rarely need >5.
