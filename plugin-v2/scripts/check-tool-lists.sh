@@ -23,17 +23,51 @@ declare_canonical() {
   esac
 }
 
-# Extract the tools: list. Supports either `tools: [A, B]` or block form.
+# Extract the tools: list. Supports both forms:
+#   inline:  tools: [A, B, C]
+#   block:   tools:
+#              - A
+#              - B
 extract_tools() {
   awk '
     NR==1 && $0 == "---" { in_fm=1; next }
     in_fm && $0 == "---" { exit }
+
+    # Reset block-collection when entering a new top-level key.
+    in_fm && in_block && /^[A-Za-z_]/ && $0 !~ /^[[:space:]]*-/ {
+      in_block=0
+    }
+
+    # Collect block-list items belonging to tools:.
+    in_block && /^[[:space:]]*-[[:space:]]*/ {
+      sub(/^[[:space:]]*-[[:space:]]*/, "")
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "")
+      collected = collected " " $0
+      next
+    }
+
     in_fm && $0 ~ /^tools:/ {
-      sub(/^tools:[[:space:]]*/, "")
-      gsub(/[\[\]]/, "")
-      gsub(/,/, " ")
-      print
-      exit
+      # Inline form: tools: [A, B] or tools: A, B (rare).
+      line = $0
+      sub(/^tools:[[:space:]]*/, "", line)
+      gsub(/[\[\]]/, "", line)
+      gsub(/,/, " ", line)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", line)
+      if (length(line) > 0) {
+        # Inline values present — print and exit.
+        print line
+        exit
+      }
+      # Empty after `tools:` → block form follows.
+      in_block=1
+      next
+    }
+
+    END {
+      if (length(collected) > 0) {
+        sub(/^[[:space:]]+/, "", collected)
+        print collected
+      }
     }
   ' "$1"
 }
