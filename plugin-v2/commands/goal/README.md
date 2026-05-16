@@ -1,0 +1,34 @@
+---
+title: /goal commands
+folder: commands/goal
+description: Slash-command surface for the goal-loop plugin. Each command wraps a skill, which in turn dispatches a specialist subagent.
+entry_point: true
+---
+
+# `/goal:*` command index
+
+Slash commands for the `goal-loop` plugin. Each command is a thin wrapper that resolves a goal slug, gates with the user where required, and invokes the backing skill. The skill dispatches the specialist subagent that does the phase work.
+
+State for every goal lives under `goals/<slug>/`. The canonical method definition is in [`../../docs/method.md`](../../docs/method.md).
+
+## Commands
+
+| Command | One-liner | Skill | Dispatches |
+|---|---|---|---|
+| [`/goal:start`](start.md) | Bootstrap a new goal: scaffold `goals/<slug>/` and define the goal contract. | [`set-goal`](../../skills/set-goal/SKILL.md) | — (skill-only) |
+| [`/goal:observe`](observe.md) | Run the Observe phase: scan configured sources for signals bearing on the goal. | [`observe`](../../skills/observe/SKILL.md) | `observer` |
+| [`/goal:orient`](orient.md) | Run the Orient phase: synthesise signals against goal, history, and context. | [`orient`](../../skills/orient/SKILL.md) | `orienter` |
+| [`/goal:decide`](decide.md) | Run the Decide phase: propose a ranked action set and gate with the user. | [`decide`](../../skills/decide/SKILL.md) | `decider` |
+| [`/goal:act`](act.md) | Run the Act phase: execute the human-approved decision set and audit what happened. | [`act`](../../skills/act/SKILL.md) | `actor` |
+| [`/goal:review`](review.md) | Close the loop iteration: compare outcomes to acceptance criteria and choose continue / close / amend. | [`review-loop`](../../skills/review-loop/SKILL.md) | `loop-reviewer` |
+| [`/goal:run`](run.md) | Drive a full iteration end-to-end (Observe → Orient → Decide → human gate → Act → Review). | [`goal-loop`](../../skills/goal-loop/SKILL.md) | `goal-orchestrator` |
+| [`/goal:status`](status.md) | Print the current state of a goal: phase, iteration, last actions, last review, open acceptance criteria. Read-only. | — (reads artifacts) | — |
+| [`/goal:close`](close.md) | Manually close a goal with outcome `met`, `abandoned`, or `amend`. | [`review-loop`](../../skills/review-loop/SKILL.md) (close-only mode) | `loop-reviewer` |
+| [`/goal:brief`](brief.md) | For recurring goals: render a `brief.md` snapshot from the current orientation and decision set. | [`review-loop`](../../skills/review-loop/SKILL.md) (render-only mode) | — (render-only) |
+
+## Conventions
+
+- All commands accept an optional `<slug>`. When omitted, the command detects the single active goal under `goals/`. If zero or more than one is active, it asks the user to pick.
+- The **Goal gate** (sign-off on the goal contract) and the **Act gate** (sign-off on the decision set before execution) are non-negotiable. Other gates are configurable per goal.
+- Read-only commands (`/goal:status`, `/goal:brief`) use the `haiku` model. Phase commands inherit the session default.
+- Commands never edit artifacts owned by other phases. The orchestrator owns `goal-state.md`; each phase agent owns its own outputs.

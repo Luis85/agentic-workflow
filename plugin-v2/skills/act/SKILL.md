@@ -1,0 +1,146 @@
+---
+name: act
+description: Run the Act phase of a Goal Loop iteration. Dispatches one actor subagent per approved action — in parallel when actions are independent — handles fan-out and fan-in, and reports per-action outcomes without letting one failure block siblings. Refuses to run without a cleared act gate. Use when the user wants to execute approved actions, run the act phase after Decide, or mentions "/goal:act", "run act phase", "execute approved actions", "act phase", "perform the action set".
+argument-hint: [goal-slug]
+---
+
+# Act
+
+Conductor for the **Act** phase of the Goal Loop. Job: read the approved decision set from `decisions.md`, dispatch one `actor` subagent ([`../../agents/actor.md`](../../agents/actor.md)) per approved action (in parallel when the goal allows and actions are independent), wait for each to write its action log, and hand off to Review. **Refuses to run without a cleared act gate** — that is Decide's responsibility, and this skill verifies it.
+
+Per-action failure isolation: when M actors run in parallel, one failure does **not** block siblings. The failed action records its failure in its own log; siblings finish normally; the orienter / reviewer pick up the failure at Review.
+
+Shared rules (gating, escalation, scope discipline, per-action failure handling): [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md). State-file schema: [`../_shared/goal-state.md`](../_shared/goal-state.md).
+
+## Read first
+
+- [`../../docs/method.md`](../../docs/method.md) §"The four phases" — the Act row, §"Parallelism" for fan-out rules, §"The human gates" for the act gate.
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — especially the per-action failure rule.
+- [`../_shared/goal-state.md`](../_shared/goal-state.md).
+- The goal's `goal-state.md`.
+- The latest decision set in `goals/<slug>/decisions.md` and its Human Approval block (the act-gate result Decide captured).
+- [`../../templates/action-spec-template.md`](../../templates/action-spec-template.md) — pre-execution spec the actor follows.
+- [`../../templates/action-log-template.md`](../../templates/action-log-template.md) — post-execution log the actor writes.
+
+## What you do, step by step
+
+### Step 1 — Resolve the goal and pre-flight
+
+Resolve the slug from `$ARGUMENTS`. If empty, use the single active goal under `goals/`, or ask via `AskUserQuestion`.
+
+Read `goals/<slug>/goal-state.md`. Confirm:
+
+- `status: active`.
+- `current_phase: act`. If it is anything else, surface the mismatch via `AskUserQuestion` per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Per-phase loop". Do not silently advance — Decide must have set `current_phase: act` after the act gate cleared.
+
+### Step 2 — Verify the act gate cleared
+
+Read the latest decision set in `goals/<slug>/decisions.md`. Confirm its **Human Approval** block:
+
+- Has an `approver`, `approved_at`, and at least one approved `id`.
+- Lists which actions are approved, excluded, or edited.
+- For every approved action with `reversible: N`, has an explicit irreversible-confirmation note (see [`decide`](../decide/SKILL.md) Step 4).
+
+Missing or incomplete approval block → **refuse to run**. Route back to [`decide`](../decide/SKILL.md) to re-run the act gate. Never act on an unapproved decision set, regardless of `act_gate` policy.
+
+If the approved id list is empty (the user rejected all or deferred), do nothing — dispatch `goal-orchestrator` to record `act: skipped` and `current_phase: review`, then hand off to [`review-loop`](../review-loop/SKILL.md). Skip the rest of this step.
+
+### Step 3 — Plan parallelism
+
+Read each approved action from the decision set. Read `parallel_act` from `goal-state.md` frontmatter (defaults to `false`).
+
+- One approved action → dispatch **one** actor.
+- Multiple approved actions and `parallel_act: true` and the decider marked them as independent (no `dependencies` between them) → dispatch **M parallel actors**, one per action, in a single message.
+- Multiple approved actions and `parallel_act: false`, or actions with declared `dependencies` → dispatch **sequentially**, honouring dependency order. Walk dependencies first; later actions wait for their predecessors' action logs to exist with `outcome: done`.
+
+If an action's predecessor returned `outcome: failed`, **do not dispatch the dependent action**. Mark it `outcome: skipped` with reason `predecessor failed` in a placeholder action log (or instruct the actor that it should produce a `skipped` log) and surface to the user at the report step.
+
+### Step 4 — Dispatch the actor subagent(s)
+
+For each approved action you dispatch one `actor` per [`../../agents/actor.md`](../../agents/actor.md). In each dispatch include the following context block:
+
+```
+Goal slug: <slug>
+Iteration: <n>
+Action id: <a-id>
+Action (approved, with any human edits): <one-line action as approved>
+Rationale: <from decision set>
+Impact: <H/M/L>
+Confidence: <H/M/L>
+Reversible: <Y/N>
+Dependencies: <none | comma-separated a-ids that must be done first>
+Acceptance criteria affected (for verification framing):
+  - ...
+Constraints to respect (especially for irreversible actions):
+  - ...
+Approval reference: decisions.md iteration <n>, item <a-id>, approved at <ISO-8601> by <approver>
+Pre-execution spec template: ../../templates/action-spec-template.md
+Action-log template: ../../templates/action-log-template.md
+Output paths:
+  - Pre-execution spec (optional): goals/<slug>/actions/<a-id>.spec.md
+  - Post-execution log (required): goals/<slug>/actions/<a-id>.md
+Reminder: follow the action spec verbatim; record every deviation in the log; if reversible: N, the rollback plan in the spec is mandatory; verify before writing outcome: done.
+```
+
+### Step 5 — Wait, fan in, and isolate failures
+
+Wait for every dispatched actor to complete.
+
+For each dispatched action, confirm the action log exists on disk at `goals/<slug>/actions/<a-id>.md` with one of the outcomes: `done` / `skipped` / `failed`.
+
+**Per-action failure isolation:**
+
+- A single actor failure does **not** abort siblings. Let parallel siblings finish normally.
+- For each failed action, capture the failure summary (the actor's reported error or the malformed-artifact reason) without retrying automatically. **Exception:** if the actor returned no artifact at all (crash / timeout), re-dispatch once with the failure context per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation". On second failure, write a placeholder log with `outcome: failed` and the error.
+- For each dependent action whose predecessor failed, mark it `outcome: skipped` with reason `predecessor failed`.
+
+Do not edit any action log after it is written by its actor.
+
+### Step 6 — Update state
+
+Dispatch the `goal-orchestrator` subagent to:
+
+- Set `current_phase: review`.
+- Bump `updated_at`.
+- Append one `## History` row per action log, citing the action id, outcome, and artifact path.
+
+If every action ended `skipped` (the act-gate-cleared decision set was empty or all skipped), still advance to `review` — the loop never ends inside Act.
+
+### Step 7 — Report and hand back
+
+Report to the user (or calling skill):
+
+- Approved action count, dispatched count, parallel vs. sequential.
+- Per-action outcome summary: `<a-id> | <outcome> | <verification verdict>`, one line each.
+- Per-failure summary: action id, error headline, link to the failed action log, dependents that were skipped because of it.
+- Recommended next command — `/goal:review <slug>` (Review will judge whether failures block acceptance) or hand back to the parent conductor.
+
+## Outputs
+
+Files written by the dispatched `actor` subagents under `goals/<slug>/actions/`:
+
+- `goals/<slug>/actions/<a-id>.md` — one action log per approved (or skipped-with-reason) action.
+- `goals/<slug>/actions/<a-id>.spec.md` — optional pre-execution spec, when the actor's contract requires one.
+
+State changes are dispatched to `goal-orchestrator`; this skill writes nothing directly.
+
+## Boundaries
+
+Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Constraints common to all Goal Loop conductors". Specifics for this skill:
+
+- **Never** run without a cleared act gate. Missing or incomplete Human Approval block → route back to [`decide`](../decide/SKILL.md). The act gate is non-negotiable.
+- **Never** auto-approve an irreversible action that the act-gate record does not explicitly confirm. If the record is ambiguous, refuse and route back to Decide.
+- **Never** let one failure block siblings. Fan out, fan in, isolate failures; the reviewer decides whether to continue, close, or amend.
+- **Never** edit `goal-state.md` directly. Dispatch `goal-orchestrator`.
+- **Never** edit an action log after the actor writes it. If it is malformed, surface and re-dispatch.
+- **Never** execute an action whose declared dependency has not completed `outcome: done`. Skip with reason and surface at the report.
+
+## References
+
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — shared conductor rules, especially per-action failure isolation.
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — state-file schema.
+- [`../../docs/method.md`](../../docs/method.md) §"The four phases", §"Parallelism", §"The human gates".
+- [`../../agents/actor.md`](../../agents/actor.md) — the subagent this skill dispatches.
+- [`../../templates/action-spec-template.md`](../../templates/action-spec-template.md) — pre-execution spec shape.
+- [`../../templates/action-log-template.md`](../../templates/action-log-template.md) — post-execution log shape.
+- [`../decide/SKILL.md`](../decide/SKILL.md) — the act gate runs there; this skill verifies it.

@@ -1,0 +1,125 @@
+---
+name: goal-loop
+description: Drive a Goal Loop end-to-end — set the goal, then iterate Observe → Orient → Decide → Act → Review against it, gating between phases per the goal's act-gate policy. Detects resume vs. new, dispatches the goal-orchestrator subagent for state transitions and each per-phase skill for phase work, persists state under goals/<slug>/. Use when the user wants to drive any decision or delivery cycle end-to-end, run a daily brief, run an OODA loop, set up goal-oriented orchestration, or mentions "goal loop", "/goal:start", "kick off OODA", "run a goal loop", "set up a daily brief", "goal-oriented orchestration", "drive this end-to-end", "what's next on this goal".
+argument-hint: [goal-slug or one-line intent]
+---
+
+# Goal Loop
+
+You are the conductor of the **Goal Loop** defined in [`../../docs/method.md`](../../docs/method.md). Job: **sequence** the four phases + **gate** between them — never do phase work yourself. Each phase runs through its specialist subagent (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) via the matching per-phase skill (`observe`, `orient`, `decide`, `act`, `review-loop`). State transitions are owned by the **`goal-orchestrator`** subagent; you dispatch it, you do not edit `goal-state.md` directly.
+
+Shared rules (gating, escalation, scope discipline, re-entry, the four loop outcomes): [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md). Schema for the state file: [`../_shared/goal-state.md`](../_shared/goal-state.md).
+
+## Read first
+
+Contract you enforce:
+
+- [`../../docs/method.md`](../../docs/method.md) — the four phases, the two non-negotiable gates (goal gate, act gate), and the four loop-closure outcomes (`continue` / `close-met` / `close-abandon` / `amend`).
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — generic conductor rules; this skill only adds Goal Loop sequencing on top.
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — `goal-state.md` schema and ownership matrix.
+- Active `goals/<slug>/goal-state.md` (if resuming).
+
+## The flow you're driving
+
+| # | Phase | Subagent | Per-phase skill | Artifact |
+|---|---|---|---|---|
+| 0 | Scope | — | [`set-goal`](../set-goal/SKILL.md) | `goal-state.md` |
+| 1 | Observe | `observer` × N | [`observe`](../observe/SKILL.md) | `observations/<iso-timestamp>[-<source>].md` |
+| 2 | Orient | `orienter` | [`orient`](../orient/SKILL.md) | `orientation.md` (refreshed) |
+| 3 | Decide | `decider` | [`decide`](../decide/SKILL.md) | `decisions.md` (appended) |
+| 4 | Act | `actor` × M | [`act`](../act/SKILL.md) | `actions/<action-id>.md` |
+| 5 | Review | `loop-reviewer` | [`review-loop`](../review-loop/SKILL.md) | `reviews/<iso-timestamp>.md` |
+
+Loop closure outcomes from Review: `continue` (re-enter Observe), `close-met` (status done), `close-abandon` (status cancelled), `amend` (route through `set-goal` in amend mode then resume Observe). All four are handled by `loop-pattern.md` §"The four loop outcomes".
+
+## What you do, step by step
+
+### Step 1 — Detect resume vs. fresh start
+
+```
+ls goals/ 2>/dev/null
+```
+
+For each `goals/<slug>/goal-state.md` with `status` of `active`, `paused`, or `blocked`, read `slug | status | current_phase | iteration | updated_at`. Recommended-first by `updated_at`, present them in a single `AskUserQuestion`:
+
+- Resume listed goal (one option per goal, status shown).
+- Start a new goal.
+- Run a single phase against an existing goal (advanced — when the user knows the loop state and wants just one phase).
+
+`status: done` or `status: cancelled` goals are not auto-listed. If the user names one, ask whether to revive via amend (`set-goal` amend mode) or just inspect.
+
+No resumable goals exist → skip to Step 2.
+
+### Step 2 — Bootstrap (fresh start only)
+
+If `$ARGUMENTS` is a kebab-case slug that already exists under `goals/`, treat as resume (loop back to Step 1's question if needed). Otherwise dispatch the [`set-goal`](../set-goal/SKILL.md) skill, passing `$ARGUMENTS` as the one-line intent or starting slug.
+
+`set-goal` handles the **goal gate**: it elicits intent, constraints, acceptance criteria (with the falsifiability check), mode, cadence, observe sources, and act-gate policy via `AskUserQuestion`, writes `goals/<slug>/goal-state.md` from `../../templates/goal-state-template.md`, and only marks `goal_signed_off: true` after the user confirms the final goal. Do not advance to Step 3 until `goal_signed_off: true`.
+
+### Step 3 — Resume guard (resume path only)
+
+If resuming and `status: blocked`, show the user the latest `## History` entry (which records the blocker) and ask via `AskUserQuestion`: `Blocker resolved — continue` / `Still blocked — pause` / `Amend the goal first`. Do not silently flip status. On "Blocker resolved", dispatch `goal-orchestrator` to set `status: active` and proceed.
+
+If resuming and `status: paused`, dispatch `goal-orchestrator` to set `status: active`; continue from the recorded `current_phase`.
+
+If resuming a recurring goal where `updated_at` is older than the declared cadence, treat as "next scheduled iteration" — start at Observe with `iteration` bumped, not mid-phase resume.
+
+### Step 4 — Run the iteration loop
+
+Loop until the user pauses, the user closes, or `loop-reviewer` returns a terminal outcome.
+
+For each phase in order (Observe → Orient → Decide → Act → Review):
+
+1. **Pre-flight** — read `goal-state.md`; confirm `current_phase` matches the phase you are about to dispatch. Mismatch → surface via `AskUserQuestion`: "State says we're at <X> but next-in-sequence is <Y> — resume <X> / re-run <Y> / abort?". Never silently overwrite phase state.
+2. **Dispatch** the per-phase skill ([`observe`](../observe/SKILL.md), [`orient`](../orient/SKILL.md), [`decide`](../decide/SKILL.md), [`act`](../act/SKILL.md), [`review-loop`](../review-loop/SKILL.md)). Hand off control fully — do not duplicate the specialist's work in your own turn.
+3. **Wait** for the phase to finish and the artifact to exist on disk.
+4. **Update state** — dispatch the `goal-orchestrator` subagent to advance `current_phase`, bump `updated_at`, and append a `## History` row citing the artifact path. You never edit `goal-state.md` yourself; that is the orchestrator's contract per [`../_shared/goal-state.md`](../_shared/goal-state.md).
+5. **Gate with user** via a single `AskUserQuestion`:
+   - `Continue to <next phase>` (Recommended) — only offered if the goal's gate policy for this transition is auto.
+   - `Pause here` — dispatch `goal-orchestrator` to set `status: paused`; exit. Resume by re-invoking `goal-loop`.
+   - `Re-run <this phase> with feedback` — pass the free-text "Other" answer as additional context to the per-phase skill on re-dispatch.
+
+   **Act gate (mandatory before Act, never auto-skipped):** when the next phase is Act, present the decision set from `decisions.md` and offer `Approve all` / `Approve subset` / `Reject all` / `Edit`. Even when `act_gate` policy is `low-risk-auto`, irreversible actions still require explicit confirmation. The `act` skill enforces this; the conductor surfaces it.
+
+### Step 5 — Loop closure
+
+After [`review-loop`](../review-loop/SKILL.md) finishes, it reports one of four outcomes (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"The four loop outcomes"):
+
+- **`continue`** → dispatch `goal-orchestrator` to bump `iteration`, set `current_phase: observe`, append a `## History` row. For wall-clock cadence (`mode: recurring`, scheduled), pause and report next scheduled time; for `ad-hoc` or `event-driven`, immediately loop back to Step 4 Observe.
+- **`close-met`** → dispatch `goal-orchestrator` to set `status: done`, append closing `## History` row. Report a 3-line closing summary to the user (acceptance criteria met, iterations run, artifact count). Exit.
+- **`close-abandon`** → dispatch `goal-orchestrator` to set `status: cancelled` with the abandonment rationale from the review captured in `## History`. Report and exit.
+- **`amend`** → gate with the user via `AskUserQuestion` to confirm the proposed amendment. On confirmation, dispatch [`set-goal`](../set-goal/SKILL.md) in **amend mode** against the same slug; it updates the relevant body sections and `goal-orchestrator` appends an `amend` `## History` row. Then ask whether to resume Observe immediately or pause.
+
+If `loop-reviewer` returns anything other than these four, treat as a malformed verdict per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation": surface to the user as a clarification, do not guess.
+
+### Step 6 — Wrap up
+
+When you exit (pause or close), report to the user in three lines:
+
+- Goal slug, status, iteration count, path to `goals/<slug>/`.
+- Last phase artifact written, with path.
+- Recommended next action: re-invoke `goal-loop`, run a specific `/goal:` command, or close-out activities for terminal status.
+
+## Outputs
+
+You write no files directly. State is owned by:
+
+- [`set-goal`](../set-goal/SKILL.md) — creates and amends `goal-state.md` body sections.
+- `goal-orchestrator` subagent — frontmatter transitions and `## History` rows.
+- Per-phase skills — phase artifacts under `goals/<slug>/`.
+
+## Boundaries
+
+Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Constraints common to all Goal Loop conductors". Specifics for this skill:
+
+- **Never** edit `goal-state.md` from this skill. Phase transitions go through `goal-orchestrator`; scope edits go through `set-goal`. If you find yourself drafting a frontmatter change in your turn, stop.
+- **Never** dispatch a phase agent (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) directly — always go through the per-phase skill (`observe`, `orient`, `decide`, `act`, `review-loop`). The per-phase skill owns fan-out, error handling, and template references.
+- **Never** invent acceptance criteria, observe sources, or act-gate exceptions mid-loop. Route every scope change through `set-goal` in amend mode.
+- **Never** auto-approve an irreversible action, regardless of `act_gate` policy.
+
+## References
+
+- [`../../docs/method.md`](../../docs/method.md) — full method definition.
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — shared conductor rules.
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — state-file schema.
+- [`../../templates/goal-state-template.md`](../../templates/goal-state-template.md) — canonical shape of the state file.

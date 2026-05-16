@@ -1,0 +1,96 @@
+# AGENTS.md
+
+Cross-tool root context for AI coding agents using the `goal-loop` plugin (Claude Code, Codex, Cursor, Aider, Copilot, Gemini, etc.). Tool-specific files (`CLAUDE.md`, `.codex/`, `.cursor/rules/`) `@import` this file rather than duplicate.
+
+> **One source of truth, many tools.** Change plugin conventions here.
+
+## What this plugin is
+
+The **Goal Loop** plugin is a baseline for goal-bounded OODA loops. It unifies:
+
+- **Goal-oriented orchestration** — explicit intent, constraints, and falsifiable acceptance criteria.
+- **OODA loop** (Observe → Orient → Decide → Act) — Boyd's decision cycle, gated by humans at the goal and act stages.
+
+The loop runs once for bounded problems and continuously for ongoing situations. It is **domain-agnostic** — use it for code, content, research, operations, strategy, or any knowledge work.
+
+The authoritative method definition is [`docs/method.md`](docs/method.md). Read it first.
+
+## Read these first
+
+1. **`memory/constitution.md`** — ten governing principles. Override only with explicit human approval and an amendment.
+2. **`docs/method.md`** — the full Goal Loop method, vocabulary, and state model.
+3. **`docs/usage-patterns.md`** — the canonical use-case patterns (issue resolution, daily brief, incident triage, release readiness, continuous awareness).
+4. **The active goal's `goals/<slug>/goal-state.md`** — current phase, iteration, and history.
+
+## Operating rules
+
+- **Goal first.** No iteration runs without a complete, human-signed goal. `set-goal` is non-skippable.
+- **Phase isolation.** Each phase subagent writes only its own artifacts under `goals/<slug>/`. No cross-writes.
+- **Human gates.** The **goal gate** and **act gate** (for irreversible actions) are non-negotiable. Other gates are opt-in per goal.
+- **Evidence-based orientation.** Every claim in `orientation.md` cites observations. No speculation, no extrapolation beyond signals.
+- **Reversibility bias.** Prefer reversible actions. Every irreversible action requires a rollback plan in its action spec.
+- **Escalate, don't invent.** Ambiguity goes to the human. The plugin never silently fills in a missing acceptance criterion, constraint, or source.
+- **Acceptance trace.** Every review references each acceptance criterion explicitly with evidence.
+- **Domain neutrality.** Resist software-only language. The method serves any domain.
+- **Logged trail.** Every decision and action is logged. The trail must reconstruct the reasoning.
+- **Closure honesty.** A loop closes only when acceptance is met or the goal is explicitly abandoned. No silent abandonment.
+
+## Subagent roster
+
+| Agent | Phase | Scope | Tools |
+|---|---|---|---|
+| [`goal-orchestrator`](agents/goal-orchestrator.md) | conductor | Routes, gates, persists `goal-state.md`. Never produces phase artifacts. | Read, Grep, Edit, Write |
+| [`observer`](agents/observer.md) | Observe | Scans declared sources, records raw signals. Parallel-capable. | Read, Grep, Bash, WebFetch, WebSearch |
+| [`orienter`](agents/orienter.md) | Orient | Synthesises observations vs. goal + history. | Read, Edit, Write |
+| [`decider`](agents/decider.md) | Decide | Proposes a ranked decision set with rationale and confidence. | Read, Edit, Write |
+| [`actor`](agents/actor.md) | Act | Executes the human-approved decision set. May fan out per action. | Read, Edit, Write, Bash |
+| [`loop-reviewer`](agents/loop-reviewer.md) | Review | Compares outcomes to acceptance criteria; emits loop verdict. | Read, Edit, Write, Grep |
+
+## Skill roster
+
+| Skill | When to use |
+|---|---|
+| [`goal-loop`](skills/goal-loop/SKILL.md) | Top-level conductor. End-to-end loop drive. |
+| [`set-goal`](skills/set-goal/SKILL.md) | Structured intake — define a goal with falsifiable acceptance. |
+| [`observe`](skills/observe/SKILL.md) | Run the Observe phase, fan out parallel observers if needed. |
+| [`orient`](skills/orient/SKILL.md) | Run the Orient phase. |
+| [`decide`](skills/decide/SKILL.md) | Run the Decide phase, gate the user before Act. |
+| [`act`](skills/act/SKILL.md) | Run the Act phase against the human-approved decision set. |
+| [`review-loop`](skills/review-loop/SKILL.md) | Close the iteration; choose continue / close / amend. |
+
+Shared rules every conductor obeys: [`skills/_shared/loop-pattern.md`](skills/_shared/loop-pattern.md).
+State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.md).
+
+## Slash-command roster
+
+| Command | What it does |
+|---|---|
+| `/goal:start <slug>` | Bootstrap and define a new goal. |
+| `/goal:observe [slug]` | Run the Observe phase. |
+| `/goal:orient [slug]` | Run the Orient phase. |
+| `/goal:decide [slug]` | Run the Decide phase + user gate. |
+| `/goal:act [slug]` | Execute the approved decision set. |
+| `/goal:review [slug]` | Close the iteration. |
+| `/goal:run [slug]` | Run a full iteration end-to-end. |
+| `/goal:status [slug]` | Read-only state snapshot. |
+| `/goal:close [slug] [outcome]` | Manually close a goal. |
+| `/goal:brief [slug]` | Render the periodic brief (recurring goals). |
+
+## Repo conventions
+
+- Markdown for all artifacts. Concise; precision over completeness.
+- File names = kebab-case. Per-goal work under `goals/<slug>/`.
+- Phase artifacts use ISO-timestamp filenames where multiple are produced per iteration (e.g. `observations/2026-05-16T10-00-00.md`).
+- Templates in `templates/` are framework-agnostic Markdown.
+- Cross-doc links are relative.
+
+## Tool-specific notes
+
+- **Claude Code.** Subagents (`agents/`), skills (`skills/`), commands (`commands/`), plugin manifest (`.claude-plugin/plugin.json`) are picked up natively. `CLAUDE.md` imports this file plus the constitution and method.
+- **Codex.** Primary context = this file. Codex specifics in [`.codex/`](.codex/README.md). Workflows for Goal Loop iterations under `.codex/workflows/`.
+- **Cursor.** Primary context = this file. Cursor rule at `.cursor/rules/goal-loop.mdc` is a thin pointer.
+- **All tools.** Templates in `templates/` are framework-agnostic.
+
+## When the harness gets in your way
+
+The Goal Loop is process-light. If a check or gate is making you fight the tool, fix the goal definition (often the issue is an under-specified acceptance criterion or a missing observe source) — don't work around the loop.

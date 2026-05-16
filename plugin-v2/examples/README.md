@@ -1,0 +1,33 @@
+---
+title: Goal Loop — Examples
+description: Worked artifact sets demonstrating the Goal Loop in two canonical patterns.
+---
+
+# Goal Loop — Examples
+
+> Two worked artifact sets, one per common pattern. Each is a snapshot of what `goals/<slug>/` looks like after a real run. The artifacts are illustrative — copy the shape, not the data.
+
+## Examples
+
+| Example | Pattern | Narrative |
+|---|---|---|
+| [`issue-resolution/`](issue-resolution/) | One-shot, bounded | [`../docs/examples/issue-resolution.md`](../docs/examples/issue-resolution.md) |
+| [`daily-brief/`](daily-brief/) | Recurring, awareness | [`../docs/examples/daily-brief.md`](../docs/examples/daily-brief.md) |
+
+Each example folder marks itself with an `EXAMPLE — do not consume` notice. Do not point a live orchestrator at these directories — they are reference shapes, not active goals.
+
+## What to copy
+
+Use these examples when:
+
+- Starting a new goal of the same pattern — copy `goal-state.md` and edit intent, constraints, acceptance criteria, sources to match.
+- Reviewing whether your own artifacts hit the contract — compare against the example's frontmatter, evidence trail, and gate handling.
+- Onboarding a colleague to the plugin — walk them through a complete iteration without running one.
+
+What not to copy:
+
+- The data. The redirect counts, error rates, and follow-up issues are fictional.
+- The decision math. Real impact / confidence / cost ratings are domain-specific.
+- The act-gate policy values. They are example shapes; your goal's policy is yours.
+
+For the method itself, see [`../docs/method.md`](../docs/method.md). For pattern selection, see [`../docs/usage-patterns.md`](../docs/usage-patterns.md).

@@ -1,0 +1,44 @@
+---
+description: Print the current state of a goal — phase, iteration, last actions, last review verdict, open acceptance criteria. Read-only.
+argument-hint: [goal-slug]
+allowed-tools: [Read, Grep]
+model: haiku
+---
+
+# /goal:status
+
+Report the current state of a goal. **Read-only** — no artifact is written or modified.
+
+## Inputs
+
+- `$1` — goal slug (optional). When omitted:
+  - If exactly one goal under `goals/` has `status: active`, use it.
+  - If zero or more than one is active, list all goals (slug, status, current phase, iteration) and ask the user to pick — or report all of them in a compact table when the user asks for a portfolio view.
+
+## Procedure
+
+1. Resolve the goal slug from `$1` or by inspecting `goals/`.
+2. Read `goals/<slug>/goal-state.md`. Extract:
+   - `status`, `mode`, `cadence` (if recurring), `goal_signed_off`.
+   - `current_phase`, `iteration`, `pending_actions`.
+   - The most recent hand-off note.
+3. Locate the most recent artifacts (newest by filename timestamp):
+   - Last observation index under `goals/<slug>/observations/`.
+   - Current `goals/<slug>/orientation.md` (if any).
+   - Last decision block in `goals/<slug>/decisions.md` (and its `status` — proposed / approved / done / failed / rejected / deferred).
+   - Last action file under `goals/<slug>/actions/`.
+   - Last review under `goals/<slug>/reviews/` and its recommended outcome.
+4. Compute the **open acceptance criteria**: from `goal-state.md`'s declared criteria, filter to those not marked `met` in the most recent review (criteria the loop is still working on).
+5. Print a compact, human-readable report:
+   - Header — slug, mode, cadence, status, signed-off flag.
+   - Phase — `current_phase`, `iteration`, `pending_actions` count.
+   - Last activity — timestamps and paths for the most recent observation, orientation, decision block, action, and review.
+   - Last verdict — the `loop-reviewer`'s recommended outcome and per-criterion verdicts (one line each).
+   - Open acceptance criteria — bullet list of criteria not yet `met`.
+   - Suggested next command — derived from `current_phase` (e.g. `observe` → `/goal:observe`, `act` → `/goal:act`, `review` → `/goal:review`, terminal status → no action needed).
+
+## Don't
+
+- Don't write or modify any file. `/goal:status` is read-only — that is its contract.
+- Don't dispatch any phase agent or skill. Status reads artifacts directly.
+- Don't infer beyond what the artifacts say. If a field is missing, report it as missing rather than guessing.

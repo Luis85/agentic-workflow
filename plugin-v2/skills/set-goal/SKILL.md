@@ -1,0 +1,127 @@
+---
+name: set-goal
+description: Run a structured intake interview to draft a well-formed Goal Loop goal — intent, constraints, falsifiable acceptance criteria, mode, cadence, observe sources, and act-gate policy — then write or amend goals/<slug>/goal-state.md from the canonical template. Enforces the clarity gate on acceptance criteria (loops on any criterion that is not falsifiable) and the goal gate (no advance until the human signs off). Use when starting a new goal, scoping a problem, defining acceptance, amending an existing goal mid-loop, or when the user mentions "/goal:set", "define a goal", "scope this problem", "draft a goal", "amend the goal", "tighten the acceptance criteria", "set goal", "set the goal".
+argument-hint: [goal-slug]
+---
+
+# Set Goal
+
+Structured intake for the Goal Loop. Job: elicit the contract the loop will run against, write `goals/<slug>/goal-state.md` from the canonical template, and clear the **goal gate** before the loop begins. Also handles **amend mode** when a `loop-reviewer` returns `amend` or the user explicitly asks to revise a live goal.
+
+Shared rules (gating, escalation, scope discipline): [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md). Schema and ownership matrix for the file you write: [`../_shared/goal-state.md`](../_shared/goal-state.md).
+
+## Read first
+
+- [`../../docs/method.md`](../../docs/method.md) — especially the **Goal** core concept, the **goal gate**, and the **act-gate** policy options.
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — generic conductor rules; this skill follows them.
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — every field, its allowed values, and which writer owns it.
+- [`../../templates/goal-state-template.md`](../../templates/goal-state-template.md) — the file you will produce.
+- For amend mode: the existing `goals/<slug>/goal-state.md` and the most recent `goals/<slug>/reviews/*.md` that triggered the amendment (if any).
+
+## What you do, step by step
+
+### Step 1 — Detect mode (create vs. amend)
+
+Resolve the slug:
+
+- If `$ARGUMENTS` is a kebab-case slug and `goals/<slug>/goal-state.md` exists, this is **amend mode**.
+- If `$ARGUMENTS` is a free-text one-line intent or empty, this is **create mode**. Derive a proposed kebab-case slug (≤ 6 words, outcome-named not solution-named — push back on "build-feature-x", propose "reduce-onboarding-drop-off").
+
+In create mode, list any other goals under `goals/` whose `status` is `active`, `paused`, or `blocked` and ask via a single `AskUserQuestion`: `Start a new goal called <proposed-slug>` (Recommended) / `Amend an existing goal: <listed>` / `Choose a different slug` (free-text in "Other"). Resolve to one path.
+
+### Step 2 — Intake interview (single batched `AskUserQuestion` per round, ≤ 4 questions per round)
+
+You may run more than one round, but each round batches its questions into one `AskUserQuestion` call. Never chain back-to-back single questions. Carry forward earlier answers into subsequent rounds as confirmed context.
+
+**Round A — Intent and mode** (create mode only; in amend mode, skip questions whose section is not changing):
+
+1. **Intent** — "What outcome do you want, in plain language?" Push back on tool-flavoured framings ("set up dashboard X") — restate as outcome ("see daily readiness signal for area Y"). Two or three sentences max in the answer.
+2. **Mode** — `One-shot (close after one Act+Review)` / `Recurring (iterate on cadence until stopped)`.
+3. **Cadence** (only if recurring) — `Daily <time>` / `Weekly <day>` / `Ad-hoc (run on demand)` / `Event-driven (trigger names)` / free-text.
+4. **Escalation contact** (optional) — name or role to escalate to when the loop blocks.
+
+**Round B — Constraints and acceptance criteria:**
+
+1. **Constraints** — at least one hard limit. Prompt: "What must not change? What limits apply — time, budget, scope, policy, blackouts?"
+2. **Acceptance criteria** — at least one. Prompt: "How will an outside observer verify this goal is met? Each criterion must be falsifiable — binary or measurable."
+
+After Round B, **run the clarity gate** (Step 3) before proceeding. Do not proceed to Round C until every criterion passes.
+
+**Round C — Observe sources and act-gate policy:**
+
+1. **Observe sources** — at least one. For each: `id` (slug), `type` (`feed` / `repo` / `inbox` / `api` / `document` / `sensor` / `person` / `command`), and `target` (URL, path, channel, query, command, contact). Multi-select-style input via `AskUserQuestion` per source if needed.
+2. **Parallel observe** (only if more than one source) — `Allow parallel observers` (Recommended) / `Strictly sequential`.
+3. **Act-gate policy** — `always` (every action gated by the human) / `low-risk-auto` (reversible auto, irreversible gated) / `never` (decisions surfaced but not executed automatically).
+4. **Parallel act** (optional) — `Allow parallel actors when actions are independent` / `Strictly sequential` (default).
+
+### Step 3 — Clarity gate (falsifiability check on acceptance criteria)
+
+For each acceptance criterion the user offered:
+
+1. Test for falsifiability: can an outside observer, given the criterion alone, verify met vs. unmet without consulting the author? Useful heuristics:
+   - Contains a measurable threshold, count, percentage, or binary observable state (e.g., "is true" / "is present" / "produces output X").
+   - Names a verification source ("measured by tool Y", "checked against dashboard Z", "verified by signal in observation source A").
+   - Avoids vague intensifiers ("better", "smoother", "more user-friendly") without a defined measure.
+2. If a criterion fails, **loop on that criterion specifically** via `AskUserQuestion`:
+   - Show the criterion verbatim.
+   - Explain in one line why it is not falsifiable (e.g., "no threshold", "no observer-visible signal", "vague verb").
+   - Offer one or two reframed candidates as multi-choice options, plus a free-text "Other".
+3. Do not proceed to Round C until every criterion passes the gate.
+
+Record borderline cases in a `## Open Questions` section temporarily so the user knows what was tightened.
+
+### Step 4 — Draft `goal-state.md`
+
+Read [`../../templates/goal-state-template.md`](../../templates/goal-state-template.md). Produce `goals/<slug>/goal-state.md` populating:
+
+- **Frontmatter:** `slug`, `intent`, `constraints` (list), `acceptance_criteria` (list), `mode`, `cadence` (or `null`), `observe_sources` (list of `{id, type, target}` objects), `act_gate`, `status: draft`, `current_phase: scope`, `iteration: 0`, `created_at` (now, UTC ISO-8601), `updated_at` (same), optional `escalation_contact`, `parallel_observe`, `parallel_act`. Mirror schema in [`../_shared/goal-state.md`](../_shared/goal-state.md).
+- **Body sections** in canonical order: `## Intent`, `## Constraints`, `## Acceptance Criteria` (numbered), `## Mode & Cadence` (three lines including Stop condition), `## Observe Sources` (table), `## Act Gate Policy` (four lines), `## History` (empty header — `goal-orchestrator` will append).
+
+In create mode, ensure the parent directory `goals/<slug>/` exists; create it.
+
+In amend mode, **preserve `## History` verbatim** and update only the body sections affected by the amendment. Bump `updated_at`. Do not change `slug`, `created_at`, or `iteration` (the orchestrator manages iteration). If the user requested amendments to acceptance criteria, re-run Step 3 on the new criteria.
+
+### Step 5 — Goal gate (final sign-off)
+
+Present a one-screen summary of the drafted (or amended) goal to the user via `AskUserQuestion`:
+
+- `Sign off — start the loop` (Recommended for create mode) / `Sign off — resume the loop` (amend mode).
+- `Edit a section` (free-text in "Other" — name the section).
+- `Discard` — delete the draft (create mode) or revert (amend mode); exit.
+
+On sign-off, set `goal_signed_off: true` and `status: active` in the frontmatter. Bump `updated_at`.
+
+### Step 6 — Hand back to the conductor
+
+Report to the user (or the calling skill, when invoked from [`goal-loop`](../goal-loop/SKILL.md)):
+
+- Path to `goals/<slug>/goal-state.md`.
+- Mode + cadence + act-gate policy (one line each).
+- The count and headline of each acceptance criterion.
+- The recommended next command — `/goal:observe <slug>` (or `goal-loop` to drive end-to-end).
+
+Do **not** dispatch the next phase yourself. The conductor or the user picks the entry point.
+
+## Outputs
+
+One file:
+
+- `goals/<slug>/goal-state.md` — created (create mode) or amended (amend mode) from [`../../templates/goal-state-template.md`](../../templates/goal-state-template.md). Frontmatter and body sections owned by this skill per [`../_shared/goal-state.md`](../_shared/goal-state.md). `## History` is owned by `goal-orchestrator` and is left untouched (empty in create mode, preserved in amend mode).
+
+## Boundaries
+
+Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Constraints common to all Goal Loop conductors". Specifics for this skill:
+
+- **Never** advance to the loop without the goal gate cleared (`goal_signed_off: true`). The orchestrator will refuse Observe otherwise; this is the backstop.
+- **Never** accept a non-falsifiable acceptance criterion. Loop on it until it passes the clarity gate.
+- **Never** edit `## History` — that is `goal-orchestrator`'s section per [`../_shared/goal-state.md`](../_shared/goal-state.md).
+- **Never** invent observe sources or constraints the user did not name. Ask; do not infer.
+- **Never** silently change `mode` or `cadence` in amend mode without confirming with the user — those are load-bearing for orchestrator behaviour.
+- **Never** delete a goal-state file outside the explicit "Discard" choice on the goal gate.
+
+## References
+
+- [`../../docs/method.md`](../../docs/method.md) §Goal, §The human gates.
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md).
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — schema and ownership matrix.
+- [`../../templates/goal-state-template.md`](../../templates/goal-state-template.md) — the file shape.

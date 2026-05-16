@@ -1,0 +1,115 @@
+---
+name: review-loop
+description: Run the Review phase of a Goal Loop iteration. Dispatches the loop-reviewer subagent to compare outcomes against acceptance criteria and return one of four outcomes — continue / close-met / close-abandon / amend — then dispatches goal-orchestrator to update goal-state.md accordingly and recommends the next action. Use when the user wants to close out an iteration, judge whether the goal is met, review the loop's outcome, or mentions "/goal:review", "close the loop", "review loop iteration", "review phase", "judge the loop".
+argument-hint: [goal-slug]
+---
+
+# Review Loop
+
+Conductor for the **Review** phase of the Goal Loop — the phase that closes each iteration. Job: dispatch the `loop-reviewer` subagent ([`../../agents/loop-reviewer.md`](../../agents/loop-reviewer.md)) to compare this iteration's outcomes against the goal's acceptance criteria, capture one of four outcomes, then dispatch `goal-orchestrator` to apply the matching state change.
+
+The four outcomes — `continue` / `close-met` / `close-abandon` / `amend` — are the contract every Goal Loop conductor must handle ([`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"The four loop outcomes"). This skill is where they originate.
+
+Shared rules (gating, escalation, scope discipline, the four outcomes): [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md). State-file schema: [`../_shared/goal-state.md`](../_shared/goal-state.md).
+
+## Read first
+
+- [`../../docs/method.md`](../../docs/method.md) §"The four phases" — the `loop-reviewer` role, and §"Loop closure" for the four outcomes.
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — especially §"The four loop outcomes".
+- [`../_shared/goal-state.md`](../_shared/goal-state.md).
+- The goal's `goal-state.md` — `acceptance_criteria` is the contract the reviewer judges against.
+- This iteration's artifacts: `goals/<slug>/observations/*.md`, `goals/<slug>/orientation.md`, the latest decision set in `goals/<slug>/decisions.md`, every `goals/<slug>/actions/*.md` for the current iteration.
+- Prior `goals/<slug>/reviews/*.md` for the same goal — to compare progress across iterations.
+
+## What you do, step by step
+
+### Step 1 — Resolve the goal and pre-flight
+
+Resolve the slug from `$ARGUMENTS`. If empty, use the single active goal under `goals/`, or ask via `AskUserQuestion`.
+
+Read `goals/<slug>/goal-state.md`. Confirm:
+
+- `status: active`.
+- `current_phase: review` (set by [`act`](../act/SKILL.md) at fan-in). If anything else, surface via `AskUserQuestion` per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Per-phase loop".
+- All upstream artifacts for the current `iteration` exist: at least one observation, an orientation, a decision set, and at least one action log (or a recorded `act: skipped` in `## History` when no actions were approved).
+
+### Step 2 — Dispatch the loop-reviewer subagent
+
+Dispatch a single `loop-reviewer` per [`../../agents/loop-reviewer.md`](../../agents/loop-reviewer.md). Include the following context block:
+
+```
+Goal slug: <slug>
+Iteration: <n>
+Acceptance criteria (judge each explicitly — met / partial / unmet / unknown):
+  1. ...
+  2. ...
+Constraints (judge whether any were violated this iteration):
+  - ...
+This iteration's artifacts:
+  - Observations: goals/<slug>/observations/<iso-timestamp>--<src-id>.md, ...
+  - Orientation: goals/<slug>/orientation.md
+  - Decisions: goals/<slug>/decisions.md (latest set)
+  - Actions: goals/<slug>/actions/<a-id>.md, ...
+  - Act-gate record: in the Human Approval block of the latest decision set
+Prior reviews (for trend across iterations): goals/<slug>/reviews/*.md  (or "none")
+Required outcome: exactly one of {continue, close-met, close-abandon, amend}.
+For amend: state which goal-state.md section(s) you propose changing and why; the conductor will route through set-goal in amend mode.
+Output path: goals/<slug>/reviews/<iso-timestamp>.md
+Reminder: reference every acceptance criterion by number. Cite artifacts by file path. Do not invent criteria not in goal-state.md.
+```
+
+### Step 3 — Wait, verify, and parse the verdict
+
+Wait for the reviewer to complete. Confirm:
+
+- `goals/<slug>/reviews/<iso-timestamp>.md` exists.
+- It references each acceptance criterion explicitly (per [`../../docs/method.md`](../../docs/method.md) §"Quality gates" — `Acceptance trace`).
+- It returns exactly one of `continue` / `close-met` / `close-abandon` / `amend`.
+
+If the verdict is malformed or missing, do **not** guess. Surface to the user via `AskUserQuestion` per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation" — `Re-dispatch loop-reviewer` / `Treat as <verdict>` (free-text in "Other") / `Pause`.
+
+### Step 4 — Apply the outcome
+
+Branch on the verdict (full contract in [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"The four loop outcomes"):
+
+- **`continue`** — dispatch `goal-orchestrator` to bump `iteration`, set `current_phase: observe`, append a `## History` row citing the review path and outcome `continue`. Recommend next: re-invoke [`goal-loop`](../goal-loop/SKILL.md), or for scheduled recurring cadence, report next scheduled time and exit.
+- **`close-met`** — dispatch `goal-orchestrator` to set `status: done`, leave `current_phase: review`, append a closing `## History` row with outcome `close-met` and the review path. Report a 3-line closing summary: criteria met (verbatim numbers), iterations run, paths to key artifacts. Exit.
+- **`close-abandon`** — gate with the user via `AskUserQuestion` showing the reviewer's abandonment rationale and asking `Confirm abandonment` / `Override — try amend instead` / `Pause to discuss`. On confirm, dispatch `goal-orchestrator` to set `status: cancelled`, append a `## History` row with outcome `close-abandon` and the rationale captured verbatim. Report and exit.
+- **`amend`** — show the reviewer's proposed amendment(s) to the user via `AskUserQuestion`: `Apply amendment as proposed` (Recommended) / `Apply with changes` (free-text in "Other") / `Reject amendment — continue without changes` / `Pause`. On apply, dispatch [`set-goal`](../set-goal/SKILL.md) in **amend mode** against the same slug; once `set-goal` reports success, dispatch `goal-orchestrator` to append a `## History` row with outcome `amend` citing the review path and the section(s) that changed. Then ask: `Resume Observe now` / `Pause` and act accordingly.
+
+### Step 5 — Report and hand back
+
+Report to the user (or calling skill):
+
+- Path to the new `reviews/<iso-timestamp>.md`.
+- The verdict, in one word.
+- A one-line summary per acceptance criterion: `#<n> | <criterion headline> | <met | partial | unmet | unknown>`.
+- The resulting state change applied to `goal-state.md` (`iteration` bumped, `status` changed, etc.).
+- Recommended next action — re-invoke [`goal-loop`](../goal-loop/SKILL.md), pause, or exit per the outcome.
+
+## Outputs
+
+Files written by the dispatched `loop-reviewer` subagent under `goals/<slug>/`:
+
+- `goals/<slug>/reviews/<iso-timestamp>.md` — one per iteration.
+
+State changes are dispatched to `goal-orchestrator` and (for `amend`) to [`set-goal`](../set-goal/SKILL.md); this skill writes nothing directly.
+
+## Boundaries
+
+Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Constraints common to all Goal Loop conductors". Specifics for this skill:
+
+- **Never** substitute your own judgement for the reviewer's verdict. If the verdict is malformed, escalate; do not guess.
+- **Never** apply an `amend` outcome by editing `goal-state.md` directly. Route through [`set-goal`](../set-goal/SKILL.md) in amend mode.
+- **Never** close a goal (`close-met` or `close-abandon`) without recording a `## History` row.
+- **Never** dispatch the next iteration's Observe from this skill — that is [`goal-loop`](../goal-loop/SKILL.md)'s job after `continue` is recorded.
+- **Never** invent acceptance criteria the reviewer should judge against — they live in `goal-state.md` and only `set-goal` can change them.
+- **Never** edit `goal-state.md` directly. Dispatch `goal-orchestrator`.
+
+## References
+
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — especially §"The four loop outcomes".
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — state-file schema.
+- [`../../docs/method.md`](../../docs/method.md) §"The four phases", §"Loop closure".
+- [`../../agents/loop-reviewer.md`](../../agents/loop-reviewer.md) — the subagent this skill dispatches.
+- [`../set-goal/SKILL.md`](../set-goal/SKILL.md) — used in amend mode when the verdict is `amend`.

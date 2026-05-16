@@ -1,0 +1,91 @@
+# Workflow — One Goal Loop iteration
+
+A Codex playbook for running one full iteration of the Goal Loop end-to-end against an active goal slug. For the canonical method, see [`../../docs/method.md`](../../docs/method.md). Substantive rules are in [`../../AGENTS.md`](../../AGENTS.md); do not redefine them here.
+
+## When to use
+
+- An active goal exists at `goals/<slug>/` with a signed `goal-state.md`.
+- The previous iteration (if any) closed with `outcome: continue`.
+- The human has invited Codex to drive an iteration end-to-end.
+
+## When not to use
+
+- No goal yet — run `set-goal` (or the `/goal:set` skill) first.
+- Goal is paused, cancelled, or already `status: done`.
+- Active iteration is mid-flight in another session — finish that one first.
+
+## Preconditions
+
+Confirm before starting:
+
+1. `goals/<slug>/goal-state.md` exists and is signed (goal gate cleared).
+2. The goal's current phase pointer is one of: `observe`, `closed` after `continue` (i.e. ready to re-enter Observe), or `scope` (new goal, first iteration).
+3. The slug is unambiguous. Never invent one.
+
+## Procedure
+
+### 1. Observe
+
+- Read `goal-state.md` and list `observe_sources`.
+- For each source, spawn one observer (sequential is fine; parallel is better when sources are independent).
+- Each observer writes `goals/<slug>/observations/<iso-timestamp>[--<source-slug>].md` shaped per [`../../templates/observation-template.md`](../../templates/observation-template.md). Raw signals only.
+- After every observer returns, append the artifact paths to the iteration log in `goal-state.md` (orchestrator only).
+
+### 2. Orient
+
+- Spawn one orienter.
+- Reads every observation file from this iteration and the prior `orientation.md` (if any).
+- Writes the refreshed `goals/<slug>/orientation.md` shaped per [`../../templates/orientation-template.md`](../../templates/orientation-template.md). Every claim cites an observation.
+- Update `goal-state.md` to mark Orient complete.
+
+### 3. Decide
+
+- Spawn one decider.
+- Reads `orientation.md`, `goal-state.md`, prior `decisions.md` blocks, prior `actions/*`, prior `reviews/*`.
+- Appends a new decision-set block to `goals/<slug>/decisions.md` shaped per [`../../templates/decision-template.md`](../../templates/decision-template.md).
+- Reports the decision-set id and the gate breakdown to the human.
+
+### 4. Act gate
+
+- Stop. Surface the decision set to the human.
+- For each proposal: confirm gate (`auto` or `human`). Auto-approved items may proceed; human items wait.
+- Record the approval against the decision-set id in `goal-state.md` as an `act_approval` entry. Without this entry, no actor runs.
+
+### 5. Act
+
+- For each approved proposal, spawn one actor (parallel where actions are independent).
+- Each actor copies its approved action verbatim from the decision set, executes the smallest steps that complete it, logs each step with timestamp and result.
+- Each actor writes `goals/<slug>/actions/<action-id>.md` shaped per [`../../templates/action-log-template.md`](../../templates/action-log-template.md). Status is `done | partial | stopped | blocked`.
+- The actor stops at the boundary if execution reveals the approved scope is insufficient. Never expand scope.
+
+### 6. Review
+
+- Spawn one loop-reviewer.
+- Reads `goal-state.md`, the current orientation, the decision set, every action log for this iteration.
+- Writes `goals/<slug>/reviews/<iso-timestamp>.md` shaped per [`../../templates/review-template.md`](../../templates/review-template.md).
+- Outcome is one of `continue | close-met | close-abandon | amend`.
+
+### 7. Apply the verdict
+
+The orchestrator applies the review's `outcome` to `goal-state.md`:
+
+- `continue` — reset phase pointer to `observe`, increment iteration counter.
+- `close-met` — set `status: done`, record the review path, archive working files.
+- `close-abandon` — set `status: cancelled`, record rationale, archive.
+- `amend` — block on human approval; once approved, edit the relevant goal-level fields and resume at Observe with iteration incremented.
+
+## Reporting
+
+After the iteration, report:
+
+- Goal slug + iteration number + outcome.
+- Artifact paths written this iteration.
+- Pending gates (none, or which decision-set id awaits a human).
+- Next recommended step.
+
+## Safety rails
+
+- Never advance to Act without a recorded `act_approval` entry against the decision-set id.
+- Never run an irreversible action whose `reversible: false` proposal was not in the human-approved subset.
+- Never edit another agent's artifact. Surface defects; do not patch them silently.
+- Never abandon a loop without writing `outcome: close-abandon` and the rationale.

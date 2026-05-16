@@ -1,0 +1,135 @@
+---
+name: decide
+description: Run the Decide phase of a Goal Loop iteration. Dispatches the decider subagent to produce a ranked decision set with impact, confidence, reversibility, and rationale per action; then presents the set to the user via AskUserQuestion to clear the act gate before Act runs. Use when the user wants to propose next actions, rank options, present the decision set for sign-off, or mentions "/goal:decide", "run decide phase", "propose actions", "rank options", "act gate", "decide phase".
+argument-hint: [goal-slug]
+---
+
+# Decide
+
+Conductor for the **Decide** phase of the Goal Loop. Job: dispatch the `decider` subagent ([`../../agents/decider.md`](../../agents/decider.md)) to produce a ranked decision set, then **run the act gate** — present the decision set to the user via `AskUserQuestion` and capture the explicit approval that Act needs before running.
+
+The act gate is one of the two non-negotiable human gates in the Goal Loop ([`../../docs/method.md`](../../docs/method.md) §"The human gates"). Even when the goal's `act_gate` policy is `low-risk-auto`, irreversible actions still require explicit confirmation. This skill enforces that contract.
+
+Shared rules (gating, escalation, scope discipline): [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md). State-file schema: [`../_shared/goal-state.md`](../_shared/goal-state.md).
+
+## Read first
+
+- [`../../docs/method.md`](../../docs/method.md) §"The four phases", §"The human gates".
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md).
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — especially `act_gate` policy field.
+- The goal's `goal-state.md`.
+- The current `goals/<slug>/orientation.md`.
+- Prior `goals/<slug>/decisions.md` (if it exists) — the decider may build on prior decision sets.
+- Latest `goals/<slug>/reviews/*.md` (if any) — its findings shape what decisions are needed.
+- [`../../templates/decision-template.md`](../../templates/decision-template.md) — the canonical shape of the decision artifact.
+
+## What you do, step by step
+
+### Step 1 — Resolve the goal and pre-flight
+
+Resolve the slug from `$ARGUMENTS`. If empty, use the single active goal under `goals/`, or ask via `AskUserQuestion` when ambiguous.
+
+Read `goals/<slug>/goal-state.md`. Confirm:
+
+- `status: active`.
+- `current_phase` is `orient` (we just oriented) or `decide` (re-run). Mismatch → surface via `AskUserQuestion` per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Per-phase loop".
+- `goals/<slug>/orientation.md` exists. If missing, route to [`orient`](../orient/SKILL.md).
+- Read the `act_gate` value from frontmatter (`always` / `low-risk-auto` / `never`) — you will use it at the act gate in Step 4.
+
+### Step 2 — Dispatch the decider subagent
+
+Dispatch a single `decider` per [`../../agents/decider.md`](../../agents/decider.md). Include the following context block:
+
+```
+Goal slug: <slug>
+Iteration: <n>
+Orientation: goals/<slug>/orientation.md
+Prior decisions: goals/<slug>/decisions.md  (or "none — first iteration")
+Latest review (if any): goals/<slug>/reviews/<iso-timestamp>.md  (or "none")
+Acceptance criteria (each proposed action should tie to one of these or to a constraint):
+  1. ...
+  2. ...
+Constraints:
+  - ...
+Act-gate policy: <always | low-risk-auto | never>
+Template to follow: ../../templates/decision-template.md
+Output path (appended): goals/<slug>/decisions.md
+Reminder: rank actions by impact and confidence. Mark reversibility explicitly per action. Include rationale and a recommended subset. Do not execute or simulate execution — Act is a separate phase.
+```
+
+### Step 3 — Wait and verify
+
+Wait for the decider to complete. Confirm:
+
+- `goals/<slug>/decisions.md` exists, with a new appended decision set for the current iteration.
+- Each action carries: `id`, `action` (one-line), `rationale`, `impact`, `confidence`, `cost`, `reversible` (Y/N), `dependencies`, `gate` (`auto` / `human`).
+- The decider provided a recommendation (subset of action ids) with a one-line justification.
+- Risks and alternatives are recorded as the template requires.
+
+Malformed artifact → re-dispatch once with the failure context (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation").
+
+### Step 4 — Act gate (mandatory `AskUserQuestion`)
+
+Present the decision set to the user via a single `AskUserQuestion`. Show:
+
+- The recommended subset, one row per action: `<id> | <action> | impact | confidence | reversible | gate`.
+- The full set briefly (non-recommended items collapsed by id).
+- The decider's risk summary in one line.
+
+Offer these options:
+
+- `Approve as recommended` (Recommended when the recommended subset contains no irreversible action under a `low-risk-auto` policy that the user has not already pre-authorised).
+- `Approve subset` (free-text in "Other" — list the action ids to approve).
+- `Approve with edits` (free-text in "Other" — note the edit per action).
+- `Reject all` — close the iteration's Decide phase with no actions; the loop proceeds to Review with `act: skipped`.
+- `Defer to next iteration` — pause; resume by re-invoking the conductor.
+
+**Irreversible-action rule:** any approved action with `reversible: N` requires an explicit confirmation, even if the user chose "Approve as recommended". After capturing the initial choice, if irreversible actions are included, run a second `AskUserQuestion` listing exactly those actions: `Confirm irreversible actions <ids>` / `Drop them — proceed with reversible only` / `Pause and re-decide`. Do not collapse this into the first question — it is the safety gate.
+
+Record the resolved approval in the artifact: update the **Human Approval** section of the latest decision set in `decisions.md` (or have the decider append a new approval block — whichever the template supports). Capture: approver, ISO-8601 timestamp, approved id list, exclusions, edits.
+
+If `act_gate` policy is `never`, the act gate still runs, but the default option becomes `Surface decisions only — do not execute` and Act is not dispatched downstream; the loop continues to Review with `act: skipped` and a note that policy forbids execution.
+
+### Step 5 — Update state
+
+Dispatch the `goal-orchestrator` subagent to:
+
+- Set `current_phase: act` (when at least one action was approved) or `current_phase: review` (when all rejected, deferred, or policy forbids).
+- Bump `updated_at`.
+- Append a `## History` row citing the new decision-set entry in `decisions.md` and recording the act-gate outcome (approved ids, exclusions, irreversible confirmations).
+
+### Step 6 — Report and hand back
+
+Report to the user (or calling skill):
+
+- Path to the updated `decisions.md` with the line range of the new set.
+- Approved action count vs. proposed action count.
+- Whether the act gate cleared, and which irreversible actions (if any) were confirmed.
+- Recommended next command — `/goal:act <slug>` when at least one action is approved, `/goal:review <slug>` when nothing was approved.
+
+## Outputs
+
+Files written by the dispatched `decider` subagent under `goals/<slug>/`:
+
+- `goals/<slug>/decisions.md` — appended with the new iteration's decision set and its Human Approval block.
+
+State changes are dispatched to `goal-orchestrator`; this skill writes nothing directly.
+
+## Boundaries
+
+Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Constraints common to all Goal Loop conductors". Specifics for this skill:
+
+- **Never** auto-approve an irreversible action, regardless of `act_gate` policy. Always run the explicit confirmation `AskUserQuestion`.
+- **Never** dispatch the actor from this skill — that is the [`act`](../act/SKILL.md) skill's job. This skill stops at the act gate.
+- **Never** simulate or pre-execute an approved action. The decider proposes; Act executes.
+- **Never** propose actions in your turn. Dispatch the decider.
+- **Never** edit `goal-state.md` directly. Dispatch `goal-orchestrator`.
+- **Never** edit `decisions.md` after the decider writes it — except to record the approval block, and only via the template's contract.
+
+## References
+
+- [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — shared conductor rules.
+- [`../_shared/goal-state.md`](../_shared/goal-state.md) — state-file schema.
+- [`../../docs/method.md`](../../docs/method.md) §"The four phases", §"The human gates".
+- [`../../agents/decider.md`](../../agents/decider.md) — the subagent this skill dispatches.
+- [`../../templates/decision-template.md`](../../templates/decision-template.md) — decision artifact shape.
