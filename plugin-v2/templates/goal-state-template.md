@@ -40,7 +40,7 @@ updated_at: <YYYY-MM-DDTHH:MM:SSZ>
 
 # Goal — <goal-slug>
 
-Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; only the orchestrator writes here.
+Canonical state for this goal. **Two-writer ownership** (matches the matrix at [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"Ownership matrix"): the **`set-goal`** skill writes the body sections at creation and during amend mode (Intent / Constraints / Acceptance Criteria / Mode & Cadence / Observe Sources / Act Gate Policy); the **`goal-orchestrator`** subagent writes the frontmatter transitions (`status`, `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review`) and the `## History` table. Phase agents (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) read this file but never write it.
 
 ## Intent
 

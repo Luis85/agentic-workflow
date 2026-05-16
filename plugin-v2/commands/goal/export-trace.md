@@ -1,7 +1,7 @@
 ---
 description: Export a Goal Loop iteration as an OpenTelemetry GenAI trace JSON. Read-only. Pairs with /goal:trace (human-facing) for the same chain in machine-readable form.
 argument-hint: [slug] [iter|--all] [--format=otel-genai|langfuse|raw] [--output=<path>]
-allowed-tools: [Read, Grep, Bash, AskUserQuestion]
+allowed-tools: [Read, Grep, Write, Bash, AskUserQuestion]
 model: haiku
 ---
 
