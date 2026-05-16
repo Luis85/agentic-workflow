@@ -17,6 +17,7 @@ entry_point: true
 | [`method.md`](method.md) | Canonical definition of the Goal Loop — phases, agents, gates, state model. The contract. |
 | [`ooda-foundations.md`](ooda-foundations.md) | Background primer on Boyd's OODA loop and how Goal Loop instantiates it. |
 | [`goal-orientation.md`](goal-orientation.md) | Why explicit goals beat implicit ones, what makes an acceptance criterion falsifiable, plus the Goal Quality Checklist. |
+| [`session-goal-best-practices.md`](session-goal-best-practices.md) | How to formulate a high-quality session goal — falsifiable, bounded, single-outcome, with a clear stop condition. Pairs with `/create-goal` and `/set-goal`; complements but does not replace Goal Loop iteration goals. |
 | [`usage-patterns.md`](usage-patterns.md) | The five canonical goal patterns (issue resolution, daily brief, incident triage, release readiness, continuous awareness) with a pattern picker. |
 | [`customizing.md`](customizing.md) | How to extend the plugin in your own project — sources, decision criteria, gate policies, subagents, templates. |
 | [`contributing.md`](contributing.md) | How to contribute to the plugin baseline — fork-vs-overlay decision, per-surface contribution rubric (agent / skill / template / command / amendment), and the verification checklist before opening a PR. |

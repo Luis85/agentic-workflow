@@ -70,15 +70,28 @@ Consult-only agents (advise the human or a phase agent at gates; never own phase
 | [`trace-loop`](skills/trace-loop/SKILL.md) | Reconstruct the full reasoning trail for one iteration. Read-only. |
 | [`list-goals`](skills/list-goals/SKILL.md) | Portfolio view — scan `goals/`, summarise each `goal-state.md`, emit a recency-sorted table. Read-only. Invoked by `/goal:list`. |
 | [`welcome`](skills/welcome/SKILL.md) | First-time guided welcome: tour, hello-world iteration, or docs hand-off. Invoked by `/goal:welcome`. |
+| [`create-goal`](skills/create-goal/SKILL.md) | Interactive interview that produces a session-scoped goal at `session-goals/<slug>.md`. Distinct from `set-goal` (Goal Loop intake). Invoked by `/create-goal`. |
+| [`activate-goal`](skills/activate-goal/SKILL.md) | Activate a session goal in the current tool (native `/goal` in Claude Code, `SESSION-GOAL.md` in Codex, `.cursor/rules/session-goal.mdc` in Cursor). Dispatched by `/set-goal`. |
 
 Shared rules every conductor obeys: [`skills/_shared/loop-pattern.md`](skills/_shared/loop-pattern.md).
 State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.md).
 
 ## Slash-command roster
 
+### Session goals (cross-tool)
+
+A **session goal** is a session-scoped intent that keeps the assistant aligned on what the user wants the *current sitting* to produce. It is distinct from a Goal Loop iteration goal (below) — no phases, no act gate, no `goals/<slug>/` state folder. Session goals live one-file-per-goal under `session-goals/` and activate per-tool: native `/goal` stop-hook in Claude Code, `SESSION-GOAL.md` in Codex, `.cursor/rules/session-goal.mdc` in Cursor.
+
 | Command | What it does |
 |---|---|
-| `/goal:welcome [tour\|hello\|docs]` | First-time guided welcome — plain-language tour, hello-world iteration, or hand-off to `docs/getting-started.md`. **Start here.** |
+| `/create-goal [slug-or-intent]` | Interactive interview that writes `session-goals/<slug>.md`. Wraps the [`create-goal`](skills/create-goal/SKILL.md) skill. |
+| `/set-goal [slug]` | Activate (or `--clear` to deactivate) a session goal. Wraps the [`activate-goal`](skills/activate-goal/SKILL.md) skill. The user-visible name is `/set-goal`; the backing skill is named `activate-goal` to avoid colliding with the Goal Loop intake skill of the same name. |
+
+### Goal Loop iterations
+
+| Command | What it does |
+|---|---|
+| `/goal:welcome [tour\|hello\|docs]` | First-time guided welcome — plain-language tour, hello-world iteration, or hand-off to `docs/getting-started.md`. **Start here for the Goal Loop.** |
 | `/goal:start <slug>` | Bootstrap and define a new goal (also amend-mode entry for an existing slug). |
 | `/goal:observe [slug]` | Run the Observe phase. |
 | `/goal:orient [slug]` | Run the Orient phase. |

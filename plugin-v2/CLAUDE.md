@@ -23,6 +23,8 @@ Two equivalent entry points:
 
 State lives at `goals/<slug>/goal-state.md`. The orchestrator updates it on phase completion — don't edit it by hand mid-iteration.
 
+**Session goals (cross-tool).** For a session-scoped intent that keeps the assistant on rails for one sitting — without the full Goal Loop ceremony — use `/create-goal` to interview into `session-goals/<slug>.md`, then `/set-goal <slug>` to activate (invokes the native `/goal` stop-hook in Claude Code). Distinct from `/goal:start` (Goal Loop intake); see [`docs/session-goal-best-practices.md`](docs/session-goal-best-practices.md) for when each fits.
+
 ## Conventions specific to Claude Code
 
 - Subagents live in [`agents/`](agents/) with intentionally narrow tool lists. Missing tool = feature, not bug.

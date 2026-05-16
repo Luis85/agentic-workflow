@@ -106,6 +106,14 @@ draft → active → (paused | blocked | active) → (done | cancelled)
 
 See [the schema §Status state machine](../skills/_shared/goal-state.md#status-state-machine).
 
+## Session goal
+
+Session-scoped intent that keeps an agentic tool aligned on what the user wants the *current sitting* to produce. Lives one-file-per-goal under `session-goals/<slug>.md`. Distinct from a Goal Loop iteration goal (above) — no phases, no act gate, no `goals/<slug>/` state folder. Authored by [`create-goal`](../skills/create-goal/SKILL.md), activated by [`activate-goal`](../skills/activate-goal/SKILL.md). See [`../commands/create-goal.md`](../commands/create-goal.md) and `docs/session-goal-best-practices.md`.
+
+## Stop condition
+
+The concrete trigger that ends a session goal. In Claude Code, the native `/goal` command holds the assistant in the session until the stop condition is met (or `/set-goal --clear` is run). In Codex and Cursor, the stop condition is part of the activated `SESSION-GOAL.md` or `.cursor/rules/session-goal.mdc` directive — the tool honours it for the rest of the session. The condition is observer-checkable, like a Goal Loop acceptance criterion: "Until I'm done" is not a stop condition; "docs/prd.md exists, signed off, with section X populated" is.
+
 ## `current_phase` enum
 
 The `current_phase:` frontmatter field. Records where the loop is right now. Values:

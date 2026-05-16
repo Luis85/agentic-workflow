@@ -36,3 +36,12 @@ State for every goal lives under `goals/<slug>/`. The canonical method definitio
 - The **Goal gate** (sign-off on the goal contract) and the **Act gate** (sign-off on the decision set before execution) are non-negotiable. Other gates are configurable per goal.
 - Read-only commands (`/goal:status`, `/goal:brief`, `/goal:trace`) use the `haiku` model. Phase commands inherit the session default.
 - Commands never edit artifacts owned by other phases. The orchestrator owns `goal-state.md`; each phase agent owns its own outputs.
+
+## See also: cross-tool session goals
+
+The plugin also ships two top-level commands for **session goals** — session-scoped intents that keep the assistant aligned for one sitting without the full Goal Loop ceremony. They live alongside the `/goal:*` namespace at the plugin root:
+
+- [`/create-goal`](../create-goal.md) — interactive interview that writes `session-goals/<slug>.md`.
+- [`/set-goal`](../set-goal.md) — activates a session goal in the current tool (native `/goal` stop-hook in Claude Code, `SESSION-GOAL.md` in Codex, `.cursor/rules/session-goal.mdc` in Cursor). Clear with `/set-goal --clear`.
+
+Use a session goal when the work fits in one sitting and you mostly need the assistant to stay on rails. Use the Goal Loop above when the work spans multiple iterations and needs evidence-based phase artifacts.

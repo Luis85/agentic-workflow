@@ -43,7 +43,9 @@
       "skills/acceptance-criteria-helper",
       "skills/trace-loop",
       "skills/list-goals",
-      "skills/welcome"
+      "skills/welcome",
+      "skills/create-goal",
+      "skills/activate-goal"
     ],
     "commands": [
       "commands/goal"

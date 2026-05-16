@@ -26,6 +26,7 @@ Canonical Markdown templates for every artifact in the Goal Loop. Each file list
 | [`constitution-amendment-template.md`](constitution-amendment-template.md) | the human proposing the amendment (per [`../memory/constitution.md`](../memory/constitution.md) §"Amendment process") | adopter project's `memory/amendments/` | `<date>-<short-slug>.md` |
 | [`agent-template.md`](agent-template.md) | contributor (copied to `agents/` on adoption) — see [`../docs/contributing.md`](../docs/contributing.md) §"Adding a new agent" | `agents/` | `<kebab-case-name>.md` |
 | [`skill-template.md`](skill-template.md) | contributor (copied to `skills/<name>/` on adoption) — see [`../docs/contributing.md`](../docs/contributing.md) §"Adding a new skill" | `skills/<kebab-case-name>/` | `SKILL.md` |
+| [`session-goal-template.md`](session-goal-template.md) | [`create-goal`](../skills/create-goal/SKILL.md) skill (frontmatter + body through `## Reversibility note`) + [`activate-goal`](../skills/activate-goal/SKILL.md) skill (`## Activation notes` + `status` / `activated_at` stamps) | `session-goals/` | `<kebab-case-slug>.md` |
 
 ## Conventions
 

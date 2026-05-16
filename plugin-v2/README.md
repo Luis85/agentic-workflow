@@ -23,7 +23,7 @@ This is a baseline plugin. It ships everything you need to install, run, and ext
 | Method | The full Goal Loop method definition + vocabulary | [`docs/method.md`](docs/method.md) |
 | Subagents | `goal-orchestrator` + 5 phase agents + 3 consult-only specialists | [`agents/`](agents/) |
 | Skills | Conductor + per-phase how-tos + helper skills (`acceptance-criteria-helper`, `trace-loop`) | [`skills/`](skills/) |
-| Slash commands | `/goal:*` namespace | [`commands/goal/`](commands/goal/) |
+| Slash commands | `/goal:*` namespace plus top-level `/create-goal` and `/set-goal` for cross-tool session goals | [`commands/goal/`](commands/goal/), [`commands/create-goal.md`](commands/create-goal.md), [`commands/set-goal.md`](commands/set-goal.md) |
 | Templates | State, per-phase artifacts, lessons, archive, constitution amendment | [`templates/`](templates/) |
 | Docs | Foundations + glossary + troubleshooting + recipes + examples | [`docs/`](docs/) |
 | Examples | Issue-resolution + daily-brief walkthroughs | [`examples/`](examples/) |
@@ -55,6 +55,12 @@ Three checks confirm the plugin is in place:
 - `cat plugin-v2/.claude-plugin/plugin.json | grep '"version"'` → the version string is present.
 
 If any check fails, see [`docs/troubleshooting.md`](docs/troubleshooting.md).
+
+## Need a quick session-scoped goal?
+
+Run [`/create-goal`](commands/create-goal.md) to interview yourself into a well-formed **session goal** at `session-goals/<slug>.md`, then [`/set-goal <slug>`](commands/set-goal.md) to activate it for the current sitting. In Claude Code, activation invokes the native `/goal` stop-hook; in Codex it writes `SESSION-GOAL.md`; in Cursor it writes `.cursor/rules/session-goal.mdc`. Clear with `/set-goal --clear`.
+
+Session goals are session-scoped guard rails. They are **distinct from a Goal Loop iteration goal** — for the structured, gated, phase-driven loop with `Observe → Orient → Decide → Act → Review`, use [`/goal:start`](commands/goal/start.md). Rule of thumb: if the work fits in one sitting and you mostly need the assistant to stay on rails, use a session goal; if the work spans multiple iterations and needs evidence-based phase artifacts, use the Goal Loop.
 
 ## Quick start (5 minutes)
 
