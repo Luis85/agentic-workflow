@@ -170,7 +170,7 @@ The relationship to the `## Health` body section in `goal-state.md` matters:
 Per-goal artifact inventory under `goals/<slug>/`:
 
 - **`goal-state.md`** — canonical goal contract + state. Owned by `set-goal` (body sections) + `goal-orchestrator` (frontmatter transitions, `## History`, `## Health`).
-- **`observations/<iso-timestamp>.md`** — observer artifacts. Owned by `observer`.
+- **`observations/<iso-timestamp>--<src-id>.md`** — observer artifacts, one per declared `observe_source` (the double-dash separates the iteration timestamp from the source id; the orienter relies on this pattern to group per-iteration source files). When exactly one source is declared, the source-id suffix may be omitted (`observations/<iso-timestamp>.md`). When N ≥ 2 observers ran in parallel and the goal opted into cross-source dedup, [`signal-deduper`](../../agents/signal-deduper.md) also writes a merged view at `observations/<iso-timestamp>--_merged.md` (double-dash + leading-underscore on `_merged`). Owned by `observer`.
 - **`orientation.md`** — current synthesis. Owned by `orienter`; prior versions archive under `archive/`.
 - **`decisions.md`** — appended decision sets. Owned by `decider` + `decide` skill (`## Human Approval` only).
 - **`actions/iter-<n>/<id>.md`** — action logs, namespaced by iteration so recurring goals with repeating action ids (`a-1`, `a-2`, …) do not overwrite prior-iteration evidence. Owned by `actor`.

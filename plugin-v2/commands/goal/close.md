@@ -13,8 +13,9 @@ This command is the **out-of-band** close path. The in-band path (close after a 
 ## Inputs
 
 - `$1` — goal slug (optional). When omitted:
-  - If exactly one goal under `goals/` has `status: active`, use it.
-  - Otherwise, list the active goals and ask the user to pick.
+  - If exactly one goal under `goals/` has `status` in `{active, paused, blocked}` (the set Step 3 explicitly accepts as closable), use it.
+  - Otherwise, list every goal whose `status` is in `{active, paused, blocked}` and ask the user to pick. **Include paused and blocked goals in the picker** — those states are common entry points for `/goal:close` (an operator pauses a goal to think, then closes; or a blocked goal needs to be abandoned). Listing only active goals would make the command unusable from the guided flow in exactly the states it claims to support.
+  - `status: done | cancelled` goals are not listed — they are already closed.
 - `$2` — outcome (optional, one of `close-met`, `close-abandon`, `amend` — the canonical four-outcome vocabulary; synonyms `met` → `close-met` and `abandoned` → `close-abandon` are accepted). If omitted, ask the user to choose.
 
 ## Procedure
