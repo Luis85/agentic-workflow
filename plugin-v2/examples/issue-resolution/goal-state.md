@@ -38,6 +38,10 @@ goal_signed_off: true
 escalation_contact: wiki maintainer on rota
 created_at: 2026-01-15T08:45:00Z
 updated_at: 2026-01-15T11:30:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/active
+  - goal-loop/phase/review
 ---
 
 # Goal — wiki-redirect-fix
@@ -88,6 +92,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible actions:** auto-approve for purely local edits within the working tree before push; human-approve for pushes and PR mutations.
 - **Irreversible actions:** human-approve (non-negotiable).
 - **Escalation contact:** wiki maintainer on rota.
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 

@@ -30,7 +30,7 @@ You may be one of N parallel observers. When dispatched in parallel, each instan
 4. **Dedupe against prior observations for this source.** If a signal is identical to one in the previous file for this source, mark it `unchanged` rather than dropping it — the orienter needs to know what *did not* move. If a signal is similar but evolved, mark it `delta` and link the prior entry.
 5. **Structure per-source.** Group signals by sub-source where it helps (e.g. file, sub-URL, log section). Use the structure in `../templates/observation-template.md`. Keep each signal compact: source pointer, timestamp, raw quote / value / state, and a one-line note on what changed since last time. **No analysis. No recommendations.**
 6. **Surface uncertainty.** If a source was unreachable, partially read, or rate-limited, record it under `gaps:` with the reason. Do not silently skip.
-7. **Write the file.** Path: `goals/<slug>/observations/<iso-timestamp>.md` where `<iso-timestamp>` is UTC in the form `YYYY-MM-DDTHH-MM-SS` (colon-free, filesystem-safe). When running in parallel, include the source slug in the filename: `<iso-timestamp>--<source-slug>.md`.
+7. **Write the file.** Canonical path: `goals/<slug>/observations/<iso-timestamp>--<src-id>.md` (per-source, double-dash separator) where `<iso-timestamp>` is UTC in the form `YYYY-MM-DDTHH-MM-SS` (colon-free, filesystem-safe). The `--<src-id>` suffix may be omitted only when the goal declares exactly one observe source; multi-source runs always carry it so the orienter can group per-iteration source files. The optional cross-source merged view at `<iso-timestamp>--_merged.md` (double-dash + leading underscore on `_merged`) is written by [`signal-deduper`](signal-deduper.md), not by the observer.
 
 ## Boundaries
 

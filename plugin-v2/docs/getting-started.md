@@ -99,7 +99,7 @@ The full iteration is five phases. You can run them one at a time and inspect ea
 The [`observe`](../skills/observe/SKILL.md) skill dispatches the [`observer`](../agents/observer.md) subagent against the single declared source (`goals/hello-loop/`). The observer scans, records raw signals, and writes one observation file:
 
 ```
-goals/hello-loop/observations/2026-05-16T10-00-00.md
+goals/hello-loop/observations/2026-05-16T10-00-00--workspace-walk.md
 ```
 
 The filename is an ISO-8601 UTC timestamp. The file lists what the observer found — for the hello-world goal, that is a small set of signals describing what is in the folder right now (the seeded `goal-state.md`, four empty sub-directories, no prior artifacts). Open it. Every claim is sourced; nothing is invented.

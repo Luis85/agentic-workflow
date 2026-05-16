@@ -26,6 +26,10 @@ iteration: 0
 goal_signed_off: false
 created_at: 2026-05-16T00:00:00Z
 updated_at: 2026-05-16T00:00:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/draft
+  - goal-loop/phase/scope
 ---
 
 # Goal — hello-loop
@@ -70,6 +74,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible actions:** human-approve (every action gated, even the trivial ones — the point is to exercise the gate).
 - **Irreversible actions:** human-approve (non-negotiable).
 - **Escalation contact:** the user driving the welcome flow.
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 

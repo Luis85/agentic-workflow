@@ -41,6 +41,10 @@ parallel_act: false
 last_review: reviews/2026-01-15T08-37-00.md
 created_at: 2026-01-15T08:00:00Z
 updated_at: 2026-01-15T08:37:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/active
+  - goal-loop/phase/review
 ---
 
 # Goal — inc-2026-01-15-checkout
@@ -91,6 +95,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible non-runbook actions:** human-approve.
 - **Irreversible actions:** human-approve (non-negotiable).
 - **Escalation contact:** incident commander on rota.
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 

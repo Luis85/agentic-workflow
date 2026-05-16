@@ -133,7 +133,7 @@ Obsidian supports two link forms: wikilinks (`[[file]]`) and Markdown links (`[t
 
 | Where | Link target | Form |
 |---|---|---|
-| `goal-state.md` `## History` `artifact` column | the artifact the row produced | `[observations/2026-01-15T09-00-00.md](observations/2026-01-15T09-00-00.md)` |
+| `goal-state.md` `## History` `artifact` column | the artifact the row produced (goal-relative path per the canonical row format) | `[observations/2026-01-15T09-00-00--issue-thread.md](observations/2026-01-15T09-00-00--issue-thread.md)` (per-source; single-source goals may omit the `--<src-id>` suffix) |
 | `orientation.md` evidence citations | observation files | `[obs](observations/...md)` plus signal index in the link text |
 | `decisions.md` rationale citations | orientation | `[orientation.md](orientation.md)` |
 | Action logs "What Was Approved" | decision-set id | `[decisions.md#ds-iter1-...](decisions.md#ds-iter1-...)` |
@@ -180,7 +180,7 @@ Obsidian's filename rules are the cross-platform intersection ([forbidden charac
 | Pattern the plugin emits | Cross-platform safe? | Notes |
 |---|---|---|
 | `goals/<slug>/goal-state.md` | yes | Slugs are kebab-case ASCII. |
-| `observations/2026-05-16T10-00-00.md` | yes | ISO timestamp with `-` substituted for `:` to satisfy macOS / iOS / Windows. The plugin already replaces colons; this is the reason. |
+| `observations/2026-05-16T10-00-00--<src-id>.md` (or `<iso-timestamp>.md` for single-source goals) | yes | ISO timestamp with `-` substituted for `:` to satisfy macOS / iOS / Windows. The plugin already replaces colons; this is the reason. The per-source `--<src-id>` suffix is canonical for multi-source goals. |
 | `orientation.md`, `decisions.md`, `brief.md` | yes | Plain ASCII. |
 | `actions/iter-1/a-1.md`, `actions/iter-<n>/<action-id>.md` | yes | Action ids are kebab-case ASCII; `iter-<n>/` subdirectory disambiguates ids across iterations of recurring goals. |
 | `reviews/2026-05-16T10-30-00.md` | yes | Same ISO-with-dashes pattern. |

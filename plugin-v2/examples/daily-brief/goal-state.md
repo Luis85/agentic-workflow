@@ -40,6 +40,10 @@ parallel_observe: true
 last_review: reviews/2026-01-15T07-55-00.md
 created_at: 2026-01-14T16:00:00Z
 updated_at: 2026-01-15T08:00:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/active
+  - goal-loop/phase/review
 ---
 
 # Goal — atlas-daily-brief
@@ -89,6 +93,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible actions:** human-approve (the brief is advisory; auto-approval is rarely appropriate when the loop runs unattended).
 - **Irreversible actions:** human-approve (non-negotiable).
 - **Escalation contact:** human owner of project Atlas.
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 

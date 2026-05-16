@@ -22,13 +22,13 @@ The fix is the [demo-seed origin row in `## History`](../../commands/goal/demo.m
 ## What the row looks like
 
 ```
-| 0 | scope | <iso-timestamp> | <iso-timestamp> | amend | goals/<slug>/amendments/_demo-seed-origin.md |
+| 0 | scope | <iso-timestamp> | <iso-timestamp> | amend | amendments/_demo-seed-origin.md |
 ```
 
 - `iteration: 0` — pre-iteration scope state, owned by `set-goal` semantics (the demo bypasses the live `set-goal` skill but inherits its `scope`-state contract).
 - `phase: scope` — canonical pseudo-phase, see [`docs/method.md`](../../docs/method.md) §"The four phases" rows for `scope` and `closed`.
 - `outcome: amend` — the canonical four-value enum (`continue | close-met | close-abandon | amend`). The demo origin is treated as an amend-shaped transition: the seed *amends* the empty-goal state to a signed-but-not-human-approved state.
-- `artifact: goals/<slug>/amendments/_demo-seed-origin.md` — this file.
+- `artifact: amendments/_demo-seed-origin.md` — goal-relative per the canonical `## History.artifact` rule (relative to `goals/<slug>/`). The file lives on disk at `goals/<slug>/amendments/_demo-seed-origin.md` (a per-goal copy written by `/goal:demo`).
 
 ## What it does NOT mean
 

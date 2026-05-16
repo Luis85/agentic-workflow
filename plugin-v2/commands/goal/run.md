@@ -11,8 +11,8 @@ Drive one full iteration of the Goal Loop.
 ## Inputs
 
 - `$1` — goal slug (optional). When omitted:
-  - If exactly one goal under `goals/` has `status: active`, use it.
-  - Otherwise, list the active goals and ask the user to pick.
+  - If exactly one goal under `goals/` has `status` in `{active, paused, blocked}` (the set this command's preflight accepts), use it.
+  - Otherwise, list every goal whose `status` is in `{active, paused, blocked}` and ask the user to pick. Paused and blocked goals are listed because they are legitimate resume entry points; the preflight gates them via `AskUserQuestion` before dispatching. Closed goals (`done | cancelled`) are not listed — they are terminal.
 
 ## Procedure
 

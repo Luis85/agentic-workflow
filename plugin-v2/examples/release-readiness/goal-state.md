@@ -40,6 +40,10 @@ parallel_act: true
 last_review: reviews/2026-03-12T11-00-00.md
 created_at: 2026-03-12T08:30:00Z
 updated_at: 2026-03-12T11:00:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/active
+  - goal-loop/phase/review
 ---
 
 # Goal — release-v1-4-readiness
@@ -90,6 +94,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible actions:** human-approve — every intermediate change (rerun CI, back-fill changelog, file runbook PR, ping approver) goes through the release captain.
 - **Irreversible actions:** human-approve (non-negotiable). The release itself is not in scope of any action in this loop — the loop confirms readiness; the release-cut is a separate command run by a named human.
 - **Escalation contact:** release captain (engineering lead).
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 

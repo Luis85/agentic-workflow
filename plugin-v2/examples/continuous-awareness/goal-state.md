@@ -41,6 +41,10 @@ parallel_act: false
 last_review: reviews/2026-05-04T08-00-00.md
 created_at: 2026-05-01T15:00:00Z
 updated_at: 2026-05-04T08:00:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/active
+  - goal-loop/phase/review
 ---
 
 # Goal — jurisdiction-y-regulatory-monitor
@@ -90,6 +94,13 @@ This is a recurring goal with no terminal closure expected. Per-iteration criter
 - **Reversible actions:** human-decide; the loop never executes a decision automatically. Every proposed escalation is recorded in the brief; the human's disposition is what closes it.
 - **Irreversible actions:** never reached — there are no actions in scope.
 - **Escalation contact:** head of compliance.
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 

@@ -31,7 +31,7 @@ The plugin's threat surface is agentic: tool-using subagents read goal state, in
 
 **Mitigations.**
 - [`commands/goal/demo.md`](../commands/goal/demo.md) §Procedure sets `demo_seed: true` on every scaffolded goal and appends a `## History` row tagged with `outcome: amend` pointing at [`goals/<slug>/amendments/_demo-seed-origin.md`](../goals/<slug>/amendments/_demo-seed-origin.md) before any phase runs. The audit trail names the bypass explicitly.
-- [`commands/goal/amend.md`](../commands/goal/amend.md) Step 2 refuses to clear `demo_seed: true` silently — promoting a demo goal to a real goal requires a recorded amendment under [`memory/amendments/`](../memory/amendments/) and re-runs `set-goal`'s full clarity gate.
+- [`commands/goal/amend.md`](../commands/goal/amend.md) Step 2 refuses to clear `demo_seed: true` silently — promoting a demo goal to a real goal requires a recorded amendment at `goals/<slug>/amendments/<YYYY-MM-DD>-amend-<n>.md` (goal-local; `memory/amendments/` is reserved for constitution-level amendments) and re-runs `set-goal`'s full clarity gate.
 - [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"YAML frontmatter" declares `demo_seed` as orchestrator-owned and surfaced in the schema; absence is treated as `false`.
 
 **Residual risk for the adopter.** A fork that removes the demo-origin `## History` row or strips `demo_seed: true` to "clean up" a goal silently re-introduces the bypass. Reviewers diffing a demo-touched goal against a human-signed baseline must verify the marker survives every amendment.
@@ -44,7 +44,7 @@ The plugin's threat surface is agentic: tool-using subagents read goal state, in
 
 **Mitigations.**
 - [`skills/set-goal/SKILL.md`](../skills/set-goal/SKILL.md) §"revive-amend mode" surfaces an explicit criteria-diff gate via `AskUserQuestion` before re-running the goal gate: the user must attest one of `equivalent` | `weaker` | `stronger` (free-text "Other" allows mixed cases).
-- The attestation is recorded verbatim in the amendment record under [`memory/amendments/`](../memory/amendments/) — the audit trail's tamper-evident witness, not a parser-side diff.
+- The attestation is recorded verbatim in the per-goal amendment record at `goals/<slug>/amendments/<YYYY-MM-DD>-amend-<n>.md` — the audit trail's tamper-evident witness, not a parser-side diff.
 - `set-goal` refuses to advance to the goal gate until the attestation is captured; the orchestrator's `## History` row for the amend cites the amendment record.
 
 **Residual risk for the adopter.** The attestation is human-authored — a user who attests `equivalent` on a `weaker` change carries the disclosure judgement. The plugin will not auto-detect semantic softening; an adopter in a regulated context should pair the attestation with a human reviewer at the revival gate. The goal-critic consult-only agent ([`agents/goal-critic.md`](../agents/goal-critic.md)) can be invoked on revival to red-team the new criteria against the closed ones.

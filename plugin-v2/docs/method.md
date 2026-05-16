@@ -41,7 +41,7 @@ Each loop iteration runs through the seven values of the `current_phase` enum. T
 | `current_phase` | Owner | Writer of artifact | Artifact |
 |---|---|---|---|
 | `scope` | `set-goal` skill | `set-goal` skill | `goal-state.md` body sections (Intent, Constraints, Acceptance Criteria, Mode & Cadence, Observe Sources, Act Gate Policy) |
-| `observe` | `observer` subagent (×N parallel) | `observer` | `observations/<iso-timestamp>.md` |
+| `observe` | `observer` subagent (×N parallel) | `observer` | `observations/<iso-timestamp>--<src-id>.md` per declared source (the `--<src-id>` suffix may be omitted only when exactly one source is declared) |
 | `orient` | `orienter` subagent | `orienter` | `orientation.md` (refreshed) |
 | `decide` | `decider` subagent | `decider` | `decisions.md` (appended) |
 | `act` | `actor` subagent (×M parallel) | `actor` | `actions/iter-<n>/<id>.md` |

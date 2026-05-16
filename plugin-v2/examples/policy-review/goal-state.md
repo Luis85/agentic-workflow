@@ -41,6 +41,10 @@ parallel_act: false
 last_review: reviews/2026-04-22T10-00-00.md
 created_at: 2026-04-15T09:00:00Z
 updated_at: 2026-04-22T10:00:00Z
+tags:
+  - goal-loop/artifact/goal-state
+  - goal-loop/status/active
+  - goal-loop/phase/review
 ---
 
 # Goal — policy-review
@@ -90,6 +94,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 - **Reversible actions:** human-approve — even editorial changes to v4 are reviewed.
 - **Irreversible actions:** human-approve (non-negotiable).
 - **Escalation contact:** head of policy.
+
+## Health
+
+- **Iteration count:** 0 of 25 (default `max_iterations`)
+- **Consecutive rejects:** 0 of 3 (default `max_consecutive_rejects`)
+- **Failed acts (lifetime):** 0 of 5 (default `max_failed_acts`)
+- **Hard-stop status:** healthy
 
 ## History
 
