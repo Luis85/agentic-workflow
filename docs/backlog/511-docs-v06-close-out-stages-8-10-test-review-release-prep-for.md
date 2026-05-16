@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 365e5c23bee0eb81bebea6fb03bb8adc6f69bd05
+merge_commit_sha: c43284e6c53253bc622b843f3df305c6ba642d4b
 base_ref: develop
 head_ref: feat/v081-release-readiness
 review_count: null

@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 4ab6e74a3ce7cbbb33eb4ba2fc1b7dca8457e915
+merge_commit_sha: e992c65660a12b1aebf151c9e2c486b806487b22
 base_ref: develop
 head_ref: feat/p1-plugin-foundations
 review_count: null

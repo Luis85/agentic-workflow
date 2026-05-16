@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: cba4eed993ab98cd85e60890386e4250622e4262
+merge_commit_sha: a29bb7836b79fc1ab0b3cf88c2f9f058b3e067d7
 base_ref: develop
 head_ref: claude/create-plugin-concept-issues-TeFk9
 review_count: null

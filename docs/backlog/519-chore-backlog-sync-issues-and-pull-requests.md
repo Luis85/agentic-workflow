@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 70b964b12fb32ed07737ddac1fcc48f3a203288d
+merge_commit_sha: 8d4ffe3f4370390a57b38f4b8e0add9a3b5cebab
 base_ref: develop
 head_ref: chore/backlog-sync-post-377
 review_count: null

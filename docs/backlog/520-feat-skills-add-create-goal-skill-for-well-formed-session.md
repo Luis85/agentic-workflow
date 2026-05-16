@@ -6,7 +6,7 @@ type_locked: false
 title: "feat(skills): add /create-goal skill for well-formed session goal design"
 aliases:
   - "feat(skills): add /create-goal skill for well-formed session goal design"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/520
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-14T23:23:35Z
-updated_at: 2026-05-15T03:50:12Z
-closed_at: null
+updated_at: 2026-05-15T07:36:58Z
+closed_at: 2026-05-15T07:36:55Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: c265081cc3ebe7cbdf09f498c5394326a3aba62d
+merged: true
+merged_at: 2026-05-15T07:36:55Z
+merge_commit_sha: b83261e1b7db4770967a6c6f5751c492e2af3b15
 base_ref: develop
 head_ref: claude/add-goal-creation-skill-DhkjZ
 review_count: null

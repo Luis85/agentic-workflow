@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: cbe17187730950672df8afa84745e57b56a10980
+merge_commit_sha: 58c793734e46e171b36d9a4e9faf01c5b3c010a1
 base_ref: develop
 head_ref: claude/issue-501-JM4TJ
 review_count: null

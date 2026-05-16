@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 18f94913b8b2afc98ea4ba79a5ab1fbb66523d7f
+merge_commit_sha: null
 base_ref: develop
 head_ref: feat/p1-schema-generation
 review_count: null
