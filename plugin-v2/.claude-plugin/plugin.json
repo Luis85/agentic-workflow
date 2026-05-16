@@ -45,7 +45,8 @@
       "skills/list-goals",
       "skills/welcome",
       "skills/create-goal",
-      "skills/activate-goal"
+      "skills/activate-goal",
+      "skills/export-trace"
     ],
     "commands": [
       "commands/goal",

@@ -72,6 +72,7 @@ Consult-only agents (advise the human or a phase agent at gates; never own phase
 | [`welcome`](skills/welcome/SKILL.md) | First-time guided welcome: tour, hello-world iteration, or docs hand-off. Invoked by `/goal:welcome`. |
 | [`create-goal`](skills/create-goal/SKILL.md) | Interactive interview that produces a session-scoped goal at `session-goals/<slug>.md`. Distinct from `set-goal` (Goal Loop intake). Invoked by `/create-goal`. |
 | [`activate-goal`](skills/activate-goal/SKILL.md) | Activate a session goal in the current tool (native `/goal` in Claude Code, `SESSION-GOAL.md` in Codex, `.cursor/rules/session-goal.mdc` in Cursor). Dispatched by `/set-goal`. |
+| [`export-trace`](skills/export-trace/SKILL.md) | Export a Goal Loop iteration as an OpenTelemetry GenAI trace JSON for Langfuse / Datadog / Helicone / Arize / Phoenix ingestion. Read-only. Machine-facing sibling of `trace-loop`. |
 
 Shared rules every conductor obeys: [`skills/_shared/loop-pattern.md`](skills/_shared/loop-pattern.md).
 State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.md).
@@ -106,6 +107,7 @@ A **session goal** is a session-scoped intent that keeps the assistant aligned o
 | `/goal:brief [slug]` | Render the periodic brief (recurring goals). |
 | `/goal:amend [slug]` | Dedicated amend entry; re-runs the goal gate. |
 | `/goal:trace [slug] [iter]` | Read-only walk of the full reasoning trail for one iteration. |
+| `/goal:export-trace [slug] [iter\|--all] [--format=otel-genai\|langfuse\|raw]` | Export a Goal Loop iteration as OpenTelemetry GenAI trace JSON. Read-only. Machine-facing sibling of `/goal:trace`; pipes into Langfuse / Datadog / Helicone / Arize / Phoenix. |
 
 ## Repo conventions
 

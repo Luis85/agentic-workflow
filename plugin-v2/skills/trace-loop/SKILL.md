@@ -83,3 +83,5 @@ Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pa
 - [`../_shared/goal-state.md`](../_shared/goal-state.md) — ownership matrix and `## History` contract.
 - [`../../docs/method.md`](../../docs/method.md) §"State model".
 - [`../../memory/constitution.md`](../../memory/constitution.md) §Article VIII (Transparency).
+
+For machine-readable trace export (OpenTelemetry GenAI, Langfuse, etc.), see the companion [`export-trace`](../export-trace/SKILL.md) skill or the `/goal:export-trace` command. `trace-loop` renders the chain for a human reader; `export-trace` renders it for observability tooling.

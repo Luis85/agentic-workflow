@@ -198,6 +198,7 @@ Twelve patterns recur across multiple perspectives. Listed here for the maintain
    *Files affected:* `templates/decision-template.md`, `skills/decide/SKILL.md`, `agents/decider.md`, `docs/method.md` §Quality gates (promote from opt-in to required).
 
 2. **H-2. Ship EP-10 (Trace exporter) targeting OpenTelemetry GenAI semantic conventions.**
+   > **Status:** implemented — see `skills/export-trace/SKILL.md` + `commands/goal/export-trace.md` (cf6679a wave). The exporter ships with three format options (`otel-genai`, `langfuse`, `raw`); the trace shape conforms to OpenTelemetry GenAI semantic conventions.
    *Sources:* OpenTelemetry GenAI semconv (2024–2026); Langfuse / Arize Phoenix shape; Reuel et al. (2024) on machine-readable audit; `improvement-strategy.md` EP-10.
    *Files affected:* `skills/trace-loop/SKILL.md`, `commands/goal/trace.md`, new `skills/export-trace/SKILL.md`, `docs/automation-spec.md` §Trace export.
 

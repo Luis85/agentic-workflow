@@ -30,12 +30,13 @@ State for every goal lives under `goals/<slug>/`. The canonical method definitio
 | [`/goal:brief`](brief.md) | Pure render of `brief.md` for recurring goals from the current orientation and decision set; reads only, writes only `brief.md`. | — (render path of the command itself) | — (render-only) |
 | [`/goal:amend`](amend.md) | Dedicated amend entry: open `set-goal` in amend mode, re-run the goal gate after the change. | [`set-goal`](../../skills/set-goal/SKILL.md) (amend mode) | — (skill-only) |
 | [`/goal:trace`](trace.md) | Read-only walk of the full reasoning trail for one iteration — criterion → verdict → action → decision → orientation → observations. Surfaces gaps. | [`trace-loop`](../../skills/trace-loop/SKILL.md) | — (read-only) |
+| [`/goal:export-trace`](export-trace.md) | Export a Goal Loop iteration as OpenTelemetry GenAI trace JSON (formats: `otel-genai`, `langfuse`, `raw`). Machine-facing sibling of `/goal:trace`; ingests into Langfuse / Datadog / Helicone / Arize / Phoenix. Read-only. | [`export-trace`](../../skills/export-trace/SKILL.md) | — (read-only) |
 
 ## Conventions
 
 - All commands accept an optional `<slug>`. When omitted, the command detects the single active goal under `goals/`. If zero or more than one is active, it asks the user to pick.
 - The **Goal gate** (sign-off on the goal contract) and the **Act gate** (sign-off on the decision set before execution) are non-negotiable. Other gates are configurable per goal.
-- Read-only commands (`/goal:status`, `/goal:brief`, `/goal:trace`) use the `haiku` model. Phase commands inherit the session default.
+- Read-only commands (`/goal:status`, `/goal:brief`, `/goal:trace`, `/goal:export-trace`) use the `haiku` model. Phase commands inherit the session default.
 - Commands never edit artifacts owned by other phases. The orchestrator owns `goal-state.md`; each phase agent owns its own outputs.
 
 ## See also: cross-tool session goals
