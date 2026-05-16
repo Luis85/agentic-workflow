@@ -86,7 +86,7 @@ Reminder: follow the action spec verbatim; record every deviation in the log; if
 
 Wait for every dispatched actor to complete.
 
-For each dispatched action, confirm the action log exists on disk at `goals/<slug>/actions/<a-id>.md` with one of the outcomes: `done` / `skipped` / `failed`.
+For each dispatched action, confirm the action log exists on disk at `goals/<slug>/actions/<a-id>.md` with frontmatter `status:` set to one of the canonical action-log enum values (per [`../../templates/action-log-template.md`](../../templates/action-log-template.md) and [`../../agents/actor.md`](../../agents/actor.md) §"Procedure" step 8): `done | partial | stopped | blocked | failed`. Each value carries a distinct fan-in meaning — `done` (success), `partial` (some steps completed, surface to user for next-iteration decision), `stopped` (actor hit a boundary it must not cross), `blocked` (approval-missing or external dependency), `failed` (executed but did not achieve effect).
 
 **Per-action failure isolation:**
 
