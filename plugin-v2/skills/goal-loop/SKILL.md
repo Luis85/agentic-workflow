@@ -62,7 +62,9 @@ If resuming and `status: blocked`, show the user the latest `## History` entry (
 
 If resuming and `status: paused`, dispatch `goal-orchestrator` to set `status: active`; continue from the recorded `current_phase`.
 
-If resuming a recurring goal where `updated_at` is older than the declared cadence, treat as "next scheduled iteration" — start at Observe with `iteration` bumped, not mid-phase resume.
+If resuming a recurring goal where `updated_at` is older than the declared cadence, **respect the recorded `current_phase` first**:
+- If `current_phase` is `scope` or `observe` (the head of an iteration), treat as "next scheduled iteration" — dispatch Observe and let it bump `iteration` per the canonical rule in [`../_shared/goal-state.md`](../_shared/goal-state.md) (Observe is the single owner of the iteration increment).
+- If `current_phase` is `orient`, `decide`, `act`, or `review`, the prior iteration is **mid-flight** — surface via `AskUserQuestion`: `Resume from <phase>` (Recommended; closes the in-flight iteration so its artifacts and decisions are not orphaned) / `Force a fresh iteration (close the in-flight as act: skipped — stale)` (records an explicit skip row in `## History` and only then advances to Observe). Never silently skip past a recorded mid-iteration phase to a new Observe — per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Re-entry / resume rules", resume is always from `current_phase`.
 
 ### Step 4 — Run the iteration loop
 
