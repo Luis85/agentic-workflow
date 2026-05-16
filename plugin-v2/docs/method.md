@@ -94,7 +94,7 @@ Three pre-declared caps bound the loop's lifetime against the three canonical de
 The orchestrator recomputes counters at every phase transition and refreshes `## Health` in `goal-state.md`. Two thresholds apply:
 
 - **80% of any cap** (`approaching-cap`) — the orchestrator surfaces `AskUserQuestion` with four choices: continue with acknowledged risk, raise the cap via `/goal:amend`, pause the goal, or close-abandon with rationale.
-- **100% of any cap** (`at-cap`) — the loop **must stop**. The orchestrator does not dispatch the next phase regardless of human preference. The only escape is `/goal:amend` to raise the cap (leaves an audit trail) or `/goal:close --abandon` (records rationale).
+- **100% of any cap** (`at-cap`) — the loop **must stop**. The orchestrator does not dispatch the next phase regardless of human preference. The only escape is `/goal:amend <slug>` to raise the cap (leaves an audit trail) or `/goal:close <slug> close-abandon` (records rationale; positional outcome syntax per `commands/goal/close.md` — no `--abandon` flag).
 
 The 100% gate is constitutional — [Article VI Loop Discipline](../memory/constitution.md) forbids the orchestrator from iterating past a declared cap without a recorded amendment. See [`agents/goal-orchestrator.md`](../agents/goal-orchestrator.md) §"Hard-stop gate evaluation".
 

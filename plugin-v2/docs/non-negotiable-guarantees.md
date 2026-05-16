@@ -57,7 +57,7 @@ This doc consolidates the plugin's hard promises into a single page. It does not
 
 12. **The plugin will never iterate past a declared hard-stop cap without an explicit amendment.**
     *Backing article:* [`Article VI — Loop Discipline`](../memory/constitution.md), §1–4 (one iteration at a time; phases run in order; sequencing is the orchestrator's responsibility).
-    *Enforcement surface:* [`agents/goal-orchestrator.md`](../agents/goal-orchestrator.md) §"Hard-stop gate evaluation" forces the loop to close at 100% of any cap; [`templates/goal-state-template.md`](../templates/goal-state-template.md) §Health records the counters; [`docs/method.md`](method.md#hard-stop-gates) §"Hard-stop gates" documents the contract. The only escape is `/goal:amend` to raise the cap (recorded amendment) or `/goal:close --abandon` (recorded rationale).
+    *Enforcement surface:* [`agents/goal-orchestrator.md`](../agents/goal-orchestrator.md) §"Hard-stop gate evaluation" forces the loop to close at 100% of any cap; [`templates/goal-state-template.md`](../templates/goal-state-template.md) §Health records the counters; [`docs/method.md`](method.md#hard-stop-gates) §"Hard-stop gates" documents the contract. The only escape is `/goal:amend <slug>` to raise the cap (recorded amendment) or `/goal:close <slug> close-abandon` (recorded rationale).
 
 13. **The plugin will never run a goal without a one-page card summarising what it does, who owns it, and what it cannot do.**
     *Backing article:* [`Article VIII — Transparency`](../memory/constitution.md), §1–4 (every decision and every action is logged; evidence is linked; the trail must reconstruct the reasoning end-to-end).
