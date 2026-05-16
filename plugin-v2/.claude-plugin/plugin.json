@@ -37,7 +37,8 @@
       "skills/act",
       "skills/review-loop",
       "skills/acceptance-criteria-helper",
-      "skills/trace-loop"
+      "skills/trace-loop",
+      "skills/welcome"
     ],
     "commands": [
       "commands/goal"
