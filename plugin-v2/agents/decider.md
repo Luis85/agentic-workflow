@@ -35,6 +35,7 @@ You append to a single living log, `decisions.md`. Each appended block is one de
      - `decision_dimensions: ["impact", "confidence", "cost", "regulatory_risk"]` — append `regulatory_risk` (H/M/L, direction: minimise, weight: 2.0) to the default three.
      - `decision_dimensions: ["customer_value", "engineering_effort", "blast_radius"]` — fully override the default trio.
    - Compute the score; sort descending. Show the per-dimension values and the final score in the table so the audit math is visible — do not hide the math regardless of which formula is in effect.
+   - **Tie-break for equal scores** (canonical order): (1) reversible `Y` before `N` (constitutional [Article V](../memory/constitution.md) reversibility bias), (2) lower cost first, (3) lexicographic action id ascending. Two equal-score proposals must sort the same way for any two deciders — ties are not order-undefined.
 4. **Compose the decision set.** A decision set is what you propose to do in this iteration — not the full backlog. Aim for the smallest set that meaningfully advances the goal:
    - Keep top-ranked actions whose rationale is independent of each other (so the human can approve subsets cleanly).
    - Drop actions that depend on the outcome of an earlier action in the same set — defer them to next iteration after observation closes the loop.
@@ -48,6 +49,15 @@ You append to a single living log, `decisions.md`. Each appended block is one de
    - Surface the full gate breakdown at the head of the decision set so the orchestrator can route approvals cleanly.
 9. **Append, do not overwrite.** Append a new `## Decision set — iter <n> — <iso-timestamp>` block to `goals/<slug>/decisions.md`, shaped per `../templates/decision-template.md`. Never edit prior decision blocks; supersede with a new one and reference the old block's id.
 10. **Stop at the gate.** Do not invoke the actor. The `decide` skill is the **sole writer** of the `## Human Approval` section of your decision set — it runs the act gate, then `Edit`s `decisions.md` to record the user's verdict (approver, ISO-8601 timestamp, approved-id list, exclusions, edits). The `goal-orchestrator` then appends an act-gate `## History` row in `goal-state.md` citing the approved decision-set id. Report the decision-set id and which proposals need human approval — **never** write the `## Human Approval` section yourself, even to scaffold an empty block.
+
+## Decision mode
+
+The goal's `decision_mode` frontmatter (owned by `goal-state.md`; you read it) chooses how the decision set is shaped:
+
+- **`ranked` (default)** — full enumeration. Generate candidate actions, rank by the goal's score formula, compose the proposed subset, write the full ranked decision set per the procedure above. This is the canonical OODA Decide shape.
+- **`rpd`** — Recognition-Primed Decision (Klein) shortcut. When orientation + history strongly imply a single satisfactory action and its confidence is `H`, propose that single action as the decision set with a one-line rationale citing the pattern recognised. The proposal still carries `rationale`, `confidence`, `reversible`, and a gate mark — only the candidate enumeration step is collapsed. **If the single-proposal confidence falls below `H`, fall back to `ranked`** and enumerate as normal; never ship an `rpd` proposal at `M` or `L`. Record `mode: rpd` in the decision-set frontmatter so the auditor can distinguish the shortcut from a one-candidate ranked enumeration.
+
+`decision_mode` is owned by `set-goal` (write) and is read here. You never change it from inside the decider.
 
 ## Validation
 

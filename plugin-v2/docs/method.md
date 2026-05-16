@@ -36,26 +36,27 @@ Goals live at `goals/<slug>/goal-state.md`. The goal is mutable through structur
 
 ### The four phases
 
-Each loop iteration runs four phases, each owned by a specialist subagent:
+Each loop iteration runs through the seven values of the `current_phase` enum. The four execution phases (Observe, Orient, Decide, Act) each have a specialist subagent; Review closes the iteration; `scope` and `closed` bracket the loop and are owned by the `set-goal` skill and `goal-orchestrator` respectively.
 
-| Phase | Subagent | Question it answers | Output |
+| `current_phase` | Owner | Writer of artifact | Artifact |
 |---|---|---|---|
-| **Observe** | `observer` | What signals exist that bear on the goal? | `observations/<iso-timestamp>.md` |
-| **Orient** | `orienter` | What do these signals mean against the goal, history, and context? | `orientation.md` (refreshed) |
-| **Decide** | `decider` | Given the orientation, what are the best next actions, ranked by impact and confidence? | `decisions.md` (appended) |
-| **Act** | `actor` | Execute the approved actions; report exactly what happened. | `actions/<id>.md` |
-| **scope** *(pseudo)* | none (set-goal skill) | Goal contract is signed; about to enter Observe. | none — body sections of `goal-state.md` |
-| **closed** *(pseudo)* | none (goal-orchestrator) | Loop is terminally closed. | none — `## History` row records closure |
+| `scope` | `set-goal` skill | `set-goal` skill | `goal-state.md` body sections (Intent, Constraints, Acceptance Criteria, Mode & Cadence, Observe Sources, Act Gate Policy) |
+| `observe` | `observer` subagent (×N parallel) | `observer` | `observations/<iso-timestamp>.md` |
+| `orient` | `orienter` subagent | `orienter` | `orientation.md` (refreshed) |
+| `decide` | `decider` subagent | `decider` | `decisions.md` (appended) |
+| `act` | `actor` subagent (×M parallel) | `actor` | `actions/<id>.md` |
+| `review` | `loop-reviewer` subagent | `loop-reviewer` | `reviews/<iso-timestamp>.md` |
+| `closed` | `goal-orchestrator` | `goal-orchestrator` | none — `## History` row records closure in `goal-state.md` |
 
-Two non-execution `current_phase` values bracket the loop: `scope` is the pre-iteration state owned by `set-goal` (active after goal-gate sign-off, before the first Observe), and `closed` is the terminal state after `close-met` or `close-abandon`. They sit alongside the four phases in `current_phase` but do not have their own subagent — `set-goal` owns `scope` transitions and `goal-orchestrator` owns the transition to `closed`.
+The seven values match the canonical `current_phase` enum locked in [`glossary.md`](glossary.md) §"Canonical enums" and the constitution's Article II §4. `scope` is the pre-iteration state (active after the goal gate, before the first Observe). `closed` is terminal (after `close-met` or `close-abandon`). The four execution phases run in order on every iteration; `review` runs once per iteration to decide continue / close / amend.
 
-A fifth role, **`loop-reviewer`**, closes each iteration:
+The **`goal-orchestrator`** is the conductor across the whole table. It does no phase work itself — it gates, dispatches, persists `goal-state.md` transitions, and owns the move into `closed`.
+
+The `loop-reviewer` subagent:
 
 - Compares outcomes to acceptance criteria.
 - Decides whether the goal is met, the loop should continue, or the goal should be amended.
 - Writes `reviews/<iso-timestamp>.md`.
-
-The **`goal-orchestrator`** is the conductor. It does no phase work itself — it gates, dispatches, and persists state.
 
 ### The human gates
 
@@ -121,35 +122,41 @@ The 100% gate is constitutional — [Article VI Loop Discipline](../memory/const
                 ┌────────────────────────┼─────────────────────────┐
                 ▼                        ▼                         ▼
        ┌────────────────┐       ┌────────────────┐        ┌────────────────┐
-       │   OBSERVE      │  ──▶  │   ORIENT       │  ──▶   │   DECIDE       │
+       │   OBSERVE      │ ───▶  │   ORIENT       │ ───▶   │   DECIDE       │
        │  observer × N  │       │   orienter     │        │   decider      │
        │  parallel scan │       │  synthesise vs │        │ rank options,  │
        │  raw signals   │       │  goal+history  │        │ propose set    │
        └────────────────┘       └────────────────┘        └────────┬───────┘
-                                                                   │
-                                                          human gate (Act)
-                                                                   │
-                                                                   ▼
-                                                        ┌────────────────┐
-                                                        │     ACT        │
-                                                        │  actor × M     │
-                                                        │  execute       │
-                                                        │  approved set  │
-                                                        └────────┬───────┘
-                                                                 │
-                                                                 ▼
-                                                       ┌────────────────┐
-                                                       │   REVIEW       │
-                                                       │ loop-reviewer  │
-                                                       │ vs acceptance  │
-                                                       └────────┬───────┘
-                                                                │
-                              ┌─────────────────────────────────┼───────────────────────────┐
-                              ▼                                 ▼                           ▼
-                          Continue                          Close                         Amend
-                       (re-enter Observe)        (status: done|cancel,           (human-approved →
-                                                  current_phase: closed)            scope re-entry)
+                                       ▲   ▲                       │
+                                       ┊   ┊  (D2: rejection ┄┄┄┄┄┄┘
+                                       ┊   ┊   re-orients before next Decide)
+                                       ┊   ┊
+                                       ┊   ┊                       ▼
+                                       ┊   ┊            human gate (Act)
+                                       ┊   ┊                       │
+                                       ┊   ┊                       ▼
+                                       ┊   ┊            ┌────────────────┐
+                                       ┊   └┄┄┄┄┄┄┄┄┄┄┄┄│     ACT        │
+                                       ┊                │  actor × M     │
+                                       ┊  (D2: mid-iter │  execute       │
+                                       ┊   action       │  approved set  │
+                                       ┊   results      └────────┬───────┘
+                                       ┊   re-orient)            │
+                                       ┊                         ▼
+                                       ┊               ┌────────────────┐
+                                       ┊               │   REVIEW       │
+                                       ┊               │ loop-reviewer  │
+                                       ┊               │ vs acceptance  │
+                                       ┊               └────────┬───────┘
+                                       ┊                        │
+                              ┌────────┊────────────────────────┼───────────────────────────┐
+                              ▼        ┊                        ▼                           ▼
+                          Continue ┄┄┄┄┘                     Close                        Amend
+                       (re-enter Observe;          (status: done|cancel,           (human-approved →
+                        loop-reviewer back-edge)    current_phase: closed)          scope re-entry)
 ```
+
+**Legend.** Solid `───▶` = canonical forward chain (Observe → Orient → Decide → Act → Review). Dashed `┄┄▶` / `┄┄┄┄` = back-edges that feed orientation: **Decide → Orient** (a rejected decision is information about orientation — see [`ooda-foundations.md`](ooda-foundations.md) §"What Boyd's actual diagram looks like"), **Act → Orient** (mid-iteration action results re-shape the picture before remaining actions run), and the **Review → Observe** continue-loop. The Mermaid version below is the simplified forward-chain view.
 
 > **Modern renderer / mobile?** The same flow as a Mermaid diagram:
 

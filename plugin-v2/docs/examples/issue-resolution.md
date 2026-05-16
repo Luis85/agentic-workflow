@@ -34,7 +34,7 @@ The user signs off on `goal-state.md`. The orchestrator records the **goal gate*
 
 ### Observe
 
-The orchestrator dispatches one `observer` per source (four in parallel, since the goal allows fan-out). Each writes a file under `goals/wiki-redirect-fix/observations/`:
+The orchestrator dispatches one `observer` per source (four in parallel, since the goal allows fan-out — `parallel_observe` defaults to `true` when more than one source is declared, per [the schema](../../skills/_shared/goal-state.md#optional-frontmatter); set it to `false` if you want strictly sequential observers). Each observer writes a file under `goals/wiki-redirect-fix/observations/`:
 
 - `2026-01-15T09-00-00--redirects-yaml.md` — raw current redirect entries, sorted; flags entries with missing targets.
 - `2026-01-15T09-00-00--legacy-urls.md` — full inventory list, 312 entries; marks which appear in the current redirect map.

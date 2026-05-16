@@ -34,6 +34,9 @@ Machine-readable companion to [`trace-loop`](../trace-loop/SKILL.md). The two sk
 
    Construct an in-memory **iteration graph** keyed by `(slug, iteration)`, with phases as children and observations / actions / decisions / review-checks as grandchildren.
 3. **Map to OTel GenAI span shape.** One root span per iteration, one child span per phase, sub-spans where the phase fans out, span events for sub-step records.
+
+   **Deterministic id generation (canonical).** `traceId` is the SHA-256 of the literal string `<slug>|<iteration>` truncated to the first 32 hex chars; `spanId` is the SHA-256 of `<traceId>|<phase>|<sub-id>` truncated to the first 16 hex chars (`<sub-id>` is the source-id for observation sub-spans, the action-id for action sub-spans, `_root` for the iteration root, the phase name for phase children with no sub-id). Re-exports of the same iteration produce **byte-identical** output — modulo `endTimeUnixNano` for in-flight phases. This determinism lets adopter sinks (Langfuse, Datadog, Helicone, Phoenix) de-duplicate re-emissions without inflating ingestion cost; random ids would double-count every re-export.
+
    - **Root span** per iteration (`name: goal_loop.iteration`):
      - `gen_ai.operation.name`: `"goal_loop_iteration"`
      - `gen_ai.system`: `"goal-loop"`
@@ -64,7 +67,7 @@ Machine-readable companion to [`trace-loop`](../trace-loop/SKILL.md). The two sk
    - **Decision events** (as span events under the decide span — one per proposed action):
      - `name: goal_loop.decide.proposal`
      - attrs: `id`, `rationale`, `confidence`, `reversible`, `gate`.
-     - One additional event `name: goal_loop.decide.approval` with `approver`, `approved_at`, `approved_ids`, `excluded_ids`, `edits`.
+     - One additional event `name: goal_loop.decide.approval` with `approver`, `approved_at`, `approved_ids`, `excluded_ids`, `edits`. The `approver` attribute respects the goal's `approver_anonymisation` policy (see [`../_shared/goal-state.md`](../_shared/goal-state.md) §"Optional frontmatter"): `role-only` (default) → emit `approver: "<role>"` plus `approver_hash: "<sha256(name|slug|approved_at) truncated to 16 hex>"`; `full` → emit `approver: "<name>"` verbatim (requires explicit per-goal opt-in); `redacted` → emit `approver: "[redacted]"` (no hash). Closes the approver-PII leak in exported traces.
    - **Review events** (as span events under the review span — one per acceptance criterion):
      - `name: goal_loop.review.criterion`
      - attrs: `criterion_number`, `criterion`, `verdict` (`met | partial | unmet | blocked`), `evidence_path` (the cited artifact).
@@ -84,6 +87,8 @@ Machine-readable companion to [`trace-loop`](../trace-loop/SKILL.md). The two sk
    - No orphan child spans, no duplicate span ids, no events outside a span.
    - `startTimeUnixNano` ≤ `endTimeUnixNano` for every span.
    - For `--all`, each iteration is one independent trace (its own `traceId`); cross-iteration links go through `goal_loop.slug`, not span parentage.
+   - **History integrity (fail-loud).** Scan `goal-state.md`'s `## History` for non-contiguous iteration numbers (gap in iterations, or a closure row missing for a revived goal). If the integrity check fails, **refuse to emit** and print the validation error citing the gap. Silent success on a tampered or partially-deleted History is forbidden — the export is a privileged audit surface and must not paper over upstream corruption. The orchestrator's own integrity check (per [`agents/goal-orchestrator.md`](../../agents/goal-orchestrator.md)) writes `goals/<slug>/history-integrity-gap.md` when this happens; the exporter cites that file in its error if present.
+   - **Dangling evidence (don't drop the criterion).** When a span event's `evidence_path` (e.g., a Review criterion's cited action log) resolves to a file that does not exist on disk, emit the event with the original path **and** an adjacent `goal_loop.gap` event whose attributes include `goal_loop.gap.kind: "dangling-evidence"` and `goal_loop.gap.path: "<path>"`. Never drop the criterion — downstream Datadog/Langfuse/Phoenix consumers all assume span events have a 1:1 relationship to criteria.
 
    If validation fails, print the validation error and the offending span id; do **not** print the malformed JSON.
 

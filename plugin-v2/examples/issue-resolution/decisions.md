@@ -12,6 +12,8 @@ goal_slug: wiki-redirect-fix
 
 Appended log of decision sets. Each block represents one iteration's proposed actions. Never edit prior blocks; supersede with a new block and cross-reference.
 
+> **Form note.** The proposal table below is shown as a summary for narrative readability. The **canonical form is the definition-list per action** declared in [`../../templates/decision-template.md`](../../templates/decision-template.md) §"Decision set" — `decisions.md` produced by a live `decide` skill carries the def-list shape (one `### Action <a-id>` block per proposal with bulleted `Action / Rationale / Impact / Confidence / Cost / Reversible / Dependencies / Gate` lines). Downstream readers (`act`, `actor`, `export-trace`, the orchestrator's hard-stop counter) parse the def-list, not the table. See [`../../docs/domain-model.md`](../../docs/domain-model.md) §"DecisionSet".
+
 ## Decision set — iter 1 — 2026-01-15T10:15:00Z
 
 - **id:** ds-iter1-2026-01-15T10-15-00

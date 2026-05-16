@@ -74,6 +74,8 @@ The decider references these by id in its own `## Risks` section if it incorpora
 
 Every action MUST carry `rationale`, `confidence`, and `reversible`. The [`decide`](../skills/decide/SKILL.md) skill verifies these before the act gate opens; missing fields block dispatch and surface as a clarification to the user, not as a silent skip. `impact`, `cost`, `dependencies`, and `gate` remain optional and may be left blank when the action is trivially scoped.
 
+**Numeric basis for sorting (canonical).** H/M/L values map to **H=3, M=2, L=1** for the decider's score math. Default score formula: `impact × confidence ÷ cost` (see [`../agents/decider.md`](../agents/decider.md) §"Procedure"). Goals may override via the optional `decision_dimensions:` frontmatter — see [`../docs/customizing.md`](../docs/customizing.md). The mapping is part of the canonical-enum-lock contract: exporters and downstream observability tooling assume H=3/M=2/L=1, not 1=H/2=M/3=L. Reversing the mapping flips ranked Langfuse / Datadog charts upside-down.
+
 ## Human Approval
 
 The user fills this before Act runs. The `decide` skill is the sole writer of this section ([`../skills/decide/SKILL.md`](../skills/decide/SKILL.md) §Boundaries). The orchestrator blocks until at least one action id is approved or the set is rejected. Act and Actor both read the **explicit approved-id list** below; without it, Act refuses to dispatch.

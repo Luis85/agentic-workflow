@@ -62,9 +62,27 @@ A short, concrete description of how to undo an irreversible action if it produc
 
 A falsifiable condition that decides whether the goal is met. **Falsifiable** means an outside observer, given the artifact under review, can mark it met or unmet without consulting the author. The canonical example: "Make it better" is not falsifiable; "engagement on landing page > 8% by end of month, measured by event X in tool Y" is. The clarity gate in `set-goal` loops on a criterion until it is falsifiable. See [`goal-orientation.md` §What "falsifiable" means here](goal-orientation.md#what-falsifiable-means-here).
 
+### EARS patterns (the five falsifiable shapes)
+
+EARS (Mavin et al., 2009) is the structured-sentence form the plugin uses for acceptance criteria. Five patterns cover every shape; each maps to one falsifiable sentence with named slots. Full entry below at [§EARS](#ears-easy-approach-to-requirements-syntax).
+
+| Pattern | Shape | One-line example |
+|---|---|---|
+| Ubiquitous | `The <system> shall <response>.` | The redirect map shall return 301 for every legacy URL. |
+| Event-driven | `When <trigger>, the <system> shall <response>.` | When a crawler hits `/old/*`, the wiki shall return a 301 to the renamed slug. |
+| State-driven | `While <state>, the <system> shall <response>.` | While the goal is `status: active`, the orchestrator shall block direct edits to `goal-state.md` from phase agents. |
+| Optional feature | `Where <feature>, the <system> shall <response>.` | Where `parallel_observe: true`, the orchestrator shall dispatch one observer per declared source concurrently. |
+| Unwanted behaviour | `If <unwanted condition>, then the <system> shall <mitigation>.` | If any cap reaches 100%, then the orchestrator shall stop dispatching the next phase. |
+
+A criterion that does not fit one of these five shapes is almost always under-specified — surface it through [`acceptance-criteria-helper`](../skills/acceptance-criteria-helper/SKILL.md) before sign-off.
+
 ## EARS (Easy Approach to Requirements Syntax)
 
-Five-pattern structured syntax for writing unambiguous acceptance criteria (Mavin et al., 2009): Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behaviour. Each pattern is a single sentence with named slots. Used by [`../templates/acceptance-criteria-template.md`](../templates/acceptance-criteria-template.md) and surfaced as `AskUserQuestion` options by [`../skills/acceptance-criteria-helper/SKILL.md`](../skills/acceptance-criteria-helper/SKILL.md).
+Five-pattern structured syntax for writing unambiguous acceptance criteria (Mavin et al., 2009): Ubiquitous, Event-driven, State-driven, Optional feature, Unwanted behaviour. Each pattern is a single sentence with named slots. Used by [`../templates/acceptance-criteria-template.md`](../templates/acceptance-criteria-template.md) and surfaced as `AskUserQuestion` options by [`../skills/acceptance-criteria-helper/SKILL.md`](../skills/acceptance-criteria-helper/SKILL.md). For the five patterns inline with examples, see [§Acceptance criterion → EARS patterns](#ears-patterns-the-five-falsifiable-shapes).
+
+## Frontmatter
+
+The YAML block at the top of every plugin artifact (`---` delimited), parsed by Obsidian, Dataview, and the plugin's verify scripts. Carries the typed contract for each artifact — `goal_slug`, `iteration`, `status`, `current_phase`, timestamps, ownership keys. The narrative body sections that follow are for humans; the frontmatter is for tooling and for the orchestrator's state-machine transitions. Drift from canonical frontmatter keys is treated as a contract defect — see [`../scripts/check-frontmatter.sh`](../scripts/check-frontmatter.sh).
 
 ## Constraint
 

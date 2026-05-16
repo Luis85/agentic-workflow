@@ -23,6 +23,32 @@ The plugin's threat surface is agentic: tool-using subagents read goal state, in
 
 **Residual risk for the adopter.** Treat any observed source as adversarial input. Curate `observe_sources` to trusted feeds where possible; if untrusted feeds are required (e.g. open-web search), pair them with a domain-pack consult-only agent that pre-screens signals for goal-shaped payloads. The plugin will not auto-detect them.
 
+### 1a. Demo-signed goal-gate audit-trail bypass
+
+**Threat.** A goal scaffolded by [`/goal:demo`](../commands/goal/demo.md) carries `goal_signed_off: true` without a human signature. If the demo origin is not visibly tagged in the audit trail, a demo-signed goal can be mistaken for a human-signed one downstream — an Article III §1 bypass that launders through the "feels normal" review.
+
+**Plugin's exposure.** `goal_signed_off: true` is the load-bearing audit signal for the goal gate. A demo-signed goal whose audit trail looks identical to a human-signed goal breaks the goal-gate guarantee silently.
+
+**Mitigations.**
+- [`commands/goal/demo.md`](../commands/goal/demo.md) §Procedure sets `demo_seed: true` on every scaffolded goal and appends a `## History` row tagged with `outcome: amend` pointing at [`memory/amendments/_demo-seed-origin.md`](../memory/amendments/_demo-seed-origin.md) before any phase runs. The audit trail names the bypass explicitly.
+- [`commands/goal/amend.md`](../commands/goal/amend.md) Step 2 refuses to clear `demo_seed: true` silently — promoting a demo goal to a real goal requires a recorded amendment under [`memory/amendments/`](../memory/amendments/) and re-runs `set-goal`'s full clarity gate.
+- [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"YAML frontmatter" declares `demo_seed` as orchestrator-owned and surfaced in the schema; absence is treated as `false`.
+
+**Residual risk for the adopter.** A fork that removes the demo-origin `## History` row or strips `demo_seed: true` to "clean up" a goal silently re-introduces the bypass. Reviewers diffing a demo-touched goal against a human-signed baseline must verify the marker survives every amendment.
+
+### 1b. Revive-via-amend criteria laundering
+
+**Threat.** A goal that was `close-abandon`ed (or `close-met` against weak criteria) is re-opened through `/goal:amend`, the acceptance criteria are silently softened, and the goal is then re-closed as `close-met`. Without an explicit attestation, the reviewer downstream cannot tell whether the new criteria are equivalent, weaker, or stronger than the ones the goal was originally closed against — an Article X §3 ("Closure honesty") laundering surface.
+
+**Plugin's exposure.** Amendments are the structured path for changing a goal's contract. The revive-amend path (entered from [`/goal:amend`](../commands/goal/amend.md) on a closed goal) overwrites `## Acceptance Criteria` in-place; without a recorded comparison, the prior criteria are lost from the active body and only survive in Git history.
+
+**Mitigations.**
+- [`skills/set-goal/SKILL.md`](../skills/set-goal/SKILL.md) §"revive-amend mode" surfaces an explicit criteria-diff gate via `AskUserQuestion` before re-running the goal gate: the user must attest one of `equivalent` | `weaker` | `stronger` (free-text "Other" allows mixed cases).
+- The attestation is recorded verbatim in the amendment record under [`memory/amendments/`](../memory/amendments/) — the audit trail's tamper-evident witness, not a parser-side diff.
+- `set-goal` refuses to advance to the goal gate until the attestation is captured; the orchestrator's `## History` row for the amend cites the amendment record.
+
+**Residual risk for the adopter.** The attestation is human-authored — a user who attests `equivalent` on a `weaker` change carries the disclosure judgement. The plugin will not auto-detect semantic softening; an adopter in a regulated context should pair the attestation with a human reviewer at the revival gate. The goal-critic consult-only agent ([`agents/goal-critic.md`](../agents/goal-critic.md)) can be invoked on revival to red-team the new criteria against the closed ones.
+
 ## 2. Tool misuse
 
 **Threat.** An agent invokes a tool outside its declared `tools:` list, or a tool that was silently broadened. Maps to OWASP LLM05:2025 (Improper Output Handling) and Agentic A2 (Tool Misuse).
@@ -91,6 +117,19 @@ The plugin's threat surface is agentic: tool-using subagents read goal state, in
 - The plugin ships no telemetry, no remote registry, no hosted service ([`improvement-strategy.md`](improvement-strategy.md) §Anti-patterns #3) — secrets cannot leave the working tree through the plugin itself.
 
 **Residual risk for the adopter.** Configure `gitleaks` (or equivalent) against `goals/<slug>/`. Treat `Bash` and `WebFetch` outputs as potentially sensitive; redact before committing to a public repo. Consider running goals against private credentials in an ephemeral working tree.
+
+### 6a. OTel exporter raw-content leak through pre-wave-9 datasheets
+
+**Threat.** The trace exporter (`/goal:export-trace`) emits Goal Loop iterations as OpenTelemetry GenAI spans for ingestion by Langfuse / Datadog / Helicone / Arize / Phoenix. If raw signal text from a sensitive source is included verbatim as span attributes, secrets, PII, or proprietary content leak into a downstream observability backend the goal owner did not authorise. Pre-wave-9 datasheets pre-date the export-safety contract and omit the section entirely — a failing-open default would treat their silence as consent.
+
+**Plugin's exposure.** Any declared `observe_source` can carry attacker-controlled or proprietary content — not just inboxes or person sources. `feed`, `api`, `repo`, and `document` sources all surface raw bytes to the orienter and could be re-emitted by the exporter as span attributes.
+
+**Mitigations.**
+- [`skills/export-trace/SKILL.md`](../skills/export-trace/SKILL.md) §Boundaries applies **default-deny across every source type**: raw signal text is emitted as `signal_count` + `signal_types` only unless the source's datasheet declares `safe_for_export: true`.
+- Datasheets missing the `## Export safety` section entirely (filled before wave-9) are treated as `safe_for_export: false` — failing open is forbidden.
+- [`templates/observe-source-datasheet-template.md`](../templates/observe-source-datasheet-template.md) §"Export safety" locks the schema (`safe_for_export`, additive `Redaction patterns`) and ships a built-in pattern set (AWS keys, GitHub tokens, JWTs, OAuth secrets, PEM blocks) that the exporter applies even when opt-in is `true`.
+
+**Residual risk for the adopter.** A datasheet author who flips `safe_for_export: true` carries the disclosure judgement. Reviewers must diff datasheet changes that move this flag in the same PR that exports the trace. The plugin will not second-guess an explicit opt-in.
 
 ## 7. Handoff failure
 

@@ -13,6 +13,8 @@ The **OODA loop** — Observe, Orient, Decide, Act — is John Boyd's model of d
 
 Boyd's central claim is that **speed of orientation**, not raw speed of action, is what wins. An agent who cycles through OODA faster — and whose orientation is closer to reality — disrupts the opponent's ability to make sense of the situation. Boyd called this "getting inside the adversary's loop".
 
+Chet Richards's *Certain to Win* is the bridge between Boyd's military framing and the domain-neutral instantiation this plugin ships. Richards translates Boyd's air-combat and grand-strategy claims into knowledge-work language — competing under uncertainty, building shared mental models, holding tempo against rivals who are themselves orienting — and that translation is what licenses the Goal Loop to apply OODA to code, content, research, operations, and governance without retreating to the military case for every example.
+
 ## The four phases
 
 | Phase | Question | Failure mode if skipped |

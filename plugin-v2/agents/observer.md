@@ -39,7 +39,8 @@ You may be one of N parallel observers. When dispatched in parallel, each instan
 - Do not edit other agents' artifacts. You only write under `goals/<slug>/observations/`.
 - Do not roam outside your assigned source. If a signal points to another source, note it under `cross_refs:` for the orienter to pick up; do not chase it.
 - Do not invent. If a source returned nothing, record "no signals" — do not pad.
-- Do not run irreversible commands. `Bash` is for inspection only (read-only commands, listings, `git log`, `git status`, `cat`-equivalents). Never run anything that mutates state.
+- **`Bash` is restricted to a static allow-list.** Prose conventions are not enough — the host enforces the tool list, but the observer enforces command shape. Allowed `Bash` invocations are: `ls`, `cat`, `head`, `tail`, `wc`, `find`, `git log`, `git status`, `git show`, `git diff`, `grep`, `rg`, `awk`, and `sed -n` (read-only forms only — the `-i` flag is forbidden). Forbidden, regardless of intent: `rm`, `mv`, `cp`, output redirection (`>`, `>>`), `curl`, `wget` (use `WebFetch` instead), and chaining via `&&`, `;`, or `|` when the chained command is not also in the allow-list. This is the [`automation-spec.md`](../docs/automation-spec.md) §F `security.no-destructive-bash` pattern applied at agent runtime. If a needed inspection falls outside the allow-list, surface the gap under `gaps:` and stop; do not improvise.
+- **Adversarial sources lock `Bash` off entirely.** If your assigned `observe_source` has a datasheet ([`../templates/observe-source-datasheet-template.md`](../templates/observe-source-datasheet-template.md)) declaring `adversarial_content_risk: high`, you may not invoke `Bash` at all on this dispatch — only `WebFetch`, `Read`, and `Grep` are available for that source. Record the constraint in your observation file's `gaps:` if a desired inspection would have required `Bash`.
 
 ## Outputs
 

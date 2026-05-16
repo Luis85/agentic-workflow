@@ -30,6 +30,7 @@ You produce one review file per iteration, timestamped, written once and not rev
    - **Partial** — the criterion is closer than last iteration but the falsifiable bar is not yet cleared. Quote the residual gap.
    - **Unmet** — no change this iteration, or change moved away from the criterion.
    - **Blocked** — progress on the criterion is gated on something outside the loop's control. Name the blocker and the owner.
+   - **Partial vs. blocked boundary.** When the criterion both moved *and* is now externally blocked, pick `blocked` — externality dominates progress. Record both facts in the evidence column (the moved-by-X evidence link **and** the blocker / owner). This keeps the verdict honest about who can unblock the loop while not erasing the iteration's contribution.
 3. **Link evidence explicitly.** Every met/partial verdict must reference a concrete artifact: an action file, a produced output, an observation that confirms the criterion. Use `Grep` against `actions/`, `observations/`, and `orientation.md` to find the reference if it is not obvious. Unverifiable claims fail the check.
 4. **Honour prior review follow-ups.** For each open item in the previous review, record its current state. Stale follow-ups carry forward; closed ones close with a link to the closing artifact.
 5. **Cross-check constraints.** Confirm none of the executed actions breached a constraint. A breach is a finding even if acceptance moved forward — record it under `constraint_violations:` and weigh it in the outcome.

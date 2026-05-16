@@ -7,6 +7,8 @@ entry_point: false
 
 # Goal Loop — Domain model (CONTEXT)
 
+> **How to read this doc.** Read sections 1–8 (the core iteration types you touch on day one: Goal, GoalState, Iteration, Phase, Observation, MergedObservations, Orientation, DecisionSet). Sections 9–24 are reference — return when you need them (Decision, HumanApproval, ActionSpec, ActionLog, Review, Verdict, Outcome, History, Health, Brief, Lessons, Trace, GoalCard + ObserveSourceDatasheet, SessionGoal, AmendmentRecord, Index). The section numbers are stable — adopters who jump here from a search expect them not to move.
+
 The `goal-loop` plugin is a goal-bounded OODA loop expressed as a file-system state machine. There is no runtime, no database, no daemon — every concept is a Markdown file with a frontmatter header and a small set of body sections, written by exactly one agent and read by many. This document enumerates every domain type, its file location, its sole writer, its shape, its lifecycle, and the relationships that hold between types. Read it once to assemble the mental model in one pass; then drop into the canonical sources ([`method.md`](method.md), [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md), [`glossary.md`](glossary.md), the per-template files) for detail.
 
 ## Mental model in one diagram

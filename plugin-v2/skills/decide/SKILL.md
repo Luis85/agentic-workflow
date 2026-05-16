@@ -39,6 +39,14 @@ Read `goals/<slug>/goal-state.md`. Confirm:
 - `goals/<slug>/orientation.md` exists. If missing, route to [`orient`](../orient/SKILL.md).
 - Read the `act_gate` value from frontmatter (`always` / `low-risk-auto` / `never`) — you will use it at the act gate in Step 4.
 
+**Idempotence pre-flight.** If `decisions.md` already contains a decision set for the current iteration whose `## Human Approval` block resolves (per [`../../templates/decision-template.md`](../../templates/decision-template.md) §"Parsing rule") to an **empty approved-id list with a non-empty skip reason** (`all-rejected` / `deferred` / `policy-never`), do not silently re-dispatch the decider. Surface a single `AskUserQuestion` with three options:
+
+- `Re-propose a new set (the prior was rejected)` — re-dispatch the decider for this iteration with the prior set's rejection rationale appended to the context block (Step 2).
+- `Advance to Review with the recorded skip` (Recommended when no new information has arrived since the prior decision set) — skip Steps 2–4, dispatch `goal-orchestrator` to leave `current_phase` at `review` and hand off to [`review-loop`](../review-loop/SKILL.md).
+- `Pause` — exit without writing; the user resumes by re-invoking the conductor.
+
+The pre-flight closes the silent-re-decide loop where a rejected decision set quietly turns into another rejected decision set without the user agreeing the re-propose is warranted.
+
 ### Step 1a — Optional pre-decide risk scouting
 
 Before dispatching the `decider`, optionally dispatch the [`risk-scout`](../../agents/risk-scout.md) subagent. The risk-scout reads orientation + history + prior reviews and emits a structured `## Risks surfaced` block covering five categories: blast radius, reversibility traps, dependency fragility, hidden constraints, second-order effects.
@@ -82,6 +90,15 @@ Malformed artifact → re-dispatch once with the failure context (per [`../_shar
 ### Step 3a — Verify required-field completeness (second-pass enforcer)
 
 Before opening the act gate, scan the new decision set for **required field completeness**. Every proposal — even ones the decider chose not to recommend — must carry `rationale`, `confidence` (H/M/L), and `reversible: Y | N`. The decider's own `## Validation` section is the first-pass enforcer (it drops malformed proposals into `## Alternatives Considered` with the missing-field reason per [`../../agents/decider.md`](../../agents/decider.md) §Validation). This step is the **second-pass enforcer**: a malformed proposal that survives into the appended decision set is a defect, not a silent skip.
+
+**Missing-field definition (canonical).** A required field is **missing** when **any** of the following hold:
+
+- (a) its label is absent from the proposal block (e.g., no `Rationale:` line at all);
+- (b) its value is whitespace-only (label present, value empty);
+- (c) its value is the literal template placeholder — any `<…>`-wrapped value verbatim from [`../../templates/decision-template.md`](../../templates/decision-template.md) (e.g., `<why — tied to orientation>`, `<H/M/L>`, `<Y/N>`);
+- (d) its value falls outside the canonical enum: `confidence` ∈ {H, M, L} (case-sensitive); `reversible` ∈ {Y, N} (case-sensitive).
+
+Treat any of (a)–(d) as a defect — do **not** coerce, infer, or default. Each missing field is recorded by proposal id and field name in the gap report below.
 
 **Reject if any required field is missing.** Do **not** open the act gate. Surface every offending proposal id together with the missing field name, then run a single `AskUserQuestion`:
 

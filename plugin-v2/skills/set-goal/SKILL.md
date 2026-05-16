@@ -68,7 +68,8 @@ For each acceptance criterion the user offered:
    - Offer one or two reframed candidates as multi-choice options, plus a free-text "Other".
 
    3a. **When a criterion fails twice** (the user has tried to sharpen it once and it still does not pass) — invoke the [`acceptance-criteria-helper`](../acceptance-criteria-helper/SKILL.md) skill on the specific failing criterion. The helper applies a structured rubric and produces an amend-ready criterion block. Carry the result back into the clarity-gate loop; do not skip the gate.
-3. Do not proceed to Round C until every criterion passes the gate.
+3. **Pre-mortem on each passing criterion.** Once a criterion clears the falsifiability check, ask the user one more question via `AskUserQuestion` (or batch across all passing criteria in one round): *"Name one piece of evidence that, if absent at close time, would force you to mark this criterion `unmet`."* This is Klein's pre-mortem move applied per-criterion — the same prompt that surfaces a Decision-spiral mis-scope in [`../../docs/death-spirals.md`](../../docs/death-spirals.md) §49, run here at scope time so the loop never gets there. If the user surfaces a meaningful piece of evidence (a specific observation, threshold, artifact, or signal that would flip the verdict), record it in `## Open Questions` of `goal-state.md` tagged as a Review checkpoint — the `loop-reviewer` reads it at every Review to test the criterion against the named evidence. A vague answer ("we'd know it when we saw it") is itself a falsifiability defect; loop back to step 1 on that criterion.
+4. Do not proceed to Round C until every criterion passes the gate.
 
 Record borderline cases in a `## Open Questions` section temporarily so the user knows what was tightened.
 

@@ -44,6 +44,12 @@ These keys may be present and are owned by `goal-orchestrator` unless noted.
 - `parallel_observe` (boolean) — whether Observe may fan out (defaults to `true` if more than one observe source is declared).
 - `parallel_act` (boolean) — whether Act may fan out across independent approved actions (defaults to `false`; opt in during `set-goal` or via amend).
 - `demo_seed` (boolean) — `true` on goals scaffolded by [`/goal:demo`](../../commands/goal/demo.md). Distinguishes a demo-signed goal from a human-signed one even though both carry `goal_signed_off: true`. [`/goal:amend`](../../commands/goal/amend.md) refuses to clear this field silently — promoting a demo-signed goal to a real one requires a recorded amendment under [`memory/amendments/`](../../memory/amendments/). Defaults to absent (which is treated as `false`).
+- `lock` (enum: `none` \| `amend-in-progress` \| `phase-in-progress`, default `none`) — set by writers entering critical sections; other writers refuse the file while `lock` is not `none`. Closes the two-writer race (THREAT-06). Owned by whichever writer currently holds the critical section; cleared on exit.
+- `consecutive_acknowledged_caps` (integer, default `0`) — counter incremented at the 80%-cap gate when the operator picks `Continue — acknowledged risk`; reset to `0` when any other gate choice is selected. Owned by `goal-orchestrator`. Closes THREAT-05 (silent dismissal loop at the approaching-cap gate).
+- `cap_raises_lifetime` (integer, default `0`) — lifetime counter incremented whenever `/goal:amend` raises any hard-stop cap (`max_iterations`, `max_consecutive_rejects`, or `max_failed_acts`). Never decremented. Owned by `/goal:amend`. Closes THREAT-02 (unbounded cap escalation).
+- `approver_anonymisation` (enum: `role-only` \| `full` \| `redacted`, default `role-only`) — controls how the act-gate `Approver:` field is rendered in trace exports. Read by [`skills/export-trace/SKILL.md`](../export-trace/SKILL.md). Closes THREAT-10 (approver identity leak in exported traces).
+- `decision_mode` (enum: `ranked` \| `rpd`, default `ranked`) — selects between Klein's Recognition-Primed Decision shortcut (`rpd`: a single satisfactory proposal at confidence `H`) and the full ranked-set proposal (`ranked`). Read by `decider` ([`../../agents/decider.md`](../../agents/decider.md)). Closes OODA D5.
+- `tempo` (enum: `deliberate` \| `compressed`, default `deliberate`) — selects between the full-template orientation / decision blocks (`deliberate`) and the compressed forms for time-critical loops (`compressed`). Read by `orienter` and `decider`. Closes OODA D3.
 
 #### Hard-stop caps
 
@@ -130,6 +136,8 @@ Append-only table. One row per phase transition or loop-closure outcome. Owned b
 ```
 
 The `outcome` column is free text for in-iteration phases (e.g., `observations captured`, `orientation refreshed`) and a fixed enum at loop closure: `continue` \| `close-met` \| `close-abandon` \| `amend`. The `artifact` column points at the artifact produced by that phase (relative path within `goals/<slug>/`).
+
+**Row format (canonical, byte-fixed):** `| <iteration> | <phase> | <YYYY-MM-DDTHH:MM:SSZ> | <YYYY-MM-DDTHH:MM:SSZ> | <outcome> | <relative path or `null`> |` — six columns, leading and trailing pipes, single space padding. Timestamps are seconds-precision UTC (no fractional seconds). The `outcome` column escapes `|` as `\|`. Pipe-table convention: every row has leading and trailing pipes; trailing newline on each row. Two orchestrators writing the same transition must produce byte-equivalent output.
 
 Never rewrite a History row. Append-only is the contract — auditability depends on it.
 

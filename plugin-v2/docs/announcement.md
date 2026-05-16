@@ -7,7 +7,7 @@ entry_point: false
 
 # Goal Loop plugin — Announcement
 
-> Announcement-voice doc, more direct than the rest of the doc set. The other docs explain the method; this one explains why you might try it today.
+> **Announcement-voice doc, more direct than the rest of the doc set.** This page is built for the unprepared first reader — pitch and value rather than method. For the methodical introduction, start with [`getting-started.md`](getting-started.md). For the canonical method, see [`method.md`](method.md). For the type map in one read, [`domain-model.md`](domain-model.md). Read those first if you want the contract before the marketing.
 
 ## TL;DR
 
