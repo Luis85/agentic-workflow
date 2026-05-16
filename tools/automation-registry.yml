@@ -665,6 +665,15 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow typos.yml
+  - id: workflow:plugin-v2-quality
+    kind: workflow
+    path: .github/workflows/plugin-v2-quality.yml
+    purpose: Run the plugin-v2 local verify gate (scripts/check-all.sh — 7 checks across frontmatter, vocabulary, ISO-8601 timestamps, tool-list discipline, roster consistency, Obsidian compatibility, and self-application) on PRs touching plugin-v2/**. See plugin-v2/docs/automation-spec.md for the contract.
+    read_only: true
+    safe_to_run_locally: true
+    emits_json: false
+    used_by: [ci]
+    rerun_command: bash plugin-v2/scripts/check-all.sh
   - id: workflow:verify
     kind: workflow
     path: .github/workflows/verify.yml
