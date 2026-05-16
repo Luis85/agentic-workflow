@@ -44,6 +44,8 @@ Each loop iteration runs four phases, each owned by a specialist subagent:
 | **Orient** | `orienter` | What do these signals mean against the goal, history, and context? | `orientation.md` (refreshed) |
 | **Decide** | `decider` | Given the orientation, what are the best next actions, ranked by impact and confidence? | `decisions.md` (appended) |
 | **Act** | `actor` | Execute the approved actions; report exactly what happened. | `actions/<id>.md` |
+| **scope** *(pseudo)* | none (set-goal skill) | Goal contract is signed; about to enter Observe. | none — body sections of `goal-state.md` |
+| **closed** *(pseudo)* | none (goal-orchestrator) | Loop is terminally closed. | none — `## History` row records closure |
 
 Two non-execution `current_phase` values bracket the loop: `scope` is the pre-iteration state owned by `set-goal` (active after goal-gate sign-off, before the first Observe), and `closed` is the terminal state after `close-met` or `close-abandon`. They sit alongside the four phases in `current_phase` but do not have their own subagent — `set-goal` owns `scope` transitions and `goal-orchestrator` owns the transition to `closed`.
 
@@ -82,6 +84,11 @@ After Review, one of four outcomes:
 ## The full loop
 
 ```
+                           ┌────────────────────────────┐
+                           │   scope (set-goal owns)    │
+                           │   pre-iteration state      │
+                           └──────────────┬─────────────┘
+                                          ▼
                            ┌────────────────────────────┐
                            │           GOAL             │
                            │  intent + constraints +    │
@@ -122,8 +129,9 @@ After Review, one of four outcomes:
                                                                 │
                               ┌─────────────────────────────────┼───────────────────────────┐
                               ▼                                 ▼                           ▼
-                          Continue                            Close                       Amend
-                       (re-enter Observe)              (status: done|cancel)        (human-approved)
+                          Continue                          Close                         Amend
+                       (re-enter Observe)        (status: done|cancel,           (human-approved →
+                                                  current_phase: closed)            scope re-entry)
 ```
 
 ## Use-case patterns

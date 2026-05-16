@@ -29,3 +29,12 @@ Supporting context (in load order):
 ## Adapter note
 
 This rule is a thin pointer. It does not duplicate `AGENTS.md` or `docs/method.md`. When either changes, this file is automatically up to date because it references them by path. See [`../../docs/tool-adapters.md`](../../docs/tool-adapters.md).
+
+## How to drive the loop in Cursor
+
+Cursor has no slash commands. Drive the loop by opening the matching file and following it:
+
+- **Define a goal:** open [`templates/goal-state-template.md`](../../templates/goal-state-template.md), fill the frontmatter, save as `goals/<your-slug>/goal-state.md`. Then apply the rubric in [`agents/goal-critic.md`](../../agents/goal-critic.md) before flipping `goal_signed_off: true` on yourself.
+- **Run a phase:** open the matching `skills/<phase>/SKILL.md` and follow its `## What you do, step by step` block. Write artifacts into `goals/<slug>/`.
+- **Inspect state:** read `goals/<slug>/goal-state.md` directly.
+- **For everything else:** the contract is in [`docs/method.md`](../../docs/method.md). The `.mdc` rule keeps it loaded.

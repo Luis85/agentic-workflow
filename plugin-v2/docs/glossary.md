@@ -8,6 +8,12 @@ folder: plugin-v2/docs
 
 > Quick definitions of the terms the plugin uses, lifted from the canonical [`method.md`](method.md) and [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) so a domain-neutral newcomer does not have to chase cross-references. Each entry points back at its authoritative source; this file is a lookup, not a redefinition.
 
+> **Authoritative sources** (where the contracts behind each term live):
+> - Method definition: [`method.md`](method.md)
+> - State schema and ownership: [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md)
+> - Constitution: [`../memory/constitution.md`](../memory/constitution.md)
+> - Plugin manifest: [`../.claude-plugin/plugin.json`](../.claude-plugin/plugin.json)
+
 ## Goal
 
 The contract for a loop. Declares **intent**, **constraints**, **acceptance criteria**, **mode**, **cadence** (if recurring), **observe sources**, and an **act-gate policy**. Lives at `goals/<slug>/goal-state.md`. A goal is mutable only through structured amendment — ad-hoc redefinition mid-iteration is forbidden by [Article I](../memory/constitution.md). See [`method.md` §Core concepts](method.md#goal).
@@ -42,11 +48,11 @@ A concrete place the `observer` reads to gather raw signals: a feed, repo, inbox
 
 ## Reversible action
 
-An action whose effect on the world can be undone without coordination, time pressure, or coordination cost. Local file edits behind an unpushed branch are reversible; sending a customer email is not. When unsure, treat as irreversible per [Article V](../memory/constitution.md).
+An action whose effect on the world can be undone without coordination, time pressure, or coordination cost. Archiving an internal draft, saving a working copy you can roll back to, renaming a private folder (and, in software, committing locally on an unpushed branch) are reversible. When unsure, treat as irreversible per [Article V](../memory/constitution.md).
 
 ## Irreversible action
 
-An action whose effect cannot be undone by the actor alone — deploys, deletes, force pushes, public posts, money movement, anything that crosses a system boundary. Always carries a **rollback plan** in its action spec; no rollback plan, no execution. Always requires a human Act gate regardless of policy.
+An action whose effect cannot be undone by the actor alone — sending a customer email, publishing an announcement, deleting records of record, moving money, anything that crosses a system boundary (and, in software, `git push --force`, deploys, deletes). Always carries a **rollback plan** in its action spec; no rollback plan, no execution. Always requires a human Act gate regardless of policy.
 
 ## Rollback plan
 

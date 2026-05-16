@@ -14,7 +14,7 @@ entry_point: true
 - **Goal-oriented orchestration** — set an explicit goal with constraints and acceptance criteria, then drive a structured resolution cycle.
 - **OODA loop** (Observe → Orient → Decide → Act, John Boyd) — a tempo-driven decision cycle for environments of uncertainty and incomplete information.
 
-This is a baseline plugin. It ships the method, nine sub-agents (one orchestrator + five phase agents + three consult-only advisers), nine skills, twelve slash commands, eleven templates, the docs set (method, foundations, glossary, troubleshooting, recipes, examples), the constitution, and adapter shims for Codex and Cursor — enough to install, run, and extend. It deliberately stays out of the way of your domain. Use it for code, content, research, operations, strategy, or anything else.
+This is a baseline plugin. It ships everything you need to install, run, and extend — the method, the agents and skills, the slash-command surface, templates, docs, adapters for Codex and Cursor, and worked examples. The full inventory is in the **What you get** table below. The plugin deliberately stays out of the way of your domain — use it for code, content, research, operations, strategy, or anything else.
 
 ## What you get
 
@@ -32,9 +32,9 @@ This is a baseline plugin. It ships the method, nine sub-agents (one orchestrato
 
 This folder is a self-contained plugin. To use it in your own project:
 
-1. **Copy the folder.** Drop the contents of `plugin-v2/` into your repository root (or into `.claude/` for a single-tool install — see below).
+1. **Copy the folder.** Copy `plugin-v2/` into your project as a top-level folder (recommended), or merge its `agents/`, `skills/`, `commands/`, `templates/`, and `docs/` into your existing `.claude/`. **Don't blindly merge `CLAUDE.md` or `AGENTS.md`** — if your project already has them, add an `@plugin-v2/AGENTS.md` import line instead of replacing yours.
 2. **Adopt the entry points.** `CLAUDE.md`, `AGENTS.md`, and (optionally) `.codex/`, `.cursor/` import the plugin's rules into the tool's native context.
-3. **Bootstrap a goal.** Run `/goal:start <your-goal-slug>` or say "set up a goal loop" in chat to invoke the `goal-loop` skill.
+3. **Bootstrap a goal.** In Claude Code, the plugin's agents, skills, and slash commands auto-register from the folder layout. Verify with `/help | grep goal:` — you should see at least `/goal:start`. Then run `/goal:start demo-goal` (or your own slug). Codex and Cursor adopters: see [`docs/tool-adapters.md`](docs/tool-adapters.md) for how to drive the loop without slash commands.
 
 ### Tool-by-tool
 
@@ -46,29 +46,67 @@ This folder is a self-contained plugin. To use it in your own project:
 
 See [`docs/tool-adapters.md`](docs/tool-adapters.md) for the adapter contract.
 
+## Verify install
+
+Three checks confirm the plugin is in place:
+
+- `ls plugin-v2/agents/ | wc -l` → at least 9.
+- In Claude Code: `/help | grep goal:` → at least `/goal:start`.
+- `cat plugin-v2/.claude-plugin/plugin.json | grep '"version"'` → the version string is present.
+
+If any check fails, see [`docs/troubleshooting.md`](docs/troubleshooting.md).
+
 ## Quick start (5 minutes)
 
+### First goal in 60 seconds
+
 ```
-# 1. Define a goal (intake, gates, acceptance criteria)
-/goal:start rescue-stalled-migration
+# 1. Bootstrap
+/goal:start demo
 
-# 2. Run one full loop iteration end-to-end
-/goal:run rescue-stalled-migration
+# When prompted, paste:
+#   Intent — Confirm the goal-loop plugin runs in this project.
+#   Constraint — Must not edit anything outside goals/demo/.
+#   Acceptance — goals/demo/goal-state.md exists with goal_signed_off: true.
+#   Mode — one-shot. Cadence — none.
+#   Observe source — id: demo-folder, type: document, target: goals/demo/.
+#   Act gate — always.
+```
 
-# 3. Or run a single phase
-/goal:observe rescue-stalled-migration
-/goal:orient rescue-stalled-migration
-/goal:decide rescue-stalled-migration
-/goal:act rescue-stalled-migration
-/goal:review rescue-stalled-migration
+After sign-off you should see:
 
-# 4. Inspect state
-/goal:status rescue-stalled-migration
+```
+goals/demo/
+├── goal-state.md          # status: active, current_phase: scope
+├── observations/
+├── actions/
+├── reviews/
+└── archive/
+```
+
+### Drive the loop
+
+```
+# Single-shot end-to-end
+/goal:run demo
+
+# Or run one phase at a time
+/goal:observe demo
+/goal:orient demo
+/goal:decide demo
+/goal:act demo
+/goal:review demo
+
+# Read-only inspection
+/goal:status demo
+/goal:trace demo
 ```
 
 State lives at `goals/<slug>/`. The orchestrator never touches files outside that folder.
 
 ## How it works
+
+`×N` = N observers in parallel (one per declared source). `×M` = M actors in parallel (one per approved action).
 
 ```
 GOAL (intent + constraints + acceptance + mode)
@@ -91,6 +129,7 @@ The same loop drives several common patterns by varying mode, cadence, sources, 
 - **Incident triage** — rapid, time-critical, pre-authorised runbook actions.
 - **Release readiness** — checklist, ship-blocking gate.
 - **Continuous awareness** — perpetual, monitor a landscape.
+- **Policy or content review** — non-software example showing how the same loop drives a stakeholder consultation. See [`docs/examples/policy-consultation.md`](docs/examples/policy-consultation.md).
 
 See [`docs/usage-patterns.md`](docs/usage-patterns.md).
 
@@ -112,7 +151,7 @@ Ten short articles govern the method. Read them before deviating: [`memory/const
 
 ## Status
 
-`v2.0.0` baseline — ships the method, the surfaces, the templates, the adapters, and the worked examples. Not production-hardened; iterate in your own fork.
+`v2.1.0` baseline — ships the method, 9 subagents (6 phase + 3 consult-only), 9 skills, 12 slash commands, 11 templates, the docs set, the constitution, and adapters for Codex and Cursor. Not production-hardened; iterate in your own fork. Manifest version is the source of truth: see [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json).
 
 ## License
 

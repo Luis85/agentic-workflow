@@ -35,6 +35,9 @@ Service or process is degraded. Goal is to restore baseline. Tempo is compressed
 
 - **When to use.** A live degradation with a clear baseline; minutes matter; a runbook exists for the cheap reversible mitigations.
 - **Suggested observe sources.** Live metric dashboards, alert stream, recent deploy history, error logs, dependency status pages, war-room chat channel.
+
+> The pattern is not SRE-specific — it fits any rapid-response situation: a regulatory breach, a PR crisis, a supply disruption, a clinical adverse event. Swap the observe sources for the situation's signal channels and the same loop applies.
+
 - **Suggested cadence.** Continuous until close — every iteration runs as soon as the prior one finishes; no scheduled cadence.
 - **Suggested act-gate policy.** `low-risk-auto` for pre-authorised runbook items (cache flush, retry, scale-out); `always` for anything destructive, customer-visible, or outside the runbook. Pre-authorisation is recorded in the goal itself, not invented mid-incident.
 - **Worked goal statement.** `intent: "Restore checkout error rate below 0.5 percent and confirm baseline for thirty consecutive minutes."`

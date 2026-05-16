@@ -92,7 +92,7 @@ Two gates are non-negotiable; others are configurable per goal.
 
 ## Amendment process
 
-1. Open an amendment proposal alongside the plugin's amendment log (or, when integrated into a host repo, an ADR). State the article touched, the change, and the rationale.
+1. Open an amendment proposal alongside the plugin's amendment log (or, when integrated into a host repo, an ADR). State the article touched, the change, and the rationale. Use [`../templates/constitution-amendment-template.md`](../templates/constitution-amendment-template.md) — without a filled amendment record, an amendment is not valid.
 2. Tag affected templates, agents, and skills so downstream artifacts can be checked for drift.
 3. On acceptance, update this file and bump its version. Do not edit silently.
 

@@ -26,7 +26,7 @@ Every `goal-state.md` opens with a YAML frontmatter block. Field order is not si
 | `acceptance_criteria` | list of strings | yes | each item must be falsifiable — an outside observer can verify met / unmet; at least one required | `set-goal` (changes only via amend) |
 | `mode` | enum | yes | `one-shot` \| `recurring` | `set-goal` |
 | `cadence` | string \| null | required when `mode: recurring`, else `null` | e.g., `daily 09:00 local`, `weekly Monday`, `ad-hoc`, `event-driven`, or `null` | `set-goal` |
-| `observe_sources` | list of objects | yes | each item has `id` (slug), `type` (`feed` \| `repo` \| `inbox` \| `api` \| `document` \| `sensor` \| `person` \| `command`), `target` (URL, path, channel, query, contact); at least one required | `set-goal` (changes only via amend) |
+| `observe_sources` | list of objects | yes | each item has `id` (slug), `type` (`document` \| `inbox` \| `feed` \| `person` \| `archive` \| `record` \| `dataset` \| `api` \| `repo` \| `sensor` \| `command`), `target` (URL, path, channel, query, contact); at least one required | `set-goal` (changes only via amend) |
 | `act_gate` | enum | yes | `always` (every action gated) \| `low-risk-auto` (reversible auto, irreversible gated) \| `never` (decisions surfaced but not executed) | `set-goal` |
 | `status` | enum | yes | `draft` \| `active` \| `paused` \| `blocked` \| `done` \| `cancelled` | `set-goal` writes `status: draft` at creation and `status: active` on goal-gate sign-off (both are creation-time transitions); `goal-orchestrator` owns all subsequent transitions (`paused` / `blocked` / `done` / `cancelled`, and `active` resumptions) |
 | `current_phase` | enum | yes | `scope` \| `observe` \| `orient` \| `decide` \| `act` \| `review` \| `closed` | `goal-orchestrator` |

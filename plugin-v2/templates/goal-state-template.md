@@ -10,7 +10,7 @@ mode: <one-shot | recurring>
 cadence: <daily | weekly | null>          # null for one-shot
 observe_sources:
   - id: <src-1>
-    type: <feed | repo | inbox | api | document | sensor | person | command>
+    type: <document | inbox | feed | person | archive | record | dataset | api | repo | sensor | command>
     target: <concrete target — URL, path, channel, query, contact>
 act_gate: <always | low-risk-auto | never>
 status: <draft | active | paused | blocked | done | cancelled>
@@ -25,6 +25,7 @@ updated_at: <ISO-8601 timestamp>
 # parallel_observe: true                  # defaults to true when more than one observe source is declared
 # parallel_act: false                     # defaults to false; opt in for fan-out across independent approved actions
 # last_review: reviews/<iso-timestamp>.md # relative path; appended after Review
+# decision_dimensions: ["impact", "confidence", "cost", "reversibility"]   # optional — override the decider's default ranking dimensions; see docs/customizing.md
 ---
 
 # Goal — <goal-slug>
@@ -59,7 +60,7 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 
 | id | type | target |
 |---|---|---|
-| <src-1> | <feed | repo | inbox | api | document | sensor | person> | <concrete target — URL, path, channel, contact> |
+| <src-1> | <document | inbox | feed | person | archive | record | dataset | api | repo | sensor | command> | <concrete target — URL, path, channel, contact> |
 | <src-2> | <type> | <target> |
 
 ## Act Gate Policy

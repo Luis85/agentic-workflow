@@ -13,7 +13,7 @@ Bootstrap a new goal.
 - `$1` — goal slug (kebab-case, required). e.g. `daily-brief-project-x`, `incident-checkout-500s`, `release-1-2-3`.
 - `$2` — short intent statement (optional). One sentence of what outcome is wanted. If omitted, the `set-goal` skill will elicit it interactively.
 
-This command is the single entry point for both **new** goals and **amendments** to existing goals — `/goal:review` and `/goal:close` both route the `amend` outcome through here.
+This command is the single entry point for **new** goals. For amendments to an existing goal, prefer [`/goal:amend`](amend.md) (the dedicated amend command); `/goal:start <existing-slug>` still works in amend mode as a fallback for back-compat. `/goal:review` and `/goal:close` route the `amend` outcome through `/goal:amend` first.
 
 ## Procedure
 

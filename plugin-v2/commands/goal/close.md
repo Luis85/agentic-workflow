@@ -46,7 +46,7 @@ This command is the **out-of-band** close path. The in-band path (close after a 
    - `close-met` → `status: done`, `current_phase: closed`, append `## History` row linking the closing review.
    - `close-abandon` → `status: cancelled`, `current_phase: closed`, append `## History` row with rationale and closing review link.
    - `amend` → leave `status: active`, set `current_phase: scope` (re-entry to the Goal gate via [`/goal:amend <slug>`](amend.md) or [`set-goal`](../../skills/set-goal/SKILL.md) in amend mode), append `## History` row noting the pending amendment.
-7. For `outcome: amend`, recommend `/goal:start <slug>` next — that command handles amend-mode re-entry. For terminal outcomes, recommend `/goal:status <slug>`.
+7. For `outcome: amend`, recommend [`/goal:amend <slug>`](amend.md) next — the dedicated amend entry; `/goal:start <slug>` remains a back-compat fallback. For terminal outcomes, recommend `/goal:status <slug>`.
 8. Print a summary: outcome, closing review path, state change applied, and the next recommended command.
 
 ## Don't

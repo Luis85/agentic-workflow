@@ -31,6 +31,16 @@ Risks introduced by the proposed set, or risks accepted by not acting.
 
 - <Risk> — affects <criterion or constraint> — mitigation: <one-line>
 
+## Risks surfaced (risk-scout)
+
+Filled by the `risk-scout` subagent when consulted (see [`../skills/decide/SKILL.md`](../skills/decide/SKILL.md) Step 1a). Omit the section if the decide skill skipped the risk-scout consult.
+
+| id | risk (one-line) | category | blast radius (H/M/L) | orientation citation | suggested mitigation |
+|---|---|---|---|---|---|
+| <r-1> | <one-line> | <blast | reversibility | dependency | hidden-constraint | second-order> | <H/M/L> | <orientation.md §X line Y> | <one sentence> |
+
+The decider references these by id in its own `## Risks` section if it incorporates them, or in `## Alternatives Considered` if it sets them aside.
+
 ## Human Approval
 
 The user fills this before Act runs. The orchestrator blocks until at least one item is approved or the set is rejected.

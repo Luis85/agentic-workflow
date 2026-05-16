@@ -53,6 +53,26 @@ plugin-v2/
 - **Codex.** Has no native skill or subagent system. It reads `.codex/instructions.md` for default posture and `.codex/workflows/*.md` for task playbooks (one workflow per common task, e.g. one iteration of the loop, producing the daily brief). All substantive rules — phase isolation, gates, evidence — sit in `AGENTS.md` and `docs/method.md`. The workflows reference them; they do not redefine them.
 - **Cursor.** Has a flat rules layer: `.cursor/rules/*.mdc` with frontmatter. The rule is a thin pointer that fires on every prompt (`alwaysApply: true`) and tells Cursor where the real rules live.
 
+## Enacting phases without `/goal:*` commands
+
+Codex and Cursor have no slash-command surface. Their adapters give them the same contract via different mechanics:
+
+| Tool | How a phase is invoked |
+|---|---|
+| Claude Code | The user types `/goal:<phase> <slug>`. The plugin auto-registers from the folder layout. |
+| Codex | The user references the matching workflow in [`.codex/workflows/`](../.codex/workflows/) and asks Codex to follow it. Each workflow file is the slash command's substitute — it scopes context, names the agent to consult, and tells Codex which artifacts to read and write. |
+| Cursor | The user opens the relevant skill at `skills/<phase>/SKILL.md` in the editor and instructs Cursor to follow it for the named goal slug. The `.cursor/rules/goal-loop.mdc` rule keeps the conventions loaded automatically. |
+
+### Concrete recipes
+
+**Codex — drive a full iteration:** open [`.codex/workflows/goal-iteration.md`](../.codex/workflows/goal-iteration.md), confirm the goal slug, and follow the workflow step by step. The workflow names the subagents the operator must roleplay or delegate to.
+
+**Codex — render a daily brief:** open [`.codex/workflows/daily-brief.md`](../.codex/workflows/daily-brief.md). It is the `/goal:brief` equivalent.
+
+**Cursor — create a goal:** open [`templates/goal-state-template.md`](../templates/goal-state-template.md), fill the frontmatter, save as `goals/<your-slug>/goal-state.md`. The `set-goal` skill at [`skills/set-goal/SKILL.md`](../skills/set-goal/SKILL.md) explains the gates; the `goal-critic` agent at [`agents/goal-critic.md`](../agents/goal-critic.md) gives you an adversarial-review checklist to apply before signing the goal gate yourself.
+
+**Cursor — run a phase:** open the matching skill file (for example [`skills/observe/SKILL.md`](../skills/observe/SKILL.md)) and follow its `## What you do, step by step` block as if you were the conductor. Write artifacts into `goals/<slug>/` directly; the skill's contract tells you which file goes where.
+
 ## Drift policy
 
 When [`method.md`](method.md) or `AGENTS.md` changes, the adapters do not need updating. They reference the source of truth by path; the next read picks up the new content.

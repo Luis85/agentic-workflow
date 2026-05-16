@@ -7,7 +7,7 @@ entry_point: true
 
 # Goal Loop — Examples
 
-> Two worked artifact sets, one per common pattern. Each is a snapshot of what `goals/<slug>/` looks like after a real run. The artifacts are illustrative — copy the shape, not the data.
+> Three worked artifact sets, one per common pattern. Each is a snapshot of what `goals/<slug>/` looks like after a real run. The artifacts are illustrative — copy the shape, not the data.
 
 ## Examples
 
@@ -15,6 +15,7 @@ entry_point: true
 |---|---|---|
 | [`issue-resolution/`](issue-resolution/) | One-shot, bounded | [`../docs/examples/issue-resolution.md`](../docs/examples/issue-resolution.md) |
 | [`daily-brief/`](daily-brief/) | Recurring, awareness | [`../docs/examples/daily-brief.md`](../docs/examples/daily-brief.md) |
+| [`policy-review/`](policy-review/) | Non-software walkthrough — public-policy consultation | [`../docs/examples/policy-consultation.md`](../docs/examples/policy-consultation.md) |
 
 Each example folder marks itself with an `EXAMPLE — do not consume` notice. Do not point a live orchestrator at these directories — they are reference shapes, not active goals.
 

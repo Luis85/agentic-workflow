@@ -18,6 +18,9 @@ entry_point: true
 | [`goal-orientation.md`](goal-orientation.md) | Why explicit goals beat implicit ones, what makes an acceptance criterion falsifiable, plus the Goal Quality Checklist. |
 | [`usage-patterns.md`](usage-patterns.md) | The five canonical goal patterns (issue resolution, daily brief, incident triage, release readiness, continuous awareness) with a pattern picker. |
 | [`customizing.md`](customizing.md) | How to extend the plugin in your own project — sources, decision criteria, gate policies, subagents, templates. |
+| [`maintenance.md`](maintenance.md) | How the plugin maintainer keeps the baseline healthy — versioning, deprecation, schema evolution, multi-tool drift, security cadence, contribution model, EOL. |
+| [`improvement-strategy.md`](improvement-strategy.md) | Maintainer-facing forward-looking strategy — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. |
+| [`automation-spec.md`](automation-spec.md) | **Spec** (implementation deferred) for the lint / verify / validate / format / spell-check / security / self-application pipeline that gates every PR touching `plugin-v2/**`. |
 | [`tool-adapters.md`](tool-adapters.md) | How the same plugin serves Claude Code, Codex, and Cursor through thin adapters. |
 | [`examples/issue-resolution.md`](examples/issue-resolution.md) | Narrative walkthrough — one-shot issue resolution end-to-end. |
 | [`examples/daily-brief.md`](examples/daily-brief.md) | Narrative walkthrough — recurring daily brief end-to-end. |
@@ -32,6 +35,9 @@ entry_point: true
 - **Brand new to the plugin.** Read `method.md`, then `glossary.md` (5 minutes), then pick a pattern in `usage-patterns.md`, then read the example that matches.
 - **Need OODA context.** Read `ooda-foundations.md` first, then `method.md`.
 - **Want to extend the plugin.** Read `method.md` to lock in the contract, then `customizing.md`. For recurring runs see `cadence-recipes.md`. For hooks that surface state see `hooks-recipes.md`.
+- **Maintaining the plugin itself.** Read `maintenance.md` — versioning, deprecation windows, schema migrations, adapter parity, security cadence, contribution model, and EOL signalling.
+- **Improving the plugin (forward-looking).** Read `improvement-strategy.md` — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. Companion to `maintenance.md`.
+- **Wiring the quality pipeline.** Read `automation-spec.md` — the contract every PR-blocking lint / verify / validate / format / spell-check / security script must satisfy. Implementation lands in a follow-up PR; the spec is the acceptance contract.
 - **Adopting the plugin in Codex or Cursor.** Read `tool-adapters.md` and the adapter folders ([`.codex/`](../.codex/), [`.cursor/rules/`](../.cursor/rules/)).
 - **Loop stuck or behaving weirdly.** Open `troubleshooting.md`.
 

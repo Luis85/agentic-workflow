@@ -33,7 +33,7 @@ The chain mirrors the transparency contract in [`../../memory/constitution.md`](
    - Actions — every `actions/<a-id>.md` listed in the iteration's act row(s).
    - Review — the `reviews/<iso-timestamp>.md` referenced by the iteration's review row.
 4. **Walk the chain backwards from the review verdict, criterion by criterion.** For each numbered acceptance criterion:
-   - Verdict — read the per-criterion verdict from the review (`met` / `partial` / `unmet` / `unknown`) plus the actions or observations it cites as evidence.
+   - Verdict — read the per-criterion verdict from the review (`met` / `partial` / `unmet` / `blocked`) plus the actions or observations it cites as evidence.
    - Evidence — for every cited action, read `actions/<a-id>.md` and link to its `## Result` / `## Evidence` section.
    - Decision — the action's parent decision item in the decision set (and the `## Human Approval` line that approved it).
    - Orientation claim — the bullet in `orientation.md` (or the archived copy) the decision cited as rationale.

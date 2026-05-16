@@ -39,6 +39,14 @@ Read `goals/<slug>/goal-state.md`. Confirm:
 - `goals/<slug>/orientation.md` exists. If missing, route to [`orient`](../orient/SKILL.md).
 - Read the `act_gate` value from frontmatter (`always` / `low-risk-auto` / `never`) — you will use it at the act gate in Step 4.
 
+### Step 1a — Optional pre-decide risk scouting
+
+Before dispatching the `decider`, optionally dispatch the [`risk-scout`](../../agents/risk-scout.md) subagent. The risk-scout reads orientation + history + prior reviews and emits a structured `## Risks surfaced` block covering five categories: blast radius, reversibility traps, dependency fragility, hidden constraints, second-order effects.
+
+Default policy: dispatch risk-scout when the goal's `act_gate` is `always` or the goal carries explicit irreversibility flags in constraints; skip when `act_gate: never` (decisions are not executed) or when the orientation declares no candidate actions need ranking.
+
+When risk-scout runs, pass its findings into the decider's context block (Step 2) so the decider can cite them in its rationale. The risk-scout never proposes actions; the decider remains the only writer of `decisions.md`.
+
 ### Step 2 — Dispatch the decider subagent
 
 Dispatch a single `decider` per [`../../agents/decider.md`](../../agents/decider.md). Include the following context block:

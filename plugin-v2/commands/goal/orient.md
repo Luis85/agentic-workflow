@@ -24,7 +24,7 @@ Run the **Orient** phase of the Goal Loop.
    - Reads the prior `orientation.md` (if any) and any relevant history under `goals/<slug>/archive/`.
    - Dispatches the `orienter` subagent to synthesise: what changed, what it means against the goal's acceptance criteria, what is now uncertain, and which assumptions have been falsified.
    - The `orienter` archives the prior synthesis to `goals/<slug>/archive/orientation-<iso-timestamp>.md` then writes the refreshed `goals/<slug>/orientation.md`.
-   - When the goal opted into **Parallel-observer dedup**, the orienter surfaces duplicate signals before emitting the synthesis (or the `signal-deduper` subagent is consulted between Observe and Orient — see [`../../agents/signal-deduper.md`](../../agents/signal-deduper.md)).
+   - When the goal opted into **Parallel-observer dedup**, the orienter surfaces duplicate signals before emitting the synthesis (the `signal-deduper` subagent is consulted at Observe fan-in — see [`../../skills/observe/SKILL.md`](../../skills/observe/SKILL.md) §"Step 4a — Optional cross-source dedup (parallel observers only)").
    - On completion, the skill dispatches `goal-orchestrator` to set `current_phase: decide` and append a `## History` row citing the orientation timestamp.
 4. **`/goal:orient` writes nothing to `goal-state.md`**; state transitions are owned by `goal-orchestrator` and dispatched by the `orient` skill.
 5. Print a summary: key shifts since the last orientation, open uncertainties, and the next recommended command (`/goal:decide <slug>`).

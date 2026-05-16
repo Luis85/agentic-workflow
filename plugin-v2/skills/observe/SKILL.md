@@ -82,6 +82,12 @@ Wait for every dispatched observer to complete. Then:
 
 Do not edit the observation artifacts themselves. They are the observers' files.
 
+### Step 4a — Optional cross-source dedup (parallel observers only)
+
+When the iteration ran N ≥ 2 observers in parallel and the goal opted into `parallel_observe: true`, optionally dispatch the [`signal-deduper`](../../agents/signal-deduper.md) subagent. It reads each per-source `observations/<iso-timestamp>--<src-id>.md` file for the current iteration, emits a deduped + source-attributed `observations/<iso-timestamp>--_merged.md`, and surfaces cross-source conflicts as a separate block without resolving them (resolution is the orienter's job).
+
+Skip when only one observer ran, or when the goal explicitly disables dedup (`parallel_observe: false`). The orienter receives both the per-source files and the merged view; the dedup file is supplementary, not a replacement.
+
 ### Step 5 — Update state
 
 Dispatch the `goal-orchestrator` subagent to:

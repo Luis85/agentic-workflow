@@ -10,7 +10,7 @@ Entry point for Claude Code in the `goal-loop` plugin.
 
 ## What this is
 
-The **Goal Loop** plugin — a goal-bounded OODA loop for any decision or delivery cycle. Drops six specialist subagents, seven skills, and a `/goal:*` slash-command namespace into your project. Domain-agnostic.
+The **Goal Loop** plugin — a goal-bounded OODA loop for any decision or delivery cycle. Drops nine specialist subagents (one orchestrator + five phase agents + three consult-only), nine skills, twelve slash commands, eleven templates, and a `/goal:*` slash-command namespace into your project. Domain-agnostic.
 
 The method's authoritative definition is [`docs/method.md`](docs/method.md). Read it before deviating from the loop.
 
@@ -19,7 +19,7 @@ The method's authoritative definition is [`docs/method.md`](docs/method.md). Rea
 Two equivalent entry points:
 
 - **Conversational (recommended):** Say *"set up a goal loop"*, *"run an OODA loop on X"*, or *"kick off a daily brief"* — the [`goal-loop`](skills/goal-loop/SKILL.md) skill gates with `AskUserQuestion` and dispatches the right `/goal:*` command per phase.
-- **Manual:** Drive the slash commands in order — `/goal:start`, `/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`. Or `/goal:run` for the full iteration end-to-end. Inspect with `/goal:status`. Close with `/goal:close`.
+- **Manual:** Drive the slash commands in order — `/goal:start`, `/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`. Or `/goal:run` for the full iteration end-to-end. Inspect with `/goal:status` or `/goal:trace`. Amend with `/goal:amend`. Render a brief with `/goal:brief`. Close with `/goal:close`.
 
 State lives at `goals/<slug>/goal-state.md`. The orchestrator updates it on phase completion — don't edit it by hand mid-iteration.
 
@@ -38,3 +38,17 @@ State lives at `goals/<slug>/goal-state.md`. The orchestrator updates it on phas
 - Don't invent acceptance criteria. If the user didn't supply one, the `set-goal` skill must elicit it.
 - Don't introduce software-specific terms into the prompts or templates. The method is domain-agnostic.
 - Don't expand the plugin with new phase agents or new state-file fields without amending [`docs/method.md`](docs/method.md) and the constitution.
+
+## Further docs
+
+Beyond the primary context above, the plugin ships:
+
+- [`docs/glossary.md`](docs/glossary.md) — 5-minute orientation for domain-neutral readers.
+- [`docs/troubleshooting.md`](docs/troubleshooting.md) — problem → cause → fix for common blockers.
+- [`docs/usage-patterns.md`](docs/usage-patterns.md) — the canonical five (six with policy-consultation) patterns the loop drives.
+- [`docs/customizing.md`](docs/customizing.md) — how adopters extend without forking the baseline.
+- [`docs/tool-adapters.md`](docs/tool-adapters.md) — Claude Code / Codex / Cursor adapter contract.
+- [`docs/hooks-recipes.md`](docs/hooks-recipes.md) — opt-in Claude Code hook recipes that surface loop state.
+- [`docs/cadence-recipes.md`](docs/cadence-recipes.md) — cron / Actions / systemd recipes for recurring runs.
+- [`docs/maintenance.md`](docs/maintenance.md) — for the plugin maintainer.
+- [`docs/improvement-strategy.md`](docs/improvement-strategy.md) — forward-looking direction for the plugin.

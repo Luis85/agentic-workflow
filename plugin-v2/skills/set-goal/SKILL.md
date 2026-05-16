@@ -66,6 +66,8 @@ For each acceptance criterion the user offered:
    - Show the criterion verbatim.
    - Explain in one line why it is not falsifiable (e.g., "no threshold", "no observer-visible signal", "vague verb").
    - Offer one or two reframed candidates as multi-choice options, plus a free-text "Other".
+
+   3a. **When a criterion fails twice** (the user has tried to sharpen it once and it still does not pass) — invoke the [`acceptance-criteria-helper`](../acceptance-criteria-helper/SKILL.md) skill on the specific failing criterion. The helper applies a structured rubric and produces an amend-ready criterion block. Carry the result back into the clarity-gate loop; do not skip the gate.
 3. Do not proceed to Round C until every criterion passes the gate.
 
 Record borderline cases in a `## Open Questions` section temporarily so the user knows what was tightened.
@@ -80,6 +82,17 @@ Read [`../../templates/goal-state-template.md`](../../templates/goal-state-templ
 In create mode, ensure the parent directory `goals/<slug>/` exists; create it.
 
 In amend mode, **preserve `## History` verbatim** and update only the body sections affected by the amendment. Bump `updated_at`. Do not change `slug`, `created_at`, or `iteration` (the orchestrator manages iteration). If the user requested amendments to acceptance criteria, re-run Step 3 on the new criteria.
+
+### Step 4.5 — Adversarial review (optional)
+
+Before surfacing the goal gate, optionally dispatch the [`goal-critic`](../../agents/goal-critic.md) subagent on the drafted `goal-state.md`. The critic returns a numbered findings list with severities (`blocker` / `should-fix` / `nit`) covering intent, constraints, acceptance criteria (against the five-item falsifiability rubric), observe sources, act-gate policy, and mode/cadence coherence. Surface the findings to the user via `AskUserQuestion`:
+
+- `Apply all blocker + should-fix findings` (Recommended when any blocker is present) — loop back to the relevant intake round to revise.
+- `Apply blockers only` — same loop, narrower scope.
+- `Acknowledge and proceed` — record the surfaced nits as `## Open Questions` and continue to Step 5.
+- `Skip adversarial review` — proceed without dispatching the critic; record the skip in `## Open Questions`.
+
+The critic is consult-only and never edits the goal. The decision to incorporate findings is the user's; you carry it into Step 5.
 
 ### Step 5 — Goal gate (final sign-off)
 
