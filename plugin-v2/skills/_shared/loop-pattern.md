@@ -57,8 +57,8 @@ After Review (`review-loop`), `loop-reviewer` reports one of four outcomes. Ever
 | Outcome | Meaning | What the conductor does |
 |---|---|---|
 | **continue** | Acceptance criteria not yet met; the loop should iterate. | Dispatch `goal-orchestrator` to bump `iteration`, set `current_phase: observe`, append a `## History` entry, then either dispatch the next iteration (if cadence is "immediate") or pause for cadence (if recurring on a schedule). |
-| **close-met** | Acceptance criteria are satisfied. | Dispatch `goal-orchestrator` to set `status: done`, leave `current_phase` as `review`, append a closing `## History` entry. Report the closing summary to the user. |
-| **close-abandon** | Goal no longer worth pursuing. | Dispatch `goal-orchestrator` to set `status: cancelled`, append a `## History` entry that captures the abandonment rationale verbatim from the review. Report the closure to the user. |
+| **close-met** | Acceptance criteria are satisfied. | Dispatch `goal-orchestrator` to set `status: done`, set `current_phase: closed` (the canonical terminal phase per the schema), append a closing `## History` entry. Report the closing summary to the user. |
+| **close-abandon** | Goal no longer worth pursuing. | Dispatch `goal-orchestrator` to set `status: cancelled`, set `current_phase: closed`, append a `## History` entry that captures the abandonment rationale verbatim from the review. Report the closure to the user. |
 | **amend** | Goal definition needs revision before the loop can continue. | Gate with the user via `AskUserQuestion` to confirm the proposed amendment. On confirmation, dispatch `set-goal` in amend mode against the same slug; it updates the relevant body sections and `goal-orchestrator` appends a `## History` entry recording the amendment. Then offer to resume from Observe. |
 
 The conductor never invents a fifth outcome. If `loop-reviewer` returns something ambiguous, escalate to the user as a clarification rather than guessing.

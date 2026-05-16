@@ -26,7 +26,7 @@ The chain mirrors the transparency contract in [`../../memory/constitution.md`](
    - Pull `## Acceptance Criteria` verbatim (numbered).
    - Pull every `## History` row whose `iteration` matches the target, in chronological order — these point at the artifacts for this iteration.
 3. **Locate the iteration's artifacts** from the `## History` rows and the on-disk layout:
-   - Observations — every `observations/<iso-timestamp>--*.md` referenced by the iteration's observe row(s); include `observations/<iso-timestamp>_merged.md` if the orienter merged multiple.
+   - Observations — every `observations/<iso-timestamp>--<src-id>.md` referenced by the iteration's observe row(s); include `observations/<iso-timestamp>--_merged.md` (note the double-dash prefix, matching the canonical pattern in [`../../agents/signal-deduper.md`](../../agents/signal-deduper.md)) when the `signal-deduper` ran at fan-in.
    - Orientation — the `orientation.md` row's artifact. If a later iteration overwrote it, fall back to `archive/orientation-<iso-timestamp>.md` named in the row.
    - Decision set — the block inside `decisions.md` whose set-id matches the iteration's decide row.
    - Approval record — the `## Human Approval` sub-block of that decision set (act-gate record).
