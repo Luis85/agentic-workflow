@@ -26,7 +26,7 @@ Run the **Act** phase of the Goal Loop.
 3. Invoke the [`act`](../../skills/act/SKILL.md) skill. The skill:
    - Reads the approved action subset from the `## Human Approval` section of the latest decision set in `decisions.md`.
    - For an independent action set, dispatches one `actor` subagent per action in parallel; for a dependent chain, dispatches sequentially.
-   - Each `actor` executes its assigned action and writes `goals/<slug>/actions/<action-id>.md` recording: what was done, what changed, what was skipped, exit status, side-effects, and any artifact paths produced.
+   - Each `actor` executes its assigned action and writes `goals/<slug>/actions/iter-<n>/<action-id>.md` recording: what was done, what changed, what was skipped, exit status, side-effects, and any artifact paths produced. The `iter-<n>/` namespace prevents recurring goals from overwriting prior-iteration evidence.
    - The skill reduces per-actor outputs into a per-iteration summary and (via the decider's template contract) marks each approved item `done` / `partial` / `stopped` / `blocked` / `failed` with a link to its action file.
    - The skill respects each action's `reversible` flag — irreversible actions that have not been explicitly confirmed at the act gate abort with a clear error if encountered, not proceed.
 4. The `act` skill dispatches `goal-orchestrator` to set `current_phase: review` and append a fan-in `## History` row listing the executed action IDs. The `/goal:act` command itself writes nothing to `goal-state.md`.

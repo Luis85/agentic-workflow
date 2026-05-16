@@ -123,7 +123,10 @@ Present a one-screen summary of the drafted (or amended) goal to the user via `A
 - `Edit a section` (free-text in "Other" — name the section).
 - `Discard` — delete the draft (create mode) or revert (amend mode); exit.
 
-On sign-off, set `goal_signed_off: true` and `status: active` in the frontmatter. Bump `updated_at`.
+On sign-off:
+
+- **Create mode** — set `goal_signed_off: true` and `status: active` in the frontmatter. Bump `updated_at`. These are both creation-time transitions explicitly permitted to `set-goal` per the ownership matrix in [`../_shared/goal-state.md`](../_shared/goal-state.md) §"Ownership matrix".
+- **Amend mode** — set `goal_signed_off: true` (re-affirmed on goal-gate re-sign) and bump `updated_at`. **Do not touch `status`.** `status` is orchestrator-owned for every transition after creation (`paused | blocked | active resume | done | cancelled`); flipping it to `active` here would silently resume a `paused` or `blocked` goal as a side effect of editing scope, bypassing the orchestrator's resume contract ([`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Re-entry / resume rules"). The downstream `goal-orchestrator` dispatch from [`/goal:amend`](../../commands/goal/amend.md) Step 5 (or the revive-via-amend branch which explicitly flips `status: done | cancelled → active`) owns the status transition; `set-goal` leaves it untouched.
 
 ### Step 6 — Hand back to the conductor
 

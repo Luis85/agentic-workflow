@@ -27,7 +27,7 @@ Contract you enforce:
 | 1 | Observe | `observer` × N | [`observe`](../observe/SKILL.md) | `observations/<iso-timestamp>[-<source>].md` |
 | 2 | Orient | `orienter` | [`orient`](../orient/SKILL.md) | `orientation.md` (refreshed) |
 | 3 | Decide | `decider` | [`decide`](../decide/SKILL.md) | `decisions.md` (appended) |
-| 4 | Act | `actor` × M | [`act`](../act/SKILL.md) | `actions/<action-id>.md` |
+| 4 | Act | `actor` × M | [`act`](../act/SKILL.md) | `actions/iter-<n>/<action-id>.md` |
 | 5 | Review | `loop-reviewer` | [`review-loop`](../review-loop/SKILL.md) | `reviews/<iso-timestamp>.md` |
 
 Loop closure outcomes from Review: `continue` (re-enter Observe), `close-met` (status done), `close-abandon` (status cancelled), `amend` (route through `set-goal` in amend mode then resume Observe). All four are handled by `loop-pattern.md` §"The four loop outcomes".

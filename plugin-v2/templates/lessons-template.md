@@ -29,7 +29,7 @@ At least one item. Each item cites the artifact + the loop-reviewer verdict that
 
 - <Pattern that cost time or accuracy> — see `goals/<goal-slug>/reviews/<timestamp>.md` verdict `<met|partial|unmet|blocked>`.
 - <Source that turned out to be uninformative> — see `goals/<goal-slug>/orientation.md` open questions.
-- <Action that needed unplanned rework> — see `goals/<goal-slug>/actions/<id>.md`.
+- <Action that needed unplanned rework> — see `goals/<goal-slug>/actions/iter-<n>/<id>.md`.
 
 ## What we would change about the goal definition
 

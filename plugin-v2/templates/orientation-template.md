@@ -71,7 +71,7 @@ Skip this section verbatim on iteration 1 (no prior decisions exist).
 
 Mid-iteration feedback. For multi-action decision sets, when `actor` completes an action before the remainder run, record here how its result re-shapes orientation **inside the same iteration**. Lets the orienter re-run mid-iteration (see [`../skills/_shared/loop-pattern.md`](../skills/_shared/loop-pattern.md)) and the decider re-rank the remaining proposals against fresh evidence.
 
-- **Action `<a-id>` result:** <one-line summary — status, observed effect, evidence ref under `actions/<a-id>.md`>
+- **Action `<a-id>` result:** <one-line summary — status, observed effect, evidence ref under `actions/iter-<n>/<a-id>.md`>
   - **Re-shapes orientation:** <which Signal Map row, Contradiction, or Open Question this moves — and how>
 
 Leave empty (or remove the bullets) when the decision set has only one action, or when no action has yet returned in the current iteration.

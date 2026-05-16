@@ -15,7 +15,7 @@ The chain mirrors the transparency contract in [`../../memory/constitution.md`](
 - [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — gating, escalation, and the four loop outcomes.
 - [`../_shared/goal-state.md`](../_shared/goal-state.md) — the state-file schema and the ownership matrix that says which artifact owns which claim.
 - The target goal's `goals/<slug>/goal-state.md` — frontmatter (`iteration`, `status`), `## Acceptance Criteria`, and `## History` (the row index for the iteration in question).
-- Every artifact under `goals/<slug>/` for the target iteration: `observations/<iso-timestamp>--<src-id>.md` (and `observations/<iso-timestamp>_merged.md` if present), `orientation.md` (or the archived version `archive/orientation-<iso-timestamp>.md` if a later iteration overwrote it), the decision-set block in `decisions.md` for this iteration, each `actions/<a-id>.md` executed, and the review at `reviews/<iso-timestamp>.md`.
+- Every artifact under `goals/<slug>/` for the target iteration: `observations/<iso-timestamp>--<src-id>.md` (and `observations/<iso-timestamp>_merged.md` if present), `orientation.md` (or the archived version `archive/orientation-<iso-timestamp>.md` if a later iteration overwrote it), the decision-set block in `decisions.md` for this iteration, each `actions/iter-<n>/<a-id>.md` executed, and the review at `reviews/<iso-timestamp>.md`.
 
 ## What you do, step by step
 
@@ -30,11 +30,11 @@ The chain mirrors the transparency contract in [`../../memory/constitution.md`](
    - Orientation — the `orientation.md` row's artifact. If a later iteration overwrote it, fall back to `archive/orientation-<iso-timestamp>.md` named in the row.
    - Decision set — the block inside `decisions.md` whose set-id matches the iteration's decide row.
    - Approval record — the `## Human Approval` sub-block of that decision set (act-gate record).
-   - Actions — every `actions/<a-id>.md` listed in the iteration's act row(s).
+   - Actions — every `actions/iter-<n>/<a-id>.md` listed in the iteration's act row(s).
    - Review — the `reviews/<iso-timestamp>.md` referenced by the iteration's review row.
 4. **Walk the chain backwards from the review verdict, criterion by criterion.** For each numbered acceptance criterion:
    - Verdict — read the per-criterion verdict from the review (`met` / `partial` / `unmet` / `blocked`) plus the actions or observations it cites as evidence.
-   - Evidence — for every cited action, read `actions/<a-id>.md` and link to its `## Result` / `## Evidence` section.
+   - Evidence — for every cited action, read `actions/iter-<n>/<a-id>.md` and link to its `## Result` / `## Evidence` section.
    - Decision — the action's parent decision item in the decision set (and the `## Human Approval` line that approved it).
    - Orientation claim — the bullet in `orientation.md` (or the archived copy) the decision cited as rationale.
    - Observations — every observation signal the orientation cited (file + signal index).
@@ -44,7 +44,7 @@ The chain mirrors the transparency contract in [`../../memory/constitution.md`](
    ## Criterion #<n> — <criterion headline>
 
    Verdict (reviews/<iso-timestamp>.md): <met | partial | unmet | blocked>
-   ↑ cited evidence: actions/<a-id>.md §Result
+   ↑ cited evidence: actions/iter-<n>/<a-id>.md §Result
      ↑ approved decision: decisions.md set#<set-id> item#<i> (approved <utc> by <approver>)
        ↑ orientation claim: orientation.md §<section> — "<quoted bullet>"
          ↑ observations: observations/<iso-timestamp>--<src-id>.md §signal#<j>, ...

@@ -197,7 +197,7 @@ Documented in dependency order. Each entry follows the same shape: purpose, live
 ### 11. ActionSpec
 
 - **Purpose** — Pre-execution specification for one approved action. The actor follows it verbatim and records deviations in the corresponding ActionLog. Optional but recommended for any non-trivial or irreversible action.
-- **Lives at** — `goals/<slug>/actions/<a-id>-spec.md` (or co-located with the ActionLog at adopter discretion).
+- **Lives at** — `goals/<slug>/actions/iter-<n>/<a-id>-spec.md` (or co-located with the ActionLog at adopter discretion). Namespaced under `iter-<n>/` so recurring goals with repeating action ids do not overwrite prior-iteration specs.
 - **Owned by** — Written verbatim from the approved Decision by the actor at dispatch (or by the `decide` skill when it scaffolds specs ahead of Act).
 - **Shape** — Frontmatter (`goal_slug`, `iteration`, `action_id`, `reversible`) + body sections `## Goal Of Action`, `## Steps` (ordered, verb + object), `## Expected Outcome`, `## Rollback Plan` (required when `reversible: N`), `## Verification`. Template: [`templates/action-spec-template.md`](../templates/action-spec-template.md).
 - **Transitions** — Written once per action. Never edited after Act starts — deviations land in the ActionLog instead.
@@ -206,7 +206,7 @@ Documented in dependency order. Each entry follows the same shape: purpose, live
 ### 12. ActionLog
 
 - **Purpose** — Execution record for one action: what was approved, what was done, what was skipped, what was verified, what evidence exists. One file per executed action.
-- **Lives at** — `goals/<slug>/actions/<action-id>.md`.
+- **Lives at** — `goals/<slug>/actions/iter-<n>/<action-id>.md`. Namespaced under `iter-<n>/` so recurring goals reusing `a-1`, `a-2`, … each cycle do not overwrite prior-iteration evidence (which would break `## History` row links and the trace/export immutability contract).
 - **Owned by** — [`actor`](../agents/actor.md). Single writer per action. Parallel-capable: one actor per Decision when `parallel_act` is on.
 - **Shape** — Frontmatter (`goal_slug`, `iteration`, `action_id`, `started_at`, `ended_at`, `status`) + body sections `## What Was Approved`, `## What Was Done`, `## What Was Skipped`, `## Verification Results`, `## Diff / Evidence`, `## Follow-ups`. Template: [`templates/action-log-template.md`](../templates/action-log-template.md).
 - **Transitions** — Written once per action. `status:` is terminal at write time — one of `done` | `partial` | `stopped` | `blocked` | `failed`.

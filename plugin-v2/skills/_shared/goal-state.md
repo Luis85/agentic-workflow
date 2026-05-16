@@ -171,7 +171,7 @@ Per-goal artifact inventory under `goals/<slug>/`:
 - **`observations/<iso-timestamp>.md`** — observer artifacts. Owned by `observer`.
 - **`orientation.md`** — current synthesis. Owned by `orienter`; prior versions archive under `archive/`.
 - **`decisions.md`** — appended decision sets. Owned by `decider` + `decide` skill (`## Human Approval` only).
-- **`actions/<id>.md`** — action logs. Owned by `actor`.
+- **`actions/iter-<n>/<id>.md`** — action logs, namespaced by iteration so recurring goals with repeating action ids (`a-1`, `a-2`, …) do not overwrite prior-iteration evidence. Owned by `actor`.
 - **`reviews/<iso-timestamp>.md`** — iteration reviews. Owned by `loop-reviewer`.
 - **`brief.md`** — recurring goal brief (recurring goals only). Owned by `/goal:brief`.
 - **`health.md`** — per-goal observability record. Owned by `goal-orchestrator`. Refreshed on every phase transition. Read by `/goal:status` and external SRE / observability tooling. Schema: [`templates/health-template.md`](../../templates/health-template.md).

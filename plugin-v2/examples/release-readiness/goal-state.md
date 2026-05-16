@@ -98,7 +98,7 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 | 1 | observe | 2026-03-12T09:00:00Z | 2026-03-12T09:20:00Z | observations captured across 3 sources | [observations/2026-03-12T09-00-00--ci-status.md](observations/2026-03-12T09-00-00--ci-status.md), [observations/2026-03-12T09-00-00--changelog.md](observations/2026-03-12T09-00-00--changelog.md), [observations/2026-03-12T09-00-00--open-issues.md](observations/2026-03-12T09-00-00--open-issues.md) |
 | 1 | orient | 2026-03-12T09:20:00Z | 2026-03-12T09:40:00Z | orientation refreshed | orientation.md |
 | 1 | decide | 2026-03-12T09:40:00Z | 2026-03-12T10:00:00Z | 4-item decision set proposed; release captain approved with one edit on a-3 | decisions.md#ds-iter1-2026-03-12T10-00-00 |
-| 1 | act | 2026-03-12T10:00:00Z | 2026-03-12T10:50:00Z | 4 actions executed; CI green on retry, changelog completed, approvers pinged, runbook PR filed | [actions/a-1.md](actions/a-1.md), [actions/a-2.md](actions/a-2.md), `actions/a-3.md`, `actions/a-4.md` |
+| 1 | act | 2026-03-12T10:00:00Z | 2026-03-12T10:50:00Z | 4 actions executed; CI green on retry, changelog completed, approvers pinged, runbook PR filed | [actions/iter-1/a-1.md](actions/iter-1/a-1.md), [actions/iter-1/a-2.md](actions/iter-1/a-2.md), `actions/iter-1/a-3.md`, `actions/iter-1/a-4.md` |
 | 1 | review | 2026-03-12T10:50:00Z | 2026-03-12T11:00:00Z | continue | reviews/2026-03-12T11-00-00.md |
 | 2 | observe | _(scheduled)_ | _(scheduled)_ | _pending — re-observe sign-off ledger + runbook PR merge state_ | _pending_ |
 

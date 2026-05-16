@@ -63,7 +63,7 @@ One-line per criterion. Full EARS wording and the rubric trail live at [`accepta
 
 - **Risk:** Maintainer-on-rota unavailable during the one-working-day window → criterion #3 slips → goal misses the constraint. → **Mitigation:** Iteration-1 review flagged a 4-hour merge-window watch; [`lessons.md`](lessons.md) recommends naming a specific maintainer instead of "rota" on the next similar goal.
 - **Risk:** Crawl-log source target points at a directory with mixed dates → observation captures stale 404s alongside fresh ones → orientation over-counts the broken set. → **Mitigation:** Observer filtered mid-scan during iter 1; carry-over recommends a date-bounded glob. See [`observe-source-datasheets/inbox-datasheet.md`](observe-source-datasheets/inbox-datasheet.md) §Coverage.
-- **Risk:** A `--dry-run` skip on the redirect refresh writes broken targets to `redirects.yaml` → reverse damage. → **Mitigation:** Decision spec on `a-1` requires `--dry-run` first; actor logged the dry-run output before live edit. See [`../issue-resolution/actions/a-1.md`](../issue-resolution/actions/a-1.md).
+- **Risk:** A `--dry-run` skip on the redirect refresh writes broken targets to `redirects.yaml` → reverse damage. → **Mitigation:** Decision spec on `a-1` requires `--dry-run` first; actor logged the dry-run output before live edit. See [`../issue-resolution/actions/iter-1/a-1.md`](../issue-resolution/actions/iter-1/a-1.md).
 
 ## Dependencies
 

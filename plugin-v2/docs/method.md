@@ -44,7 +44,7 @@ Each loop iteration runs through the seven values of the `current_phase` enum. T
 | `observe` | `observer` subagent (×N parallel) | `observer` | `observations/<iso-timestamp>.md` |
 | `orient` | `orienter` subagent | `orienter` | `orientation.md` (refreshed) |
 | `decide` | `decider` subagent | `decider` | `decisions.md` (appended) |
-| `act` | `actor` subagent (×M parallel) | `actor` | `actions/<id>.md` |
+| `act` | `actor` subagent (×M parallel) | `actor` | `actions/iter-<n>/<id>.md` |
 | `review` | `loop-reviewer` subagent | `loop-reviewer` | `reviews/<iso-timestamp>.md` |
 | `closed` | `goal-orchestrator` | `goal-orchestrator` | none — `## History` row records closure in `goal-state.md` |
 
@@ -214,7 +214,8 @@ goals/<slug>/
 ├── orientation.md           # current synthesis (overwritten each iteration; history in archive/)
 ├── decisions.md             # appended log of decision sets
 ├── actions/
-│   └── <action-id>.md       # one file per executed action set
+│   └── iter-<n>/
+│       └── <action-id>.md   # one file per executed action; namespaced by iteration to prevent overwrite of prior cycles when action ids repeat (a-1, a-2, …)
 ├── reviews/
 │   └── 2026-05-16T10-30-00.md
 ├── brief.md                 # current brief (recurring goals only)

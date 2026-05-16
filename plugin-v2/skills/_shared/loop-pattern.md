@@ -95,7 +95,7 @@ If the user redefines the goal mid-loop conversationally ("actually, I also want
 Failures fall into three categories. Handle each explicitly.
 
 - **Subagent error** (the phase agent crashed, timed out, or returned a malformed artifact). Re-dispatch once with the failure context as additional input. If it fails again, dispatch `goal-orchestrator` to set `status: blocked` with the error message in the latest `## History` entry, then surface the failure to the user and ask for direction.
-- **Per-action failure during Act** (one of M parallel actors fails while siblings succeed). Do not block siblings. Record the failure inside the per-action artifact (`actions/<action-id>.md`) and surface the failure summary to the user at the Review gate. The `loop-reviewer` will decide whether the failure blocks acceptance.
+- **Per-action failure during Act** (one of M parallel actors fails while siblings succeed). Do not block siblings. Record the failure inside the per-action artifact (`actions/iter-<n>/<action-id>.md`) and surface the failure summary to the user at the Review gate. The `loop-reviewer` will decide whether the failure blocks acceptance.
 - **State drift** (state-file claims one phase, on-disk artifacts disagree, or the iteration counter is out of sync). Stop. Show the user the discrepancy in a single message and ask whether to trust the state-file, trust the artifacts, or pause for manual fix. Never auto-reconcile.
 
 ## Re-entry / resume rules

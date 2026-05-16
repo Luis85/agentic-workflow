@@ -182,7 +182,7 @@ The constitution's [Article II §4 (canonical enum lock)](../memory/constitution
 |---|---|---|---|
 | `status` | `draft` \| `active` \| `paused` \| `blocked` \| `done` \| `cancelled` | §"Status state machine" above | `goal-state.md` frontmatter |
 | `current_phase` | `scope` \| `observe` \| `orient` \| `decide` \| `act` \| `review` \| `closed` | §"`current_phase` enum" above | `goal-state.md` frontmatter |
-| Action-log `status` | `done` \| `partial` \| `stopped` \| `blocked` \| `failed` | [`../templates/action-log-template.md`](../templates/action-log-template.md) §"Status enum — canonical boundaries" | `actions/<id>.md` frontmatter, `## History` rows |
+| Action-log `status` | `done` \| `partial` \| `stopped` \| `blocked` \| `failed` | [`../templates/action-log-template.md`](../templates/action-log-template.md) §"Status enum — canonical boundaries" | `actions/iter-<n>/<id>.md` frontmatter, `## History` rows |
 | Per-criterion `verdict` | `met` \| `partial` \| `unmet` \| `blocked` | §"Per-criterion verdicts" above | Review files |
 | Loop-closure `outcome` | `continue` \| `close-met` \| `close-abandon` \| `amend` | §"Loop closure outcomes" above | Review files, `## History` rows |
 | `reversible` | `Y` \| `N` | [`../agents/decider.md`](../agents/decider.md) §"Procedure" | Decision proposals, `decisions.md` |

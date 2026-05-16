@@ -99,7 +99,7 @@ This is a recurring goal with no terminal closure expected. Per-iteration criter
 | 1 | orient | 2026-05-04T07:25:00Z | 2026-05-04T07:40:00Z | orientation refreshed (first running synthesis baseline) | orientation.md |
 | 1 | decide | 2026-05-04T07:40:00Z | 2026-05-04T07:50:00Z | 3-item proposed-escalation set; all gated `human-decide` | decisions.md#ds-iter1-2026-05-04T07-50-00 |
 | 1 | brief | 2026-05-04T07:50:00Z | 2026-05-04T07:55:00Z | brief.md rendered from orientation + decision set; archived to archive/brief/2026-05-04.md | `brief.md` |
-| 1 | act | 2026-05-04T07:55:00Z | 2026-05-04T08:00:00Z | no loop action — human dispositions recorded in brief.md `## Decisions taken` | `actions/a-2.md` |
+| 1 | act | 2026-05-04T07:55:00Z | 2026-05-04T08:00:00Z | no loop action — human dispositions recorded in brief.md `## Decisions taken` | `actions/iter-1/a-2.md` |
 | 1 | review | 2026-05-04T08:00:00Z | 2026-05-04T08:00:30Z | continue | reviews/2026-05-04T08-00-00.md |
 | 2 | observe | _(scheduled 2026-05-11T07:00:00Z)_ | _(scheduled)_ | _pending — prior-brief observer now has iteration-1 brief to read_ | _pending_ |
 

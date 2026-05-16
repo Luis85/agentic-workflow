@@ -55,7 +55,7 @@ Confirm before starting:
 
 - For each approved proposal, spawn one actor (parallel where actions are independent).
 - Each actor copies its approved action verbatim from the decision set, executes the smallest steps that complete it, logs each step with timestamp and result.
-- Each actor writes `goals/<slug>/actions/<action-id>.md` shaped per [`../../templates/action-log-template.md`](../../templates/action-log-template.md). Status is one of the canonical action-log enum values: `done | partial | stopped | blocked | failed` (with `failed` reserved for actions that executed but did not achieve their effect — distinct from `stopped`, which signals a boundary the actor refused to cross, and `blocked`, which signals an upstream dependency or approval gap).
+- Each actor writes `goals/<slug>/actions/iter-<n>/<action-id>.md` shaped per [`../../templates/action-log-template.md`](../../templates/action-log-template.md). Status is one of the canonical action-log enum values: `done | partial | stopped | blocked | failed` (with `failed` reserved for actions that executed but did not achieve their effect — distinct from `stopped`, which signals a boundary the actor refused to cross, and `blocked`, which signals an upstream dependency or approval gap).
 - The actor stops at the boundary if execution reveals the approved scope is insufficient. Never expand scope.
 
 ### 6. Review

@@ -53,7 +53,7 @@ Every check has a stable id (`O<n>`), a severity (`error` / `warning` / `info`),
 - **What it checks.** Phase-artifact filenames carrying a timestamp use the colon-free form `2026-05-16T10-00-00` (per [`AGENTS.md`](../AGENTS.md) §"Repo conventions" and [`method.md`](method.md) §"State model"). The colon-bearing ISO form is forbidden in filenames because O3 forbids `:` on macOS-flavour vaults.
 - **Tool.** Regex over `observations/`, `actions/`, `reviews/`, `archive/` subtrees. Pattern: `^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(\.[^/]+)?$`.
 - **Severity.** `error`.
-- **False-positive policy.** Action-id filenames (e.g., `actions/a-1.md`) are exempt by glob — they're not timestamped.
+- **False-positive policy.** Action-id filenames (e.g., `actions/iter-1/a-1.md`) are exempt by glob — they're not timestamped.
 
 ### O5 — Internal-link resolution
 

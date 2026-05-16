@@ -77,8 +77,8 @@ Approval reference: decisions.md iteration <n>, item <a-id>, approved at <ISO-86
 Pre-execution spec template: ../../templates/action-spec-template.md
 Action-log template: ../../templates/action-log-template.md
 Output paths:
-  - Pre-execution spec (optional): goals/<slug>/actions/<a-id>.spec.md
-  - Post-execution log (required): goals/<slug>/actions/<a-id>.md
+  - Pre-execution spec (optional): goals/<slug>/actions/iter-<n>/<a-id>.spec.md
+  - Post-execution log (required): goals/<slug>/actions/iter-<n>/<a-id>.md
 Reminder: follow the action spec verbatim; record every deviation in the log; if reversible: N, the rollback plan in the spec is mandatory; verify before writing status: done.
 ```
 
@@ -86,13 +86,13 @@ Reminder: follow the action spec verbatim; record every deviation in the log; if
 
 Wait for every dispatched actor to complete.
 
-For each dispatched action, confirm the action log exists on disk at `goals/<slug>/actions/<a-id>.md` with frontmatter `status:` set to one of the canonical action-log enum values (per [`../../templates/action-log-template.md`](../../templates/action-log-template.md) and [`../../agents/actor.md`](../../agents/actor.md) §"Procedure" step 8): `done | partial | stopped | blocked | failed`. Each value carries a distinct fan-in meaning — `done` (success), `partial` (some steps completed, surface to user for next-iteration decision), `stopped` (actor hit a boundary it must not cross), `blocked` (approval-missing or external dependency), `failed` (executed but did not achieve effect).
+For each dispatched action, confirm the action log exists on disk at `goals/<slug>/actions/iter-<n>/<a-id>.md` (where `<n>` is the goal's current iteration; the iteration directory disambiguates action ids across cycles per [`../../agents/actor.md`](../../agents/actor.md) §"Procedure" step 9) with frontmatter `status:` set to one of the canonical action-log enum values (per [`../../templates/action-log-template.md`](../../templates/action-log-template.md) and [`../../agents/actor.md`](../../agents/actor.md) §"Procedure" step 8): `done | partial | stopped | blocked | failed`. Each value carries a distinct fan-in meaning — `done` (success), `partial` (some steps completed, surface to user for next-iteration decision), `stopped` (actor hit a boundary it must not cross), `blocked` (approval-missing or external dependency), `failed` (executed but did not achieve effect).
 
 **Per-action failure isolation:**
 
 - A single actor failure does **not** abort siblings. Let parallel siblings finish normally.
 - For each failed action whose actor wrote a log, capture the failure summary (the actor's reported error or the malformed-artifact reason) without retrying automatically.
-- **Actor crash / timeout (no artifact written):** the `actor` owns `actions/<a-id>.md` — this skill writes nothing to that folder. Recovery is a three-step contract:
+- **Actor crash / timeout (no artifact written):** the `actor` owns `actions/iter-<n>/<a-id>.md` — this skill writes nothing to that folder. Recovery is a three-step contract:
   1. **Re-dispatch the actor once** with a clear `previous run failed: <reason>` context block, per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation".
   2. **If the second attempt also fails** (still no artifact), **dispatch `goal-orchestrator`** to append a `## History` row in `goal-state.md` recording `actor-crash` for that action id, citing the missing artifact path and the failure context. No placeholder file is written to `actions/` — phase isolation forbids it.
   3. **Recommend `/goal:status <slug>`** to the user at the report step so they can decide whether to pause, amend, or treat the action as deferred.
@@ -123,8 +123,8 @@ Report to the user (or calling skill):
 
 Files written by the dispatched `actor` subagents under `goals/<slug>/actions/`:
 
-- `goals/<slug>/actions/<a-id>.md` — one action log per approved (or skipped-with-reason) action.
-- `goals/<slug>/actions/<a-id>.spec.md` — optional pre-execution spec, when the actor's contract requires one.
+- `goals/<slug>/actions/iter-<n>/<a-id>.md` — one action log per approved (or skipped-with-reason) action; namespaced under `iter-<n>/` so recurring goals do not overwrite prior-iteration evidence.
+- `goals/<slug>/actions/iter-<n>/<a-id>.spec.md` — optional pre-execution spec, when the actor's contract requires one.
 
 State changes are dispatched to `goal-orchestrator`; this skill writes nothing directly.
 

@@ -145,7 +145,7 @@ Now the **act gate** fires. The `decide` skill surfaces the decision set and ask
 The [`act`](../skills/act/SKILL.md) skill dispatches the [`actor`](../agents/actor.md) subagent against only the approved actions. Each action produces one log under:
 
 ```
-goals/hello-loop/actions/<action-id>.md
+goals/hello-loop/actions/iter-<n>/<action-id>.md
 ```
 
 The log records exactly what was done, what changed, and what was skipped. Evidence (diffs, output, hashes) is linked, not summarised — per [Article VIII (Transparency)](../memory/constitution.md). For hello-world the act is trivial and reversible; for a real goal it would carry a rollback plan.

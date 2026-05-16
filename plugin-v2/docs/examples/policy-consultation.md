@@ -89,8 +89,8 @@ The orchestrator records the approval against the decision-set id in `goal-state
 
 Two actors run, one per approved action:
 
-- `goals/policy-review/actions/d-1.md` — produces `submissions-register.md` with 47 rows, each carrying source observation index, theme tag, target v4 section, and a one-line disposition. Records the methodology used to cluster (manual review against the 5 themes named in orientation). Lists the 6 off-topic submissions separately with a one-line "out of scope" rationale.
-- `goals/policy-review/actions/d-2.md` — produces `record-of-decision.md` with 6 sections, one per regulator objection. Each section quotes the objection verbatim, states the disposition (`accept` / `partially-accept` / `rebut`), and gives the rationale. R-6 includes the head-of-policy's mini-consultation proposal.
+- `goals/policy-review/actions/iter-1/d-1.md` — produces `submissions-register.md` with 47 rows, each carrying source observation index, theme tag, target v4 section, and a one-line disposition. Records the methodology used to cluster (manual review against the 5 themes named in orientation). Lists the 6 off-topic submissions separately with a one-line "out of scope" rationale.
+- `goals/policy-review/actions/iter-1/d-2.md` — produces `record-of-decision.md` with 6 sections, one per regulator objection. Each section quotes the objection verbatim, states the disposition (`accept` / `partially-accept` / `rebut`), and gives the rationale. R-6 includes the head-of-policy's mini-consultation proposal.
 
 Each action file copies the approved action verbatim, lists executed steps with timestamps, links the produced artifacts, and sets `status: done`. The actor on d-2 explicitly notes the head-of-policy edit on R-6 in the action log's "Approved edits applied" section.
 

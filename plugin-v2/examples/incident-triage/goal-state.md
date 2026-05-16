@@ -99,7 +99,7 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 | 1 | observe | 2026-01-15T08:02:00Z | 2026-01-15T08:05:00Z | observations captured across 4 sources | [observations/2026-01-15T08-02-00--metrics.md](observations/2026-01-15T08-02-00--metrics.md), [observations/2026-01-15T08-02-00--deploys.md](observations/2026-01-15T08-02-00--deploys.md), [observations/2026-01-15T08-02-00--logs.md](observations/2026-01-15T08-02-00--logs.md) |
 | 1 | orient | 2026-01-15T08:05:00Z | 2026-01-15T08:06:00Z | orientation refreshed | orientation.md |
 | 1 | decide | 2026-01-15T08:06:00Z | 2026-01-15T08:06:30Z | 2-item decision set proposed; a-1 auto-approved (runbook R-014) | decisions.md#ds-iter1-2026-01-15T08-06-00 |
-| 1 | act | 2026-01-15T08:06:30Z | 2026-01-15T08:07:30Z | runbook R-014 executed; metrics watch armed | [actions/a-1.md](actions/a-1.md) |
+| 1 | act | 2026-01-15T08:06:30Z | 2026-01-15T08:07:30Z | runbook R-014 executed; metrics watch armed | [actions/iter-1/a-1.md](actions/iter-1/a-1.md) |
 | 1 | review | 2026-01-15T08:07:30Z | 2026-01-15T08:08:00Z | continue | reviews/2026-01-15T08-08-00.md |
 | 2 | observe | 2026-01-15T08:08:00Z | 2026-01-15T08:10:00Z | metrics + logs only; deploys + deps unchanged | _(scoped follow-on; not shipped as artifact)_ |
 | 2 | orient | 2026-01-15T08:10:00Z | 2026-01-15T08:11:00Z | root-cause hypothesis upgraded to confirmed | _(scoped follow-on)_ |
@@ -107,7 +107,7 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 | 2 | review | 2026-01-15T08:13:00Z | 2026-01-15T08:13:30Z | continue | _(scoped follow-on)_ |
 | 3 | observe | 2026-01-15T08:35:00Z | 2026-01-15T08:36:00Z | 30-minute baseline confirmed | _(scoped follow-on)_ |
 | 3 | decide | 2026-01-15T08:36:00Z | 2026-01-15T08:36:30Z | 1-item decision set: file follow-up issue | decisions.md#ds-iter3-2026-01-15T08-36-30 |
-| 3 | act | 2026-01-15T08:36:30Z | 2026-01-15T08:37:00Z | follow-up issue filed | [actions/a-2.md](actions/a-2.md) |
+| 3 | act | 2026-01-15T08:36:30Z | 2026-01-15T08:37:00Z | follow-up issue filed | [actions/iter-1/a-2.md](actions/iter-1/a-2.md) |
 | 3 | review | 2026-01-15T08:37:00Z | 2026-01-15T08:37:30Z | close-met | reviews/2026-01-15T08-37-00.md |
 
 Iteration-1 decision set `ds-iter1-2026-01-15T08-06-00` auto-approved a-1 (runbook R-014) per the goal's `low-risk-auto` policy; a-2 (the metrics watch) is observation, not action. Iteration-3 decision set `ds-iter3-2026-01-15T08-36-30` was human-approved at `2026-01-15T08:36:30Z` by the on-call engineer who owned the incident.

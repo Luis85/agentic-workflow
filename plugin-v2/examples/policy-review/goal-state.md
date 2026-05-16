@@ -98,7 +98,7 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 | 1 | observe | 2026-04-22T08:30:00Z | 2026-04-22T09:00:00Z | observations captured across 4 sources | [observations/2026-04-22T08-30-00--consultation-inbox.md](observations/2026-04-22T08-30-00--consultation-inbox.md), [observations/2026-04-22T08-30-00--draft-document.md](observations/2026-04-22T08-30-00--draft-document.md), [observations/2026-04-22T08-30-00--qna-archive.md](observations/2026-04-22T08-30-00--qna-archive.md), [observations/2026-04-22T08-30-00--regulator-letter.md](observations/2026-04-22T08-30-00--regulator-letter.md) |
 | 1 | orient | 2026-04-22T09:00:00Z | 2026-04-22T09:20:00Z | orientation refreshed | orientation.md |
 | 1 | decide | 2026-04-22T09:20:00Z | 2026-04-22T09:45:00Z | 4-item decision set proposed; head-of-policy approved d-1 and d-2, deferred d-3 and d-4 | decisions.md#ds-iter1-2026-04-22T09-45-00 |
-| 1 | act | 2026-04-22T09:45:00Z | 2026-04-22T09:55:00Z | 2 actions executed; submissions-register.md and record-of-decision.md produced | [actions/d-1.md](actions/d-1.md), [actions/d-2.md](actions/d-2.md) |
+| 1 | act | 2026-04-22T09:45:00Z | 2026-04-22T09:55:00Z | 2 actions executed; submissions-register.md and record-of-decision.md produced | [actions/iter-1/d-1.md](actions/iter-1/d-1.md), [actions/iter-1/d-2.md](actions/iter-1/d-2.md) |
 | 1 | review | 2026-04-22T09:55:00Z | 2026-04-22T10:00:00Z | continue | reviews/2026-04-22T10-00-00.md |
 | 2 | observe | _(scheduled)_ | _(scheduled)_ | _pending — re-observe register + record-of-decision; produce v4 draft_ | _pending_ |
 

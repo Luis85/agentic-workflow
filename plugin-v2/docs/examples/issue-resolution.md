@@ -77,9 +77,9 @@ The user reviews `decisions.md`. They approve a-1, a-2, and a-3 unchanged. The o
 
 Three actors run, one per action, in parallel:
 
-- `goals/wiki-redirect-fix/actions/a-1.md` — runs `tools/refresh-redirects`, captures the diff (38 entries updated), records the command output.
-- `goals/wiki-redirect-fix/actions/a-2.md` — edits `redirects.yaml` to add the 3 entries, captures the diff and the source notes that justified each chosen target.
-- `goals/wiki-redirect-fix/actions/a-3.md` — opens the PR via the host's PR tool, captures the URL and the request-for-review acknowledgement.
+- `goals/wiki-redirect-fix/actions/iter-1/a-1.md` — runs `tools/refresh-redirects`, captures the diff (38 entries updated), records the command output.
+- `goals/wiki-redirect-fix/actions/iter-1/a-2.md` — edits `redirects.yaml` to add the 3 entries, captures the diff and the source notes that justified each chosen target.
+- `goals/wiki-redirect-fix/actions/iter-1/a-3.md` — opens the PR via the host's PR tool, captures the URL and the request-for-review acknowledgement.
 
 Each action file copies the approved action verbatim, lists the executed steps with timestamps, links the produced artifacts, and sets `status: done`. No actor expands scope; each stays inside its assigned action.
 

@@ -36,7 +36,7 @@ Three falsifiable acceptance criteria. Each criterion was authored by the [`acce
 ### Verification source
 
 - **Primary:** [`observe-source-datasheets/inbox-datasheet.md`](observe-source-datasheets/inbox-datasheet.md) is for `src-issue`; the relevant source for this criterion is `src-redirects` (the live `redirects.yaml`) checked against `src-inventory` (the 312-entry `legacy-urls.txt`).
-- **Evidence at close:** [`../issue-resolution/actions/a-1.md`](../issue-resolution/actions/a-1.md) (38 mapping repairs) + [`../issue-resolution/actions/a-2.md`](../issue-resolution/actions/a-2.md) (3 new mappings) cover the full 41-URL delta surfaced by orientation.
+- **Evidence at close:** [`../issue-resolution/actions/iter-1/a-1.md`](../issue-resolution/actions/iter-1/a-1.md) (38 mapping repairs) + [`../issue-resolution/actions/iter-1/a-2.md`](../issue-resolution/actions/iter-1/a-2.md) (3 new mappings) cover the full 41-URL delta surfaced by orientation.
 
 ### Rubric checklist
 
@@ -69,7 +69,7 @@ Three falsifiable acceptance criteria. Each criterion was authored by the [`acce
 ### Verification source
 
 - **Primary:** `src-crawl-log` (the dated subfolder under `ops/crawl-logs/` covering the post-merge run).
-- **Evidence at close:** [`../issue-resolution/actions/a-1.md`](../issue-resolution/actions/a-1.md) `## Post-Step Crawl` section records 0 of 41 prior 404 URLs still failing on a fresh staging crawl; the iter-1 review verified the count and marked criterion 2 `met`.
+- **Evidence at close:** [`../issue-resolution/actions/iter-1/a-1.md`](../issue-resolution/actions/iter-1/a-1.md) `## Post-Step Crawl` section records 0 of 41 prior 404 URLs still failing on a fresh staging crawl; the iter-1 review verified the count and marked criterion 2 `met`.
 
 ### Rubric checklist
 

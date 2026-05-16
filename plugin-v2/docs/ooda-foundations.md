@@ -42,7 +42,7 @@ Goal Loop is OODA with two additions: an **explicit goal contract** at the top o
 | Observe | `observer` subagent(s), one per source, parallel-capable. Output: `observations/<timestamp>.md`. |
 | Orient | `orienter` subagent. Output: `orientation.md`. Maps signals back to acceptance criteria. |
 | Decide | `decider` subagent. Output: appended `decisions.md` entry with a ranked action set. |
-| Act | `actor` subagent. Output: `actions/<id>.md`. Bounded by the Act gate. |
+| Act | `actor` subagent. Output: `actions/iter-<n>/<id>.md`. Bounded by the Act gate. |
 | Review (added) | `loop-reviewer` subagent. Output: `reviews/<timestamp>.md`. Closes or continues the loop. |
 | Goal (added) | `goal-state.md`. Sets intent, constraints, acceptance criteria, mode, cadence. |
 

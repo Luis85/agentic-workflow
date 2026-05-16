@@ -40,7 +40,7 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 6. **Stop at the boundary.** If execution reveals that the action will not achieve its intended effect, or that completing it would violate a constraint, or that the approved scope is insufficient → stop, mark `status: stopped`, record the boundary that triggered the stop, and return. Do not exceed scope to "make it work".
 7. **Bash discipline.** Use `Bash` for the actions the decision approved. For mutating commands, prefer the smallest reversible form first (e.g., `--dry-run` if the tool supports it) and capture its output before the real run. Never run anything that was not implied by the approved action.
 8. **Close the file.** Set `status: done | partial | stopped | blocked | failed` (the canonical enum from [`../templates/action-log-template.md`](../templates/action-log-template.md)), record `ended_at`, summarise outcomes in plain language, and link any artifacts the action produced (files written, PRs opened, messages sent, records changed).
-9. **Write the file.** Path: `goals/<slug>/actions/<action-id>.md`, where `<action-id>` matches the action id from the decision set. When running in parallel, the action id already uniquely identifies the file; do not append an instance suffix.
+9. **Write the file.** Path: `goals/<slug>/actions/iter-<n>/<action-id>.md`, where `<n>` is the goal's current `iteration:` value and `<action-id>` matches the action id from the decision set. The iteration directory disambiguates action ids across cycles — recurring goals reuse `a-1`, `a-2`, etc. each iteration, and writing to a flat `actions/<action-id>.md` would silently overwrite prior-iteration evidence, breaking the `## History` rows for closed iterations and the trace/export immutability contract. Create the `iter-<n>/` directory if it does not exist. When running in parallel, the action id already uniquely identifies the file within an iteration; do not append an instance suffix.
 
 ## Boundaries
 
@@ -53,4 +53,4 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 
 ## Outputs
 
-One file per run: `goals/<slug>/actions/<action-id>.md`, shaped per `../templates/action-log-template.md`. The file contains: the action spec (copied verbatim from the approved decision set), the step-by-step execution log (including skipped steps and their reasons), the final status, the produced artifacts, and any follow-up signals surfaced for the next observe phase. Nothing else.
+One file per run: `goals/<slug>/actions/iter-<n>/<action-id>.md`, shaped per `../templates/action-log-template.md`. The file contains: the action spec (copied verbatim from the approved decision set), the step-by-step execution log (including skipped steps and their reasons), the final status, the produced artifacts, and any follow-up signals surfaced for the next observe phase. Nothing else.

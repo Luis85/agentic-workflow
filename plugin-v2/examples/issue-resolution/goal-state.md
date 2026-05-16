@@ -96,7 +96,7 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 | 1 | observe | 2026-01-15T09:00:00Z | 2026-01-15T09:25:00Z | observations captured across 4 sources | observations/2026-01-15T09-00-00.md |
 | 1 | orient | 2026-01-15T09:25:00Z | 2026-01-15T09:45:00Z | orientation refreshed | orientation.md |
 | 1 | decide | 2026-01-15T09:45:00Z | 2026-01-15T10:15:00Z | 3-item decision set proposed | decisions.md#ds-iter1-2026-01-15T10-15-00 |
-| 1 | act | 2026-01-15T10:20:00Z | 2026-01-15T11:10:00Z | 3 actions executed; redirect PR opened | actions/a-1.md, actions/a-2.md, actions/a-3.md |
+| 1 | act | 2026-01-15T10:20:00Z | 2026-01-15T11:10:00Z | 3 actions executed; redirect PR opened | actions/iter-1/a-1.md, actions/iter-1/a-2.md, actions/iter-1/a-3.md |
 | 1 | review | 2026-01-15T11:10:00Z | 2026-01-15T11:30:00Z | continue | reviews/2026-01-15T11-30-00.md |
 | 2 | observe | 2026-01-15T14:00:00Z | _(in progress — awaiting maintainer review)_ | _pending_ | _pending_ |
 

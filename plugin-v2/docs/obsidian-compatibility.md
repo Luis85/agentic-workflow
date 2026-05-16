@@ -137,7 +137,7 @@ Obsidian supports two link forms: wikilinks (`[[file]]`) and Markdown links (`[t
 | `orientation.md` evidence citations | observation files | `[obs](observations/...md)` plus signal index in the link text |
 | `decisions.md` rationale citations | orientation | `[orientation.md](orientation.md)` |
 | Action logs "What Was Approved" | decision-set id | `[decisions.md#ds-iter1-...](decisions.md#ds-iter1-...)` |
-| Reviews evidence column | action logs | `[a-1](actions/a-1.md)` |
+| Reviews evidence column | action logs | `[a-1](actions/iter-1/a-1.md)` |
 | `INDEX.md` roster | per-goal folder | `[wiki-redirect-fix/](wiki-redirect-fix/)` |
 
 ### Heading and block references
@@ -182,7 +182,7 @@ Obsidian's filename rules are the cross-platform intersection ([forbidden charac
 | `goals/<slug>/goal-state.md` | yes | Slugs are kebab-case ASCII. |
 | `observations/2026-05-16T10-00-00.md` | yes | ISO timestamp with `-` substituted for `:` to satisfy macOS / iOS / Windows. The plugin already replaces colons; this is the reason. |
 | `orientation.md`, `decisions.md`, `brief.md` | yes | Plain ASCII. |
-| `actions/a-1.md`, `actions/<action-id>.md` | yes | Action ids are kebab-case ASCII. |
+| `actions/iter-1/a-1.md`, `actions/iter-<n>/<action-id>.md` | yes | Action ids are kebab-case ASCII; `iter-<n>/` subdirectory disambiguates ids across iterations of recurring goals. |
 | `reviews/2026-05-16T10-30-00.md` | yes | Same ISO-with-dashes pattern. |
 | `archive/<rolled-state>.md` | yes | Free-form, but adopters must avoid the forbidden set. |
 | `INDEX.md` (goals roster) | yes | Plain ASCII. |

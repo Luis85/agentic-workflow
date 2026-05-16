@@ -14,7 +14,7 @@ Machine-readable companion to [`trace-loop`](../trace-loop/SKILL.md). The two sk
 - [`../_shared/goal-state.md`](../_shared/goal-state.md) — state-file schema and the ownership matrix that says which artifact owns which claim.
 - [`../trace-loop/SKILL.md`](../trace-loop/SKILL.md) — the human-facing sibling whose chain shape this skill mirrors.
 - The target goal's `goals/<slug>/goal-state.md` — frontmatter (`iteration`, `status`), `## Acceptance Criteria`, `## History`.
-- Every artifact under `goals/<slug>/` for the target iteration: `observations/<iso-timestamp>--<src-id>.md` (and `observations/<iso-timestamp>--_merged.md` if present), `orientation.md` (or archived copy), the decision-set block in `decisions.md` for this iteration, each executed `actions/<a-id>.md`, the review at `reviews/<iso-timestamp>.md`.
+- Every artifact under `goals/<slug>/` for the target iteration: `observations/<iso-timestamp>--<src-id>.md` (and `observations/<iso-timestamp>--_merged.md` if present), `orientation.md` (or archived copy), the decision-set block in `decisions.md` for this iteration, each executed `actions/iter-<n>/<a-id>.md`, the review at `reviews/<iso-timestamp>.md`.
 - **OpenTelemetry GenAI semantic conventions** (semconv ≥ 1.27, namespace `gen_ai.*`) — cite as the trace shape contract. The exporter sets `gen_ai.system: "goal-loop"` and `gen_ai.operation.name` per span.
 
 ## What you do, step by step
@@ -29,7 +29,7 @@ Machine-readable companion to [`trace-loop`](../trace-loop/SKILL.md). The two sk
    - All observation files referenced by the iteration's observe rows (per-source + merged when `signal-deduper` ran).
    - `orientation.md` (or archived copy).
    - The decision-set block in `decisions.md` matching the iteration's decide row, including the `## Human Approval` sub-block.
-   - Every `actions/<a-id>.md` listed in the iteration's act row(s).
+   - Every `actions/iter-<n>/<a-id>.md` listed in the iteration's act row(s).
    - The `reviews/<iso-timestamp>.md` referenced by the iteration's review row.
 
    Construct an in-memory **iteration graph** keyed by `(slug, iteration)`, with phases as children and observations / actions / decisions / review-checks as grandchildren.

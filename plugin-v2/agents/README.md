@@ -42,7 +42,7 @@ goal-orchestrator
    ├── (Orient)  orienter        → goals/<slug>/orientation.md  (prior archived)
    ├── (Decide)  decider         → goals/<slug>/decisions.md    (appended)
    ├── (Gate)    human approves the decision set
-   ├── (Act)     actor × M       → goals/<slug>/actions/<action-id>.md
+   ├── (Act)     actor × M       → goals/<slug>/actions/iter-<n>/<action-id>.md
    └── (Review)  loop-reviewer   → goals/<slug>/reviews/<iso-timestamp>.md
                                     outcome ∈ { continue | close-met | close-abandon | amend }
 ```

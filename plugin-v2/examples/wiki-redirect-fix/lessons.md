@@ -22,7 +22,7 @@ Cross-iteration learning for one closed goal. Two iterations, one PR, one merge.
 
 - **Tight observe-source roster up front.** Four sources (`src-redirects`, `src-inventory`, `src-crawl-log`, `src-issue`) covered the goal without redundancy. Iteration 1's orientation cited 41 + 38 + 3 signals across them with no gaps — see [`../issue-resolution/orientation.md`](../issue-resolution/orientation.md) §Summary and the cited entries under [`../issue-resolution/observations/`](../issue-resolution/observations/).
 - **Per-criterion verdict table in the review.** Iteration 1's `## Acceptance Check` table forced an honest split (two `met`, one `partial`); that split made iteration 2's scope (watch the PR) self-evident. See [`../issue-resolution/reviews/2026-01-15T11-30-00.md`](../issue-resolution/reviews/2026-01-15T11-30-00.md) §Acceptance Check.
-- **Dry-run rehearsal on the irreversible action.** Action `a-1` ran the redirect refresh under `--dry-run` before the live edit; the decision spec required it, and no rework was needed on the live run. See [`../issue-resolution/actions/a-1.md`](../issue-resolution/actions/a-1.md).
+- **Dry-run rehearsal on the irreversible action.** Action `a-1` ran the redirect refresh under `--dry-run` before the live edit; the decision spec required it, and no rework was needed on the live run. See [`../issue-resolution/actions/iter-1/a-1.md`](../issue-resolution/actions/iter-1/a-1.md).
 - **Iteration-scoped source pruning.** Iteration 2's only observe target was the open PR (`src-pr`); dropping the other three sources cut the iteration's wall-clock to under 30 minutes — see `goal-state.md` `## Observe Sources` row `src-pr` (added at iteration 2).
 
 ## What did not work
