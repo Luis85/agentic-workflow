@@ -66,16 +66,32 @@ for tpl in templates/*-template.md; do
       # The session-goal flow emits a single example sibling, not a folder.
       hits=$(find examples -name 'session-goal-example.md' -type f 2>/dev/null | wc -l) ;;
     lessons.md)
-      # Lessons ship a single-file worked example sibling.
-      hits=$(find examples -name 'lessons-example.md' -type f 2>/dev/null | wc -l) ;;
+      # Lessons ship two worked examples: the single-file sibling and the
+      # wiki-redirect-fix companion folder (closing-iteration variant).
+      hits=$(find examples \( -name 'lessons-example.md' -o -path '*/wiki-redirect-fix/lessons.md' \) -type f 2>/dev/null | wc -l) ;;
     constitution-amendment.md)
       # Constitution amendments ship a single-file worked example sibling.
       hits=$(find examples -name 'constitution-amendment-example.md' -type f 2>/dev/null | wc -l) ;;
     goal-archive.md)
       # The goal-archive (portfolio index) example lives at examples/INDEX.md.
       hits=$(find examples -maxdepth 1 -name 'INDEX.md' -type f 2>/dev/null | wc -l) ;;
+    health.md)
+      # Per-goal observability snapshot — worked example sits under wiki-redirect-fix/.
+      hits=$(find examples -path '*/wiki-redirect-fix/health.md' -type f 2>/dev/null | wc -l) ;;
+    goal-card.md)
+      # One-page auditor card — worked example sits under wiki-redirect-fix/.
+      hits=$(find examples -path '*/wiki-redirect-fix/goal-card.md' -type f 2>/dev/null | wc -l) ;;
+    observe-source-datasheet.md)
+      # Per-source datasheets live one-per-source under sources/ (or
+      # observe-source-datasheets/ in the worked example folder).
+      hits=$(find examples -path '*/observe-source-datasheets/*-datasheet.md' -type f 2>/dev/null | wc -l) ;;
+    acceptance-criteria.md)
+      # Acceptance-criteria rewrite trail — worked example sits under wiki-redirect-fix/.
+      hits=$(find examples -path '*/wiki-redirect-fix/acceptance-criteria.md' -type f 2>/dev/null | wc -l) ;;
     agent.md|skill.md)
       # Author scaffolds with no production-artifact equivalent under examples/.
+      # These remain on the exemption list — they are scaffolds for plugin authors,
+      # not per-goal artifacts an adopter ever writes by hand.
       hits=0 ;;
     *)
       hits=$(find examples -name "$artifact" -type f 2>/dev/null | wc -l) ;;

@@ -140,6 +140,112 @@ for c in $disk_top_cmds; do
   fi
 done
 
+# --- 6. AGENTS.md skill + agent roster coverage -------------------------------
+#
+# AGENTS.md ships two roster tables — `## Subagent roster` (with a "Consult-only"
+# sub-table) and `## Skill roster`. Every agent in the manifest MUST appear in
+# the Subagent roster section; every skill in the manifest MUST appear in the
+# Skill roster section. Drift = FAIL.
+
+check_6() {
+  local agents_md="AGENTS.md"
+  if [ ! -f "$agents_md" ]; then
+    echo "AGENTS.md: missing — cannot verify roster coverage"
+    failed=1
+    return
+  fi
+
+  # Slice out the Subagent roster section (from its heading to the next "## "
+  # heading at the same level). awk handles the boundary; grep extracts the
+  # backticked names from inline-code table cells.
+  local subagent_block skill_block
+  subagent_block=$(awk '
+    /^## Subagent roster/ { in_sect=1; next }
+    in_sect && /^## / { in_sect=0 }
+    in_sect { print }
+  ' "$agents_md")
+  skill_block=$(awk '
+    /^## Skill roster/ { in_sect=1; next }
+    in_sect && /^## / { in_sect=0 }
+    in_sect { print }
+  ' "$agents_md")
+
+  # Extract the agent / skill names from inline-link cells like
+  # `[`observer`](agents/observer.md)`.
+  local agents_in_md skills_in_md
+  agents_in_md=$(echo "$subagent_block" \
+    | grep -oE '\[`[a-z][a-z0-9-]+`\]\(agents/[a-z0-9-]+\.md\)' \
+    | sed -E 's|.*\(agents/([a-z0-9-]+)\.md\)|\1.md|' | sort -u)
+  skills_in_md=$(echo "$skill_block" \
+    | grep -oE '\[`[a-z][a-z0-9-]+`\]\(skills/[a-z0-9-]+/SKILL\.md\)' \
+    | sed -E 's|.*\(skills/([a-z0-9-]+)/SKILL\.md\)|\1|' | sort -u)
+
+  for a in $disk_agents; do
+    if ! echo "$agents_in_md" | grep -qx "$a"; then
+      echo "AGENTS.md: missing Subagent roster entry for 'agents/$a'"
+      failed=1
+    fi
+  done
+  for s in $disk_skills; do
+    if ! echo "$skills_in_md" | grep -qx "$s"; then
+      echo "AGENTS.md: missing Skill roster entry for 'skills/$s/SKILL.md'"
+      failed=1
+    fi
+  done
+}
+
+check_6
+
+# --- 7. Root README inventory count coverage ----------------------------------
+#
+# README.md's `## Status` line declares the inventory counts the plugin claims
+# to ship — `N subagents`, `N skills`, `N slash commands`, `N templates`. Each
+# count MUST match disk reality. Drift = FAIL.
+
+check_7() {
+  local readme="README.md"
+  if [ ! -f "$readme" ]; then
+    echo "README.md: missing — cannot verify inventory counts"
+    failed=1
+    return
+  fi
+
+  # Disk counts.
+  local n_agents n_skills n_cmds n_templates
+  n_agents=$(echo "$disk_agents" | grep -c .)
+  n_skills=$(echo "$disk_skills" | grep -c .)
+  n_cmds=$(( $(echo "$disk_goal_cmds" | grep -c .) + $(echo "$disk_top_cmds" | grep -c .) ))
+  n_templates=$(find templates -maxdepth 1 -name '*-template.md' -type f 2>/dev/null | wc -l | tr -d ' ')
+
+  # Extract each claimed count via regex. Each row matches the first integer
+  # before the keyword on the README's `## Status` line.
+  local claimed_agents claimed_skills claimed_cmds claimed_templates
+  claimed_agents=$(grep -oE '[0-9]+ subagents?' "$readme" | head -1 | awk '{print $1}')
+  claimed_skills=$(grep -oE '[0-9]+ skills?' "$readme" | head -1 | awk '{print $1}')
+  claimed_cmds=$(grep -oE '[0-9]+ slash commands?' "$readme" | head -1 | awk '{print $1}')
+  claimed_templates=$(grep -oE '[0-9]+ templates?' "$readme" | head -1 | awk '{print $1}')
+
+  for pair in \
+    "subagents:${claimed_agents}:${n_agents}" \
+    "skills:${claimed_skills}:${n_skills}" \
+    "slash-commands:${claimed_cmds}:${n_cmds}" \
+    "templates:${claimed_templates}:${n_templates}"; do
+    local label claim actual
+    label=${pair%%:*}
+    claim=$(echo "$pair" | cut -d: -f2)
+    actual=$(echo "$pair" | cut -d: -f3)
+    if [ -z "$claim" ]; then
+      echo "README.md: no $label count found on the '## Status' line"
+      failed=1
+    elif [ "$claim" != "$actual" ]; then
+      echo "README.md: $label count drift — claims $claim, disk has $actual"
+      failed=1
+    fi
+  done
+}
+
+check_7
+
 # --- verdict ------------------------------------------------------------------
 
 if [ $failed -ne 0 ]; then

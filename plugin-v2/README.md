@@ -177,7 +177,7 @@ Ten short articles govern the method. Read them before deviating: [`memory/const
 
 ## Status
 
-`v2.1.0` baseline — ships the method, 9 subagents (6 phase + 3 consult-only), 9 skills, 12 slash commands, 11 templates, the docs set, the constitution, and adapters for Codex and Cursor. Not production-hardened; iterate in your own fork. Manifest version is the source of truth: see [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json).
+`v2.1.0` baseline — ships the method, 9 subagents (6 phase + 3 consult-only), 13 skills, 17 slash commands, 18 templates, the docs set, the constitution, and adapters for Codex and Cursor. Not production-hardened; iterate in your own fork. Manifest version is the source of truth: see [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json).
 
 ## License
 

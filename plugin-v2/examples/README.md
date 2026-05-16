@@ -27,6 +27,16 @@ Each example folder marks itself with an `EXAMPLE — do not consume` notice. Do
 
 - [`INDEX.md`](INDEX.md) — worked example of [`../templates/goal-archive-template.md`](../templates/goal-archive-template.md), populated with the four shipped example goals above. In a real adopter's project the equivalent file lives at `goals/INDEX.md` and is owned by `goal-orchestrator`.
 
+## Template-companion examples
+
+Five worked artifacts in [`wiki-redirect-fix/`](wiki-redirect-fix/) sit alongside the [`issue-resolution/`](issue-resolution/) goal above (same slug — `wiki-redirect-fix`) and each fills one template that has no other production-artifact equivalent under examples/**. Treat them as the reference shape for any goal that also needs the companion artifact.
+
+- [`wiki-redirect-fix/lessons.md`](wiki-redirect-fix/lessons.md) — worked example of [`../templates/lessons-template.md`](../templates/lessons-template.md), filed at the close of iteration 2 alongside the issue-resolution goal.
+- [`wiki-redirect-fix/health.md`](wiki-redirect-fix/health.md) — worked example of [`../templates/health-template.md`](../templates/health-template.md), captured as the orchestrator's final overwrite at `close-met`.
+- [`wiki-redirect-fix/goal-card.md`](wiki-redirect-fix/goal-card.md) — worked example of [`../templates/goal-card-template.md`](../templates/goal-card-template.md), the one-page auditor card for the same goal.
+- [`wiki-redirect-fix/observe-source-datasheets/inbox-datasheet.md`](wiki-redirect-fix/observe-source-datasheets/inbox-datasheet.md) — worked example of [`../templates/observe-source-datasheet-template.md`](../templates/observe-source-datasheet-template.md), filled for the `src-issue` source on the same goal.
+- [`wiki-redirect-fix/acceptance-criteria.md`](wiki-redirect-fix/acceptance-criteria.md) — worked example of [`../templates/acceptance-criteria-template.md`](../templates/acceptance-criteria-template.md), the EARS-sharpening trail for the goal's three criteria.
+
 ## Template-specific examples
 
 Single-file worked examples that demonstrate a template's shape without a full per-goal artifact set:

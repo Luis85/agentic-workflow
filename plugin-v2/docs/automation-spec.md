@@ -102,7 +102,7 @@ Tool: Node script using `fast-glob@3.x`. No false-positive policy.
 
 #### B2 — `verify.roster-index-consistency` (error)
 
-> **Status:** implemented — see [`../scripts/check-roster.sh`](../scripts/check-roster.sh). Remaining `[spec]`: the AGENTS.md and root README.md surfaces below; the script today cross-checks `.claude-plugin/plugin.json`, `agents/README.md`, `skills/README.md`, and `commands/goal/README.md`.
+> **Status:** implemented — see [`../scripts/check-roster.sh`](../scripts/check-roster.sh). The script now cross-checks seven surfaces: `.claude-plugin/plugin.json` (manifest agents and skills, each direction), `agents/README.md`, `skills/README.md`, `commands/goal/README.md` (goal commands + cross-tool See-also entries), `AGENTS.md` (`## Subagent roster` + `## Skill roster` blocks vs. disk), and `README.md`'s `## Status` inventory counts (subagents / skills / slash-commands / templates) vs. disk reality. Remaining `[spec]`: per-command frontmatter consistency between `commands/goal/README.md`'s command table and each command file's own `description:` field — drift between the table cell and the file's frontmatter is not yet caught.
 
 The agent / skill / command rosters in five surfaces MUST be set-equal:
 
