@@ -30,7 +30,7 @@ Report the current state of a goal. **Read-only** — no artifact is written or 
    - Last review under `goals/<slug>/reviews/` and its recommended outcome.
 4. Compute the **open acceptance criteria**: from `goal-state.md`'s declared criteria, filter to those not marked `met` in the most recent review (criteria the loop is still working on).
 5. Print a compact, human-readable report:
-   - Header — slug, mode, cadence, status, signed-off flag.
+   - Print a 1-line headline first, then the structured report. Headline format: *"`<slug>` @ iter `<n>`, phase `<X>`, `<K>`/`<N>` criteria green, gate pending: `<none | act-gate for decision-set <id>>`, last activity `<H>` ago."* The 1-line headline answers "where am I?" before the structured report fills in the rest.
    - Phase — `current_phase`, `iteration`, count of approved action IDs in the latest decision set's `## Human Approval` section (if any).
    - Last activity — timestamps and paths for the most recent observation, orientation, decision block, action, and review.
    - Last verdict — the `loop-reviewer`'s recommended outcome and per-criterion verdicts (one line each).

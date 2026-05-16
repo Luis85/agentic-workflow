@@ -6,6 +6,10 @@
     "name": "Luis Mendez"
   },
   "homepage": "https://github.com/Luis85/agentic-workflow",
+  "bugs": {
+    "url": "https://github.com/Luis85/agentic-workflow/issues",
+    "security": "https://github.com/Luis85/agentic-workflow/security/advisories"
+  },
   "license": "MIT",
   "keywords": [
     "agentic-workflow",
@@ -38,6 +42,7 @@
       "skills/review-loop",
       "skills/acceptance-criteria-helper",
       "skills/trace-loop",
+      "skills/list-goals",
       "skills/welcome"
     ],
     "commands": [

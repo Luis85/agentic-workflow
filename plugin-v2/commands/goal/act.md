@@ -16,6 +16,7 @@ Run the **Act** phase of the Goal Loop.
 
 ## Procedure
 
+0. **Orient the user first.** Before dispatching, surface a one-line orientation: *"About to execute the approved actions. Each `actor` runs exactly one approved item; nothing outside the approved subset will run. Irreversible items that you explicitly confirmed will run with rollback plans on file."*
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `current_phase` is `act`.
@@ -30,6 +31,7 @@ Run the **Act** phase of the Goal Loop.
    - The skill respects each action's `reversible` flag — irreversible actions that have not been explicitly confirmed at the act gate abort with a clear error if encountered, not proceed.
 4. The `act` skill dispatches `goal-orchestrator` to set `current_phase: review` and append a fan-in `## History` row listing the executed action IDs. The `/goal:act` command itself writes nothing to `goal-state.md`.
 5. Print a summary: actions executed, actions failed, actions skipped (with reasons), and the next recommended command (`/goal:review <slug>`).
+   - Then render: *"Executed `<N>`/`<M>` approved actions: `<done>`=…, `<partial>`=…, `<stopped>`=…, `<failed>`=…. Next: Review will grade against acceptance criteria."* This complements the technical summary above; it does not replace it.
 
 ## Don't
 

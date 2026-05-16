@@ -24,6 +24,7 @@ State for every goal lives under `goals/<slug>/`. The canonical method definitio
 | [`/goal:review`](review.md) | Close the loop iteration: compare outcomes to acceptance criteria and choose continue / close / amend. | [`review-loop`](../../skills/review-loop/SKILL.md) | `loop-reviewer` |
 | [`/goal:run`](run.md) | Drive a full iteration end-to-end (Observe → Orient → Decide → human gate → Act → Review). | [`goal-loop`](../../skills/goal-loop/SKILL.md) | `goal-orchestrator` |
 | [`/goal:status`](status.md) | Print the current state of a goal: phase, iteration, last actions, last review, open acceptance criteria. Read-only. | — (reads artifacts) | — |
+| [`/goal:list`](list.md) | List every goal under `goals/` with phase, iteration, status, and last activity. Read-only portfolio view. Filter `--all` / `--active` / `--stalled` / `--done` / `--cancelled`. | [`list-goals`](../../skills/list-goals/SKILL.md) | — (read-only) |
 | [`/goal:close`](close.md) | Manually close (or amend) a goal out-of-band with outcome `close-met`, `close-abandon`, or `amend`. | — (dispatches `loop-reviewer` directly) | `loop-reviewer` + `goal-orchestrator` |
 | [`/goal:brief`](brief.md) | Pure render of `brief.md` for recurring goals from the current orientation and decision set; reads only, writes only `brief.md`. | — (render path of the command itself) | — (render-only) |
 | [`/goal:amend`](amend.md) | Dedicated amend entry: open `set-goal` in amend mode, re-run the goal gate after the change. | [`set-goal`](../../skills/set-goal/SKILL.md) (amend mode) | — (skill-only) |

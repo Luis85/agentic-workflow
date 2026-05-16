@@ -16,6 +16,7 @@ Run the **Review** phase of the Goal Loop and close the current iteration.
 
 ## Procedure
 
+0. **Orient the user first.** Before dispatching, surface a one-line orientation: *"About to close this iteration. The `loop-reviewer` grades each acceptance criterion against the evidence and returns one of: `continue`, `close-met`, `close-abandon`, `amend`. You'll be asked to confirm `close-abandon` and `amend` before they apply."*
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `current_phase` is `review`. This phase is set either by [`act`](../../skills/act/SKILL.md) after fan-in (the normal post-Act case) **or** by [`decide`](../../skills/decide/SKILL.md) when the act gate produced no executable actions (rejected, deferred, or `act_gate: never`). Both cases are valid entries to Review.
@@ -32,6 +33,7 @@ Run the **Review** phase of the Goal Loop and close the current iteration.
    - `continue` → `/goal:run <slug>` or `/goal:observe <slug>`.
    - `close-met` or `close-abandon` → `/goal:status <slug>` to confirm final state.
    - `amend` → `/goal:amend <slug>` to re-sign the contract (or `/goal:start <slug>` in amend mode).
+   - Then render the verdict in plain English: *"Iteration `<n>` verdict: `<outcome>`. `<met-count>`/`<total>` criteria met. Recommended next: `<command>`."* This complements the per-criterion verdict and next-command list above; it does not replace them.
 
 ## Don't
 

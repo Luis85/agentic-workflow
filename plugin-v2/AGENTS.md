@@ -68,6 +68,7 @@ Consult-only agents (advise the human or a phase agent at gates; never own phase
 | [`review-loop`](skills/review-loop/SKILL.md) | Close the iteration; choose continue / close / amend. |
 | [`acceptance-criteria-helper`](skills/acceptance-criteria-helper/SKILL.md) | Walk a user through writing or sharpening a falsifiable acceptance criterion. |
 | [`trace-loop`](skills/trace-loop/SKILL.md) | Reconstruct the full reasoning trail for one iteration. Read-only. |
+| [`list-goals`](skills/list-goals/SKILL.md) | Portfolio view — scan `goals/`, summarise each `goal-state.md`, emit a recency-sorted table. Read-only. Invoked by `/goal:list`. |
 | [`welcome`](skills/welcome/SKILL.md) | First-time guided welcome: tour, hello-world iteration, or docs hand-off. Invoked by `/goal:welcome`. |
 
 Shared rules every conductor obeys: [`skills/_shared/loop-pattern.md`](skills/_shared/loop-pattern.md).
@@ -86,6 +87,7 @@ State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.
 | `/goal:review [slug]` | Close the iteration. |
 | `/goal:run [slug]` | Run a full iteration end-to-end. |
 | `/goal:status [slug]` | Read-only state snapshot. |
+| `/goal:list [filter]` | Read-only portfolio view of every goal under `goals/`. Filter `--all` / `--active` / `--stalled` / `--done` / `--cancelled`. |
 | `/goal:close [slug] [outcome]` | Manually close a goal out-of-band. |
 | `/goal:brief [slug]` | Render the periodic brief (recurring goals). |
 | `/goal:amend [slug]` | Dedicated amend entry; re-runs the goal gate. |

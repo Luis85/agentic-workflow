@@ -66,6 +66,8 @@ If any check fails, see [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
 `/goal:welcome` walks you through the concept in plain language (~5 minutes) and, if you opt in, runs a hello-world iteration end-to-end with you watching every artifact land (~10 minutes more). Pass `tour` / `hello` / `docs` to skip the choice gate. The reading-along version of the same loop lives at [`docs/getting-started.md`](docs/getting-started.md).
 
+Coming back to the project? Run [`/goal:list`](commands/goal/list.md) for a portfolio view of every goal under `goals/` — phase, iteration, status, last activity — sorted by recency.
+
 ### Skip the tour — first goal in 60 seconds
 
 ```
@@ -164,3 +166,9 @@ Ten short articles govern the method. Read them before deviating: [`memory/const
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+## Project files
+
+- [`CHANGELOG.md`](CHANGELOG.md) — versioned release history.
+- [`SECURITY.md`](SECURITY.md) — security policy and vulnerability disclosure.
+- [`LICENSE`](LICENSE) — MIT.

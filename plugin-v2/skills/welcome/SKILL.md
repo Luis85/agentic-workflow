@@ -24,7 +24,7 @@ Shared rules (gating, escalation, scope discipline): [`../_shared/loop-pattern.m
 Run `ls goals/ 2>/dev/null`. Three cases:
 
 - **No `goals/` folder, or it is empty** — first run. Open with one line: *"Welcome to the Goal Loop. This takes about ten minutes."*
-- **`goals/` contains one or more goal folders** — switch to **Welcome back** mode. List the slugs (kebab-case) with their `status` and `current_phase` read from `goal-state.md`. Open with: *"Welcome back. You have N goals on file."*
+- **`goals/` contains one or more goal folders** — switch to **Welcome back** mode. List the slugs (kebab-case) with their `status` and `current_phase` read from `goal-state.md`. Open with: *"Welcome back. You have N goals on file."* When N is greater than three, dispatch the [`list-goals`](../list-goals/SKILL.md) skill instead of inlining the roster yourself — it emits a recency-sorted table with stalled flagging. Reserve the inline list for N ≤ 3.
 - **Cannot read `goals/`** — print the access error verbatim and stop. Do not guess.
 
 ### Step 2 — Single gate on the path

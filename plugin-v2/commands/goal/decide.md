@@ -16,6 +16,7 @@ Run the **Decide** phase of the Goal Loop.
 
 ## Procedure
 
+0. **Orient the user first.** Before dispatching, surface a one-line orientation: *"About to propose a ranked decision set. The `decider` reads `orientation.md` and produces actions tied to your acceptance criteria. **You will be asked to approve before anything runs** — that's the act gate."*
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `current_phase` is `decide` (i.e. Orient has just completed). If not, stop and surface the mismatch.
@@ -32,6 +33,7 @@ Run the **Decide** phase of the Goal Loop.
    - When the goal's `act_gate` policy is `low-risk-auto`, reversible actions may be auto-approved — but the human is still shown the set and can override, and **any irreversible action requires an explicit confirmation** regardless of policy.
 5. The `decide` skill dispatches `goal-orchestrator` to advance state: `current_phase: act` when at least one action was approved, otherwise `current_phase: review` with an `act: skipped` `## History` row recording the reason (`all rejected` / `deferred` / `policy forbids`). The `/goal:decide` command itself writes nothing to `goal-state.md`.
 6. Print a summary: number of actions proposed, number approved, gating outcome, and the next recommended command (`/goal:act <slug>`) or remediation step.
+   - Then render: *"Proposed `<N>` action(s); `<K>` recommended. Reversible: `<R>`. Irreversible: `<I>` (each requires explicit confirmation). Awaiting your approval at the act gate."* This complements the technical summary above; it does not replace it.
 
 ## Don't
 

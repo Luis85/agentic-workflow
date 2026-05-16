@@ -16,6 +16,7 @@ Run the **Orient** phase of the Goal Loop.
 
 ## Procedure
 
+0. **Orient the user first.** Before dispatching, surface a one-line orientation: *"About to refresh `orientation.md`. The `orienter` reads this iteration's observations + the prior orientation + history, and synthesises against your acceptance criteria. The previous orientation will be archived. You'll see a summary of what changed."*
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `current_phase` is `orient` (i.e. Observe has just completed). If the phase is anything else, stop and surface the mismatch — propose `/goal:observe <slug>` if the loop has not collected fresh signals yet.
@@ -28,6 +29,7 @@ Run the **Orient** phase of the Goal Loop.
    - On completion, the skill dispatches `goal-orchestrator` to set `current_phase: decide` and append a `## History` row citing the orientation timestamp.
 4. **`/goal:orient` writes nothing to `goal-state.md`**; state transitions are owned by `goal-orchestrator` and dispatched by the `orient` skill.
 5. Print a summary: key shifts since the last orientation, open uncertainties, and the next recommended command (`/goal:decide <slug>`).
+   - Then render: *"Refreshed orientation. Found `<N>` new claims, `<M>` contradictions, `<K>` open questions. Next: Decide will propose actions to address them."* This complements the technical artifact list above; it does not replace it.
 
 ## Don't
 

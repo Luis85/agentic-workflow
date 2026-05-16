@@ -16,6 +16,7 @@ Run the **Observe** phase of the Goal Loop.
 
 ## Procedure
 
+0. **Orient the user first.** Before dispatching anything, surface a one-line orientation: *"About to run Observe on `<N>` declared source(s). Each `observer` will write raw signals to `goals/<slug>/observations/`. This usually takes 20–60 seconds per source; parallel observers fan out concurrently. You'll see a summary when the phase completes."*
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - Goal gate is signed (`goal_signed_off: true`); if not, stop and recommend `/goal:start` or surface the sign-off prompt.
@@ -27,6 +28,7 @@ Run the **Observe** phase of the Goal Loop.
    - On fan-in, the skill dispatches `goal-orchestrator` to set `current_phase: orient`, bump `iteration` when this is the first Observe of a new cycle, and append a single `## History` row citing the observation timestamp and the list of per-source files.
 4. **`/goal:observe` writes nothing to `goal-state.md`**; state transitions are owned by `goal-orchestrator` and dispatched by the `observe` skill.
 5. Print a summary: number of sources scanned, number of signals captured, observation file paths (one per source), and the next recommended command (`/goal:orient <slug>`).
+   - Then render a single plain-English line: *"Captured `<N>` signals across `<K>` source(s); flagged `<M>` as deltas vs. prior iteration. Next: Orient will synthesise these against your acceptance criteria."* This complements the technical paths above; it does not replace them.
 
 ## Don't
 
