@@ -2,6 +2,8 @@
 goal_slug: <goal-slug>
 iteration: <n>
 proposed_at: <YYYY-MM-DDTHH:MM:SSZ>
+mode: <ranked | rpd>
+tempo: <deliberate | compressed>
 tags:
   - goal-loop/artifact/decisions
   - goal-loop/iteration/<n>
@@ -10,6 +12,8 @@ tags:
 # Decision — <goal-slug> / iter <n>
 
 Proposed decision set for this iteration. Appended to `decisions.md` history. Act executes only what the human approves below.
+
+The frontmatter's `mode:` field mirrors the goal's `decision_mode` ([`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"Optional frontmatter"): `ranked` (default; full enumeration with a ranked subset) or `rpd` (Klein's Recognition-Primed Decision shortcut — a single satisfactory proposal at confidence `H`). The `tempo:` field mirrors the goal's `tempo` and shapes the per-proposal block depth: `deliberate` (default; full block) or `compressed` (top proposal in the full block, alternatives in §"Alternatives Considered" as one-liners). Both are read-only here — the values are owned by the goal contract.
 
 ## Decision Set
 

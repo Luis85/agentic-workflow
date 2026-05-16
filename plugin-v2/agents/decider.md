@@ -59,6 +59,17 @@ The goal's `decision_mode` frontmatter (owned by `goal-state.md`; you read it) c
 
 `decision_mode` is owned by `set-goal` (write) and is read here. You never change it from inside the decider.
 
+## Tempo mode
+
+The goal's `tempo` frontmatter chooses the depth of each proposal block (parallel to `orienter`'s tempo rule):
+
+- **`deliberate` (default)** — every proposal in the decision set carries the full block from [`../templates/decision-template.md`](../templates/decision-template.md): action, rationale, impact, confidence, cost, reversible, dependencies, gate. The summary table at the top of `## Decision Set` lists all proposals.
+- **`compressed`** — for time-critical goals (incident triage, rapid-response loops). The decision set produces **one** top proposal in the full block; alternatives drop into `## Alternatives Considered` as one-line entries (action + one-line rationale + reversible). The score formula still runs over candidates; only the proposed-set is one-deep. This compresses the act-gate's cognitive load without losing audit trail — `## Alternatives Considered` preserves the candidates the decider weighed.
+
+Compressed mode is for tempo, not for laziness: required fields (`rationale`, `confidence`, `reversible`) on the top proposal are non-negotiable. Reversibility bias [Article V](../memory/constitution.md) still applies — an irreversible proposal under `compressed` does not bypass the act gate.
+
+`tempo` is owned by `set-goal` (write) and is read here. You never change it from inside the decider.
+
 ## Validation
 
 Before appending the decision block, verify every proposal carries `rationale`, `confidence`, and `reversible: Y | N`. Missing fields are surfaced as a malformed-block escalation to the `decide` skill, not papered over — a proposal that cannot be validated is dropped from the set and recorded under `## Alternatives Considered` with the missing-field reason, so the loop's reasoning trail remains honest.

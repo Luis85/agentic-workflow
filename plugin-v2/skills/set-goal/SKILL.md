@@ -84,7 +84,25 @@ In create mode, ensure the parent directory `goals/<slug>/` exists; create it.
 
 In amend mode, **preserve `## History` verbatim** and update only the body sections affected by the amendment. Bump `updated_at`. Do not change `slug`, `created_at`, or `iteration` (the orchestrator manages iteration). If the user requested amendments to acceptance criteria, re-run Step 3 on the new criteria.
 
+**Lock discipline in amend mode (two-writer race guard, THREAT-06).** Before reading or writing `goal-state.md` body sections in amend mode, `set-goal` follows the same protocol [`goal-orchestrator`](../../agents/goal-orchestrator.md) §7c uses for its own transitions:
+   1. **Read** `lock:` from frontmatter. If `lock != none`, refuse — another writer holds the file. Surface to the human and wait.
+   2. **Set** `lock: amend-in-progress` as the first frontmatter edit of the amend interview (single atomic Edit on the `lock:` line).
+   3. **Apply** body-section edits (Intent / Constraints / Acceptance Criteria / Mode & Cadence / Observe Sources / Act Gate Policy as the user directed).
+   4. **Clear** `lock: none` on goal-gate re-sign (Step 5). The lock is held for the duration of the intake interview so a parallel `/goal:run` cannot race.
+
+The orchestrator and `set-goal` never hold the lock simultaneously by construction (intake vs. phase transition are disjoint lifecycle events). The lock closes the file-level race that bites scheduled-cadence adopters whose cron-triggered orchestrator runs could otherwise overlap with an in-flight `/goal:amend`.
+
 **In revive-amend mode (the closed-goal re-open path entered from [`/goal:amend`](../../commands/goal/amend.md) Step 2 case 3), when the user amends `## Acceptance Criteria`, surface an explicit criteria-diff gate before re-running Step 3.** Read the prior criteria from `goal-state.md` as it stands (still carrying the criteria the goal was closed against). Compare old vs. new — line-by-line, by criterion number. Present a one-screen diff via `AskUserQuestion` and ask the user to attest one of: `Equivalent — same falsifiable bar, reworded` / `Weaker — easier to meet than the criteria the goal was closed against` / `Stronger — harder to meet than the criteria the goal was closed against`. The free-text "Other" allows mixed cases (e.g., "criteria 1 weaker, criteria 2-3 equivalent"). Record the attestation verbatim in the amendment record file under [`memory/amendments/`](../../memory/amendments/) that the `/goal:amend` command writes for this revival (Step 2 case 3 of `amend.md`). The attestation is the audit trail's protection against criteria-laundering — a goal that was `close-abandon`ed cannot be silently re-opened with weaker criteria and re-closed as `close-met`. [Article X §3](../../memory/constitution.md) is preserved through the recorded attestation rather than through diff-detection in the parser. Refuse to advance to Step 5 (the goal gate) until the attestation is recorded.
+
+### Step 4.4 — Optional policies (defaults are safe; operator may override)
+
+Before adversarial review, surface a single `AskUserQuestion` round offering the three opt-in policy fields. Skipping leaves them at their schema defaults — every goal ships safely without this round; the round exists so the operator learns the fields exist and can opt in deliberately.
+
+1. **`decision_mode`** — `ranked (default — full enumeration)` / `rpd (Klein's shortcut — single satisfactory proposal at confidence H; falls back to ranked if confidence drops)`. RPD suits expert operators on goals where the audit cost of full enumeration outweighs the tempo gain; novices and high-stakes goals keep `ranked`.
+2. **`tempo`** — `deliberate (default — full orientation and decision blocks)` / `compressed (time-critical loops — Signal Map + Centre of Gravity + Contradictions in orientation; one top proposal + alternatives one-liners in decision)`. Use `compressed` for incident triage; default elsewhere.
+3. **`approver_anonymisation`** — `role-only (default — exports emit "<role>" + sha256 hash, never the approver's full name)` / `full (exports emit the verbatim name; requires the operator to confirm the trace destination is tenant-isolated)` / `redacted (exports emit "[redacted]"; loses individual attribution)`. The default is safe for any third-party observability sink.
+
+Record each non-default selection in `goal-state.md` frontmatter. The defaults are not written explicitly — absent field means "default value applies", per the schema's "Optional frontmatter" rule. This keeps the file clean for the common case while letting downstream readers (`decider`, `orienter`, `export-trace`) see the override when the operator opted in.
 
 ### Step 4.5 — Adversarial review (optional)
 

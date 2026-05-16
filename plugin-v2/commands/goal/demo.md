@@ -13,7 +13,7 @@ Use this when you want to confirm the plugin works in your project before invest
 
 ## Inputs
 
-- `$1` *(optional)* — alternate demo slug. Defaults to `hello-loop`. The slug only renames the scaffolded folder; the seed content is unchanged.
+- `$1` *(optional)* — alternate demo slug. Defaults to `hello-loop`. When `$1` is anything other than `hello-loop`, the seed is **rewritten in place** so the scaffolded `goal-state.md` is internally consistent with the new slug: every `slug:` mention, every `goals/hello-loop/...` path, every acceptance-criterion that names artifacts under `hello-loop/`, every observe-source target, and every constraint reference is rewritten to point at `goals/<$1>/`. The acceptance bar stays the demo bar (one observation file, one action log, one review with `outcome: close-met`) but it is checked against the renamed folder, not against `hello-loop/`. Without this rewrite, `goal-state.md` would advertise `goals/<$1>/` in its parent path while its body and acceptance criteria still cited `goals/hello-loop/`, producing mismatched evidence paths and failing the demo's own checks for any non-default slug.
 
 ## Procedure
 
