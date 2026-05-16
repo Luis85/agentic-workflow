@@ -88,6 +88,17 @@ Does this source carry personal data; if so, what is the lawful basis for proces
 
 If the answer is "the adopter must decide", say so — the plugin does not assume a jurisdiction.
 
+## Export safety
+
+How signals from this source flow through [`/goal:export-trace`](../commands/goal/export-trace.md). Default-deny: the exporter refuses to emit raw signal text unless this section explicitly opts in. A source whose datasheet was filled before wave-9 — i.e., omits this section — is treated as `safe_for_export: false` and exported as `signal_count` + `signal_types` only, never as content.
+
+- **`safe_for_export`:** <`false` (default — exporter emits counts and types, never raw text) | `true` (exporter may emit raw signal content as span attributes)>
+- **Rationale (required when `true`):** <one sentence — why this source's signal content is safe to ship to a third-party observability backend. "Public RSS feed; no proprietary or PII content" / "Internal repo, but the adopter's traces stay in their tenant-isolated Langfuse" / etc.>
+- **Approver:** <name or role who signed off on the `true` value — required when `true`>
+- **Redaction patterns (additive):** <regexes the exporter must redact even when `safe_for_export: true` — e.g., `AKIA[0-9A-Z]{16}` for stray AWS keys; defaults to the exporter's built-in pattern set>
+
+Default-deny applies to every source type, not just `inbox` / `person` / `dataset`. A `feed` or `api` source can carry attacker-controlled content (RSS poisoning, API response injection) just as easily; the export-safety contract does not vary by source type.
+
 ## Failure mode
 
 What the observer does when the source is unavailable, returns garbage, or is suspected of being adversarial.

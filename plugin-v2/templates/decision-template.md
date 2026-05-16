@@ -98,3 +98,15 @@ The user fills this before Act runs. The `decide` skill is the sole writer of th
 
 Approver: <name>
 Approved at: <ISO-8601 timestamp>
+
+**Parsing rule (canonical, byte-fixed).** Act and Actor parse **only** the `**Approved action ids:**` line. Checkbox state is informational for human readers — the id list is the binding contract. Specifically:
+
+- The id list is comma-and-space-separated. Example: `a-1, a-3, a-5`. Trailing comma rejected.
+- Each id matches `[a-z0-9-]+`.
+- The literal placeholder `<a-1, a-2, …>` (or any `<…>`-wrapped value) is treated as **no ids** — Act refuses to dispatch and routes the user back to `/goal:decide`.
+- An empty value (whitespace only) is treated as **no ids** — Act refuses to dispatch.
+- If **two or more** checkboxes are checked, the `decide` skill refuses to record the approval and re-runs its Step 4 (the act-gate prompt). Multi-checkbox state is a clarification request, not a valid approval.
+- If **zero** checkboxes are checked and a non-empty id list is present, the `decide` skill refuses to record the approval and re-runs Step 4 — an unchecked block with placeholder-replaced ids is treated as draft, not approval.
+- The `decide` skill records the approval in `decisions.md` only after exactly one checkbox is checked, the id list is non-empty and non-placeholder, and `Approver` + `Approved at` are populated.
+
+These rules are the act-gate's load-bearing contract per [Article III §2](../memory/constitution.md). The [`act`](../skills/act/SKILL.md) skill re-validates at dispatch time; it does not re-ask the human — the binding approval is the one `decide` recorded.

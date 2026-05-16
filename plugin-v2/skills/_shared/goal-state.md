@@ -43,6 +43,7 @@ These keys may be present and are owned by `goal-orchestrator` unless noted.
 - `escalation_contact` (string) — name or role to escalate to on block. Set during `set-goal`.
 - `parallel_observe` (boolean) — whether Observe may fan out (defaults to `true` if more than one observe source is declared).
 - `parallel_act` (boolean) — whether Act may fan out across independent approved actions (defaults to `false`; opt in during `set-goal` or via amend).
+- `demo_seed` (boolean) — `true` on goals scaffolded by [`/goal:demo`](../../commands/goal/demo.md). Distinguishes a demo-signed goal from a human-signed one even though both carry `goal_signed_off: true`. [`/goal:amend`](../../commands/goal/amend.md) refuses to clear this field silently — promoting a demo-signed goal to a real one requires a recorded amendment under [`memory/amendments/`](../../memory/amendments/). Defaults to absent (which is treated as `false`).
 
 #### Hard-stop caps
 

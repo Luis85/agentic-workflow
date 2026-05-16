@@ -155,3 +155,18 @@ The `current_phase:` frontmatter field. Records where the loop is right now. Val
 - `closed` — pseudo-phase. Terminal state after `close-met` or `close-abandon`. Owned by `goal-orchestrator`.
 
 The two pseudo-phases (`scope`, `closed`) sit alongside the four execution phases but have no specialist subagent — `set-goal` owns `scope` transitions and `goal-orchestrator` owns the transition to `closed`. See [`method.md` §The four phases](method.md#the-four-phases).
+
+## Canonical enums
+
+The constitution's [Article II §4 (canonical enum lock)](../memory/constitution.md) treats drift from the values below as a contract defect. Every plugin artifact uses these values verbatim — no synonyms, no localisations.
+
+| Enum | Canonical values | Defined in | Used by |
+|---|---|---|---|
+| `status` | `draft` \| `active` \| `paused` \| `blocked` \| `done` \| `cancelled` | §"Status state machine" above | `goal-state.md` frontmatter |
+| `current_phase` | `scope` \| `observe` \| `orient` \| `decide` \| `act` \| `review` \| `closed` | §"`current_phase` enum" above | `goal-state.md` frontmatter |
+| Action-log `status` | `done` \| `partial` \| `stopped` \| `blocked` \| `failed` | [`../templates/action-log-template.md`](../templates/action-log-template.md) §"Status enum — canonical boundaries" | `actions/<id>.md` frontmatter, `## History` rows |
+| Per-criterion `verdict` | `met` \| `partial` \| `unmet` \| `blocked` | §"Per-criterion verdicts" above | Review files |
+| Loop-closure `outcome` | `continue` \| `close-met` \| `close-abandon` \| `amend` | §"Loop closure outcomes" above | Review files, `## History` rows |
+| `reversible` | `Y` \| `N` | [`../agents/decider.md`](../agents/decider.md) §"Procedure" | Decision proposals, `decisions.md` |
+
+A reader who has not assembled this table from the constitution and the schema independently will see enum names without values in Article II §4. This consolidator is the canonical lookup; every other reference cites back here.

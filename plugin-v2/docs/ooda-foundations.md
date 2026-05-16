@@ -50,6 +50,31 @@ The Goal contract is also additive. Boyd's loops orient against an adversary's b
 
 See [`method.md`](method.md) for the full state model, phase contracts, and quality gates.
 
+## What Boyd's actual diagram looks like
+
+The four-arrow Observe → Orient → Decide → Act loop that circulates in popular treatments is a simplification. Boyd's late 1996 diagram (from *The Essence of Winning and Losing*, the five-page brief he was finalising at the end of his life) is denser. It has **seven feedback arrows**, not three; an **"Implicit Guidance & Control"** channel that runs from Orient back to Observe *and* directly to Act, bypassing Decide; and **"unfolding interaction with environment"** as a continuous input across the whole loop.
+
+The arrows that matter most beyond the canonical forward chain:
+
+- **Orient → Observe.** Orientation re-tasks the next observation focus; observation is not a passive scan, it is shaped by what the orienter currently believes matters. Boyd's strongest feedback claim.
+- **Decide → Orient.** A rejected decision is information about the orientation. The loop revises its mental model in response to "this option set is unacceptable", not just in response to action results.
+- **Act → Orient.** Action results feed back to orientation *during* the cycle, not only at the next iteration. For multi-action sets, results from `a-1` should re-orient before `a-2` runs.
+- **Implicit Guidance & Control (Orient → Observe and Orient → Act).** Experienced practitioners act without enumerating options when the situation pattern is known. This is the load-bearing distinction between novice and expert OODA — Klein's *Recognition-Primed Decision* model (`Sources of Power`) is the empirical evidence for it. See §"Implicit guidance & control" below.
+
+The Goal Loop diagrams in [`method.md`](method.md) — both the ASCII and the Mermaid — show a forward chain with one back-edge (Review → continue → Observe). That single back-edge collapses Boyd's seven feedback arrows into a once-per-iteration channel. The simplification is deliberate (audit trails are cheaper to draw than feedback topologies, and a domain-agnostic plugin without runtime instrumentation cannot meaningfully render Decide↔Orient as a mid-iteration loop) but it is a simplification, not a faithful reproduction.
+
+For the canonical reproduction of the 1996 diagram, see Osinga, *Science, Strategy and War*, pp. 230-235. Reproductions vary in fidelity across the open web; the book is the durable source.
+
+## Implicit guidance & control
+
+The single concept Boyd-readers will miss most in the Goal Loop's diagrams is the **implicit guidance & control** channel — the arrow from Orient that bypasses Decide and reaches Observe and Act directly. Boyd's claim, refined across two decades of briefings: experienced practitioners do not enumerate options before acting in pattern-matched situations. They orient to the pattern, recognise it, and act — Decide degenerates to a one-line check ("is this still the right play?"). Klein's *Sources of Power* is the empirical evidence Boyd never had during his lifetime; Chet Richards's *Certain to Win* is the canonical business-domain translation.
+
+The Goal Loop **routes every iteration through Decide** with a full ranked proposal set, a per-proposal rationale + confidence + reversibility block, and an explicit act-gate. This is a deliberate trade: auditability over expert-tempo. The cost is that an expert operator who already knows the right play still has to render the play as a ranked-set-of-one and clear the act-gate. The benefit is that every action carries a paper trail an outside auditor can reconstruct.
+
+The trade is acknowledged, not denied. [`docs/research-goal-oriented-ai.md`](research-goal-oriented-ai.md) §H §"M-1 (decision_mode)" names the recommendation: add a `decision_mode: ranked | rpd` field to `goal-state.md` so an expert operator can opt into Klein's *Recognition-Primed Decision* shortcut on goals where the audit cost outweighs the tempo gain. The recommendation is on the roadmap; the deliberate-and-audited default is shipped.
+
+**The plugin's implicit-guidance surface, even today, lives in its conventions** — the locked vocabulary in [`method.md`](method.md) §"Naming reference", the kebab-case slug discipline, the template shapes, the orchestrator's gating procedure, the per-agent tool lists. These are shared mental models that let the loop run without explicit per-transition coordination. They are not framed as "implicit guidance" anywhere in the docs, but functionally that is what they are. A faithful Boyd reading of this plugin would recognise the conventions as the implicit-guidance layer; the explicit-discipline layer is everything that lands in `goals/<slug>/`.
+
 ## Reading references
 
 - John Boyd — *A Discourse on Winning and Losing* (the original briefings, 1976–1996). Unpublished during Boyd's lifetime; circulated as slide decks. Best entry point is the *Patterns of Conflict* briefing.
