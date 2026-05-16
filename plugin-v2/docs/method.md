@@ -222,7 +222,7 @@ goals/<slug>/
 └── archive/                 # rolled history for long-running goals
 ```
 
-The orchestrator owns `goal-state.md`. Each phase agent writes its own artifacts and never edits others.
+**Two-writer ownership of `goal-state.md`** (clarified by the 2026-05-16 amendment — see [`memory/amendments/2026-05-16-goal-state-two-writer-ownership.md`](../memory/amendments/2026-05-16-goal-state-two-writer-ownership.md) and [Article II §2](../memory/constitution.md)): the **`set-goal`** skill writes the body sections at creation and during amend mode (Intent, Constraints, Acceptance Criteria, Mode & Cadence, Observe Sources, Act Gate Policy). The **`goal-orchestrator`** subagent writes the frontmatter transitions (`status`, `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review`, `lock`, hard-stop-cap counters) and the `## History` table. Phase agents (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) **read** `goal-state.md` but never write it. The full mapping lives in [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"Ownership matrix". Each phase agent writes only its own phase artifacts under `goals/<slug>/` and never edits others.
 
 Per-goal observability: `goals/<slug>/health.md` (rolling snapshot of counters and trend; refreshed by orchestrator on every phase transition).
 
