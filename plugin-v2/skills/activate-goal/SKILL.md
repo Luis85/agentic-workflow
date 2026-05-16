@@ -70,7 +70,7 @@ Invoked on `/set-goal --clear` (or when Step 3 routes through tear-down before r
 
 1. **Find the active session goal.** `Bash` `grep -l "^status: active" session-goals/*.md 2>/dev/null`. If none, print "No active session goal." and stop.
 2. **Clear per adapter** — read the latest `## Activation notes` row to learn which mechanism was used:
-   - `native-goal-command` — invoke the native `/goal` again to clear the stop-hook. If programmatic invocation is not available, print the exact line for the user to paste and gate with `AskUserQuestion`.
+   - `native-goal-command` — invoke the native `/goal clear` (with the explicit `clear` argument) to remove the active stop-hook. The bare `/goal` command **sets** a new goal; it does not clear one — `clear` is the canonical clear-argument per the upstream Claude Code `/goal` docs. If programmatic invocation is not available, print the exact line for the user to paste (`/goal clear`) and gate with `AskUserQuestion`.
    - `session-goal-md` — `Bash` `rm -f SESSION-GOAL.md`.
    - `cursor-rule` — `Bash` `rm -f .cursor/rules/session-goal.mdc`.
    - `manual-paste` — print the line the user should paste (or the native `/goal` clear equivalent) and gate.

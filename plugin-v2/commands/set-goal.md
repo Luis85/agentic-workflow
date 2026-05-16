@@ -25,20 +25,13 @@ A session goal is a session-scoped intent — distinct from a [Goal Loop iterati
    Do not silently activate over an active Goal Loop.
 3. **Read the session-goal file.** Verify frontmatter is complete (`slug`, `intent`, `success_criterion`, `stop_condition`, `reversibility`, `status`). Verify the body has `## Intent`, `## Success criterion`, `## Stop condition`. If anything is missing or `status: cancelled | done`, surface the gap and stop — recommend `/create-goal <slug>` to fix.
 4. **Local rubric check.** Apply the same falsifiability rubric the [`set-goal`](../skills/set-goal/SKILL.md) skill uses on `acceptance_criteria` to the session goal's `success_criterion` and `stop_condition`. If either fails, gate with `AskUserQuestion`: `Edit the goal first (recommended)` / `Activate as-is` / `Cancel`. On `Edit`, hand off to `/create-goal <slug>`.
-5. **Dispatch the [`activate-goal`](../skills/activate-goal/SKILL.md) skill.** The skill owns the tool-adapter branch:
-   - **Claude Code.** Invoke the native `/goal "<stop-condition>"` slash command (the activation skill quotes the goal's body `stop_condition` field verbatim). The native `/goal` sets the stop-hook for the session. If programmatic invocation is not available in the host's Claude Code build, fall back to printing the exact line the user should paste, e.g. `/goal "<stop-condition>"`, and ask them to confirm with `AskUserQuestion`.
-   - **Codex.** Write or update top-level `SESSION-GOAL.md` with the goal's frontmatter + body. Codex reads `AGENTS.md` and `SESSION-GOAL.md` per [`.codex/instructions.md`](../.codex/instructions.md).
-   - **Cursor.** Write `.cursor/rules/session-goal.mdc` with `alwaysApply: true` and the goal contents. Tear down on `/set-goal --clear` deletes the file.
-6. **Stamp the file.** `Edit` `session-goals/<slug>.md`: set `status: active`, set `activated_at` to a fresh ISO-8601 timestamp, append the activation row to `## Activation notes` with `Activated at:`, `Mechanism:`, `Cleared at: null`.
-7. **Reversibility warning.** If `reversibility: irreversible_actions_present`, surface a stronger one-line caution: "This session has irreversible actions in scope. Confirm per-action before executing." For `mixed`, surface a one-line caution. For `mostly_reversible`, skip the warning.
-8. **Confirmation.** Print one line: `Session goal active: <intent>. Stop condition: <condition>. Until stop (or /set-goal --clear).`
+5. **Dispatch the [`activate-goal`](../skills/activate-goal/SKILL.md) skill.** The skill owns **both** the tool-adapter branch (Claude Code native `/goal "<stop-condition>"` / Codex `SESSION-GOAL.md` / Cursor `.cursor/rules/session-goal.mdc`) **and** the stamp on `session-goals/<slug>.md` (`status: active`, `activated_at`, and the `## Activation notes` row). The command does not edit the session-goal file itself — `activate-goal` is the sole writer for activation state, matching the single-writer ownership pattern the plugin uses elsewhere (`decide` skill owns `## Human Approval`; `goal-orchestrator` owns `## History`).
+6. **Confirmation.** Print one line: `Session goal active: <intent>. Stop condition: <condition>. Until stop (or /set-goal --clear).`
 
 ### Tear-down branch (`/set-goal --clear`)
 
-1. Read the active session-goal file (find by frontmatter `status: active`). If none, print "No active session goal." and stop.
-2. Clear per adapter: Claude Code — invoke native `/goal` to clear (or print the exact line for the user); Codex — `Bash` `rm SESSION-GOAL.md`; Cursor — `Bash` `rm .cursor/rules/session-goal.mdc`.
-3. `Edit` `session-goals/<slug>.md`: set `status: draft` (the goal remains a re-activatable record) and stamp `Cleared at: <ISO-8601>` on the latest `## Activation notes` row.
-4. Print one line: `Session goal cleared: <slug>.`
+1. Dispatch the [`activate-goal`](../skills/activate-goal/SKILL.md) skill in **tear-down mode**. The skill finds the active session-goal file by frontmatter `status: active`, clears per adapter (Claude Code: `/goal clear` — explicit `clear` argument; Codex: `rm SESSION-GOAL.md`; Cursor: `rm .cursor/rules/session-goal.mdc`), and stamps the `Cleared at:` timestamp on the latest `## Activation notes` row. As with activation, the command does not edit the session-goal file itself.
+2. Print one line: `Session goal cleared: <slug>.`
 
 ## Don't
 
