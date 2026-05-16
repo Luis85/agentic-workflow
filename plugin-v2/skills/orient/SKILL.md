@@ -62,7 +62,7 @@ Reminder: synthesise; do not propose actions or rank options. Surface contradict
 Wait for the orienter to complete. Confirm:
 
 - `goals/<slug>/orientation.md` exists and is shaped per the template.
-- If there was a prior orientation, the archived copy exists under `goals/<slug>/archive/orientation-<iso-timestamp>.md`. Missing archive on a non-first iteration = subagent contract violation — handle per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation".
+- The archive copy at `goals/<slug>/archive/orientation-<iso-timestamp>.md` must exist for **every** iteration (the orienter writes it on every run, including iteration 1, per [`../../agents/orienter.md`](../../agents/orienter.md) §"Step 7" — the archive is the immutable per-iteration snapshot the `## History` row cites). Missing archive on any iteration = subagent contract violation — handle per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation".
 - The new orientation cites observations by file or signal index (no free-standing claims). If the orienter introduces unbacked claims, re-dispatch once with the failure context.
 
 Do not edit the artifact yourself. If it has defects, surface and re-dispatch.
@@ -90,7 +90,7 @@ Report to the user (or calling skill):
 Files written by the dispatched `orienter` subagent under `goals/<slug>/`:
 
 - `goals/<slug>/orientation.md` — refreshed for this iteration.
-- `goals/<slug>/archive/orientation-<iso-timestamp>.md` — previous orientation (skipped on first iteration).
+- `goals/<slug>/archive/orientation-<iso-timestamp>.md` — immutable per-iteration snapshot (written on every iteration including iteration 1; cited from the Orient `## History` row's `artifact` column).
 
 State changes are dispatched to `goal-orchestrator`; this skill writes nothing directly.
 
