@@ -79,9 +79,17 @@ Wait for the decider to complete. Confirm:
 
 Malformed artifact → re-dispatch once with the failure context (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation").
 
-### Step 3a — Verify required-field completeness
+### Step 3a — Verify required-field completeness (second-pass enforcer)
 
-Before opening the act gate, scan the new decision set for **required field completeness**. Every proposal must carry `rationale`, `confidence`, and `reversible: Y | N`. If any is missing, do **not** open the act gate — re-dispatch the decider with the malformed-block context, or escalate to the user via `AskUserQuestion` (`Re-dispatch with the gap surfaced` / `Surface the gap to me and pause`). This is the contract documented in [`../../templates/decision-template.md`](../../templates/decision-template.md) §"Verification"; missing required metadata is a defect, not a silent skip.
+Before opening the act gate, scan the new decision set for **required field completeness**. Every proposal — even ones the decider chose not to recommend — must carry `rationale`, `confidence` (H/M/L), and `reversible: Y | N`. The decider's own `## Validation` section is the first-pass enforcer (it drops malformed proposals into `## Alternatives Considered` with the missing-field reason per [`../../agents/decider.md`](../../agents/decider.md) §Validation). This step is the **second-pass enforcer**: a malformed proposal that survives into the appended decision set is a defect, not a silent skip.
+
+**Reject if any required field is missing.** Do **not** open the act gate. Surface every offending proposal id together with the missing field name, then run a single `AskUserQuestion`:
+
+- `Re-dispatch the decider with the gap surfaced` — preferred; re-runs Step 2 with the malformed-block context appended, per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation". Counts against the one re-dispatch allowance from Step 3.
+- `Drop the malformed proposals and proceed with the rest` — only when the remaining set still meaningfully advances at least one acceptance criterion. Record the dropped ids and missing fields under the decision set's `## Alternatives Considered` block before opening the act gate.
+- `Accept the gap and proceed (acknowledged)` — only via explicit user acknowledgement in the answer; never default. The acknowledgement is recorded verbatim in the decision set's `## Human Approval` block when the act gate resolves, so the trail stays honest.
+
+This is the contract documented in [`../../templates/decision-template.md`](../../templates/decision-template.md) §"Verification": missing required metadata is a defect, not a silent skip. Do not collapse the three options — each represents a different cost to the loop's reasoning trail.
 
 ### Step 4 — Act gate (mandatory `AskUserQuestion`)
 

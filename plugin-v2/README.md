@@ -32,9 +32,49 @@ This is a baseline plugin. It ships everything you need to install, run, and ext
 
 This folder is a self-contained plugin. To use it in your own project:
 
-1. **Copy the folder.** Copy `plugin-v2/` into your project as a top-level folder (recommended), or merge its `agents/`, `skills/`, `commands/`, `templates/`, and `docs/` into your existing `.claude/`. **Don't blindly merge `CLAUDE.md` or `AGENTS.md`** — if your project already has them, add an `@plugin-v2/AGENTS.md` import line instead of replacing yours.
+1. **Copy the folder.** Pick one of the four install paths below. The mechanics differ; the result is the same: `plugin-v2/` lives at the top of your project. As an alternative to a top-level copy, you may merge `agents/`, `skills/`, `commands/`, `templates/`, and `docs/` into your existing `.claude/`. **Don't blindly merge `CLAUDE.md` or `AGENTS.md`** — if your project already has them, add an `@plugin-v2/AGENTS.md` import line instead of replacing yours.
 2. **Adopt the entry points.** `CLAUDE.md`, `AGENTS.md`, and (optionally) `.codex/`, `.cursor/` import the plugin's rules into the tool's native context.
 3. **Bootstrap a goal.** In Claude Code, the plugin's agents, skills, and slash commands auto-register from the folder layout. Verify with `/help | grep goal:` — you should see at least `/goal:start`. Then run `/goal:start demo-goal` (or your own slug — a kebab-case short name like `my-goal-slug` that identifies the goal folder under `goals/`). Codex and Cursor adopters: see [`docs/tool-adapters.md`](docs/tool-adapters.md) for how to drive the loop without slash commands.
+
+### Install paths
+
+Four concrete recipes for step 1. Pick one — see the decision rule below.
+
+#### 1. Claude Code marketplace (canonical, once published)
+
+When the plugin is available on the Claude Code marketplace, install it natively from the marketplace UI. This is the canonical path once published — smallest footprint, native upgrades, no folder copy required. The recipes below are for the interim.
+
+#### 2. `git subtree` (recommended for tracking upstream)
+
+```
+git subtree add --prefix=plugin-v2 https://github.com/Luis85/agentic-workflow.git claude/unified-plugin-v2-Lmn8x --squash
+# update later:
+git subtree pull --prefix=plugin-v2 https://github.com/Luis85/agentic-workflow.git claude/unified-plugin-v2-Lmn8x --squash
+```
+
+#### 3. `git submodule` (pinned vendored reference)
+
+```
+git submodule add https://github.com/Luis85/agentic-workflow.git vendor/agentic-workflow
+ln -s ../vendor/agentic-workflow/plugin-v2 plugin-v2
+# update later:
+cd vendor/agentic-workflow && git pull && cd ../..
+```
+
+#### 4. One-shot `cp -r` (fork-and-own; no upstream relationship)
+
+```
+git clone --depth 1 https://github.com/Luis85/agentic-workflow.git /tmp/agentic-workflow
+cp -r /tmp/agentic-workflow/plugin-v2 ./plugin-v2
+rm -rf /tmp/agentic-workflow
+```
+
+### Which path should I pick?
+
+- **Marketplace** — when available, always (smallest footprint, native upgrades).
+- **subtree** — if you want to track upstream and merge your local changes back.
+- **submodule** — if you want a pinned vendored reference.
+- **`cp -r`** — if you want to fork-and-own with no upstream relationship.
 
 ### Tool-by-tool
 

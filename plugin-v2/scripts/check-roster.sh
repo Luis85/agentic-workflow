@@ -246,6 +246,132 @@ check_7() {
 
 check_7
 
+# --- 8. commands/goal/*.md frontmatter ↔ commands/goal/README.md table --------
+#
+# Each /goal:* command file declares a `description:` in its frontmatter. The
+# commands/goal/README.md `## Commands` table also lists a "One-liner" cell per
+# command. The two MUST stay in semantic sync — drift between the table cell
+# and the command's own frontmatter means the README is lying about what the
+# command does.
+#
+# Heuristic: at least one **substantive keyword** from the frontmatter
+# description appears in the table cell. A substantive keyword is any token of
+# ≥4 chars after lower-casing and stripping punctuation, that is not in the
+# stop-word list (common English filler + Goal-Loop boilerplate). This is a
+# structural drift check, not a semantic-equivalence check — by design it lets
+# the table phrase the one-liner more loosely than the frontmatter, but it
+# catches the case where the table cell is about an entirely different command.
+
+check_8_command_descriptions() {
+  local readme="commands/goal/README.md"
+  if [ ! -f "$readme" ]; then
+    echo "commands/goal/README.md: missing — cannot verify command descriptions"
+    failed=1
+    return
+  fi
+
+  # Stop-word list — common English filler + Goal-Loop boilerplate that would
+  # match everything if left in. Tokens are lower-case; the comparison is
+  # case-insensitive (both sides are lower-cased).
+  local stopwords=" the and for from with into onto your this that those these \
+about over under between across upon than then them they their there here \
+will would could should might may run runs running used use using uses make \
+made via per its his her our out off via not non only also just both each \
+every some many much more most less few one two three new old first last \
+next prev plugin plugins goal goals loop loops phase phases iteration iterations \
+command commands skill skills agent agents user users human humans optional \
+acceptance criteria source sources current state state given before after when \
+while where what whose which other others within without while during between "
+
+  # Iterate every command file under commands/goal/ except README.md.
+  for cmd_path in commands/goal/*.md; do
+    local cmd_file
+    cmd_file=$(basename "$cmd_path")
+    [ "$cmd_file" = "README.md" ] && continue
+
+    # Pull the frontmatter `description:` line from the command file.
+    local file_desc
+    file_desc=$(awk '
+      NR==1 && $0 == "---" { in_fm=1; next }
+      in_fm && $0 == "---" { in_fm=0; exit }
+      in_fm && /^description:/ {
+        sub(/^description:[ \t]*/, "")
+        print
+        exit
+      }
+    ' "$cmd_path")
+
+    if [ -z "$file_desc" ]; then
+      echo "MISMATCH $cmd_file | reason: command file has no frontmatter description"
+      failed=1
+      continue
+    fi
+
+    # Pull the README table row for this command. Match the link target —
+    # `](welcome.md)` etc. — to find the row, then extract the One-liner cell
+    # (column 2, 1-indexed past the leading pipe).
+    local table_cell
+    table_cell=$(awk -v target="]($cmd_file)" '
+      $0 ~ "\\| \\[`/goal:" && index($0, target) > 0 {
+        # Pipe-separated. Cells: 1 = Command, 2 = One-liner, 3 = Skill,
+        # 4 = Dispatches. awk -F"|" gives us indexes 2..5 for cells 1..4.
+        n = split($0, cells, "|")
+        if (n >= 3) {
+          c = cells[3]
+          sub(/^[ \t]+/, "", c)
+          sub(/[ \t]+$/, "", c)
+          print c
+          exit
+        }
+      }
+    ' "$readme")
+
+    if [ -z "$table_cell" ]; then
+      echo "MISMATCH $cmd_file | reason: no row found in commands/goal/README.md ## Commands table"
+      failed=1
+      continue
+    fi
+
+    # Compute substantive keywords from the file description. Lower-case,
+    # strip everything except letters / digits / hyphen, then drop short or
+    # stop-listed tokens.
+    local file_desc_lc table_cell_lc
+    file_desc_lc=$(echo "$file_desc" | tr '[:upper:]' '[:lower:]')
+    table_cell_lc=$(echo "$table_cell" | tr '[:upper:]' '[:lower:]')
+
+    local keywords
+    keywords=$(echo "$file_desc_lc" \
+      | tr -c 'a-z0-9-' ' ' \
+      | tr -s ' ' '\n' \
+      | awk 'length($0) >= 4')
+
+    # Match: at least one keyword appears in the table cell AND is not stop-listed.
+    local matched=""
+    local kw
+    for kw in $keywords; do
+      # Stop-word check: skip if the keyword (padded with spaces) is in the
+      # stop-word string.
+      case " $stopwords " in
+        *" $kw "*) continue ;;
+      esac
+      # Substring match against the lower-cased table cell.
+      if echo "$table_cell_lc" | grep -qF "$kw"; then
+        matched="$kw"
+        break
+      fi
+    done
+
+    if [ -n "$matched" ]; then
+      echo "OK $cmd_file (shared keyword: '$matched')"
+    else
+      echo "MISMATCH $cmd_file | table: $table_cell | file: $file_desc"
+      failed=1
+    fi
+  done
+}
+
+check_8_command_descriptions
+
 # --- verdict ------------------------------------------------------------------
 
 if [ $failed -ne 0 ]; then
