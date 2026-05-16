@@ -20,12 +20,13 @@ Run the **Orient** phase of the Goal Loop.
 2. Read `goals/<slug>/goal-state.md`. Confirm:
    - `current_phase` is `orient` (i.e. Observe has just completed). If the phase is anything else, stop and surface the mismatch — propose `/goal:observe <slug>` if the loop has not collected fresh signals yet.
 3. Invoke the [`orient`](../../skills/orient/SKILL.md) skill. The skill:
-   - Reads the most recent observations index under `goals/<slug>/observations/`.
+   - Reads the per-source observation files for the current iteration under `goals/<slug>/observations/<iso-timestamp>--<src-id>.md`.
    - Reads the prior `orientation.md` (if any) and any relevant history under `goals/<slug>/archive/`.
    - Dispatches the `orienter` subagent to synthesise: what changed, what it means against the goal's acceptance criteria, what is now uncertain, and which assumptions have been falsified.
-   - The `orienter` overwrites `goals/<slug>/orientation.md` with the refreshed synthesis. The previous version is rolled into `goals/<slug>/archive/orientation/<iso-timestamp>.md`.
-   - When the goal opted into **Parallel-observer dedup**, the `orienter` surfaces and resolves duplicate signals before emitting the synthesis.
-4. Update `goal-state.md`: set `current_phase: decide`, append a hand-off note referencing the orientation timestamp.
+   - The `orienter` archives the prior synthesis to `goals/<slug>/archive/orientation-<iso-timestamp>.md` then writes the refreshed `goals/<slug>/orientation.md`.
+   - When the goal opted into **Parallel-observer dedup**, the orienter surfaces duplicate signals before emitting the synthesis (or the `signal-deduper` subagent is consulted between Observe and Orient — see [`../../agents/signal-deduper.md`](../../agents/signal-deduper.md)).
+   - On completion, the skill dispatches `goal-orchestrator` to set `current_phase: decide` and append a `## History` row citing the orientation timestamp.
+4. **`/goal:orient` writes nothing to `goal-state.md`**; state transitions are owned by `goal-orchestrator` and dispatched by the `orient` skill.
 5. Print a summary: key shifts since the last orientation, open uncertainties, and the next recommended command (`/goal:decide <slug>`).
 
 ## Don't

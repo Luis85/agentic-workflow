@@ -28,7 +28,7 @@ Every `goal-state.md` opens with a YAML frontmatter block. Field order is not si
 | `cadence` | string \| null | required when `mode: recurring`, else `null` | e.g., `daily 09:00 local`, `weekly Monday`, `ad-hoc`, `event-driven`, or `null` | `set-goal` |
 | `observe_sources` | list of objects | yes | each item has `id` (slug), `type` (`feed` \| `repo` \| `inbox` \| `api` \| `document` \| `sensor` \| `person` \| `command`), `target` (URL, path, channel, query, contact); at least one required | `set-goal` (changes only via amend) |
 | `act_gate` | enum | yes | `always` (every action gated) \| `low-risk-auto` (reversible auto, irreversible gated) \| `never` (decisions surfaced but not executed) | `set-goal` |
-| `status` | enum | yes | `draft` \| `active` \| `paused` \| `blocked` \| `done` \| `cancelled` | `goal-orchestrator` (and `set-goal` at creation, which writes `draft`) |
+| `status` | enum | yes | `draft` \| `active` \| `paused` \| `blocked` \| `done` \| `cancelled` | `set-goal` writes `status: draft` at creation and `status: active` on goal-gate sign-off (both are creation-time transitions); `goal-orchestrator` owns all subsequent transitions (`paused` / `blocked` / `done` / `cancelled`, and `active` resumptions) |
 | `current_phase` | enum | yes | `scope` \| `observe` \| `orient` \| `decide` \| `act` \| `review` \| `closed` | `goal-orchestrator` |
 | `iteration` | integer | yes | starts at `0` (set during `set-goal`), incremented by `goal-orchestrator` at each new Observe | `goal-orchestrator` |
 | `created_at` | ISO-8601 timestamp | yes | UTC, set once at creation | `set-goal` |
@@ -111,12 +111,16 @@ Never rewrite a History row. Append-only is the contract — auditability depend
 
 | Writer | Frontmatter fields it may set | Body sections it owns |
 |---|---|---|
-| `set-goal` | `slug`, `intent`, `constraints`, `acceptance_criteria`, `mode`, `cadence`, `observe_sources`, `act_gate`, `created_at`, `updated_at` (on amend), `status: draft` at creation, optional `escalation_contact`, `parallel_observe`, `parallel_act` | `Intent`, `Constraints`, `Acceptance Criteria`, `Mode & Cadence`, `Observe Sources`, `Act Gate Policy` |
-| `goal-orchestrator` | `status` (post-creation), `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review` | `History` only |
+| `set-goal` | `slug`, `intent`, `constraints`, `acceptance_criteria`, `mode`, `cadence`, `observe_sources`, `act_gate`, `created_at`, `updated_at` (on amend), `status: draft` at creation and `status: active` at goal-gate sign-off, optional `escalation_contact`, `parallel_observe`, `parallel_act` | `Intent`, `Constraints`, `Acceptance Criteria`, `Mode & Cadence`, `Observe Sources`, `Act Gate Policy` |
+| `goal-orchestrator` | `status` post-sign-off (`paused` / `blocked` / `done` / `cancelled`, and `active` on resume), `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review` | `History` only |
 | All phase agents (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) | none | none — read-only |
 | Phase skills (`observe`, `orient`, `decide`, `act`, `review-loop`) | none — they dispatch `goal-orchestrator` for state updates | none |
 
 A phase agent that needs to update `goal-state.md` is drifting — surface the need; do not write.
+
+### Related ownership — `decisions.md` `## Human Approval`
+
+The matrix above governs `goal-state.md`. One adjacent contract lives in a different file but is worth pinning here to prevent confusion at the act gate: the `## Human Approval` section of each decision set in `goals/<slug>/decisions.md` is owned exclusively by [`skills/decide/SKILL.md`](../decide/SKILL.md). The `decider` writes the rest of the decision-set block and stops at the gate; the `decide` skill `Edit`s the file to record the act-gate result (approver, ISO-8601 timestamp, approved-id list, exclusions, edits). No agent — `decider`, `actor`, or `goal-orchestrator` — and no other skill writes that section. The `actor` only **reads** it to validate approval; the `goal-orchestrator` records an act-gate `## History` row in `goal-state.md` that cites the approved decision-set id.
 
 ## Status state machine
 

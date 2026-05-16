@@ -1,0 +1,115 @@
+---
+title: Goal Loop — Glossary
+description: Quick definitions of the terms the goal-loop plugin uses, lifted from the canonical method and state contracts so newcomers do not have to chase cross-references.
+folder: plugin-v2/docs
+---
+
+# Goal Loop — Glossary
+
+> Quick definitions of the terms the plugin uses, lifted from the canonical [`method.md`](method.md) and [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) so a domain-neutral newcomer does not have to chase cross-references. Each entry points back at its authoritative source; this file is a lookup, not a redefinition.
+
+## Goal
+
+The contract for a loop. Declares **intent**, **constraints**, **acceptance criteria**, **mode**, **cadence** (if recurring), **observe sources**, and an **act-gate policy**. Lives at `goals/<slug>/goal-state.md`. A goal is mutable only through structured amendment — ad-hoc redefinition mid-iteration is forbidden by [Article I](../memory/constitution.md). See [`method.md` §Core concepts](method.md#goal).
+
+## Goal slug
+
+The kebab-case identifier for one goal. Matches the parent folder name under `goals/`. Same slug appears in every artifact for that goal — observations, decisions, actions, reviews, lessons. Owned by `set-goal` and immutable after creation. See [the schema](../skills/_shared/goal-state.md#yaml-frontmatter).
+
+## Iteration
+
+One pass of the four phases (Observe → Orient → Decide → Act), closed by a Review. Counted by `iteration:` in frontmatter, starts at `0`, incremented by `goal-orchestrator` at each new Observe. One iteration at a time — the next begins only when the current `review.md` records `continue` or `amend`. See [Article VI](../memory/constitution.md).
+
+## Phase
+
+One of the four execution phases (Observe, Orient, Decide, Act) or one of the two pseudo-phases (`scope`, `closed`) that bracket a goal's life. See [`method.md` §The four phases](method.md#the-four-phases).
+
+## Phase agent
+
+A specialist subagent that owns exactly one phase artifact: `observer`, `orienter`, `decider`, `actor`, or `loop-reviewer`. Each phase agent writes only its own artifacts; no agent edits another's output. See [Article II](../memory/constitution.md) and [`AGENTS.md` §Subagent roster](../AGENTS.md).
+
+## Goal gate
+
+The human sign-off that clears `goal_signed_off: true` before iteration 1 begins. One of two non-negotiable gates per [Article III](../memory/constitution.md). Without it, no phase agent runs.
+
+## Act gate
+
+The human approval of the decision set before any irreversible action executes. Reversible, low-risk actions may be auto-approved only when the goal explicitly declares `act_gate: low-risk-auto`. The second non-negotiable gate per [Article III](../memory/constitution.md). The `## Human Approval` block in `decisions.md` is owned solely by the `decide` skill — see [the schema](../skills/_shared/goal-state.md#related-ownership--decisionsmd--human-approval).
+
+## Observe source
+
+A concrete place the `observer` reads to gather raw signals: a feed, repo, inbox, API, document, sensor, person, or command. Declared as a row in `## Observe Sources` with `id`, `type`, and `target`. At least one source per goal. Vague categories are not sources; "the team chat" is not, "the `#release` channel in tool X" is. See [the schema](../skills/_shared/goal-state.md#observe-sources).
+
+## Reversible action
+
+An action whose effect on the world can be undone without coordination, time pressure, or coordination cost. Local file edits behind an unpushed branch are reversible; sending a customer email is not. When unsure, treat as irreversible per [Article V](../memory/constitution.md).
+
+## Irreversible action
+
+An action whose effect cannot be undone by the actor alone — deploys, deletes, force pushes, public posts, money movement, anything that crosses a system boundary. Always carries a **rollback plan** in its action spec; no rollback plan, no execution. Always requires a human Act gate regardless of policy.
+
+## Rollback plan
+
+A short, concrete description of how to undo an irreversible action if it produces the wrong outcome. Lives inside the action spec, alongside the action itself. Required by [Article V](../memory/constitution.md) — "no rollback plan, no execution".
+
+## Acceptance criterion
+
+A falsifiable condition that decides whether the goal is met. **Falsifiable** means an outside observer, given the artifact under review, can mark it met or unmet without consulting the author. The canonical example: "Make it better" is not falsifiable; "engagement on landing page > 8% by end of month, measured by event X in tool Y" is. The clarity gate in `set-goal` loops on a criterion until it is falsifiable. See [`goal-orientation.md` §What "falsifiable" means here](goal-orientation.md#what-falsifiable-means-here).
+
+## Constraint
+
+A hard limit the goal must respect: time, budget, scope, policy, tempo, blackout window, escalation rule. Mirrors the `constraints` frontmatter list. Constraint violations drop an action entirely; ranking dimensions only reorder. See [`method.md` §Goal](method.md#goal) and [the schema](../skills/_shared/goal-state.md#constraints).
+
+## Mode
+
+One of two shapes a goal can take: **one-shot** (close the loop after one Act+Review) or **recurring** (iterate until stopped). Recurring goals must declare a `cadence` and a `Stop condition` in `## Mode & Cadence`. See [`method.md` §Use-case patterns](method.md#use-case-patterns).
+
+## Cadence
+
+For recurring goals: how often a loop runs — `daily 09:00 local`, `weekly Monday`, `ad-hoc`, `event-driven`, etc. **Informational only.** The plugin schedules nothing; cadence is a contract the adopter wires to their own scheduler. See [`cadence-recipes.md`](cadence-recipes.md).
+
+## Loop closure outcomes
+
+After Review, `loop-reviewer` returns exactly one of four outcomes recorded in the review's frontmatter:
+
+- `continue` — acceptance criteria not yet met; re-enter Observe.
+- `close-met` — all acceptance criteria met; `status: done`.
+- `close-abandon` — goal explicitly abandoned with rationale; `status: cancelled`.
+- `amend` — goal definition needs revision (human-approved), then continue.
+
+See [`skills/_shared/loop-pattern.md` §The four loop outcomes](../skills/_shared/loop-pattern.md).
+
+## Per-criterion verdicts
+
+Inside a review, each acceptance criterion gets one of: `met` | `partial` | `unmet` | `blocked`. A criterion without evidence is `unmet`, not `met`. Closure on `close-met` requires `met` on every criterion with evidence cited per [Article X](../memory/constitution.md). See [`agents/loop-reviewer.md`](../agents/loop-reviewer.md).
+
+## Status state machine
+
+The `status:` frontmatter field. States and transitions:
+
+```
+draft → active → (paused | blocked | active) → (done | cancelled)
+```
+
+- `draft` — created by `set-goal`, before the goal gate is cleared.
+- `active` — goal gate cleared; loop iterates.
+- `paused` — user-initiated halt; resumes back to `active` at the same `current_phase`.
+- `blocked` — escalation triggered; resumes when blocker is cleared.
+- `done` — `loop-reviewer` returned `close-met`. Terminal.
+- `cancelled` — `loop-reviewer` returned `close-abandon`. Terminal.
+
+See [the schema §Status state machine](../skills/_shared/goal-state.md#status-state-machine).
+
+## `current_phase` enum
+
+The `current_phase:` frontmatter field. Records where the loop is right now. Values:
+
+- `scope` — pseudo-phase. Owned by `set-goal`; active after goal-gate sign-off, before the first Observe.
+- `observe` — Observe phase running.
+- `orient` — Orient phase running.
+- `decide` — Decide phase running (or at the act gate).
+- `act` — Act phase running.
+- `review` — Review phase running.
+- `closed` — pseudo-phase. Terminal state after `close-met` or `close-abandon`. Owned by `goal-orchestrator`.
+
+The two pseudo-phases (`scope`, `closed`) sit alongside the four execution phases but have no specialist subagent — `set-goal` owns `scope` transitions and `goal-orchestrator` owns the transition to `closed`. See [`method.md` §The four phases](method.md#the-four-phases).

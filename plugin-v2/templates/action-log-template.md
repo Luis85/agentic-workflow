@@ -4,7 +4,7 @@ iteration: <n>
 action_id: <a-id>
 started_at: <ISO-8601 timestamp>
 ended_at: <ISO-8601 timestamp>
-outcome: <done | skipped | failed>
+status: <done | partial | stopped | blocked | failed>
 ---
 
 # Action Log — <goal-slug> / iter <n> / <action_id>

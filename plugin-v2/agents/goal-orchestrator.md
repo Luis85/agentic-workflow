@@ -25,9 +25,9 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
 1. **Confirm the goal slug** with the human if not obvious. State lives at `goals/<slug>/`. Never invent a slug — ask if there is no clear match.
 2. **Read `goal-state.md`.** If it does not exist:
    - The human has not run the goal-definition step yet.
-   - Recommend `/goal:set` (or the `set-goal` skill) to draft `goal-state.md` from `../templates/goal-state-template.md`.
+   - Recommend `/goal:start <slug>` (or the [`set-goal`](../skills/set-goal/SKILL.md) skill) to draft `goal-state.md` from `../templates/goal-state-template.md`.
    - Do not proceed past this step until the goal is on disk and the human has cleared the **goal gate**.
-3. **Validate the goal gate.** Before the first iteration runs, check that `goal-state.md` declares: `intent`, `constraints`, `acceptance_criteria`, `mode` (`one-shot` | `recurring`), `cadence` (if recurring), `observe_sources`, and `act_gate` policy (which actions are auto-approved, which require human sign-off). Any field missing → block and route back to `/goal:set`.
+3. **Validate the goal gate.** Before the first iteration runs, check that `goal-state.md` declares: `intent`, `constraints`, `acceptance_criteria`, `mode` (`one-shot` | `recurring`), `cadence` (if recurring), `observe_sources`, and `act_gate` policy (which actions are auto-approved, which require human sign-off). Any field missing → block and route back to `/goal:start <slug>` (or `/goal:amend <slug>` for an existing goal).
 4. **Identify the current phase** from `goal-state.md` and the artifact log. Decide the next phase by the loop order:
    - No iteration yet, or last review = `continue` → **Observe**.
    - Observations fresh, no current orientation for this iteration → **Orient**.
@@ -52,7 +52,7 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
    - `continue` → reset the phase pointer to **Observe**, increment `iteration`.
    - `close-met` → set `status: done`; record the closing review path.
    - `close-abandon` → set `status: cancelled`; record the rationale path.
-   - `amend` → block on human approval; once approved, apply the amendment to `goal-state.md` (intent / constraints / acceptance / sources / cadence) and resume at **Observe** with `iteration` incremented.
+   - `amend` → block on human approval. You **never** edit the body sections (`## Intent`, `## Constraints`, `## Acceptance Criteria`, `## Mode & Cadence`, `## Observe Sources`, `## Act Gate Policy`) — those are owned by `set-goal`. Route the amendment through the [`set-goal`](../skills/set-goal/SKILL.md) skill in **amend mode** (which [`review-loop`](../skills/review-loop/SKILL.md) already invokes). Your own amend-time edits are limited to: frontmatter (`status`, `current_phase`, `iteration`, `updated_at`) and appending one `## History` row recording the amend outcome and citing the review path. Once `set-goal` reports success and the user resumes, increment `iteration` and reset the phase pointer to **Observe**.
 9. **Do not invoke the next agent yourself.** Return a concrete recommendation to the human; they run the slash command (`/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`).
 
 ## Boundaries

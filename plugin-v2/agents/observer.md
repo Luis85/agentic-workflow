@@ -1,7 +1,7 @@
 ---
 name: observer
 description: Use for the Observe phase of a Goal Loop iteration. Scans the goal's declared observe_sources, collects raw signals that bear on the goal, and writes a timestamped observations file. May run in parallel — one observer per source. Does not interpret, decide, or act.
-tools: [Read, Grep, Bash, WebFetch, WebSearch]
+tools: [Read, Grep, Write, Bash, WebFetch, WebSearch]
 color: cyan
 ---
 

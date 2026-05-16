@@ -2,6 +2,7 @@
 name: decide
 description: Run the Decide phase of a Goal Loop iteration. Dispatches the decider subagent to produce a ranked decision set with impact, confidence, reversibility, and rationale per action; then presents the set to the user via AskUserQuestion to clear the act gate before Act runs. Use when the user wants to propose next actions, rank options, present the decision set for sign-off, or mentions "/goal:decide", "run decide phase", "propose actions", "rank options", "act gate", "decide phase".
 argument-hint: [goal-slug]
+allowed-tools: [Read, Edit, Grep, AskUserQuestion]
 ---
 
 # Decide
@@ -9,6 +10,8 @@ argument-hint: [goal-slug]
 Conductor for the **Decide** phase of the Goal Loop. Job: dispatch the `decider` subagent ([`../../agents/decider.md`](../../agents/decider.md)) to produce a ranked decision set, then **run the act gate** — present the decision set to the user via `AskUserQuestion` and capture the explicit approval that Act needs before running.
 
 The act gate is one of the two non-negotiable human gates in the Goal Loop ([`../../docs/method.md`](../../docs/method.md) §"The human gates"). Even when the goal's `act_gate` policy is `low-risk-auto`, irreversible actions still require explicit confirmation. This skill enforces that contract.
+
+**Ownership note.** This skill is the **sole writer** of the `## Human Approval` section of every decision set in `decisions.md`. The `decider` subagent produces the decision-set body and stops at the gate; this skill `Edit`s `decisions.md` to fill the `## Human Approval` block once the act gate resolves. No agent — not `decider`, not `actor`, not `goal-orchestrator` — and no other skill writes that section. `Edit` is in this skill's tool list for exactly that purpose.
 
 Shared rules (gating, escalation, scope discipline): [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md). State-file schema: [`../_shared/goal-state.md`](../_shared/goal-state.md).
 
@@ -92,11 +95,14 @@ If `act_gate` policy is `never`, the act gate still runs, but the default option
 
 ### Step 5 — Update state
 
-Dispatch the `goal-orchestrator` subagent to:
+Dispatch the `goal-orchestrator` subagent to apply the act-gate outcome:
 
-- Set `current_phase: act` (when at least one action was approved) or `current_phase: review` (when all rejected, deferred, or policy forbids).
-- Bump `updated_at`.
-- Append a `## History` row citing the new decision-set entry in `decisions.md` and recording the act-gate outcome (approved ids, exclusions, irreversible confirmations).
+- **At least one action approved** → set `current_phase: act`. Append a `## History` row citing the new decision-set entry in `decisions.md` and recording the act-gate outcome (approved ids, exclusions, irreversible confirmations).
+- **All rejected** → set `current_phase: review`. Append a `## History` row recording `act: skipped` reason: `all-rejected`, citing the decision-set entry. Review still runs against acceptance criteria.
+- **Deferred to next iteration** → set `current_phase: review`. Append a `## History` row recording `act: skipped` reason: `deferred`, citing the decision-set entry. Deferral means no actions this iteration, **not** no review — the loop-reviewer still grades the iteration against acceptance criteria so trend across iterations stays honest.
+- **Policy forbids execution (`act_gate: never`)** → set `current_phase: review`. Append a `## History` row recording `act: skipped` reason: `policy-never`, citing the decision-set entry.
+
+Bump `updated_at` in every case.
 
 ### Step 6 — Report and hand back
 

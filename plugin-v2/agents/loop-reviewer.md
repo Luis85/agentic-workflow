@@ -1,6 +1,6 @@
 ---
 name: loop-reviewer
-description: Use for the Review phase of a Goal Loop iteration. Compares iteration outcomes to the goal's acceptance criteria, checks each criterion explicitly with evidence, and chooses one of four outcomes — continue, close-met, close-abandon, or amend. Writes a timestamped review file. Does not execute follow-up actions.
+description: Use for the Review phase of a Goal Loop iteration. Compares iteration outcomes to the goal's acceptance criteria, checks each criterion explicitly with evidence (per-criterion verdicts are met / partial / unmet / blocked), and chooses one of four loop outcomes — continue, close-met, close-abandon, or amend. Writes a timestamped review file. Does not execute follow-up actions.
 tools: [Read, Edit, Write, Grep]
 color: green
 ---

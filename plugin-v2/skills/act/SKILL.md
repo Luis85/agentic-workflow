@@ -53,7 +53,7 @@ Read each approved action from the decision set. Read `parallel_act` from `goal-
 - Multiple approved actions and `parallel_act: true` and the decider marked them as independent (no `dependencies` between them) → dispatch **M parallel actors**, one per action, in a single message.
 - Multiple approved actions and `parallel_act: false`, or actions with declared `dependencies` → dispatch **sequentially**, honouring dependency order. Walk dependencies first; later actions wait for their predecessors' action logs to exist with `outcome: done`.
 
-If an action's predecessor returned `outcome: failed`, **do not dispatch the dependent action**. Mark it `outcome: skipped` with reason `predecessor failed` in a placeholder action log (or instruct the actor that it should produce a `skipped` log) and surface to the user at the report step.
+If an action's predecessor returned `outcome: failed`, **do not execute the dependent action**. Dispatch the dependent `actor` with a skip directive in its context block (`predecessor <a-id> failed — record outcome: skipped with reason predecessor failed`); the actor writes the only log under `actions/`. Surface the skip to the user at the report step. This skill never writes a placeholder log itself.
 
 ### Step 4 — Dispatch the actor subagent(s)
 
@@ -91,10 +91,14 @@ For each dispatched action, confirm the action log exists on disk at `goals/<slu
 **Per-action failure isolation:**
 
 - A single actor failure does **not** abort siblings. Let parallel siblings finish normally.
-- For each failed action, capture the failure summary (the actor's reported error or the malformed-artifact reason) without retrying automatically. **Exception:** if the actor returned no artifact at all (crash / timeout), re-dispatch once with the failure context per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation". On second failure, write a placeholder log with `outcome: failed` and the error.
-- For each dependent action whose predecessor failed, mark it `outcome: skipped` with reason `predecessor failed`.
+- For each failed action whose actor wrote a log, capture the failure summary (the actor's reported error or the malformed-artifact reason) without retrying automatically.
+- **Actor crash / timeout (no artifact written):** the `actor` owns `actions/<a-id>.md` — this skill writes nothing to that folder. Recovery is a three-step contract:
+  1. **Re-dispatch the actor once** with a clear `previous run failed: <reason>` context block, per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation".
+  2. **If the second attempt also fails** (still no artifact), **dispatch `goal-orchestrator`** to append a `## History` row in `goal-state.md` recording `actor-crash` for that action id, citing the missing artifact path and the failure context. No placeholder file is written to `actions/` — phase isolation forbids it.
+  3. **Recommend `/goal:status <slug>`** to the user at the report step so they can decide whether to pause, amend, or treat the action as deferred.
+- For each dependent action whose predecessor failed (logged or crashed), dispatch its assigned actor with a skip directive (per Step 3 — the dependent actor records `outcome: skipped` with reason `predecessor failed`). Never write to `actions/` from this skill.
 
-Do not edit any action log after it is written by its actor.
+Do not edit any action log after it is written by its actor. Do not write any file under `actions/` from this skill.
 
 ### Step 6 — Update state
 

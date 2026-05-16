@@ -46,17 +46,27 @@ The authoritative method definition is [`docs/method.md`](docs/method.md). Read 
 | [`actor`](agents/actor.md) | Act | Executes the human-approved decision set. May fan out per action. | Read, Edit, Write, Bash |
 | [`loop-reviewer`](agents/loop-reviewer.md) | Review | Compares outcomes to acceptance criteria; emits loop verdict. | Read, Edit, Write, Grep |
 
+Consult-only agents (advise the human or a phase agent at gates; never own phase artifacts):
+
+| Agent | Consulted by | Scope | Tools |
+|---|---|---|---|
+| [`goal-critic`](agents/goal-critic.md) | `set-goal` skill (pre-sign-off) | Adversarial review of a drafted `goal-state.md`. | Read, Grep |
+| [`signal-deduper`](agents/signal-deduper.md) | `observe` skill (fan-in, N ≥ 2 sources) | Merge cross-source duplicate signals into an attributed view. | Read, Edit, Write, Grep |
+| [`risk-scout`](agents/risk-scout.md) | `decide` skill (pre-dispatch) | Surface unstated risks the orientation missed. | Read, Grep |
+
 ## Skill roster
 
 | Skill | When to use |
 |---|---|
 | [`goal-loop`](skills/goal-loop/SKILL.md) | Top-level conductor. End-to-end loop drive. |
-| [`set-goal`](skills/set-goal/SKILL.md) | Structured intake — define a goal with falsifiable acceptance. |
+| [`set-goal`](skills/set-goal/SKILL.md) | Structured intake — define or amend a goal with falsifiable acceptance. |
 | [`observe`](skills/observe/SKILL.md) | Run the Observe phase, fan out parallel observers if needed. |
 | [`orient`](skills/orient/SKILL.md) | Run the Orient phase. |
 | [`decide`](skills/decide/SKILL.md) | Run the Decide phase, gate the user before Act. |
 | [`act`](skills/act/SKILL.md) | Run the Act phase against the human-approved decision set. |
 | [`review-loop`](skills/review-loop/SKILL.md) | Close the iteration; choose continue / close / amend. |
+| [`acceptance-criteria-helper`](skills/acceptance-criteria-helper/SKILL.md) | Walk a user through writing or sharpening a falsifiable acceptance criterion. |
+| [`trace-loop`](skills/trace-loop/SKILL.md) | Reconstruct the full reasoning trail for one iteration. Read-only. |
 
 Shared rules every conductor obeys: [`skills/_shared/loop-pattern.md`](skills/_shared/loop-pattern.md).
 State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.md).
@@ -65,7 +75,7 @@ State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.
 
 | Command | What it does |
 |---|---|
-| `/goal:start <slug>` | Bootstrap and define a new goal. |
+| `/goal:start <slug>` | Bootstrap and define a new goal (also amend-mode entry for an existing slug). |
 | `/goal:observe [slug]` | Run the Observe phase. |
 | `/goal:orient [slug]` | Run the Orient phase. |
 | `/goal:decide [slug]` | Run the Decide phase + user gate. |
@@ -73,8 +83,10 @@ State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.
 | `/goal:review [slug]` | Close the iteration. |
 | `/goal:run [slug]` | Run a full iteration end-to-end. |
 | `/goal:status [slug]` | Read-only state snapshot. |
-| `/goal:close [slug] [outcome]` | Manually close a goal. |
+| `/goal:close [slug] [outcome]` | Manually close a goal out-of-band. |
 | `/goal:brief [slug]` | Render the periodic brief (recurring goals). |
+| `/goal:amend [slug]` | Dedicated amend entry; re-runs the goal gate. |
+| `/goal:trace [slug] [iter]` | Read-only walk of the full reasoning trail for one iteration. |
 
 ## Repo conventions
 

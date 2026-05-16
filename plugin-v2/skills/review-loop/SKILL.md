@@ -40,7 +40,7 @@ Dispatch a single `loop-reviewer` per [`../../agents/loop-reviewer.md`](../../ag
 ```
 Goal slug: <slug>
 Iteration: <n>
-Acceptance criteria (judge each explicitly — met / partial / unmet / unknown):
+Acceptance criteria (judge each explicitly — met / partial / unmet / blocked):
   1. ...
   2. ...
 Constraints (judge whether any were violated this iteration):
@@ -83,7 +83,7 @@ Report to the user (or calling skill):
 
 - Path to the new `reviews/<iso-timestamp>.md`.
 - The verdict, in one word.
-- A one-line summary per acceptance criterion: `#<n> | <criterion headline> | <met | partial | unmet | unknown>`.
+- A one-line summary per acceptance criterion: `#<n> | <criterion headline> | <met | partial | unmet | blocked>`.
 - The resulting state change applied to `goal-state.md` (`iteration` bumped, `status` changed, etc.).
 - Recommended next action — re-invoke [`goal-loop`](../goal-loop/SKILL.md), pause, or exit per the outcome.
 

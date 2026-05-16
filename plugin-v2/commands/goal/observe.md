@@ -23,10 +23,10 @@ Run the **Observe** phase of the Goal Loop.
 3. Invoke the [`observe`](../../skills/observe/SKILL.md) skill. The skill:
    - Reads the goal's declared observe sources from `goal-state.md`.
    - Dispatches one `observer` subagent per source, in parallel where supported.
-   - Each `observer` writes raw signals into `goals/<slug>/observations/<iso-timestamp>-<source>.md`.
-   - The skill merges per-source outputs into a single index entry under `goals/<slug>/observations/<iso-timestamp>.md` for the current iteration.
-4. Update `goal-state.md`: set `current_phase: orient`, increment `iteration` if this is the first Observe of a new cycle, append a hand-off note referencing the observation timestamp.
-5. Print a summary: number of sources scanned, number of signals captured, observation artifact path, and the next recommended command (`/goal:orient <slug>`).
+   - Each `observer` writes raw signals into `goals/<slug>/observations/<iso-timestamp>--<src-id>.md` (double dash separates the timestamp from the source id; the orienter relies on this pattern to group per-iteration source files). Per-signal dedup and cross-source merging are the orienter's job, not the observe skill's.
+   - On fan-in, the skill dispatches `goal-orchestrator` to set `current_phase: orient`, bump `iteration` when this is the first Observe of a new cycle, and append a single `## History` row citing the observation timestamp and the list of per-source files.
+4. **`/goal:observe` writes nothing to `goal-state.md`**; state transitions are owned by `goal-orchestrator` and dispatched by the `observe` skill.
+5. Print a summary: number of sources scanned, number of signals captured, observation file paths (one per source), and the next recommended command (`/goal:orient <slug>`).
 
 ## Don't
 

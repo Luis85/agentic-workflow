@@ -14,17 +14,18 @@ entry_point: true
 - **Goal-oriented orchestration** — set an explicit goal with constraints and acceptance criteria, then drive a structured resolution cycle.
 - **OODA loop** (Observe → Orient → Decide → Act, John Boyd) — a tempo-driven decision cycle for environments of uncertainty and incomplete information.
 
-This is a baseline plugin. It ships the method, six specialist sub-agents, seven skills, ten slash commands, eight templates, and worked examples — enough to install, run, and extend. It deliberately stays out of the way of your domain. Use it for code, content, research, operations, strategy, or anything else.
+This is a baseline plugin. It ships the method, nine sub-agents (one orchestrator + five phase agents + three consult-only advisers), nine skills, twelve slash commands, eleven templates, the docs set (method, foundations, glossary, troubleshooting, recipes, examples), the constitution, and adapter shims for Codex and Cursor — enough to install, run, and extend. It deliberately stays out of the way of your domain. Use it for code, content, research, operations, strategy, or anything else.
 
 ## What you get
 
 | Surface | What it does | Where to look |
 |---|---|---|
 | Method | The full Goal Loop method definition + vocabulary | [`docs/method.md`](docs/method.md) |
-| Subagents | `goal-orchestrator` + 5 phase specialists | [`agents/`](agents/) |
-| Skills | Conductor + per-phase how-tos | [`skills/`](skills/) |
+| Subagents | `goal-orchestrator` + 5 phase agents + 3 consult-only specialists | [`agents/`](agents/) |
+| Skills | Conductor + per-phase how-tos + helper skills (`acceptance-criteria-helper`, `trace-loop`) | [`skills/`](skills/) |
 | Slash commands | `/goal:*` namespace | [`commands/goal/`](commands/goal/) |
-| Templates | State + per-phase artifacts | [`templates/`](templates/) |
+| Templates | State, per-phase artifacts, lessons, archive, constitution amendment | [`templates/`](templates/) |
+| Docs | Foundations + glossary + troubleshooting + recipes + examples | [`docs/`](docs/) |
 | Examples | Issue-resolution + daily-brief walkthroughs | [`examples/`](examples/) |
 
 ## Install

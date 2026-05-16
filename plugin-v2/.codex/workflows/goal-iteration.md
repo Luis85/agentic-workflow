@@ -10,7 +10,7 @@ A Codex playbook for running one full iteration of the Goal Loop end-to-end agai
 
 ## When not to use
 
-- No goal yet — run `set-goal` (or the `/goal:set` skill) first.
+- No goal yet — run `/goal:start <slug>` (bootstrap mode) first.
 - Goal is paused, cancelled, or already `status: done`.
 - Active iteration is mid-flight in another session — finish that one first.
 

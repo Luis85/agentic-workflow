@@ -9,17 +9,24 @@ entry_point: true
 
 Reusable how-tos for the Goal Loop. Each skill auto-triggers from natural language via the trigger phrases in its frontmatter, or can be invoked explicitly with `/<skill-name>`. The slash-command surface under `/goal:*` ([`../commands/goal/`](../commands/goal/)) wraps the per-phase skills with thin, scriptable entry points.
 
-## Skill roster
+## Conductor and phase skills
 
 | Skill | When to use | Dispatches |
 |---|---|---|
-| [`goal-loop`](goal-loop/SKILL.md) | Drive a goal end-to-end — detect resume vs. new, iterate Observe → Orient → Decide → Act → Review. The conductor. | `goal-orchestrator` + per-phase skills |
-| [`set-goal`](set-goal/SKILL.md) | Define a new goal or amend an existing one. Structured intake with the falsifiability check. | — (writes `goal-state.md` directly) |
-| [`observe`](observe/SKILL.md) | Run the Observe phase. Parallel-capable when sources are independent. | `observer` × N |
+| [`goal-loop`](goal-loop/SKILL.md) | Drive a goal end-to-end — detect resume vs. new, iterate Observe → Orient → Decide → Act → Review. The conductor. | per-phase skills |
+| [`set-goal`](set-goal/SKILL.md) | Define a new goal or amend an existing one. Structured intake with the falsifiability check. Optionally consults `goal-critic`. | — (writes `goal-state.md` directly; consults `goal-critic`) |
+| [`observe`](observe/SKILL.md) | Run the Observe phase. Parallel-capable when sources are independent. | `observer` × N, optionally `signal-deduper` |
 | [`orient`](orient/SKILL.md) | Run the Orient phase. Synthesise observations vs. goal + history. | `orienter` |
-| [`decide`](decide/SKILL.md) | Run the Decide phase. Propose a ranked decision set and gate the act decision with the user. | `decider` |
+| [`decide`](decide/SKILL.md) | Run the Decide phase. Propose a ranked decision set and gate the act decision with the user. | `decider`, optionally `risk-scout` |
 | [`act`](act/SKILL.md) | Run the Act phase against the human-approved decision set. Fan out one actor per independent action. | `actor` × M |
 | [`review-loop`](review-loop/SKILL.md) | Close the iteration. Choose `continue` / `close-met` / `close-abandon` / `amend`. | `loop-reviewer` |
+
+## Helper skills
+
+| Skill | When to use | Surface |
+|---|---|---|
+| [`acceptance-criteria-helper`](acceptance-criteria-helper/SKILL.md) | Walk a user through writing or sharpening a falsifiable acceptance criterion. Invoked when `set-goal`'s clarity gate flags a criterion, or when `loop-reviewer` surfaces an unmeasurable one. | console only; produces an amend-ready criterion block. |
+| [`trace-loop`](trace-loop/SKILL.md) | Reconstruct the full reasoning trail for one iteration — criterion → review verdict → action evidence → decision → orientation → observations. Read-only; surfaces gaps. | console + optional `goals/<slug>/traces/iter-<n>-<iso-timestamp>.md`. |
 
 ## Shared contracts
 

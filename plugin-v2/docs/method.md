@@ -45,6 +45,8 @@ Each loop iteration runs four phases, each owned by a specialist subagent:
 | **Decide** | `decider` | Given the orientation, what are the best next actions, ranked by impact and confidence? | `decisions.md` (appended) |
 | **Act** | `actor` | Execute the approved actions; report exactly what happened. | `actions/<id>.md` |
 
+Two non-execution `current_phase` values bracket the loop: `scope` is the pre-iteration state owned by `set-goal` (active after goal-gate sign-off, before the first Observe), and `closed` is the terminal state after `close-met` or `close-abandon`. They sit alongside the four phases in `current_phase` but do not have their own subagent — `set-goal` owns `scope` transitions and `goal-orchestrator` owns the transition to `closed`.
+
 A fifth role, **`loop-reviewer`**, closes each iteration:
 
 - Compares outcomes to acceptance criteria.

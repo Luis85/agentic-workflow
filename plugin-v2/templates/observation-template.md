@@ -14,7 +14,7 @@ Raw signals only. No interpretation. The `orienter` synthesises across observati
 ## Source
 
 - **id:** <src-id>
-- **type:** <feed | repo | inbox | api | document | sensor | person>
+- **type:** <feed | repo | inbox | api | document | sensor | person | command>
 - **target:** <concrete reference scanned — URL, path, channel>
 - **scan window:** <ISO-8601 range or "snapshot at <timestamp>">
 

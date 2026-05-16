@@ -4,14 +4,38 @@ description: "EXAMPLE — do not consume. Worked goal-state.md for the issue-res
 example: true
 slug: wiki-redirect-fix
 intent: "Resolve the wiki-redirect breakage so legacy URLs land on the new article slugs without 404s."
+constraints:
+  - No changes to article content; redirect mapping only.
+  - Complete within one working day.
+  - All changes ship through a reviewed PR — direct merges to the redirect map are disallowed.
+  - Maintainer sign-off required before merge.
+acceptance_criteria:
+  - Every legacy URL listed in `legacy-urls.txt` returns a 301 to a working article slug.
+  - No `/old/...` URL returns a 404 in a fresh crawl run on staging.
+  - The redirect map change is reviewed and merged into the trunk branch.
 mode: one-shot
 cadence: null
+observe_sources:
+  - id: src-redirects
+    type: repo
+    target: "wiki/redirects.yaml"
+  - id: src-inventory
+    type: document
+    target: "wiki/legacy-urls.txt"
+  - id: src-crawl-log
+    type: document
+    target: "ops/crawl-logs/last-week/"
+  - id: src-issue
+    type: document
+    target: "issue thread #1187"
+act_gate: always
 status: active
 current_phase: review
 iteration: 1
-act_gate: always
-created_at: 2026-01-15T08-45-00Z
-updated_at: 2026-01-15T11-30-00Z
+goal_signed_off: true
+escalation_contact: wiki maintainer on rota
+created_at: 2026-01-15T08:45:00Z
+updated_at: 2026-01-15T11:30:00Z
 ---
 
 # Goal — wiki-redirect-fix
@@ -64,13 +88,13 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 
 ## History
 
-| iteration | started_at | ended_at | outcome |
-|---|---|---|---|
-| 1 | 2026-01-15T09-00-00Z | 2026-01-15T11-30-00Z | continue |
-| 2 | 2026-01-15T14-00-00Z | _(in progress — awaiting maintainer review)_ | _pending_ |
+| iteration | phase | started_at | ended_at | outcome | artifact |
+|---|---|---|---|---|---|
+| 1 | observe | 2026-01-15T09:00:00Z | 2026-01-15T09:25:00Z | observations captured across 4 sources | observations/2026-01-15T09-00-00.md |
+| 1 | orient | 2026-01-15T09:25:00Z | 2026-01-15T09:45:00Z | orientation refreshed | orientation.md |
+| 1 | decide | 2026-01-15T09:45:00Z | 2026-01-15T10:15:00Z | 3-item decision set proposed | decisions.md#ds-iter1-2026-01-15T10-15-00 |
+| 1 | act | 2026-01-15T10:20:00Z | 2026-01-15T11:10:00Z | 3 actions executed; redirect PR opened | actions/a-1.md, actions/a-2.md, actions/a-3.md |
+| 1 | review | 2026-01-15T11:10:00Z | 2026-01-15T11:30:00Z | continue | reviews/2026-01-15T11-30-00.md |
+| 2 | observe | 2026-01-15T14:00:00Z | _(in progress — awaiting maintainer review)_ | _pending_ | _pending_ |
 
-## Act Approvals
-
-| decision-set id | approved-at | approver | approved-items |
-|---|---|---|---|
-| ds-iter1-2026-01-15T10-15-00 | 2026-01-15T10-20-00Z | reporter | a-1, a-2, a-3 |
+The iteration-1 decision set `ds-iter1-2026-01-15T10-15-00` was approved by the reporter at `2026-01-15T10:20:00Z` covering actions `a-1`, `a-2`, and `a-3`; the actor logs cite that approval as the gate-passage record.

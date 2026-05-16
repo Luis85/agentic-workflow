@@ -37,7 +37,7 @@ Status of each acceptance criterion based on current signals.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
-| 1 | <criterion 1> | <met | partial | unmet | unknown> | <observation ref> |
+| 1 | <criterion 1> | <met | partial | unmet | blocked> | <observation ref> |
 | 2 | <criterion 2> | <status> | <ref> |
 | 3 | <criterion 3> | <status> | <ref> |
 

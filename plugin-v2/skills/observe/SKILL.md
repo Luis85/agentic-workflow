@@ -33,7 +33,7 @@ Read `goals/<slug>/goal-state.md`. Confirm:
 - `goal_signed_off: true` — if not, refuse and route to [`set-goal`](../set-goal/SKILL.md).
 - `current_phase` is one of `scope`, `review`, or `observe`. If it is `orient`, `decide`, or `act`, warn the user — Observe re-runs mid-iteration only on explicit confirmation (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Per-phase loop", pre-flight).
 
-If `current_phase` is `review` (we are at the head of a new iteration), the orchestrator will have already advanced state to `observe` and bumped `iteration` on its next state-update step — you do not pre-empt that.
+If `current_phase` is `review` (we are at the head of a new iteration), **dispatch `goal-orchestrator` first** to advance `current_phase` to `observe` and bump `iteration`, before any observer dispatch. Do not dispatch observers against a state file that still reads `current_phase: review` — the observers will read the stale phase and refuse.
 
 ### Step 2 — Plan parallelism
 
@@ -88,7 +88,7 @@ Dispatch the `goal-orchestrator` subagent to:
 
 - Set `current_phase: orient`.
 - Bump `updated_at`.
-- Append one `## History` row per observation artifact, citing the relative path.
+- Append **one** `## History` row for the Observe phase transition, regardless of how many observers fanned out. When N parallel observers ran, the single row lists the artifact paths (or cites a merged observation index) so the iteration's full observation set is recoverable from `## History`. One row per phase transition is the contract per [`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`".
 
 You never edit `goal-state.md` yourself.
 

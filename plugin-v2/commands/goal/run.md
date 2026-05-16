@@ -28,13 +28,16 @@ Drive one full iteration of the Goal Loop.
    - **Act gate** — [`decide`](../../skills/decide/SKILL.md) presents the proposed set to the user and captures the verdict in the decision set's `## Human Approval` section; the goal's `act_gate` policy may auto-approve reversible items, but irreversible actions always require explicit confirmation.
    - **Act** — [`act`](../../skills/act/SKILL.md) dispatches one `actor` per approved action (fan-out where independent), recording each under `goals/<slug>/actions/`.
    - **Review** — [`review-loop`](../../skills/review-loop/SKILL.md) dispatches the `loop-reviewer` to grade against acceptance criteria and write `goals/<slug>/reviews/<iso-timestamp>.md`.
-4. Surface the loop outcome to the user: per-criterion verdict, recommended next outcome (continue / closed / amend), and the artifact paths produced.
-5. Apply the user's outcome decision exactly as `/goal:review` would: continue (re-arm for the next iteration), close (set `status: done` or `cancelled`), or amend (re-sign the contract before any further iteration).
-6. Print a summary: iteration number, phase artifacts written, gate outcomes (Act gate, Outcome gate), final state, and the next recommended command.
+4. After the `goal-loop` skill returns, the iteration is fully closed — `review-loop` has already applied the verdict via `goal-orchestrator` (state, history row, status flip on terminal outcomes). `/goal:run` writes nothing to `goal-state.md`.
+5. Print a summary: iteration number, phase artifacts written, both gate outcomes (Act gate via `decide`, loop outcome via `review-loop` — one of `continue | close-met | close-abandon | amend`), final state, and the next recommended command:
+   - `continue` → `/goal:run <slug>` (or wait for next cadence).
+   - `close-met` or `close-abandon` → `/goal:status <slug>` to confirm final state.
+   - `amend` → `/goal:amend <slug>` to re-sign the contract.
 
 ## Don't
 
-- Don't run any phase outside the orchestrator. The orchestrator gates and dispatches; bypassing it breaks phase isolation and the audit trail.
+- Don't run any phase outside the `goal-loop` skill from this command. The skill sequences phases and gates; bypassing it breaks phase isolation and the audit trail.
 - Don't proceed past the Act gate without explicit human approval for any irreversible action. Even with `act_gate: low-risk-auto`, irreversible items always require a human signal.
-- Don't combine iterations. Each `/goal:run` invocation is exactly one Observe→Review pass. To run continuously, invoke again (or rely on cadence for recurring goals).
-- Don't redefine the goal in flight. If Orient or Review reveals a defect in acceptance criteria, surface an amendment proposal — do not silently rewrite `goal-state.md`.
+- Don't combine iterations. Each `/goal:run` invocation is exactly one Observe→Review pass. To run continuously, invoke again (or rely on cadence for recurring goals — see [`../../docs/cadence-recipes.md`](../../docs/cadence-recipes.md)).
+- Don't redefine the goal in flight. If Orient or Review reveals a defect in acceptance criteria, the `review-loop` skill surfaces an `amend` outcome and routes through `set-goal` — `/goal:run` never rewrites `goal-state.md` itself.
+- Don't re-apply the loop outcome here. `review-loop` has already done it; doing it twice writes duplicate `## History` rows.

@@ -24,22 +24,18 @@ Run the **Review** phase of the Goal Loop and close the current iteration.
    - If `current_phase` is anything else, stop and surface the mismatch — `/goal:review` only runs after Act (or after Decide produced no actions).
 3. Invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill. The skill:
    - Reads the goal's acceptance criteria from `goal-state.md`.
-   - Reads the latest `orientation.md`, the approved block from `decisions.md`, and the per-action files under `goals/<slug>/actions/`.
-   - Dispatches the `loop-reviewer` subagent to produce `goals/<slug>/reviews/<iso-timestamp>.md`. The review references **each acceptance criterion explicitly** and assigns one of: `met`, `partially met`, `not met`, `not applicable`.
-   - The `loop-reviewer` recommends one outcome for the iteration: **continue**, **closed — met**, **closed — abandoned**, or **amend**.
-4. **Outcome gate.** Present the verdict and recommendation to the user. The user confirms one of:
-   - **Continue** — `goal-state.md` resets to `current_phase: observe`, increments the iteration counter on the next Observe.
-   - **Closed — met** — set `status: done`, record the closing review path, stop the loop.
-   - **Closed — abandoned** — set `status: cancelled`, record the rationale, stop the loop.
-   - **Amend** — surface the proposed amendment and re-invoke `set-goal` (via `/goal:start` in amend mode or an explicit goal edit). Resume only after the human re-signs the amended contract.
-5. Update `goal-state.md`: set `current_phase` to the chosen outcome's next state, append a hand-off note linking the review file.
-6. Print a summary: per-criterion verdict, iteration outcome, and the next recommended command:
-   - Continue → `/goal:run <slug>` or `/goal:observe <slug>`.
-   - Closed → `/goal:status <slug>` to confirm final state.
-   - Amend → re-run the amendment flow.
+   - Reads the latest `orientation.md`, the approved subset from `decisions.md`'s `## Human Approval` section, and the per-action files under `goals/<slug>/actions/` (or recognises the `act: skipped` row when there are none).
+   - Dispatches the `loop-reviewer` subagent to produce `goals/<slug>/reviews/<iso-timestamp>.md`. The review references **each acceptance criterion explicitly** and assigns one of: `met | partial | unmet | blocked`.
+   - The `loop-reviewer` returns exactly one of the four canonical loop outcomes: `continue | close-met | close-abandon | amend`.
+   - The `review-loop` skill itself handles the user gate (presenting the verdict for `close-abandon` and `amend`), dispatches `goal-orchestrator` to apply the resulting state change, and (for `amend`) routes through `set-goal` in amend mode. **`/goal:review` writes nothing to `goal-state.md`**; that is the skill's contract.
+4. Print a summary: per-criterion verdict, iteration outcome (one of `continue | close-met | close-abandon | amend`), and the next recommended command:
+   - `continue` → `/goal:run <slug>` or `/goal:observe <slug>`.
+   - `close-met` or `close-abandon` → `/goal:status <slug>` to confirm final state.
+   - `amend` → `/goal:amend <slug>` to re-sign the contract (or `/goal:start <slug>` in amend mode).
 
 ## Don't
 
 - Don't grade against criteria invented in the moment. Review compares to the acceptance criteria recorded at goal sign-off (or the last approved amendment) — nothing else.
-- Don't edit `orientation.md`, `decisions.md`, or action files. The review writes a new file under `reviews/` and updates `goal-state.md` only.
-- Don't close the loop unilaterally. The outcome gate is a human decision; the reviewer recommends, the human confirms.
+- Don't edit `orientation.md`, `decisions.md`, or action files. The `loop-reviewer` writes only `reviews/<iso-timestamp>.md`; this command writes nothing.
+- Don't close the loop unilaterally. The user gate runs inside the `review-loop` skill for `close-abandon` and `amend`; for `close-met` and `continue` the skill applies the verdict via `goal-orchestrator` directly.
+- Don't update `goal-state.md` from this command. All state transitions flow through `goal-orchestrator`, dispatched by the `review-loop` skill — never by `/goal:review`.

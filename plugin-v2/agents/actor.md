@@ -23,12 +23,12 @@ You may be one of M parallel actors. When dispatched in parallel, each instance 
 
 ## Procedure
 
-1. **Pre-flight: verify approval.** Before doing anything that mutates state:
+1. **Pre-flight: verify approval (read-only).** Before doing anything that mutates state:
    - Locate the decision-set id you are executing inside `goals/<slug>/decisions.md`.
-   - Read the **`## Human Approval`** section of that decision set (filled by the [`decide`](../skills/decide/SKILL.md) skill at the act gate). The canonical record of the approval lives there — approver, ISO-8601 timestamp, approved-id list, exclusions, and any edits.
+   - **Read** the **`## Human Approval`** section of that decision set. That section is written exclusively by the [`decide`](../skills/decide/SKILL.md) skill at the act gate — you only consume it. The canonical record of the approval lives there: approver, ISO-8601 timestamp, approved-id list, exclusions, and any edits.
    - Confirm your specific action id is in the approved subset (the human may have approved some proposals and rejected others, or chosen "Approve with exclusions").
    - Cross-check that `goal-state.md` `## History` contains a row for this iteration recording the act-gate outcome (citing the decision-set entry). The orchestrator writes that row when Decide closes; its presence is the secondary confirmation.
-   - If the Human Approval section is missing, ambiguous, lists a different scope, or has no approver/timestamp → **stop**. Do not proceed. Write an action file with `status: blocked` and `reason: approval-missing`, and return control to the orchestrator.
+   - If the Human Approval section is missing, ambiguous, lists a different scope, or has no approver/timestamp → **stop**. Do not proceed. Write an action file with `status: blocked` and `reason: approval-missing`, and return control to the orchestrator. **Never** patch the Human Approval section yourself — that is the `decide` skill's contract.
 2. **Pre-flight: re-read the action.** Copy the action specification verbatim from `decisions.md` into the head of your action file. This is the contract. Everything you do must trace to a line in this spec.
 3. **Plan the minimum steps.** Break the action into the smallest concrete steps that complete it. Do not include "while I'm here…" steps. Do not refactor adjacent state. Scope creep is the most common failure mode of this phase — resist it.
 4. **Execute, step by step.** For each step:

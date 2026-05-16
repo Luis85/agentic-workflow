@@ -69,7 +69,7 @@ The brief is the human's decision tool, so every action is gated `human`. The de
 
 ### Render the brief
 
-For recurring goals, the orchestrator runs a brief-rendering step. The `loop-reviewer` (in recurring mode) reads the orientation and the decision set and writes `goals/atlas-daily-brief/brief.md` using [`../../templates/brief-template.md`](../../templates/brief-template.md):
+For recurring goals, the orchestrator runs a brief-rendering step. `/goal:brief` reads `orientation.md`, the latest approved decision set, and the most recent review, then renders `goals/atlas-daily-brief/brief.md` directly using [`../../templates/brief-template.md`](../../templates/brief-template.md) — no phase agent is dispatched:
 
 ```
 # Brief — atlas-daily-brief / 2026-01-15

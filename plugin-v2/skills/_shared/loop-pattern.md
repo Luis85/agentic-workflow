@@ -10,7 +10,7 @@ A Goal Loop conductor is a thin skill that:
 
 1. Detects whether to **resume** an existing goal or start a new one.
 2. **Gates** with the user via `AskUserQuestion`.
-3. **Dispatches** the right specialist subagent for the phase.
+3. **Dispatches** the right phase agent for the phase.
 4. **Persists** state by updating `goal-state.md` (or asking the subagent to).
 5. **Hands control back** to the user — never does phase work itself.
 
@@ -20,7 +20,7 @@ Canonical method definition: [`../../docs/method.md`](../../docs/method.md). Loc
 
 ## AskUserQuestion is main-thread only
 
-`AskUserQuestion` works only in the main thread. Subagents cannot ask the user anything. Every gate happens in the conductor's turn — before, between, or after a phase — never inside a dispatched specialist.
+`AskUserQuestion` works only in the main thread. Subagents cannot ask the user anything. Every gate happens in the conductor's turn — before, between, or after a phase — never inside a dispatched phase agent.
 
 Batch options into a single `AskUserQuestion` per gate. Never chain two question calls back-to-back when one multi-option call would do.
 
@@ -68,7 +68,7 @@ The conductor never invents a fifth outcome. If `loop-reviewer` returns somethin
 For each phase in iteration order (Observe → Orient → Decide → Act → Review):
 
 1. **Pre-flight** — read `goal-state.md`, confirm the iteration is in the right phase (`current_phase` matches what you are about to dispatch). If it does not, surface the mismatch via `AskUserQuestion`: "State says we're at <X> but you asked for <Y> — resume <X> / re-run <Y> / abort?" Never silently overwrite phase state.
-2. **Dispatch** the phase skill or slash command. Hand off fully — do not duplicate the specialist's work in your own turn.
+2. **Dispatch** the phase skill or slash command. Hand off fully — do not duplicate the phase agent's work in your own turn.
 3. **Wait** for the dispatch to finish and the phase artifact to exist on disk.
 4. **Update state** — dispatch `goal-orchestrator` to advance `current_phase`, bump `updated_at`, and append a one-line `## History` entry citing the artifact path.
 5. **Gate with user** via a single `AskUserQuestion`:
@@ -111,7 +111,7 @@ Re-entry is the default mode — most goal loops are iterated, paused, and resum
 
 ## Constraints common to all Goal Loop conductors
 
-- Never do phase-specialist work in the conductor's turn.
+- Never do phase-agent work in the conductor's turn.
 - Never call `AskUserQuestion` from inside a subagent prompt — it fails silently.
 - Never edit `goal-state.md` directly during phase execution. Dispatch `goal-orchestrator`.
 - Never invent acceptance criteria, observe sources, or constraints. Route through `set-goal`.

@@ -15,7 +15,7 @@ Each criterion from `goal-state.md` mapped to the evidence produced this iterati
 
 | # | Criterion | Evidence | Verdict |
 |---|---|---|---|
-| 1 | <criterion 1> | <observation / action-log ref> | <met | partial | unmet | unknown> |
+| 1 | <criterion 1> | <observation / action-log ref> | <met | partial | unmet | blocked> |
 | 2 | <criterion 2> | <ref> | <verdict> |
 | 3 | <criterion 3> | <ref> | <verdict> |
 

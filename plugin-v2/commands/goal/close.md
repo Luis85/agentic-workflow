@@ -42,10 +42,10 @@ This command is the **out-of-band** close path. The in-band path (close after a 
      - For amend: capture the proposed amendment scope (which section(s) of goal-state.md change). Do NOT close — status stays active and the goal re-enters the Goal gate via /goal:start <slug> in amend mode.
    ```
 
-6. After the reviewer writes `reviews/<iso-timestamp>-close.md`, dispatch the [`goal-orchestrator`](../../agents/goal-orchestrator.md) subagent to apply the state change:
-   - `close-met` → `status: done`, `closed_at: <iso-timestamp>`, append `## History` row linking the closing review.
-   - `close-abandon` → `status: cancelled`, `closed_at: <iso-timestamp>`, append `## History` row with rationale and closing review link.
-   - `amend` → leave `status: active`, set `current_phase: scope` (re-entry to the Goal gate via [`set-goal`](../../skills/set-goal/SKILL.md) in amend mode), append `## History` row noting the pending amendment.
+6. After the reviewer writes `reviews/<iso-timestamp>-close.md`, dispatch the [`goal-orchestrator`](../../agents/goal-orchestrator.md) subagent to apply the state change (the closing time is recorded by the `## History` row's `ended_at` column per the [shared schema](../../skills/_shared/goal-state.md) — no `closed_at` frontmatter field is added):
+   - `close-met` → `status: done`, `current_phase: closed`, append `## History` row linking the closing review.
+   - `close-abandon` → `status: cancelled`, `current_phase: closed`, append `## History` row with rationale and closing review link.
+   - `amend` → leave `status: active`, set `current_phase: scope` (re-entry to the Goal gate via [`/goal:amend <slug>`](amend.md) or [`set-goal`](../../skills/set-goal/SKILL.md) in amend mode), append `## History` row noting the pending amendment.
 7. For `outcome: amend`, recommend `/goal:start <slug>` next — that command handles amend-mode re-entry. For terminal outcomes, recommend `/goal:status <slug>`.
 8. Print a summary: outcome, closing review path, state change applied, and the next recommended command.
 

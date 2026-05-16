@@ -1,6 +1,6 @@
 {
   "name": "goal-loop",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "A goal-bounded OODA loop for any decision or delivery cycle. Unifies goal-oriented orchestration with Observe→Orient→Decide→Act for domain-agnostic, parallel-capable, human-gated execution.",
   "author": {
     "name": "Luis Mendez"
@@ -23,7 +23,10 @@
       "agents/orienter.md",
       "agents/decider.md",
       "agents/actor.md",
-      "agents/loop-reviewer.md"
+      "agents/loop-reviewer.md",
+      "agents/goal-critic.md",
+      "agents/signal-deduper.md",
+      "agents/risk-scout.md"
     ],
     "skills": [
       "skills/goal-loop",
@@ -32,7 +35,9 @@
       "skills/orient",
       "skills/decide",
       "skills/act",
-      "skills/review-loop"
+      "skills/review-loop",
+      "skills/acceptance-criteria-helper",
+      "skills/trace-loop"
     ],
     "commands": [
       "commands/goal"

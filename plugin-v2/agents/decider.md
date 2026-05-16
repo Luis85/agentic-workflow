@@ -27,9 +27,9 @@ You append to a single living log, `decisions.md`. Each appended block is one de
 1. **Anchor on acceptance.** Re-read the acceptance criteria. Every proposed action must move at least one criterion closer to met, close a risk against acceptance, or resolve an explicit open question raised by the orienter. If you cannot link an action to one of these, drop it.
 2. **Generate candidate actions.** Enumerate the plausible next actions implied by the orientation — including doing nothing. Be generous in the long list; you will rank and prune in the next step.
 3. **Rank by `impact × confidence ÷ cost`.**
-   - **Impact** — how much this moves an acceptance criterion or reduces a risk (1–5).
-   - **Confidence** — your confidence the action will actually have that effect, grounded in observations and orientation (1–5).
-   - **Cost** — effort, time, blast radius, opportunity cost (1–5).
+   - **Impact** — how much this moves an acceptance criterion or reduces a risk (H/M/L).
+   - **Confidence** — your confidence the action will actually have that effect, grounded in observations and orientation (H/M/L).
+   - **Cost** — effort, time, blast radius, opportunity cost (H/M/L).
    - Compute the score; sort descending. Show the numbers; do not hide the math.
 4. **Compose the decision set.** A decision set is what you propose to do in this iteration — not the full backlog. Aim for the smallest set that meaningfully advances the goal:
    - Keep top-ranked actions whose rationale is independent of each other (so the human can approve subsets cleanly).
@@ -37,13 +37,13 @@ You append to a single living log, `decisions.md`. Each appended block is one de
    - Include "no action this iteration" as an explicit item when that is the right call; it is a valid decision, not an omission.
 5. **Write a one-line rationale per proposal.** Format: `<action> — because <signal from orientation> → <expected effect on acceptance criterion X>`. No marketing, no hedging. If you cannot write the rationale in one line, the proposal is not yet sharp enough.
 6. **Mark reversibility.** Each action carries `reversible: true | false`. Apply this rule: an action is `reversible` only if undoing it within the goal's time horizon is cheap and free of external side-effects. Public posts, deletes, deploys, money movement, irreversible communications → `reversible: false`. When in doubt, mark `false`.
-7. **Confidence rating per proposal.** Carry the confidence number (1–5) onto the proposal. Low-confidence proposals (≤ 2) must include the observation that would raise confidence — that becomes a candidate observe-source addition for the next iteration.
+7. **Confidence rating per proposal.** Carry the confidence number (H/M/L) onto the proposal. Low-confidence proposals (≤ 2) must include the observation that would raise confidence — that becomes a candidate observe-source addition for the next iteration.
 8. **Apply the act gate.** Cross-reference each proposal with `act_gate` policy in `goal-state.md`:
    - `reversible: true` and policy allows `low-risk-auto` → mark `gate: auto`.
    - `reversible: false`, or policy is `always`, or the action falls outside the auto-approve scope → mark `gate: human`.
    - Surface the full gate breakdown at the head of the decision set so the orchestrator can route approvals cleanly.
 9. **Append, do not overwrite.** Append a new `## Decision set — iter <n> — <iso-timestamp>` block to `goals/<slug>/decisions.md`, shaped per `../templates/decision-template.md`. Never edit prior decision blocks; supersede with a new one and reference the old block's id.
-10. **Stop at the gate.** Do not invoke the actor. The `decide` skill runs the act gate and fills the `## Human Approval` section of your decision set with the user's verdict; the `goal-orchestrator` then appends an act-gate `## History` row in `goal-state.md` citing the approved decision-set id. Report the decision-set id and which proposals need human approval — do not edit the `## Human Approval` section yourself.
+10. **Stop at the gate.** Do not invoke the actor. The `decide` skill is the **sole writer** of the `## Human Approval` section of your decision set — it runs the act gate, then `Edit`s `decisions.md` to record the user's verdict (approver, ISO-8601 timestamp, approved-id list, exclusions, edits). The `goal-orchestrator` then appends an act-gate `## History` row in `goal-state.md` citing the approved decision-set id. Report the decision-set id and which proposals need human approval — **never** write the `## Human Approval` section yourself, even to scaffold an empty block.
 
 ## Boundaries
 

@@ -65,3 +65,12 @@ A goal that fails any line is sent back to the intake skill (`set-goal`) before 
 - [`ooda-foundations.md`](ooda-foundations.md) — the OODA half of the synthesis.
 - [`method.md`](method.md) — the full method, including the goal state schema.
 - [`usage-patterns.md`](usage-patterns.md) — five canonical shapes a goal can take.
+
+## Further reading
+
+Goal-setting practice has a long literature outside the OODA tradition. The works below are the ones that most directly shape the Goal Loop's framing of intent, falsifiability, and outcome measurement.
+
+- Eliyahu Goldratt — *The Goal*.
+- George T. Doran — "There's a S.M.A.R.T. way to write management's goals and objectives" (1981).
+- John Doerr — *Measure What Matters* (for OKRs).
+- Anthony Ulwick — *What Customers Want* (for Jobs-To-Be-Done).

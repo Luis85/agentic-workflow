@@ -1,14 +1,30 @@
 ---
 slug: <goal-slug>
 intent: <one-line statement of the outcome wanted>
+constraints:
+  - <hard limit (time, budget, scope, policy) — at least one required>
+acceptance_criteria:
+  - <falsifiable criterion 1 — an outside observer can verify met / unmet>
+  - <falsifiable criterion 2 — observable, binary or measurable>
 mode: <one-shot | recurring>
 cadence: <daily | weekly | null>          # null for one-shot
-status: <draft | active | paused | done | cancelled>
+observe_sources:
+  - id: <src-1>
+    type: <feed | repo | inbox | api | document | sensor | person | command>
+    target: <concrete target — URL, path, channel, query, contact>
+act_gate: <always | low-risk-auto | never>
+status: <draft | active | paused | blocked | done | cancelled>
 current_phase: <scope | observe | orient | decide | act | review | closed>
 iteration: 0
-act_gate: <always | low-risk-auto | never>
+goal_signed_off: false
 created_at: <ISO-8601 timestamp>
 updated_at: <ISO-8601 timestamp>
+
+# --- optional frontmatter (uncomment as needed) ---
+# escalation_contact: <name or role to escalate to on block>
+# parallel_observe: true                  # defaults to true when more than one observe source is declared
+# parallel_act: false                     # defaults to false; opt in for fan-out across independent approved actions
+# last_review: reviews/<iso-timestamp>.md # relative path; appended after Review
 ---
 
 # Goal — <goal-slug>
@@ -55,6 +71,6 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 
 ## History
 
-| iteration | started_at | ended_at | outcome |
-|---|---|---|---|
-| <n> | <ISO-8601> | <ISO-8601> | <continue | close-met | close-abandon | amend> |
+| iteration | phase | started_at | ended_at | outcome | artifact |
+|---|---|---|---|---|---|
+| <n> | <scope | observe | orient | decide | act | review | closed> | <ISO-8601> | <ISO-8601> | <continue | close-met | close-abandon | amend | free text for in-iteration phases> | <relative path to artifact produced> |

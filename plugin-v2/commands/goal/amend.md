@@ -1,0 +1,38 @@
+---
+description: Amend an existing goal — opens set-goal in amend mode, walks the user through the change, and re-runs the goal gate before the loop continues.
+argument-hint: [slug]
+allowed-tools: [Read, Edit, Write, Bash]
+---
+
+# /goal:amend
+
+The **dedicated amend entry point** for an existing goal. Routes through the [`set-goal`](../../skills/set-goal/SKILL.md) skill in amend mode, re-runs the goal gate, and brackets the goal back to `current_phase: scope` so the next loop dispatch resumes cleanly from Observe.
+
+Today, amend can also be reached via `/goal:start <slug>` against an existing slug — that path is preserved. This command is the explicit, single-purpose affordance for amendments, and is what the `loop-reviewer` `amend` outcome and `acceptance-criteria-helper` recommend.
+
+## Inputs
+
+- `$1` — goal slug (optional). When omitted:
+  - If exactly one goal under `goals/` has `status: active | paused | blocked`, use it.
+  - Otherwise list candidates and ask the user to pick.
+
+## Procedure
+
+1. Resolve `$1` to a goal slug. If unset and ambiguous, ask via `AskUserQuestion`.
+2. Confirm `goals/<slug>/goal-state.md` exists.
+   - If absent — surface that and recommend `/goal:start <slug>` instead; stop.
+   - If `status: done | cancelled` — surface that closure is closure; re-opening requires `/goal:start <new-slug>` for a fresh goal, not amend; stop.
+3. Read `goals/<slug>/goal-state.md`. Surface a one-screen snapshot — current intent, each numbered acceptance criterion, constraints, mode + cadence, observe sources (id + type + target), act-gate policy — and ask via a single `AskUserQuestion` which section to amend: `Amend acceptance criteria` / `Amend constraints` / `Amend observe sources` / `Amend mode/cadence` / `Amend act-gate policy` / `Amend intent`. The intent option is the heaviest — on selection, confirm twice before continuing.
+4. Invoke the [`set-goal`](../../skills/set-goal/SKILL.md) skill in **amend mode**. Pass the chosen section and the resolved slug. `set-goal` runs the targeted interview, re-runs the clarity gate on any new acceptance criterion (looping on falsifiability until each passes), and re-presents the updated goal for the goal gate.
+5. On the user's sign-off:
+   - `set-goal` writes the updated `goals/<slug>/goal-state.md` (frontmatter `updated_at` bumped; body sections changed only where the amendment applied; `## History` left intact).
+   - `set-goal` dispatches `goal-orchestrator` (per the shared writer contract in [`../../skills/_shared/goal-state.md`](../../skills/_shared/goal-state.md)) to append an `amend` row to `## History` citing the section(s) changed.
+   - Set `current_phase: scope` to bracket the goal gate; the next loop dispatch resumes from `scope` → Observe.
+6. Print a summary: which section(s) changed, the path of the appended `## History` row, and the recommended next command — `/goal:run <slug>` to resume the loop, or `/goal:status <slug>` to inspect first.
+
+## Don't
+
+- Don't edit `goals/<slug>/goal-state.md` directly. Every change routes through `set-goal` so the clarity gate and the goal gate both run.
+- Don't amend a closed goal (`status: done | cancelled`). Closure is closure — recommend `/goal:start <new-slug>` for a fresh goal.
+- Don't bypass the goal gate. Every amend re-runs it — that is the contract that keeps `goal_signed_off` honest.
+- Don't dispatch a phase agent from this command. Amend is intake-shaped; the next phase is the user's call.
