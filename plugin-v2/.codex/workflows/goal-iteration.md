@@ -19,7 +19,7 @@ A Codex playbook for running one full iteration of the Goal Loop end-to-end agai
 Confirm before starting:
 
 1. `goals/<slug>/goal-state.md` exists and is signed (goal gate cleared).
-2. The goal's current phase pointer is one of: `observe`, `closed` after `continue` (i.e. ready to re-enter Observe), or `scope` (new goal, first iteration).
+2. The goal's current phase pointer is one of: `scope` (new goal, first iteration), `observe` (resuming a fresh iteration), or `review` (the previous iteration closed with `continue`; the orchestrator transitions to `observe` and bumps `iteration` before dispatching). **Never** start an iteration on a goal whose `current_phase` is `closed` — that is the terminal phase for `close-met` / `close-abandon` goals; re-engagement requires `/goal:amend <slug>` (constitution-amendment workflow) or `/goal:start <new-slug>` for a fresh goal.
 3. The slug is unambiguous. Never invent one.
 
 ## Procedure
@@ -55,7 +55,7 @@ Confirm before starting:
 
 - For each approved proposal, spawn one actor (parallel where actions are independent).
 - Each actor copies its approved action verbatim from the decision set, executes the smallest steps that complete it, logs each step with timestamp and result.
-- Each actor writes `goals/<slug>/actions/<action-id>.md` shaped per [`../../templates/action-log-template.md`](../../templates/action-log-template.md). Status is `done | partial | stopped | blocked`.
+- Each actor writes `goals/<slug>/actions/<action-id>.md` shaped per [`../../templates/action-log-template.md`](../../templates/action-log-template.md). Status is one of the canonical action-log enum values: `done | partial | stopped | blocked | failed` (with `failed` reserved for actions that executed but did not achieve their effect — distinct from `stopped`, which signals a boundary the actor refused to cross, and `blocked`, which signals an upstream dependency or approval gap).
 - The actor stops at the boundary if execution reveals the approved scope is insufficient. Never expand scope.
 
 ### 6. Review

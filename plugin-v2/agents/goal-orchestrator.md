@@ -1,7 +1,7 @@
 ---
 name: goal-orchestrator
 description: Use when starting a Goal Loop, when handing off between phases, when the human asks "what's next?", or when an iteration finishes and the loop needs to continue, close, or amend. Reads goal-state.md, dispatches the right phase subagent, and persists state. Does not produce phase artifacts itself.
-tools: [Read, Grep, Edit, Write]
+tools: [Read, Grep, Edit, Write, AskUserQuestion]
 color: blue
 ---
 

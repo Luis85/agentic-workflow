@@ -82,14 +82,16 @@ For each phase in order (Observe → Orient → Decide → Act → Review):
 
 ### Step 5 — Loop closure
 
-After [`review-loop`](../review-loop/SKILL.md) finishes, it reports one of four outcomes (per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"The four loop outcomes"):
+[`review-loop`](../review-loop/SKILL.md) is the **sole writer** of the iteration-closure state change. By the time `review-loop` returns, it has already dispatched `goal-orchestrator` to apply the verdict — bumping `iteration` and setting `current_phase: observe` on `continue`; setting `status: done | cancelled` and `current_phase: closed` on `close-met` / `close-abandon`; routing `amend` through `set-goal` in amend mode (which `review-loop` orchestrates end-to-end including the user `AskUserQuestion` gate). The conductor does not re-apply the verdict — doing so would double-write the `## History` row and could double-increment `iteration` on `continue` or stamp conflicting terminal state on `close-met` / `close-abandon`.
 
-- **`continue`** → dispatch `goal-orchestrator` to bump `iteration`, set `current_phase: observe`, append a `## History` row. Then **stop and hand control back to the user** with the recommended next command (`/goal:run <slug>` to drive the next iteration, or wait for cadence). This skill **never auto-loops** — `/goal:run` is contractually one Observe→Review pass per invocation, even for `ad-hoc` or `event-driven` cadences. Re-invocation is the user's call.
-- **`close-met`** → dispatch `goal-orchestrator` to set `status: done`, append closing `## History` row. Report a 3-line closing summary to the user (acceptance criteria met, iterations run, artifact count). Exit.
-- **`close-abandon`** → dispatch `goal-orchestrator` to set `status: cancelled` with the abandonment rationale from the review captured in `## History`. Report and exit.
-- **`amend`** → gate with the user via `AskUserQuestion` to confirm the proposed amendment. On confirmation, dispatch [`set-goal`](../set-goal/SKILL.md) in **amend mode** against the same slug; it updates the relevant body sections and `goal-orchestrator` appends an `amend` `## History` row. Then ask whether to resume Observe immediately or pause.
+This conductor's only job at Step 5 is to **report and route**, based on the outcome `review-loop` returned:
 
-If `loop-reviewer` returns anything other than these four, treat as a malformed verdict per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation": surface to the user as a clarification, do not guess.
+- **`continue`** → report the verdict to the user in one line and recommend the next command (`/goal:run <slug>` to drive the next iteration, or wait for cadence). This skill **never auto-loops** — `/goal:run` is contractually one Observe→Review pass per invocation, even for `ad-hoc` or `event-driven` cadences. Re-invocation is the user's call.
+- **`close-met`** → report a 3-line closing summary to the user (acceptance criteria met, iterations run, artifact count). Exit.
+- **`close-abandon`** → report the abandonment with the rationale captured by `review-loop` and exit.
+- **`amend`** → `review-loop` already gated, routed through `set-goal`, and the orchestrator already appended the `amend` `## History` row. Surface the change summary and ask whether to resume Observe immediately (re-invoke `goal-loop`) or pause.
+
+If `loop-reviewer` returns anything other than these four, `review-loop` itself treats it as a malformed verdict per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation". The conductor does not need to re-validate.
 
 ### Step 6 — Wrap up
 

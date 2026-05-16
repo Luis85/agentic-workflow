@@ -13,7 +13,7 @@ This page is the single-glance audit of every agent the plugin ships and the too
 
 | Agent | Class | Tools | Writes (paths under `goals/<slug>/`) | Reads (paths) |
 |---|---|---|---|---|
-| [`goal-orchestrator`](../agents/goal-orchestrator.md) | orchestrator | Read, Grep, Edit, Write | `goal-state.md` | `goal-state.md`, latest artifact per phase, `../templates/goal-state-template.md` |
+| [`goal-orchestrator`](../agents/goal-orchestrator.md) | orchestrator | Read, Grep, Edit, Write, AskUserQuestion | `goal-state.md` | `goal-state.md`, latest artifact per phase, `../templates/goal-state-template.md` |
 | [`observer`](../agents/observer.md) | phase | Read, Grep, Write, Bash, WebFetch, WebSearch | `observations/<iso-timestamp>[--<source>].md` | `goal-state.md`, prior `observations/*` for the same source, `../templates/observation-template.md` |
 | [`orienter`](../agents/orienter.md) | phase | Read, Edit, Write | `orientation.md`, `archive/orientation-<iso-timestamp>.md` | `goal-state.md`, all `observations/*` for this iteration, prior `orientation.md`, latest `reviews/*`, `../templates/orientation-template.md` |
 | [`decider`](../agents/decider.md) | phase | Read, Edit, Write | `decisions.md` (append) | `goal-state.md`, `orientation.md`, prior `decisions.md`, latest `actions/*`, latest `reviews/*`, `../templates/decision-template.md` |
