@@ -49,6 +49,10 @@ entry_point: true
 | [`hooks-recipes.md`](hooks-recipes.md) | Opt-in Claude Code hook recipes that surface Goal Loop state. The plugin ships no hooks; these are adopter-owned. |
 | [`progress-affordance-recipe.md`](progress-affordance-recipe.md) | Opt-in adopter recipes for surfacing fan-out / async progress during Observe and Act phases — file-system `_progress.md` primitive plus an optional Claude Code heartbeat hook. |
 | [`cadence-recipes.md`](cadence-recipes.md) | Scheduler recipes (cron, GitHub Actions, systemd) for recurring `/goal:run`. The plugin schedules nothing. |
+| [`death-spirals.md`](death-spirals.md) | Diagnostic catalogue for the three canonical death-spiral shapes the hard-stop caps prevent — Time spiral, Decision spiral, Act spiral. Pairs with `method.md` §"Hard-stop gates". |
+| [`specorator-interop.md`](specorator-interop.md) | How the Goal Loop plugin coexists with the parent Specorator workflow — when to use each, sharing rules, lifecycle independence. |
+| [`announcement.md`](announcement.md) | v2.1.0 adopter-facing announcement. TL;DR + persona-by-persona adoption story + 60-second try-it-out. |
+| [`adoption-tracking.md`](adoption-tracking.md) | Voluntary adopter self-report channel feeding constitution v1.0 criterion 2 (5 adopters with one closure each). Opt-in only; no telemetry. |
 
 ### Security & compliance
 
