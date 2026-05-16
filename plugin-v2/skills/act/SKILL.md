@@ -43,7 +43,7 @@ Read the latest decision set in `goals/<slug>/decisions.md`. Confirm its **`## H
 
 Missing or incomplete approval block → **refuse to run**. Route back to [`decide`](../decide/SKILL.md) to re-run the act gate. Never act on an unapproved decision set, regardless of `act_gate` policy.
 
-If the approved id list is empty (the user rejected all or deferred), do nothing — dispatch `goal-orchestrator` to record `act: skipped` and `current_phase: review`, then hand off to [`review-loop`](../review-loop/SKILL.md). Skip the rest of this step.
+If the approved id list is empty, **refuse to run** — same as missing or incomplete approval. The empty-list case means the act gate has not actually opened (the user rejected all proposals, deferred, or the gate was bypassed before approval was recorded). Act is not the writer of the `act: skipped` `## History` row: that path belongs to the `decide` skill (per [`../decide/SKILL.md`](../decide/SKILL.md) Step 5), which dispatches `goal-orchestrator` to advance to `current_phase: review` with the skip reason captured in `## History`. If `/goal:act` is dispatched against a decision set whose `## Human Approval` block has an empty approved-id list, that means Decide ran before its state-advance step completed — route back to [`decide`](../decide/SKILL.md) to finalise the gate; do not dispatch `review-loop` from here. The empty-list case is a sign of an upstream phase-isolation failure, not a happy-path skip.
 
 ### Step 3 — Plan parallelism
 
