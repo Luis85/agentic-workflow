@@ -29,7 +29,7 @@ Confirm before starting:
 - Read `goal-state.md` and list `observe_sources`.
 - For each source, spawn one observer (sequential is fine; parallel is better when sources are independent).
 - Each observer writes `goals/<slug>/observations/<iso-timestamp>[--<source-slug>].md` shaped per [`../../templates/observation-template.md`](../../templates/observation-template.md). Raw signals only.
-- After every observer returns, append the artifact paths to the iteration log in `goal-state.md` (orchestrator only).
+- **After all observers return** (fan-in), the orchestrator appends **one** `## History` row for the Observe phase transition that lists every per-source artifact path in the single `artifact` column (or cites the merged `<iso-timestamp>--_merged.md` index when cross-source dedup ran). One row per phase transition is the contract per [`../../skills/_shared/goal-state.md`](../../skills/_shared/goal-state.md) §"`## History`" — appending a row per observer return would inflate phase-counter metrics and break fixed-position trace/export parsers that expect one Act/Observe handoff per iteration.
 
 ### 2. Orient
 
