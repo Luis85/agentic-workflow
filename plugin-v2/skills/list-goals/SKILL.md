@@ -20,7 +20,7 @@ Sister command: [`/goal:list`](../../commands/goal/list.md). Sister read-only co
 
 ### Step 1 — Discover candidate goals
 
-Run `ls goals/ 2>/dev/null` (Bash). Each child directory is a candidate slug. If the folder is missing or empty, print *"No goals on file yet. Run /goal:welcome or /goal:start <slug>."* and stop.
+Run `ls goals/ 2>/dev/null` (Bash). Each child directory is a **candidate** slug — but housekeeping folders also live under `goals/` (`goals/_archive/` from `/goal:demo` re-scaffold, `goals/_session/` for session goals per `commands/set-goal.md`, future leading-underscore folders). Filter to **only** the candidates that actually contain a `goal-state.md`: for each candidate `<slug>`, skip if `goals/<slug>/goal-state.md` does not exist. This keeps housekeeping folders out of the portfolio and avoids `status: unknown` rows for non-goal directories. If the resulting filtered list is empty, print *"No goals on file yet. Run /goal:welcome or /goal:start <slug>."* and stop.
 
 ### Step 2 — Read each goal-state.md
 

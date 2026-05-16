@@ -34,7 +34,7 @@ For recurring-mode goals, produce a human-readable `brief.md` snapshot — a dai
    - Top recommended actions from the latest decision set.
    - Open acceptance criteria (from the latest review's signal map, if available).
    - Any flags from the last review.
-5. Archive the previous brief to `goals/<slug>/archive/brief/<iso-timestamp>.md` **before** overwriting `brief.md`, so cadence history is preserved.
+5. Archive the previous brief to `goals/<slug>/archive/brief/<YYYY-MM-DD>.md` (date-only filename, no time) **before** overwriting `brief.md`, so cadence history is preserved. The date-only form is the canonical archive shape per [`../../templates/brief-template.md`](../../templates/brief-template.md) and [`../../.codex/workflows/daily-brief.md`](../../.codex/workflows/daily-brief.md) — Orient's roll-forward lookup (per the daily-brief workflow Step 2 option b) and Periodic Notes-compatible daily indexing both depend on this exact shape. If two briefs render on the same calendar day (e.g., manual re-render), append a `-<n>` suffix (`<YYYY-MM-DD>-2.md`) rather than reverting to ISO-timestamp form.
 6. Print a summary: brief path, what changed since the prior brief, and the next recommended command (`/goal:run <slug>` to advance the loop, or wait for cadence).
 
 ## Don't
