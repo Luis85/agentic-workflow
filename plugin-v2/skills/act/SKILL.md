@@ -51,9 +51,9 @@ Read each approved action from the decision set. Read `parallel_act` from `goal-
 
 - One approved action → dispatch **one** actor.
 - Multiple approved actions and `parallel_act: true` and the decider marked them as independent (no `dependencies` between them) → dispatch **M parallel actors**, one per action, in a single message.
-- Multiple approved actions and `parallel_act: false`, or actions with declared `dependencies` → dispatch **sequentially**, honouring dependency order. Walk dependencies first; later actions wait for their predecessors' action logs to exist with `outcome: done`.
+- Multiple approved actions and `parallel_act: false`, or actions with declared `dependencies` → dispatch **sequentially**, honouring dependency order. Walk dependencies first; later actions wait for their predecessors' action logs to exist with `status: done` (the canonical action-log frontmatter key per [`../../templates/action-log-template.md`](../../templates/action-log-template.md); the enum is `done | partial | stopped | blocked | failed`).
 
-If an action's predecessor returned `outcome: failed`, **do not execute the dependent action**. Dispatch the dependent `actor` with a skip directive in its context block (`predecessor <a-id> failed — record outcome: skipped with reason predecessor failed`); the actor writes the only log under `actions/`. Surface the skip to the user at the report step. This skill never writes a placeholder log itself.
+If an action's predecessor returned `status: failed` or `status: stopped` or `status: blocked`, **do not execute the dependent action**. Dispatch the dependent `actor` with a skip directive in its context block (`predecessor <a-id> ended with status <X> — record status: stopped with reason predecessor-<X>`); the actor writes the only log under `actions/`. A predecessor with `status: partial` is a softer signal — gate with the user via `AskUserQuestion`: `Proceed with dependent action` / `Skip dependent action`. Surface the skip outcome to the user at the report step. This skill never writes a placeholder log itself.
 
 ### Step 4 — Dispatch the actor subagent(s)
 
@@ -79,7 +79,7 @@ Action-log template: ../../templates/action-log-template.md
 Output paths:
   - Pre-execution spec (optional): goals/<slug>/actions/<a-id>.spec.md
   - Post-execution log (required): goals/<slug>/actions/<a-id>.md
-Reminder: follow the action spec verbatim; record every deviation in the log; if reversible: N, the rollback plan in the spec is mandatory; verify before writing outcome: done.
+Reminder: follow the action spec verbatim; record every deviation in the log; if reversible: N, the rollback plan in the spec is mandatory; verify before writing status: done.
 ```
 
 ### Step 5 — Wait, fan in, and isolate failures
@@ -96,7 +96,7 @@ For each dispatched action, confirm the action log exists on disk at `goals/<slu
   1. **Re-dispatch the actor once** with a clear `previous run failed: <reason>` context block, per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation".
   2. **If the second attempt also fails** (still no artifact), **dispatch `goal-orchestrator`** to append a `## History` row in `goal-state.md` recording `actor-crash` for that action id, citing the missing artifact path and the failure context. No placeholder file is written to `actions/` — phase isolation forbids it.
   3. **Recommend `/goal:status <slug>`** to the user at the report step so they can decide whether to pause, amend, or treat the action as deferred.
-- For each dependent action whose predecessor failed (logged or crashed), dispatch its assigned actor with a skip directive (per Step 3 — the dependent actor records `outcome: skipped` with reason `predecessor failed`). Never write to `actions/` from this skill.
+- For each dependent action whose predecessor ended in a non-`done` status (`failed`, `stopped`, `blocked`, or unrecoverable crash), dispatch its assigned actor with a skip directive (per Step 3 — the dependent actor records `status: stopped` with reason `predecessor-<X>` where `<X>` is the predecessor's terminal status). Never write to `actions/` from this skill.
 
 Do not edit any action log after it is written by its actor. Do not write any file under `actions/` from this skill.
 
@@ -137,7 +137,7 @@ Generic conductor constraints: [`../_shared/loop-pattern.md`](../_shared/loop-pa
 - **Never** let one failure block siblings. Fan out, fan in, isolate failures; the reviewer decides whether to continue, close, or amend.
 - **Never** edit `goal-state.md` directly. Dispatch `goal-orchestrator`.
 - **Never** edit an action log after the actor writes it. If it is malformed, surface and re-dispatch.
-- **Never** execute an action whose declared dependency has not completed `outcome: done`. Skip with reason and surface at the report.
+- **Never** execute an action whose declared dependency has not completed `status: done` (the canonical action-log key from [`../../templates/action-log-template.md`](../../templates/action-log-template.md)). Skip with reason and surface at the report.
 
 ## References
 

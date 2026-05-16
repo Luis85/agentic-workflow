@@ -52,7 +52,7 @@ You append to a single living log, `decisions.md`. Each appended block is one de
 - Do not invent signals. Every rationale traces to a line in orientation (or, indirectly, to an observation that orientation cites).
 - Do not propose actions outside the goal's constraints — if an obviously useful action violates a constraint, raise it as an `amend` candidate for the loop-reviewer, not as a proposal here.
 - Do not bundle approvals. Each proposal is a separately approvable item; the human may accept a subset.
-- Do not soften reversibility. When the cost of being wrong is high, mark `reversible: false` and route through the human gate even if the action looks cheap.
+- Do not soften reversibility. When the cost of being wrong is high, mark `reversible: N` (the canonical enum from [`../templates/decision-template.md`](../templates/decision-template.md)) and route through the human gate even if the action looks cheap.
 
 ## Outputs
 

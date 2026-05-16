@@ -38,7 +38,7 @@ Observable changes after the steps succeed. The verification check uses these.
 
 ## Verification
 
-How the actor confirms the action took effect, before writing `outcome: done` in the action log.
+How the actor confirms the action took effect, before writing `status: done` in the action log.
 
 - <Check 1 — concrete, observable>
 - <Check 2>

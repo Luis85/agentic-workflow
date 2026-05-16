@@ -17,7 +17,7 @@ This doc consolidates the plugin's hard promises into a single page. It does not
 
 2. **The plugin will never execute an irreversible action without explicit human approval, regardless of `act_gate` policy.**
    *Backing article:* [`Article III — Human Gates`](../memory/constitution.md), §2 (the act gate is non-negotiable for irreversible actions; `low-risk-auto` covers reversible actions only).
-   *Enforcement surface:* [`agents/decider.md`](../agents/decider.md) §Procedure step 6 forces `reversible: false` when in doubt; [`skills/decide/SKILL.md`](../skills/decide/SKILL.md) is the sole writer of the `## Human Approval` section; [`agents/actor.md`](../agents/actor.md) §Procedure step 1 refuses to mutate state without that section recording approval.
+   *Enforcement surface:* [`agents/decider.md`](../agents/decider.md) §Procedure step 6 forces `reversible: N` when in doubt; [`skills/decide/SKILL.md`](../skills/decide/SKILL.md) is the sole writer of the `## Human Approval` section; [`agents/actor.md`](../agents/actor.md) §Procedure step 1 refuses to mutate state without that section recording approval.
 
 3. **The plugin will never write a phase artifact from outside that phase's agent.**
    *Backing article:* [`Article II — Phase Isolation`](../memory/constitution.md), §1–3 (each phase has one writer; no agent edits another agent's artifacts).

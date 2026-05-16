@@ -86,6 +86,6 @@ After the iteration, report:
 ## Safety rails
 
 - Never advance to Act without a filled `## Human Approval` section in the decision set covering the action's id.
-- Never run an irreversible action whose `reversible: false` proposal was not in the human-approved subset.
+- Never run an irreversible action whose `reversible: N` proposal was not in the human-approved subset.
 - Never edit another agent's artifact. Surface defects; do not patch them silently.
 - Never abandon a loop without writing `outcome: close-abandon` and the rationale.

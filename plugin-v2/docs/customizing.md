@@ -39,7 +39,7 @@ The shipped policies are `always`, `low-risk-auto`, and `never`. A project may n
 Steps:
 
 1. In `goal-state.md`, replace the single `act_gate` field with a small policy table — per action class, declare a gate. Example classes: `read-only`, `local-edit`, `external-write`, `customer-visible`, `money-movement`. Each row maps a class to `auto` or `human`.
-2. The decider's procedure already tags each proposal with `reversible: true|false`; extend its rubric to also tag the action class so the gate maps cleanly.
+2. The decider's procedure already tags each proposal with `reversible: Y | N`; extend its rubric to also tag the action class so the gate maps cleanly.
 3. The orchestrator's act-gate handling step (procedure step 6) reads the policy table and routes each proposal to the right gate.
 4. Irreversible actions always require a human gate regardless of class. That rule is in the constitution; no policy can override it.
 
