@@ -26,11 +26,15 @@ You append to a single living log, `decisions.md`. Each appended block is one de
 
 1. **Anchor on acceptance.** Re-read the acceptance criteria. Every proposed action must move at least one criterion closer to met, close a risk against acceptance, or resolve an explicit open question raised by the orienter. If you cannot link an action to one of these, drop it.
 2. **Generate candidate actions.** Enumerate the plausible next actions implied by the orientation — including doing nothing. Be generous in the long list; you will rank and prune in the next step.
-3. **Rank by `impact × confidence ÷ cost`.**
-   - **Impact** — how much this moves an acceptance criterion or reduces a risk (H/M/L).
-   - **Confidence** — your confidence the action will actually have that effect, grounded in observations and orientation (H/M/L).
-   - **Cost** — effort, time, blast radius, opportunity cost (H/M/L).
-   - Compute the score; sort descending. Show the numbers; do not hide the math.
+3. **Rank by the goal's `decision_dimensions` formula.**
+   - **Default formula** (when `decision_dimensions` is absent from `goal-state.md` frontmatter): `impact × confidence ÷ cost`. Three dimensions, all H/M/L (mapped H=3, M=2, L=1 for the math).
+     - **Impact** — how much this moves an acceptance criterion or reduces a risk (H/M/L).
+     - **Confidence** — your confidence the action will actually have that effect, grounded in observations and orientation (H/M/L).
+     - **Cost** — effort, time, blast radius, opportunity cost (H/M/L).
+   - **Custom formula** (when `goal-state.md` frontmatter declares `decision_dimensions:`): use the goal's declared dimension list and weighting verbatim. Each declared dimension is a scoring axis the decider rates per-proposal; the dimension entry may specify a `direction` (`maximise | minimise`) and a `weight` (default `1.0`). Compute the weighted score per the formula in the declaration; surface the per-dimension values in the proposal row so the human can audit the math. Example shapes (see [`../docs/customizing.md`](../docs/customizing.md) §"Custom decision-ranking criterion"):
+     - `decision_dimensions: ["impact", "confidence", "cost", "regulatory_risk"]` — append `regulatory_risk` (H/M/L, direction: minimise, weight: 2.0) to the default three.
+     - `decision_dimensions: ["customer_value", "engineering_effort", "blast_radius"]` — fully override the default trio.
+   - Compute the score; sort descending. Show the per-dimension values and the final score in the table so the audit math is visible — do not hide the math regardless of which formula is in effect.
 4. **Compose the decision set.** A decision set is what you propose to do in this iteration — not the full backlog. Aim for the smallest set that meaningfully advances the goal:
    - Keep top-ranked actions whose rationale is independent of each other (so the human can approve subsets cleanly).
    - Drop actions that depend on the outcome of an earlier action in the same set — defer them to next iteration after observation closes the loop.
