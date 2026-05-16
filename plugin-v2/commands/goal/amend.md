@@ -25,9 +25,9 @@ Today, amend can also be reached via `/goal:start <slug>` against an existing sl
 3. Read `goals/<slug>/goal-state.md`. Surface a one-screen snapshot — current intent, each numbered acceptance criterion, constraints, mode + cadence, observe sources (id + type + target), act-gate policy — and ask via a single `AskUserQuestion` which section to amend: `Amend acceptance criteria` / `Amend constraints` / `Amend observe sources` / `Amend mode/cadence` / `Amend act-gate policy` / `Amend intent`. The intent option is the heaviest — on selection, confirm twice before continuing.
 4. Invoke the [`set-goal`](../../skills/set-goal/SKILL.md) skill in **amend mode**. Pass the chosen section and the resolved slug. `set-goal` runs the targeted interview, re-runs the clarity gate on any new acceptance criterion (looping on falsifiability until each passes), and re-presents the updated goal for the goal gate.
 5. On the user's sign-off:
-   - `set-goal` writes the updated `goals/<slug>/goal-state.md` (frontmatter `updated_at` bumped; body sections changed only where the amendment applied; `## History` left intact).
-   - `set-goal` dispatches `goal-orchestrator` (per the shared writer contract in [`../../skills/_shared/goal-state.md`](../../skills/_shared/goal-state.md)) to append an `amend` row to `## History` citing the section(s) changed.
-   - Set `current_phase: scope` to bracket the goal gate; the next loop dispatch resumes from `scope` → Observe.
+   - `set-goal` writes the updated `goals/<slug>/goal-state.md` (frontmatter `updated_at` bumped; body sections changed only where the amendment applied; `## History` left intact — that is `set-goal`'s explicit contract per [`../../skills/set-goal/SKILL.md`](../../skills/set-goal/SKILL.md) §"Outputs").
+   - **The `/goal:amend` command then dispatches `goal-orchestrator` to append the `amend` row to `## History`** citing the section(s) changed and `outcome: amend`. The orchestrator owns `## History` per the [shared ownership matrix](../../skills/_shared/goal-state.md). Without this step the amendment would land in the body but leave no audit trail — Codex P2 finding (`set-goal` does not touch `## History`).
+   - The same `goal-orchestrator` dispatch sets `current_phase: scope` to bracket the goal gate; the next loop dispatch resumes from `scope` → Observe.
 6. Print a summary: which section(s) changed, the path of the appended `## History` row, and the recommended next command — `/goal:run <slug>` to resume the loop, or `/goal:status <slug>` to inspect first.
 
 ## Don't

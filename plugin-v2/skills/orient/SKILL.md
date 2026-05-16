@@ -73,7 +73,7 @@ Dispatch the `goal-orchestrator` subagent to:
 
 - Set `current_phase: decide`.
 - Bump `updated_at`.
-- Append a `## History` row citing the refreshed `orientation.md` path.
+- Append a `## History` row citing **both** the current pointer (`orientation.md`) **and** the iteration-specific archive path (`archive/orientation-<iso-timestamp>.md`). The archive path is what `trace-loop` resolves when reconstructing past iterations — `orientation.md` itself is overwritten every iteration, so the History row must record the immutable archive copy to keep historical traces unambiguous.
 
 ### Step 5 — Report and hand back
 
