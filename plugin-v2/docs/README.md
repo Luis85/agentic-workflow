@@ -40,6 +40,8 @@ entry_point: true
 | [`examples/issue-resolution.md`](examples/issue-resolution.md) | Narrative walkthrough — one-shot issue resolution end-to-end. |
 | [`examples/daily-brief.md`](examples/daily-brief.md) | Narrative walkthrough — recurring daily brief end-to-end. |
 | [`examples/incident-triage.md`](examples/incident-triage.md) | Narrative walkthrough — compressed-tempo incident triage. |
+| [`examples/release-readiness.md`](examples/release-readiness.md) | Narrative walkthrough — checklist-gated release readiness end-to-end. |
+| [`examples/continuous-awareness.md`](examples/continuous-awareness.md) | Narrative walkthrough — perpetual non-software awareness loop (regulatory monitoring). |
 | [`glossary.md`](glossary.md) | Quick definitions of the terms the plugin uses, lifted from the canonical sources so domain-neutral newcomers do not have to chase cross-references. |
 | [`ux-agentic-cowork.md`](ux-agentic-cowork.md) | Deep UX research on agentic-cowork patterns and how they apply to the goal-loop plugin. For the maintainer and for adopters extending the plugin for their own users. |
 | [`troubleshooting.md`](troubleshooting.md) | Problem → cause → fix table for the common loop blockers. |

@@ -1,13 +1,13 @@
 ---
 title: Goal Loop — Examples
 folder: plugin-v2/examples
-description: Worked artifact sets demonstrating the Goal Loop in two canonical patterns.
+description: Worked artifact sets demonstrating the Goal Loop across the five canonical patterns plus one non-software bonus.
 entry_point: true
 ---
 
 # Goal Loop — Examples
 
-> Three worked artifact sets, one per common pattern. Each is a snapshot of what `goals/<slug>/` looks like after a real run. The artifacts are illustrative — copy the shape, not the data.
+> Worked artifact sets, one per canonical pattern. Each is a snapshot of what `goals/<slug>/` looks like after a real run. The artifacts are illustrative — copy the shape, not the data.
 
 ## Examples
 
@@ -16,7 +16,10 @@ entry_point: true
 | [`hello-loop/`](hello-loop/) | One-shot, self-referential — the seed for [`/goal:welcome`](../commands/goal/welcome.md)'s hello-world path | [`../docs/getting-started.md`](../docs/getting-started.md) |
 | [`issue-resolution/`](issue-resolution/) | One-shot, bounded | [`../docs/examples/issue-resolution.md`](../docs/examples/issue-resolution.md) |
 | [`daily-brief/`](daily-brief/) | Recurring, awareness | [`../docs/examples/daily-brief.md`](../docs/examples/daily-brief.md) |
-| [`policy-review/`](policy-review/) | Non-software walkthrough — public-policy consultation | [`../docs/examples/policy-consultation.md`](../docs/examples/policy-consultation.md) |
+| [`incident-triage/`](incident-triage/) | Rapid, time-critical | [`../docs/examples/incident-triage.md`](../docs/examples/incident-triage.md) |
+| [`release-readiness/`](release-readiness/) | Checklist, gated | [`../docs/examples/release-readiness.md`](../docs/examples/release-readiness.md) |
+| [`continuous-awareness/`](continuous-awareness/) | Perpetual, awareness — non-software (regulatory monitoring) | [`../docs/examples/continuous-awareness.md`](../docs/examples/continuous-awareness.md) |
+| [`policy-review/`](policy-review/) | Non-software walkthrough — public-policy consultation (bonus, does not substitute for any canonical pattern) | [`../docs/examples/policy-consultation.md`](../docs/examples/policy-consultation.md) |
 
 Each example folder marks itself with an `EXAMPLE — do not consume` notice. Do not point a live orchestrator at these directories — they are reference shapes, not active goals.
 

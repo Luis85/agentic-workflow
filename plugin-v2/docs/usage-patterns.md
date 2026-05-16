@@ -18,6 +18,7 @@ A specific problem arrives and the goal is to resolve it. The loop runs once —
 - **Suggested cadence.** None — `mode: one-shot`, `cadence: null`.
 - **Suggested act-gate policy.** `always` for any externally visible change; `low-risk-auto` if every action is reversible inside the working tree (e.g. local edits behind a not-yet-pushed branch).
 - **Worked goal statement.** `intent: "Resolve the wiki-redirect breakage so legacy URLs land on the new article slugs without 404s."`
+- **Worked example.** Narrative: [`examples/issue-resolution.md`](examples/issue-resolution.md). Artifact set: [`../examples/issue-resolution/`](../examples/issue-resolution/).
 
 ## 2. Daily brief (recurring, awareness)
 
@@ -28,6 +29,7 @@ A user wants to know what to do today across one or more projects. The loop runs
 - **Suggested cadence.** `daily` at the start of working hours, or `weekly` for slower-moving portfolios.
 - **Suggested act-gate policy.** `always` — the brief proposes; the human acts. Auto-approval is rarely appropriate because the brief is run unattended.
 - **Worked goal statement.** `intent: "Keep me oriented across project Atlas every morning so I know the day's top three actions."`
+- **Worked example.** Narrative: [`examples/daily-brief.md`](examples/daily-brief.md). Artifact set: [`../examples/daily-brief/`](../examples/daily-brief/).
 
 ## 3. Incident triage (rapid, time-critical)
 
@@ -41,6 +43,7 @@ Service or process is degraded. Goal is to restore baseline. Tempo is compressed
 - **Suggested cadence.** Continuous until close — every iteration runs as soon as the prior one finishes; no scheduled cadence.
 - **Suggested act-gate policy.** `low-risk-auto` for pre-authorised runbook items (cache flush, retry, scale-out); `always` for anything destructive, customer-visible, or outside the runbook. Pre-authorisation is recorded in the goal itself, not invented mid-incident.
 - **Worked goal statement.** `intent: "Restore checkout error rate below 0.5 percent and confirm baseline for thirty consecutive minutes."`
+- **Worked example.** Narrative: [`examples/incident-triage.md`](examples/incident-triage.md). Artifact set: [`../examples/incident-triage/`](../examples/incident-triage/).
 
 ## 4. Release readiness (checklist, gated)
 
@@ -51,6 +54,7 @@ Goal is to ship a named release. Acceptance is a checklist of verifiable items (
 - **Suggested cadence.** Triggered on demand, often once per release.
 - **Suggested act-gate policy.** `always` — the release itself is irreversible; intermediate actions (regenerate changelog, update a date, request a sign-off) may be `low-risk-auto` if the goal says so.
 - **Worked goal statement.** `intent: "Confirm v1.4.0 is ready to publish — tests green, changelog complete, sign-offs collected, rollback documented."`
+- **Worked example.** Narrative: [`examples/release-readiness.md`](examples/release-readiness.md). Artifact set: [`../examples/release-readiness/`](../examples/release-readiness/).
 
 ## 5. Continuous awareness (perpetual)
 
@@ -61,6 +65,7 @@ Goal is to stay oriented on an external landscape — competitors, regulation, m
 - **Suggested cadence.** `weekly` or slower; some goals run monthly with on-demand check-ins.
 - **Suggested act-gate policy.** `always` or `never` (read-only). Act tends to be opt-in or human-only because the right response is rarely a single automatable step.
 - **Worked goal statement.** `intent: "Keep me oriented on the competitive landscape in workflow tooling so I know when a meaningful shift happens."`
+- **Worked example.** Narrative: [`examples/continuous-awareness.md`](examples/continuous-awareness.md) (non-software — regulatory monitoring). Artifact set: [`../examples/continuous-awareness/`](../examples/continuous-awareness/).
 
 ## Pattern picker
 
