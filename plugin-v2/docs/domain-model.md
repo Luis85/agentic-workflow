@@ -119,7 +119,7 @@ Documented in dependency order. Each entry follows the same shape: purpose, live
 - **Lives at** — Same file as Goal: `goals/<slug>/goal-state.md`. The frontmatter fields `status`, `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review`, plus the body `## History` and `## Health`, are the state slice.
 - **Owned by** — [`goal-orchestrator`](../agents/goal-orchestrator.md) exclusively (the orchestrator writes; `set-goal` writes the *contract* slice and the creation-time `status: draft → active` transitions only).
 - **Shape** — Tracked by `current_phase`, `iteration`, `status`, the append-only `## History` table, and the cap-counter snapshot in `## Health`. See [the schema §Ownership matrix](../skills/_shared/goal-state.md#ownership-matrix).
-- **Transitions** — Driven by `goal-orchestrator` at every phase boundary. Phase transitions bump `current_phase` and refresh `## Health`; iteration transitions bump `iteration` and reset the phase pointer to `observe`; closure transitions set `status: done | cancelled` and `current_phase: closed`.
+- **Transitions** — Driven by `goal-orchestrator` at every phase boundary. Phase transitions advance `current_phase` and refresh `## Health`. On a `continue` review verdict, the orchestrator sets `current_phase: observe` (and the **next Observe dispatch** owns the `iteration` bump per the canonical single-owner rule in [the schema](../skills/_shared/goal-state.md), not the closure step). Closure transitions set `status: done | cancelled` and `current_phase: closed`.
 - **Relationships** — Points at the latest artifact per phase through `## History` rows. Points at the latest `reviews/*.md` through `last_review`. Pointed at by every other type as the anchor.
 
 ### 3. Iteration
@@ -236,7 +236,7 @@ Documented in dependency order. Each entry follows the same shape: purpose, live
 - **Lives at** — Frontmatter `outcome:` on the Review, plus the `## History` row for the closing-iteration transition.
 - **Owned by** — `loop-reviewer` writes; `goal-orchestrator` consumes.
 - **Shape** — Enum: `continue` | `close-met` | `close-abandon` | `amend`. Exhaustive and mutually exclusive — see [`skills/_shared/loop-pattern.md` §The four loop outcomes](../skills/_shared/loop-pattern.md).
-- **Transitions** — Final once written. Drives one of four orchestrator actions: bump iteration and re-enter Observe (`continue`); set `status: done` + `current_phase: closed` (`close-met`); set `status: cancelled` + `current_phase: closed` (`close-abandon`); route through `set-goal` in amend mode, then resume (`amend`).
+- **Transitions** — Final once written. Drives one of four orchestrator actions: set `current_phase: observe` and re-enter Observe (`continue` — the next Observe dispatch owns the `iteration` bump per the schema, not this closure step); set `status: done` + `current_phase: closed` (`close-met`); set `status: cancelled` + `current_phase: closed` (`close-abandon`); route through `set-goal` in amend mode, then resume Observe with `current_phase: scope` (`amend` — iteration again bumped by Observe, not at amend time).
 - **Relationships** — One per Review. Drives all GoalState terminal transitions.
 
 ### 16. History
@@ -376,10 +376,10 @@ where:
   Outcome            = Review.outcome  in { continue, close-met, close-abandon, amend }
 
   NewGoalState       = orchestrator_apply(OldGoalState, Outcome):
-    continue       -> bump iteration, current_phase <- observe
+    continue       -> current_phase <- observe                        ; (iteration is bumped by the *next* Observe dispatch, not here — single-owner rule per schema)
     close-met      -> status <- done,      current_phase <- closed
     close-abandon  -> status <- cancelled, current_phase <- closed
-    amend          -> route through set-goal amend mode; then bump iteration, current_phase <- observe
+    amend          -> route through set-goal amend mode; then current_phase <- scope ; (iteration again bumped by Observe on resume, not at amend time)
 
 invariants refreshed each transition:
   History.append(row)

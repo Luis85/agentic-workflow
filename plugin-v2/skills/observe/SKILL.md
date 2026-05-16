@@ -100,8 +100,9 @@ Skip when only one observer ran, or when the goal explicitly disables dedup (`pa
 Dispatch the `goal-orchestrator` subagent to:
 
 - Set `current_phase: orient`.
+- **Bump `iteration`** by 1 — this is the canonical single-owner increment point per [`../_shared/goal-state.md`](../_shared/goal-state.md) ("incremented by `goal-orchestrator` at each new Observe"). The bump fires here on every Observe (the first Observe after goal-gate sign-off takes iteration `0 → 1`; each subsequent continue cycle takes `n → n+1`). No other write contract bumps `iteration`; if you've already advanced `current_phase: review → observe` in Step 1's pre-dispatch handoff, that handoff did NOT touch `iteration` (Step 1's contract is explicit about this).
 - Bump `updated_at`.
-- Append **one** `## History` row for the Observe phase transition, regardless of how many observers fanned out. When N parallel observers ran, the single row lists the artifact paths (or cites a merged observation index) so the iteration's full observation set is recoverable from `## History`. One row per phase transition is the contract per [`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`".
+- Append **one** `## History` row for the Observe phase transition, regardless of how many observers fanned out. The row's `iteration` column carries the just-incremented value. When N parallel observers ran, the single row lists the artifact paths (or cites a merged observation index) so the iteration's full observation set is recoverable from `## History`. One row per phase transition is the contract per [`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`".
 
 You never edit `goal-state.md` yourself.
 
