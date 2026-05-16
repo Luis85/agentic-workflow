@@ -58,7 +58,15 @@ If any check fails, see [`docs/troubleshooting.md`](docs/troubleshooting.md).
 
 ## Quick start (5 minutes)
 
-### First goal in 60 seconds
+### First time? Start with the welcome flow
+
+```
+/goal:welcome
+```
+
+`/goal:welcome` walks you through the concept in plain language (~5 minutes) and, if you opt in, runs a hello-world iteration end-to-end with you watching every artifact land (~10 minutes more). Pass `tour` / `hello` / `docs` to skip the choice gate. The reading-along version of the same loop lives at [`docs/getting-started.md`](docs/getting-started.md).
+
+### Skip the tour — first goal in 60 seconds
 
 ```
 # 1. Bootstrap

@@ -76,6 +76,7 @@ State file contract: [`skills/_shared/goal-state.md`](skills/_shared/goal-state.
 
 | Command | What it does |
 |---|---|
+| `/goal:welcome [tour\|hello\|docs]` | First-time guided welcome — plain-language tour, hello-world iteration, or hand-off to `docs/getting-started.md`. **Start here.** |
 | `/goal:start <slug>` | Bootstrap and define a new goal (also amend-mode entry for an existing slug). |
 | `/goal:observe [slug]` | Run the Observe phase. |
 | `/goal:orient [slug]` | Run the Orient phase. |

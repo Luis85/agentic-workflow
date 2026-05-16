@@ -26,6 +26,7 @@ entry_point: true
 | [`examples/daily-brief.md`](examples/daily-brief.md) | Narrative walkthrough — recurring daily brief end-to-end. |
 | [`examples/incident-triage.md`](examples/incident-triage.md) | Narrative walkthrough — compressed-tempo incident triage. |
 | [`glossary.md`](glossary.md) | Quick definitions of the terms the plugin uses, lifted from the canonical sources so domain-neutral newcomers do not have to chase cross-references. |
+| [`ux-agentic-cowork.md`](ux-agentic-cowork.md) | Deep UX research on agentic-cowork patterns and how they apply to the goal-loop plugin. For the maintainer and for adopters extending the plugin for their own users. |
 | [`troubleshooting.md`](troubleshooting.md) | Problem → cause → fix table for the common loop blockers. |
 | [`hooks-recipes.md`](hooks-recipes.md) | Opt-in Claude Code hook recipes that surface Goal Loop state. The plugin ships no hooks; these are adopter-owned. |
 | [`cadence-recipes.md`](cadence-recipes.md) | Scheduler recipes (cron, GitHub Actions, systemd) for recurring `/goal:run`. The plugin schedules nothing. |
@@ -37,6 +38,7 @@ entry_point: true
 - **Want to extend the plugin.** Read `method.md` to lock in the contract, then `customizing.md`. For recurring runs see `cadence-recipes.md`. For hooks that surface state see `hooks-recipes.md`.
 - **Maintaining the plugin itself.** Read `maintenance.md` — versioning, deprecation windows, schema migrations, adapter parity, security cadence, contribution model, and EOL signalling.
 - **Improving the plugin (forward-looking).** Read `improvement-strategy.md` — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. Companion to `maintenance.md`.
+- **Shaping plugin UX.** Read `ux-agentic-cowork.md` — twelve agentic-cowork patterns with verdicts against the current plugin, cross-pattern principles, anti-patterns to avoid, and concrete next-step recommendations. Use when designing a new agent, skill, or command surface.
 - **Wiring the quality pipeline.** Read `automation-spec.md` — the contract every PR-blocking lint / verify / validate / format / spell-check / security script must satisfy. Implementation lands in a follow-up PR; the spec is the acceptance contract.
 - **Adopting the plugin in Codex or Cursor.** Read `tool-adapters.md` and the adapter folders ([`.codex/`](../.codex/), [`.cursor/rules/`](../.cursor/rules/)).
 - **Loop stuck or behaving weirdly.** Open `troubleshooting.md`.

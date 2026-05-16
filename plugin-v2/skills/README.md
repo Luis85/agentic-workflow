@@ -25,6 +25,7 @@ Reusable how-tos for the Goal Loop. Each skill auto-triggers from natural langua
 
 | Skill | When to use | Surface |
 |---|---|---|
+| [`welcome`](welcome/SKILL.md) | First-time guided welcome. Detects prior use, then runs a 60-second tour, scaffolds + drives a hello-world iteration from [`../examples/hello-loop/goal-state.md`](../examples/hello-loop/goal-state.md), or hands off to [`../docs/getting-started.md`](../docs/getting-started.md). Invoked by [`/goal:welcome`](../commands/goal/welcome.md). | console + (hello path only) `goals/hello-loop/` scaffold. Sequences the per-phase skills; introduces no new agent. |
 | [`acceptance-criteria-helper`](acceptance-criteria-helper/SKILL.md) | Walk a user through writing or sharpening a falsifiable acceptance criterion. Invoked when `set-goal`'s clarity gate flags a criterion, or when `loop-reviewer` surfaces an unmeasurable one. | console only; produces an amend-ready criterion block. |
 | [`trace-loop`](trace-loop/SKILL.md) | Reconstruct the full reasoning trail for one iteration — criterion → review verdict → action evidence → decision → orientation → observations. Read-only; surfaces gaps. | console + optional `goals/<slug>/traces/iter-<n>-<iso-timestamp>.md`. |
 
