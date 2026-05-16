@@ -84,7 +84,7 @@ For each phase in order (Observe → Orient → Decide → Act → Review):
 
 ### Step 5 — Loop closure
 
-[`review-loop`](../review-loop/SKILL.md) is the **sole writer** of the iteration-closure state change. By the time `review-loop` returns, it has already dispatched `goal-orchestrator` to apply the verdict — bumping `iteration` and setting `current_phase: observe` on `continue`; setting `status: done | cancelled` and `current_phase: closed` on `close-met` / `close-abandon`; routing `amend` through `set-goal` in amend mode (which `review-loop` orchestrates end-to-end including the user `AskUserQuestion` gate). The conductor does not re-apply the verdict — doing so would double-write the `## History` row and could double-increment `iteration` on `continue` or stamp conflicting terminal state on `close-met` / `close-abandon`.
+[`review-loop`](../review-loop/SKILL.md) is the **sole writer** of the iteration-closure state change. By the time `review-loop` returns, it has already dispatched `goal-orchestrator` to apply the verdict — setting `current_phase: observe` on `continue` (the next Observe dispatch owns the `iteration` increment per [`../_shared/goal-state.md`](../_shared/goal-state.md), not the closure step); setting `status: done | cancelled` and `current_phase: closed` on `close-met` / `close-abandon`; routing `amend` through `set-goal` in amend mode (which `review-loop` orchestrates end-to-end including the user `AskUserQuestion` gate). The conductor does not re-apply the verdict — doing so would double-write the `## History` row or stamp conflicting terminal state on `close-met` / `close-abandon`.
 
 This conductor's only job at Step 5 is to **report and route**, based on the outcome `review-loop` returned:
 
