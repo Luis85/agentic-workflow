@@ -44,14 +44,14 @@ You never write to `observations/`, `orientation.md`, `decisions.md`, `actions/`
    - Whether parallelism applies — if `observe_sources` lists more than one source and the goal allows fan-out, propose **N parallel observers**, one per source. If a decision set contains independent actions and the goal allows fan-out, propose **M parallel actors**.
 6. **Handle the act gate explicitly.** Before any `actor` dispatch:
    - Read the latest decision set in `decisions.md`, including its `## Human Approval` section — that is where the [`decide`](../skills/decide/SKILL.md) skill records the canonical approval (approver, ISO-8601 timestamp, approved-id list, exclusions, edits).
-   - For each action marked `reversible: true` and matching the goal's auto-approve policy → may proceed.
-   - For each action marked `reversible: false` or outside auto-approve → block and surface the decision set to the human for explicit approval; the `decide` skill captures the answer in the decision set's `## Human Approval` section.
+   - For each action marked `reversible: Y` (the canonical enum per [`../templates/decision-template.md`](../templates/decision-template.md)) and matching the goal's auto-approve policy → may proceed.
+   - For each action marked `reversible: N` or outside auto-approve → block and surface the decision set to the human for explicit approval; the `decide` skill captures the answer in the decision set's `## Human Approval` section.
    - Once Decide has cleared the gate, append a `## History` row recording the act-gate outcome — iteration, decision-set id, approved-id list, exclusions. This row is the orchestrator's audit signal that Act may dispatch; the canonical approval lives in `decisions.md`.
 7. **After each phase finishes**, update `goal-state.md`: bump the phase pointer, append the artifact path to the iteration log, record any open clarifications. Never edit the artifact itself.
 8. **At loop closure**, read the latest `reviews/*.md` and apply the verdict:
    - `continue` → reset the phase pointer to **Observe**, increment `iteration`.
-   - `close-met` → set `status: done`; record the closing review path.
-   - `close-abandon` → set `status: cancelled`; record the rationale path.
+   - `close-met` → set `status: done`, `current_phase: closed` (the canonical terminal phase per [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md)); record the closing review path.
+   - `close-abandon` → set `status: cancelled`, `current_phase: closed`; record the rationale path.
    - `amend` → block on human approval. You **never** edit the body sections (`## Intent`, `## Constraints`, `## Acceptance Criteria`, `## Mode & Cadence`, `## Observe Sources`, `## Act Gate Policy`) — those are owned by `set-goal`. Route the amendment through the [`set-goal`](../skills/set-goal/SKILL.md) skill in **amend mode** (which [`review-loop`](../skills/review-loop/SKILL.md) already invokes). Your own amend-time edits are limited to: frontmatter (`status`, `current_phase`, `iteration`, `updated_at`) and appending one `## History` row recording the amend outcome and citing the review path. Once `set-goal` reports success and the user resumes, increment `iteration` and reset the phase pointer to **Observe**.
 9. **Do not invoke the next agent yourself.** Return a concrete recommendation to the human; they run the slash command (`/goal:observe`, `/goal:orient`, `/goal:decide`, `/goal:act`, `/goal:review`).
 

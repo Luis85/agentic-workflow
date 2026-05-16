@@ -22,8 +22,15 @@ entry_point: true
 | [`contributing.md`](contributing.md) | How to contribute to the plugin baseline — fork-vs-overlay decision, per-surface contribution rubric (agent / skill / template / command / amendment), and the verification checklist before opening a PR. |
 | [`maintenance.md`](maintenance.md) | How the plugin maintainer keeps the baseline healthy — versioning, deprecation, schema evolution, multi-tool drift, security cadence, contribution model, EOL. |
 | [`improvement-strategy.md`](improvement-strategy.md) | Maintainer-facing forward-looking strategy — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. |
-| [`automation-spec.md`](automation-spec.md) | **Spec** (implementation deferred) for the lint / verify / validate / format / spell-check / security / self-application pipeline that gates every PR touching `plugin-v2/**`. |
+| [`automation-spec.md`](automation-spec.md) | **Spec** (implementation deferred) for the lint / verify / validate / format / spell-check / security / self-application / Obsidian-compliance pipeline that gates every PR touching `plugin-v2/**`. |
 | [`tool-adapters.md`](tool-adapters.md) | How the same plugin serves Claude Code, Codex, and Cursor through thin adapters. |
+
+### Integration & compatibility
+
+| File | One-line description |
+|---|---|
+| [`obsidian-compatibility.md`](obsidian-compatibility.md) | How the plugin's `goals/<slug>/` output integrates with Obsidian vaults — frontmatter property types, tag namespace, link form, file naming, recommended vault setup, and optional Dataview / Bases rollups. The **contract**; pairs with `obsidian-enforcement.md`. |
+| [`obsidian-enforcement.md`](obsidian-enforcement.md) | How the Obsidian-compatibility contract is **enforced** — automated O1–O12 checks, recommended tooling stack (`markdownlint-obsidian-cli` + `lychee`), three-layer rollout (plugin CI, adopter pre-commit, adopter on-demand), and integration with `automation-spec.md` Section H. Pairs with `obsidian-compatibility.md`. |
 | [`examples/issue-resolution.md`](examples/issue-resolution.md) | Narrative walkthrough — one-shot issue resolution end-to-end. |
 | [`examples/daily-brief.md`](examples/daily-brief.md) | Narrative walkthrough — recurring daily brief end-to-end. |
 | [`examples/incident-triage.md`](examples/incident-triage.md) | Narrative walkthrough — compressed-tempo incident triage. |
@@ -51,7 +58,8 @@ entry_point: true
 - **Maintaining the plugin itself.** Read `maintenance.md` — versioning, deprecation windows, schema migrations, adapter parity, security cadence, contribution model, and EOL signalling.
 - **Improving the plugin (forward-looking).** Read `improvement-strategy.md` — extension points, multi-tool expansion, domain specialisation, anti-patterns, contribution rubric, roadmap shape. Companion to `maintenance.md`.
 - **Shaping plugin UX.** Read `ux-agentic-cowork.md` — twelve agentic-cowork patterns with verdicts against the current plugin, cross-pattern principles, anti-patterns to avoid, and concrete next-step recommendations. Use when designing a new agent, skill, or command surface.
-- **Wiring the quality pipeline.** Read `automation-spec.md` — the contract every PR-blocking lint / verify / validate / format / spell-check / security script must satisfy. Implementation lands in a follow-up PR; the spec is the acceptance contract.
+- **Wiring the quality pipeline.** Read `automation-spec.md` — the contract every PR-blocking lint / verify / validate / format / spell-check / security / Obsidian-compliance script must satisfy. Implementation lands in a follow-up PR; the spec is the acceptance contract.
+- **Keeping output Obsidian-clean.** Read `obsidian-compatibility.md` for the contract, then `obsidian-enforcement.md` for the automated checks that uphold it.
 - **Adopting the plugin in Codex or Cursor.** Read `tool-adapters.md` and the adapter folders ([`.codex/`](../.codex/), [`.cursor/rules/`](../.cursor/rules/)).
 - **Auditing the plugin for adoption in a regulated environment.** Read `non-negotiable-guarantees.md` for the contract level, then `threat-model.md` for the OWASP-aligned threat surface, then `tool-matrix.md` for the per-agent tool audit, then [`../memory/constitution.md`](../memory/constitution.md) for the governing principles every guarantee is read against.
 - **Loop stuck or behaving weirdly.** Open `troubleshooting.md`.

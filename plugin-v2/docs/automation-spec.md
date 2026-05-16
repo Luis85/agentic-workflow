@@ -11,7 +11,7 @@ entry_point: false
 
 ## Scope and goals
 
-This spec defines the automated quality pipeline that gates every PR touching `plugin-v2/**`. Seven check categories — lint (A), verification (B), validation (C), formatting (D), spell-check (E), security (F), self-application (G) — run as thin scripts under `plugin-v2/scripts/`. Checks emit JSON findings on stdout and exit non-zero on `error`-severity findings. Contracts the checks enforce live in [`method.md`](method.md), [`maintenance.md`](maintenance.md), [`improvement-strategy.md`](improvement-strategy.md), [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md), and [`.claude-plugin/plugin.json`](../.claude-plugin/plugin.json).
+This spec defines the automated quality pipeline that gates every PR touching `plugin-v2/**`. Eight check categories — lint (A), verification (B), validation (C), formatting (D), spell-check (E), security (F), self-application (G), Obsidian compliance (H) — run as thin scripts under `plugin-v2/scripts/`. Checks emit JSON findings on stdout and exit non-zero on `error`-severity findings. Contracts the checks enforce live in [`method.md`](method.md), [`maintenance.md`](maintenance.md), [`improvement-strategy.md`](improvement-strategy.md), [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md), [`obsidian-enforcement.md`](obsidian-enforcement.md), and [`.claude-plugin/plugin.json`](../.claude-plugin/plugin.json).
 
 Out of scope:
 
@@ -295,7 +295,7 @@ The plugin MUST be able to run a Goal Loop on its own release. Per [`maintenance
 
 ```yaml
 acceptance_criteria:
-  - "All seven check categories (A–F) defined in docs/automation-spec.md are implemented as scripts under plugin-v2/scripts/, callable individually, and exit non-zero on error-severity findings."
+  - "All eight check categories (A–H) defined in docs/automation-spec.md are implemented as scripts under plugin-v2/scripts/, callable individually, and exit non-zero on error-severity findings."
   - "plugin-v2/scripts/check-all.sh returns 0 against the current tip of the release branch."
   - "plugin-v2/scripts/fix.sh applies the deterministic formatters (D1–D5, E1) and leaves a clean tree on a second run."
   - ".github/workflows/plugin-v2-quality.yml runs check-all.sh on a PR touching plugin-v2/** and surfaces findings as PR annotations."
@@ -304,6 +304,42 @@ acceptance_criteria:
 ```
 
 If the loop will not close `close-met`, the release is not ready.
+
+### H. Obsidian compliance
+
+Vault-shape checks on plugin-emitted artifacts. Full treatment in [`obsidian-enforcement.md`](obsidian-enforcement.md). The category-H subset below is the PR-blocking floor for `plugin-v2/examples/**` and `plugin-v2/templates/**`; the full O1–O12 set runs at adopter-side L2 / L3 layers per `obsidian-enforcement.md` §"Enforcement layers".
+
+#### H1 — `obsidian.frontmatter-types` (error)
+
+Every YAML key in every plugin-emitted artifact maps to one of Obsidian's seven property types (`text`, `list`, `number`, `checkbox`, `date`, `datetime`, `tags`). Type per key is fixed by [`skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) and the per-template tables in C3. Tool: Node script using `gray-matter@4.x` + hand-written classifier. False-positive policy: template placeholders matching `^<[^>]+>$` are exempt; overrides at `plugin-v2/scripts/obsidian/.o1-type-overrides.json`. See `obsidian-enforcement.md` §O1.
+
+#### H2 — `obsidian.date-literal-form` (error)
+
+`date` properties match `^\d{4}-\d{2}-\d{2}$`; `datetime` properties match `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$`. Quoted strings fail — Obsidian renders them as `text`, surfacing the "type mismatch, expected date" defect. No false-positive policy. See `obsidian-enforcement.md` §O2.
+
+#### H3 — `obsidian.forbidden-filename-chars` (error)
+
+No file under `plugin-v2/examples/**` or `plugin-v2/templates/**` uses characters Obsidian forbids on **any** platform — superset across desktop, iOS, iPadOS, Android, Windows. Forbidden: `[ ] # ^ | \ : * " < > ?` plus filenames beginning with `.`. Tool: shell scan plus Node helper for JSON-finding emission. No false-positive policy on user-visible files; internal tool config is scope-excluded by glob. See `obsidian-enforcement.md` §O3.
+
+#### H4 — `obsidian.internal-link-resolution` (error / warning)
+
+Every Markdown link `[text](path)` with a relative target resolves to an existing file; every wikilink `[[Note]]` likewise resolves under the vault root. Tool: [`lychee@0.24.x`](https://github.com/lycheeverse/lychee) with `--offline --include-wikilinks --base plugin-v2`, plus [`markdownlint-obsidian-cli@1.1.x`](https://github.com/alisonaquinas/markdownlint-obsidian) (OFM00x rule family) for the Obsidian-aware wikilink resolver. `error` on broken targets; `warning` on ambiguous wikilinks. False-positive allow-list at `plugin-v2/scripts/obsidian/.o5-allow.toml`. Coexists with B3 (B3 covers `plugin-v2/**` arbitrary cross-references; H4 covers vault-rooted resolution). See `obsidian-enforcement.md` §O5.
+
+#### H5 — `obsidian.heading-and-block-refs` (error / warning)
+
+Every `[[Note#Heading]]` reference points to a heading that exists in the target file (case-insensitive, whitespace-shrunk per Obsidian's anchor rule). Every `[[Note^block-id]]` reference points to a `^block-id` declared in the target with the canonical syntax (Latin letters, numbers, dashes). Tool: custom AST walker on `remark-parse@11.x` + `@portaljs/remark-wiki-link@1.x`; `markdownlint-obsidian-cli@1.1.x` block-references rule family for the standard cases. `error` on missing targets; `warning` on duplicate `^id` declarations within one file. False-positive policy: code-block contents are stripped before resolution. See `obsidian-enforcement.md` §O6, §O7.
+
+#### H6 — `obsidian.callout-syntax` (error / warning)
+
+Every callout (`> [!type]`) declares a `type` from Obsidian's twelve-default set or documented aliases (`note` / `abstract` / `summary` / `tldr`, `info` / `todo`, `tip` / `hint` / `important`, `success` / `check` / `done`, `question` / `help` / `faq`, `warning` / `caution` / `attention`, `failure` / `fail` / `missing`, `danger` / `error`, `bug`, `example`, `quote` / `cite`). Folding modifiers `+` / `-` allowed. Tool: `markdownlint-obsidian-cli@1.1.x` callout rule family; regex fallback for `--quick`. `error` on unknown type; `warning` on case-variant style drift. Adopter custom-callout escape at `plugin-v2/scripts/obsidian/.o9-extra-types.json`. See `obsidian-enforcement.md` §O9.
+
+#### H7 — `obsidian.tag-namespace` (error / warning / info)
+
+Plugin-emitted artifacts carry the canonical tag namespace where required: `goal-loop/goal/<slug>`, `goal-loop/phase/<observe|orient|decide|act|review>`, `goal-loop/iteration/<n>`. Tag characters: letters, numbers, underscores, hyphens, forward slashes — no emoji or spaces. Tool: Node script reading frontmatter `tags:` + scanning body for `/(?:^|\s)#([\w/-]+)/g`. Required-tag matrix at `plugin-v2/scripts/obsidian/.o8-required-tags.json`. `error` on missing required tag; `warning` on malformed character; `info` on inline+frontmatter duplication. See `obsidian-enforcement.md` §O8.
+
+#### H8 — `obsidian.folder-shape` (error / warning)
+
+For every `goals/<slug>/` (within `plugin-v2/examples/**`), the file inventory matches [`method.md`](method.md) §"State model": `goal-state.md` (exactly one), optional `orientation.md`, `decisions.md`, `brief.md`, plus `observations/`, `actions/`, `reviews/`, `archive/` subfolders. Stray top-level files are flagged. Tool: Node script using `fast-glob@3.x`. `error` on unknown top-level file or missing `goal-state.md`; `warning` on per-phase count anomalies. Adopter escape: files prefixed `_adopter/` are skipped. See `obsidian-enforcement.md` §O10.
 
 ## Pipeline structure
 
@@ -319,6 +355,7 @@ plugin-v2/scripts/
 ├── format.sh             # category D (check mode)
 ├── spell.sh              # category E
 ├── security.sh           # category F
+├── obsidian.sh           # category H — see obsidian-enforcement.md
 ├── lib/                  # shared helpers
 │   ├── frontmatter.js
 │   ├── markdown-ast.js
@@ -327,6 +364,15 @@ plugin-v2/scripts/
 ├── schemas/              # JSON schemas for C1, C3
 │   ├── plugin.schema.json
 │   └── templates.schema.json
+├── obsidian/             # category H configs — see obsidian-enforcement.md
+│   ├── lint-config.jsonc
+│   ├── lychee.toml
+│   ├── .o1-type-overrides.json
+│   ├── .o5-allow.toml
+│   ├── .o8-required-tags.json
+│   ├── .o9-extra-types.json
+│   ├── .o11-roots.json
+│   └── config.json
 ├── .markdownlint-cli2.jsonc
 ├── .yamllint
 ├── .gitleaks.toml
@@ -346,7 +392,7 @@ Each script MUST:
 
 ### `check-all.sh`
 
-1. Run each category script in declared order: A → B → C → D → E → F.
+1. Run each category script in declared order: A → B → C → D → E → F → H.
 2. Aggregate findings into a single JSON document at `plugin-v2/scripts/.findings.json` (gitignored).
 3. Print a final verdict: `GREEN` (zero findings), `YELLOW` (warnings / info only), `RED` (any `error`).
 4. Honour `--quick`: skip B and C; run A + D + E on staged files only. Used by the pre-commit hook.
@@ -414,12 +460,12 @@ Runs A + D + E only; exits non-zero on any `error`; never auto-fixes (use `fix.s
 Falsifiable, numbered. This section is the acceptance contract.
 
 1. `plugin-v2/scripts/check-all.sh` exists, is executable, and on a clean tree exits `0` (or documents every pre-existing finding as a known issue in the PR description).
-2. One script per category exists at `plugin-v2/scripts/{lint,verify,validate,format,spell,security}.sh`, each callable standalone with `--json` and `--files <glob>`.
-3. Every check id from §"Check categories" (A1–A9, B1–B8, C1–C5, D1–D5, E1, F1–F3, G1) is reachable via at least one category script and emits findings in the JSON shape from §"Check categories".
+2. One script per category exists at `plugin-v2/scripts/{lint,verify,validate,format,spell,security,obsidian}.sh`, each callable standalone with `--json` and `--files <glob>`.
+3. Every check id from §"Check categories" (A1–A9, B1–B8, C1–C5, D1–D5, E1, F1–F3, G1, H1–H8) is reachable via at least one category script and emits findings in the JSON shape from §"Check categories".
 4. `plugin-v2/scripts/fix.sh` exists, runs only D1–D5 + E1 auto-fix, and is idempotent (second run produces no diff).
 5. `plugin-v2/_typos.toml` exists with the minimum allow-list from E1.
 6. `.github/workflows/plugin-v2-quality.yml` exists, runs on every PR touching `plugin-v2/**`, SHA-pins every `uses:` line, and uploads `findings.json` as an artifact.
-7. All tool versions are pinned per these targets: `crate-ci/typos@v1.46.0`, `prettier@3.x`, `markdownlint-cli2@0.13.x`, `yamllint@1.35.x`, `ajv@8.x`, `gitleaks@8.18.x`, `lychee@0.15.x`, `ripgrep@14.x`, `gray-matter@4.x`, `remark-parse@11.x`, `fast-glob@3.x`, `emoji-regex@10.x`. SHA pins in the workflow YAML; minor-range pins in `package.json`.
+7. All tool versions are pinned per these targets: `crate-ci/typos@v1.46.0`, `prettier@3.x`, `markdownlint-cli2@0.13.x`, `markdownlint-obsidian-cli@1.1.x`, `yamllint@1.35.x`, `ajv@8.x`, `gitleaks@8.18.x`, `lychee@0.24.x`, `ripgrep@14.x`, `gray-matter@4.x`, `remark-parse@11.x`, `@portaljs/remark-wiki-link@1.x`, `fast-glob@3.x`, `emoji-regex@10.x`. SHA pins in the workflow YAML; minor-range pins in `package.json`. (Note: B3 stays on `lychee@0.15.x` until H4 bumps the floor; the implementation PR aligns them.)
 8. The G1 self-application meta-check is referenced from [`maintenance.md`](maintenance.md) §Versioning or §Release with a link back to this spec.
 9. Every finding emitted in CI surfaces as a PR annotation with file path and line number.
 10. The implementation PR cites this spec by section number for every check it adds.
