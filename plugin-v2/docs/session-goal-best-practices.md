@@ -42,7 +42,7 @@ Every session goal — whether authored interactively by `/create-goal` or hand-
    - fail: "Improve the auth subsystem." (Project-scoped — belongs in a Goal Loop or a spec.)
 
 3. **Single primary outcome.**
-   What it checks — exactly one outcome. ANDed outcomes split into two sessions.
+   What it checks — exactly one outcome. Compound outcomes joined by "and" split into two sessions.
    - pass: "The failing test in `tests/foo.test.ts` passes locally."
    - fail: "Fix the failing test AND add coverage for the edge cases AND update the changelog."
 
