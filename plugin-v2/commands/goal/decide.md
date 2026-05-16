@@ -25,11 +25,12 @@ Run the **Decide** phase of the Goal Loop.
    - Dispatches the `decider` subagent to produce a **ranked action set** for this iteration: each item carries a one-line rationale, an impact estimate, a confidence rating, and a reversibility flag.
    - Appends the proposed set to `goals/<slug>/decisions.md` under a new dated heading. The block is marked `status: proposed` until the human gate resolves it.
 4. **Act gate (non-negotiable).** Present the proposed action set to the user and ask for sign-off. The user may:
-   - **Approve all** — mark the block `status: approved`, list the action IDs in `goal-state.md` under `pending_actions`.
-   - **Approve subset** — mark approved items individually, leave the rest `status: deferred` with a note.
-   - **Reject** — mark `status: rejected`, append a rationale, and propose `/goal:orient <slug>` to re-synthesise.
-   - When the goal's `act_gate_policy` allows auto-approval of reversible, low-risk actions, those may be marked approved automatically — but the human is still shown the set and can override.
-5. Update `goal-state.md`: set `current_phase: act` if any action was approved, otherwise keep `current_phase: decide` (or roll back to `orient` if the user requested re-synthesis). Append a hand-off note.
+   - **Approve all** — the `decide` skill fills the decision set's `## Human Approval` section with `approver`, ISO-8601 `approved at`, and the full approved-id list.
+   - **Approve subset** — fill the same section with `approved-id list` (subset) plus an `exclusions` list and per-item edits where the user supplied them.
+   - **Reject all** — fill `## Human Approval` with `Rejected — rationale: …`. The iteration proceeds to Review with no actions (`act: skipped` recorded by the orchestrator).
+   - **Defer to next iteration** — `## Human Approval` records `Deferred`. Same Review path as Reject.
+   - When the goal's `act_gate` policy is `low-risk-auto`, reversible actions may be auto-approved — but the human is still shown the set and can override, and **any irreversible action requires an explicit confirmation** regardless of policy.
+5. The `decide` skill dispatches `goal-orchestrator` to advance state: `current_phase: act` when at least one action was approved, otherwise `current_phase: review` with an `act: skipped` `## History` row recording the reason (`all rejected` / `deferred` / `policy forbids`). The `/goal:decide` command itself writes nothing to `goal-state.md`.
 6. Print a summary: number of actions proposed, number approved, gating outcome, and the next recommended command (`/goal:act <slug>`) or remediation step.
 
 ## Don't

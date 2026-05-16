@@ -71,10 +71,9 @@ Loop until the user pauses, the user closes, or `loop-reviewer` returns a termin
 For each phase in order (Observe → Orient → Decide → Act → Review):
 
 1. **Pre-flight** — read `goal-state.md`; confirm `current_phase` matches the phase you are about to dispatch. Mismatch → surface via `AskUserQuestion`: "State says we're at <X> but next-in-sequence is <Y> — resume <X> / re-run <Y> / abort?". Never silently overwrite phase state.
-2. **Dispatch** the per-phase skill ([`observe`](../observe/SKILL.md), [`orient`](../orient/SKILL.md), [`decide`](../decide/SKILL.md), [`act`](../act/SKILL.md), [`review-loop`](../review-loop/SKILL.md)). Hand off control fully — do not duplicate the specialist's work in your own turn.
-3. **Wait** for the phase to finish and the artifact to exist on disk.
-4. **Update state** — dispatch the `goal-orchestrator` subagent to advance `current_phase`, bump `updated_at`, and append a `## History` row citing the artifact path. You never edit `goal-state.md` yourself; that is the orchestrator's contract per [`../_shared/goal-state.md`](../_shared/goal-state.md).
-5. **Gate with user** via a single `AskUserQuestion`:
+2. **Dispatch** the per-phase skill ([`observe`](../observe/SKILL.md), [`orient`](../orient/SKILL.md), [`decide`](../decide/SKILL.md), [`act`](../act/SKILL.md), [`review-loop`](../review-loop/SKILL.md)). Hand off control fully — do not duplicate the specialist's work in your own turn. **Each per-phase skill dispatches `goal-orchestrator` itself** on completion to advance `current_phase`, bump `updated_at`, and append the `## History` row (Observe — Step 5, Orient — Step 4, Decide — Step 5, Act — Step 6, Review — Step 4). Do not dispatch `goal-orchestrator` for the state transition here; that would write a duplicate row and risks overwriting the phase pointer.
+3. **Wait** for the phase to finish and the artifact to exist on disk. Re-read `goal-state.md` to confirm `current_phase` advanced as expected (the per-phase skill's responsibility) — if it did not, escalate via `AskUserQuestion` per [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) §"Error escalation".
+4. **Gate with user** via a single `AskUserQuestion`:
    - `Continue to <next phase>` (Recommended) — only offered if the goal's gate policy for this transition is auto.
    - `Pause here` — dispatch `goal-orchestrator` to set `status: paused`; exit. Resume by re-invoking `goal-loop`.
    - `Re-run <this phase> with feedback` — pass the free-text "Other" answer as additional context to the per-phase skill on re-dispatch.

@@ -20,8 +20,8 @@ Report the current state of a goal. **Read-only** — no artifact is written or 
 1. Resolve the goal slug from `$1` or by inspecting `goals/`.
 2. Read `goals/<slug>/goal-state.md`. Extract:
    - `status`, `mode`, `cadence` (if recurring), `goal_signed_off`.
-   - `current_phase`, `iteration`, `pending_actions`.
-   - The most recent hand-off note.
+   - `current_phase`, `iteration`, `updated_at`.
+   - The most recent `## History` row (phase, outcome, artifact link).
 3. Locate the most recent artifacts (newest by filename timestamp):
    - Last observation index under `goals/<slug>/observations/`.
    - Current `goals/<slug>/orientation.md` (if any).
@@ -31,7 +31,7 @@ Report the current state of a goal. **Read-only** — no artifact is written or 
 4. Compute the **open acceptance criteria**: from `goal-state.md`'s declared criteria, filter to those not marked `met` in the most recent review (criteria the loop is still working on).
 5. Print a compact, human-readable report:
    - Header — slug, mode, cadence, status, signed-off flag.
-   - Phase — `current_phase`, `iteration`, `pending_actions` count.
+   - Phase — `current_phase`, `iteration`, count of approved action IDs in the latest decision set's `## Human Approval` section (if any).
    - Last activity — timestamps and paths for the most recent observation, orientation, decision block, action, and review.
    - Last verdict — the `loop-reviewer`'s recommended outcome and per-criterion verdicts (one line each).
    - Open acceptance criteria — bullet list of criteria not yet `met`.
