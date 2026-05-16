@@ -11,9 +11,8 @@ Activate an existing **session goal** in the current tool. Job: read `session-go
 ## Read first
 
 - [`../../templates/session-goal-template.md`](../../templates/session-goal-template.md) — the file shape this skill reads and stamps.
-- [`../../docs/tool-adapters.md`](../../docs/tool-adapters.md) — how Claude Code, Codex, and Cursor adapters work. The three activation branches map directly to the three adapter folders.
-- [`../../.codex/instructions.md`](../../.codex/instructions.md) — Codex's load order. Codex reads `AGENTS.md` and `SESSION-GOAL.md` at the project root.
-- [`../../.cursor/rules/goal-loop.mdc`](../../.cursor/rules/goal-loop.mdc) — Cursor's rule mechanism. New `.mdc` rules with `alwaysApply: true` fire on every prompt.
+- [`../../docs/tool-adapters.md`](../../docs/tool-adapters.md) — adapter layout. The three activation branches map to the three adapter folders.
+- [`../../.codex/instructions.md`](../../.codex/instructions.md) and [`../../.cursor/rules/goal-loop.mdc`](../../.cursor/rules/goal-loop.mdc) — per-tool load mechanics.
 - [`../_shared/loop-pattern.md`](../_shared/loop-pattern.md) — shared conductor rules.
 
 ## What you do, step by step
@@ -27,32 +26,15 @@ If `$ARGUMENTS` is `--clear`, jump to the **Tear-down** section below. Otherwise
 
 ### Step 2 — Read and validate
 
-Read `session-goals/<slug>.md`. Verify:
-
-- Frontmatter has `slug`, `intent`, `success_criterion`, `stop_condition`, `reversibility`, `status`.
-- Body has `## Intent`, `## Success criterion`, `## Stop condition`.
-- `status` is `draft` or `active`. If `done` or `cancelled`, refuse activation and recommend `/create-goal <slug>` (will offer Replace).
-
-If anything is missing, refuse activation. Surface the missing field and recommend `/create-goal <slug>`.
+Read `session-goals/<slug>.md`. Verify frontmatter has `slug`, `intent`, `success_criterion`, `stop_condition`, `reversibility`, `status`, and body has `## Intent`, `## Success criterion`, `## Stop condition`. `status` must be `draft` or `active`; if `done` or `cancelled`, refuse activation and recommend `/create-goal <slug>` (will offer Replace). Refuse on any missing field, surface the gap, recommend `/create-goal <slug>`.
 
 ### Step 3 — Check for an existing active goal
 
-`Bash` `grep -l "^status: active" session-goals/*.md 2>/dev/null`. If a different slug is already active, gate with `AskUserQuestion`:
-
-- `Replace <current-slug> with <new-slug>` (Recommended) — tear down the current (jump to the tear-down branch with the current slug, then return), then activate the new.
-- `Keep <current-slug> active` — exit without activating.
-- `Cancel` — exit cleanly.
+`Bash` `grep -l "^status: active" session-goals/*.md 2>/dev/null`. If a different slug is already active, gate with `AskUserQuestion`: `Replace <current-slug> with <new-slug>` (Recommended; routes through tear-down first) / `Keep <current-slug> active` / `Cancel`.
 
 ### Step 4 — Tool-adapter branch
 
-Detect the tool from the goal's frontmatter `tool` field, or fall back to environment detection:
-
-- Claude Code if the host exposes the native `/goal` command surface.
-- Codex if `.codex/` exists at the project root.
-- Cursor if `.cursor/rules/` exists at the project root.
-- Otherwise ask with `AskUserQuestion`.
-
-Then activate per branch:
+Detect the tool from the goal's frontmatter `tool` field, or fall back: Claude Code (native `/goal` surface), Codex (`.codex/` present), Cursor (`.cursor/rules/` present), otherwise ask. Then activate per branch:
 
 #### Branch A — Claude Code (native `/goal`)
 
@@ -64,53 +46,23 @@ Record `Mechanism: native-goal-command` (or `manual-paste` for the fallback).
 
 #### Branch B — Codex (`SESSION-GOAL.md`)
 
-`Write` `SESSION-GOAL.md` at the project root. Copy the session-goal file's frontmatter and the body sections `## Intent`, `## Success criterion`, `## Stop condition`, `## Anti-goals`, `## Time budget`, `## Reversibility note`. Add a header line at the top: `> This is the active session goal. Read in load order after AGENTS.md.`
-
-Codex picks this up via the load order documented in [`../../.codex/instructions.md`](../../.codex/instructions.md).
-
-Record `Mechanism: session-goal-md`.
+`Write` `SESSION-GOAL.md` at the project root. Copy the session-goal file's frontmatter and body sections (`## Intent`, `## Success criterion`, `## Stop condition`, `## Anti-goals`, `## Time budget`, `## Reversibility note`). Add a top header: `> This is the active session goal. Read in load order after AGENTS.md.` Codex picks this up via the load order in [`../../.codex/instructions.md`](../../.codex/instructions.md). Record `Mechanism: session-goal-md`.
 
 #### Branch C — Cursor (`.cursor/rules/session-goal.mdc`)
 
-`Write` `.cursor/rules/session-goal.mdc` with frontmatter:
-
-```
----
-description: Active session goal — read for the duration of this session
-alwaysApply: true
----
-```
-
-Body: the session goal's body sections (same set as Codex). The `alwaysApply: true` flag fires the rule on every prompt for the rest of the session.
-
-Record `Mechanism: cursor-rule`.
+`Write` `.cursor/rules/session-goal.mdc` with frontmatter `description: Active session goal — read for the duration of this session` and `alwaysApply: true`. Body: the same set of body sections as Branch B. The `alwaysApply: true` flag fires the rule on every prompt for the rest of the session. Record `Mechanism: cursor-rule`.
 
 ### Step 5 — Stamp the session-goal file
 
-`Edit` `session-goals/<slug>.md`:
+`Edit` `session-goals/<slug>.md`: set frontmatter `status: active` and `activated_at: <ISO-8601 now>`. Append a row to body `## Activation notes`: `Activated at: <ISO-8601>` / `Mechanism: <native-goal-command | session-goal-md | cursor-rule | manual-paste>` / `Cleared at: null`. Multiple rows are allowed (re-activation).
 
-- Frontmatter: set `status: active` and `activated_at: <ISO-8601 now>`.
-- Body `## Activation notes`: append a row block:
-
-```
-- Activated at: <ISO-8601>
-- Mechanism: <native-goal-command | session-goal-md | cursor-rule | manual-paste>
-- Cleared at: null
-```
-
-Multiple activation rows are allowed when the same goal is activated, cleared, and re-activated.
-
-### Step 6 — Reversibility warning
+### Step 6 — Reversibility warning + confirmation
 
 - `mostly_reversible` — no extra warning.
-- `mixed` — print a one-line caution: "This session has some irreversible actions in scope; confirm them at the moment of execution."
-- `irreversible_actions_present` — print a stronger warning: "This session has irreversible actions in scope. Confirm per-action before executing. Each irreversible action should still carry a rollback plan even though session goals do not require one by default."
+- `mixed` — one-line caution: "This session has some irreversible actions in scope; confirm them at the moment of execution."
+- `irreversible_actions_present` — stronger warning: "This session has irreversible actions in scope. Confirm per-action before executing."
 
-### Step 7 — Confirmation
-
-Print one line: `Session goal active: <intent>. Stop condition: <condition>. Until stop (or /set-goal --clear).`
-
-Hand back to the calling command (`/set-goal`).
+Then print one confirmation line: `Session goal active: <intent>. Stop condition: <condition>. Until stop (or /set-goal --clear).` Hand back to the calling command.
 
 ## Tear-down
 
