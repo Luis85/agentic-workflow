@@ -51,12 +51,12 @@ A canonical pattern has a worked example when an artifact set lives under [`../e
 |---|---|---|---|
 | Issue resolution | shipped | shipped | yes |
 | Daily brief | shipped | shipped | yes |
-| Incident triage | narrative only | missing — needs `examples/incident-triage/` artifact set | no |
-| Release readiness | narrative only | missing — needs `examples/release-readiness/` artifact set | no |
-| Continuous awareness | narrative only | missing — needs `examples/continuous-awareness/` artifact set | no |
+| Incident triage | shipped | shipped (`examples/incident-triage/`) | yes |
+| Release readiness | shipped | shipped (`examples/release-readiness/`) | yes |
+| Continuous awareness | shipped | shipped (`examples/continuous-awareness/`) | yes |
 | Policy consultation *(bonus, non-software)* | shipped | shipped | bonus — does not substitute for any canonical pattern |
 
-**Counter: 2 of 5 canonical artifact sets** (plus 1 bonus non-software set). Three patterns need their artifact sets to clear this criterion.
+**Counter: 5 of 5 canonical artifact sets** (plus 1 bonus non-software set). Wave-6 closed this criterion fully — all five canonical patterns now ship with both a narrative under `docs/examples/` and a worked artifact set under `examples/`.
 
 ## Current status
 
@@ -64,7 +64,7 @@ A canonical pattern has a worked example when an artifact set lives under [`../e
 |---|---|---|---|
 | No Article I–III amendments for two release cycles | 1 of 2 | 2 of 2 | 1 more release without an Article I–III amendment |
 | Five adopters with one completed goal closure each | unknown | 5 | self-report channel needs activation; counter must be observable |
-| All five canonical worked examples shipped | 2 of 5 (+1 bonus) | 5 of 5 | artifact sets for incident-triage, release-readiness, continuous-awareness |
+| All five canonical worked examples shipped | **5 of 5 (+1 bonus)** | 5 of 5 | **met** |
 
 ## What v1.0 unlocks
 
