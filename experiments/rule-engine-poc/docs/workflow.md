@@ -125,7 +125,38 @@ If an extraction file is missing, the command prints a friendly error pointing a
 
 ## 5. Read the report
 
-The HTML report renders the verdict prominently, lists the suggested actions, shows the weighted tally per tier, and prints the full audit trail in deterministic order. Provenance hashes at the bottom let you confirm the report came from a specific (engine version, rule set, flags) tuple.
+The HTML report is laid out top-to-bottom in the order a reader needs the information: identity → verdict → what fired → why → how to reproduce → full trail. Skim it once with this map in mind.
+
+### What to look at first
+
+1. **System-identity header.** Names the system (`rule-engine-poc`), the engine version, and the ruleset content hash. If a colleague asks "which version produced this?", the answer is in the top six lines.
+2. **Verdict banner.** Sentence-case tier name with the verdict glyph (block / warning / check / question mark). If the tier is `blocked` *and* the rule that fired keyed off a missing required flag, the banner carries a **blocker-by-absence** sub-line that names the absent flag — distinct from "we have evidence of a real failure". Both are blockers; the distinction tells you whether to re-run the extractor or fix the underlying signal.
+3. **What fired.** A short list of the rules that actually contributed to the verdict, each with its human-sentence action (from `rules/action-glossary.yaml`). This is the reader's "why" view. If you only have thirty seconds, read this section and the banner; everything below is supporting detail.
+
+### What each section says
+
+| Section | What it answers | When you need it |
+|---|---|---|
+| Provenance preamble (top) | Was this report rendered with the validate gate on, against which extraction file, when? | First glance — establishes trust calibration before you read the verdict. |
+| Verdict banner + tier glossary | What is the tier and what does it mean? | Every read. The glyph legend tells you what `[!]`, `[?]`, `[+]`, `[-]` mean in the trail. |
+| What fired | Which rules contributed and what should I do about them? | Every read. Human sentences live here, not in the audit trail. |
+| Suggested actions | The deduplicated action list with human sentences and urgency badges where the glossary supplies them. | When you're triaging which action to take first. |
+| Weighted tally | How much weight piled up in each tier? | Diagnosing close calls or unexpected `needs-attention` results. |
+| Extraction flags | What did the LLM actually emit? | Sanity-checking the Orient step; suspicious flag values surface here. |
+| Audit trail | Every rule and every condition with observed values. | Deep dives. **Non-matched rules collapse by default** behind a `<details>` toggle — open it when you need to confirm a rule was considered but didn't fire. |
+| Reproduce block | The exact `npm run report -- --target <id>` invocation plus the three hashes needed to replay. | Replay, archive, or sharing with someone who needs to re-run. |
+| Provenance footer | The full hashes (`rulesetHash`, `flagsHash`, `engineVersion`, `promptHash`). | Audit dossiers — these are the four anchors from [`audit-trail.md`](audit-trail.md). |
+
+### Trust calibration cues
+
+The renderer surfaces two cues that tell a reader how much to trust what they're looking at:
+
+- **`verified` badge** next to the prompt hash. Means the extraction's self-declared `__prompt_hash` matched the recomputed value — the extraction was produced against the same source files you're now reading. Absent badge = stale or unverifiable; treat the report as advisory until re-extracted.
+- **`--skip-validate` banner.** If `report` was invoked with `--skip-validate`, a high-contrast banner sits at the top of the report (in addition to the stderr warning). The validate gate did not run for this render, so the forbidden-fields check, the type check, and the prompt-hash binding were all bypassed. Never sign off on a `--skip-validate` report as if it were a gated one.
+
+### Mobile fallback
+
+The report's two-column summary grid (tally + actions) collapses to a single column under a narrow viewport. Section headers stay sentence-case so the page reads as prose, not a dashboard, when opened on a phone.
 
 See [`audit-trail.md`](audit-trail.md) for what's captured and how to replay.
 

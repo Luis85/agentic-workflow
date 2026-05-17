@@ -89,7 +89,7 @@ The per-rule `hash` lets you bisect a rule-edit diff without comparing the YAML 
 
 ## Mapping to EU AI Act explainability
 
-From `research/02-regulatory-auditability.md`, an auditable AI-derived decision under EU AI Act Articles 11–14 needs a per-decision dossier with the following parts. Our `VerdictResult` covers them as follows:
+From `research/02-regulatory-auditability.md`, an auditable AI-derived decision under EU AI Act Articles 11–14 needs a per-decision dossier with the following parts. Our `VerdictResult` plus the HTML report cover them as follows:
 
 | Required artifact | Covered by | Status |
 |---|---|---|
@@ -99,12 +99,15 @@ From `research/02-regulatory-auditability.md`, an auditable AI-derived decision 
 | Flags with source spans | LLM extraction layer | **out of scope for the POC** — needs spans in extraction schema |
 | Ruleset version + hash | `rulesetHash` + per-rule `hash` | yes |
 | Ordered rule trace | `evaluations` in deterministic order | yes |
-| Verdict + rationale | `verdict` + matched `conditions` | yes |
+| Verdict + rationale | `verdict` + matched `conditions`, surfaced on the HTML report as the **what-fired section** with human sentences from `rules/action-glossary.yaml` | yes |
+| Human-readable "why" presentation (Art. 13) | HTML report: system-identity header, verdict-tier glossary + glyph legend, what-fired section, reproduce block | yes — closes research/02 open item §6.4 |
 | Confidence | n/a (verdicts are categorical) | by design |
 | Human-oversight record | Caller's responsibility (Act-phase gate) | **upstream** |
-| Replay manifest | `engineVersion` + the two hashes | yes |
+| Replay manifest | `engineVersion` + the two hashes, plus the on-page reproduce block that prints the exact `npm run report` invocation | yes |
 
 The pattern handles the **decide** half of the audit chain; the **observe / orient** half (provenance of the raw signals and the LLM extraction) is upstream and must be captured separately.
+
+The HTML report is the explainability surface for non-technical readers: the JSON `VerdictResult` satisfies machine-readable audit, and the rendered report satisfies the Art. 13 requirement that a deployer can interpret the output without reading the trace. The reproduce block prints the three replay anchors (`engineVersion`, `rulesetHash`, `flagsHash`) plus the recomputed `promptHash` so a reader can re-run the exact verdict from the page itself.
 
 ## What this does not give you
 

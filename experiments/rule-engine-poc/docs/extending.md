@@ -38,6 +38,25 @@ The engine is domain-agnostic. The example rule set encodes our quality framewor
 
    Look for your rule id in the audit trail. The condition rows show the observed values, so it's obvious why a rule did or didn't match.
 
+## Authoring action human sentences
+
+The HTML report renders an action slug (e.g. `fix-lint-errors`) as a human sentence (e.g. "Fix the outstanding lint errors on the changed surface.") when the slug is defined in `rules/action-glossary.yaml`. The glossary is a **render-only sidecar**: the engine never reads it, so editing a sentence cannot change a verdict.
+
+1. Open `rules/action-glossary.yaml`.
+2. Append an entry keyed by the action slug exactly as it appears in `rules/quality-gates.yaml`:
+
+   ```yaml
+   my-new-action:
+     human: "Do the thing the rule wants you to do."
+     urgency: high          # optional: high | medium | low
+     category: dod          # optional: ci | review | qa | governance | dod | traceability | ...
+   ```
+
+3. Write `human` in **imperative second-person voice**, one sentence ending in a period. Match the existing entries' tone: concrete, action-leading, no marketing language.
+4. If you omit a slug, the renderer falls back to the bare slug — so the report still works, it just looks like the old version for that action. Treat missing glossary entries as a small drift bug, not a render error.
+
+The glossary is not authoritative for rule behaviour. If you change what an action *does*, edit `rules/quality-gates.yaml`; if you change what an action *says*, edit `rules/action-glossary.yaml`. Keeping the two seams separate is what lets non-engineers tune the readout without ADR-grade scrutiny.
+
 ## Add a new flag
 
 Flags are arbitrary key/value pairs on the input JSON. To use one:
