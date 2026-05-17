@@ -20,7 +20,7 @@ Canonical Markdown templates for every artifact in the Goal Loop. Each file list
 | [`decision-template.md`](decision-template.md) | `decider` (body) + `decide` skill (`## Human Approval` section) | `goals/<slug>/` | `decisions.md` (appended each iteration) |
 | [`action-spec-template.md`](action-spec-template.md) | `actor` (copies spec into head of action log) | `goals/<slug>/actions/iter-<n>/` | `<action-id>.spec.md` (optional; the log carries the spec inline) |
 | [`action-log-template.md`](action-log-template.md) | `actor` | `goals/<slug>/actions/iter-<n>/` | `<action-id>.md` |
-| [`review-template.md`](review-template.md) | `loop-reviewer` | `goals/<slug>/reviews/` | `<ISO-8601-timestamp>.md` (or `<ISO-8601-timestamp>-close.md` for `/goal:close` out-of-band reviews) |
+| [`review-template.md`](review-template.md) | `loop-reviewer` | `goals/<slug>/reviews/` | `<ISO-8601-timestamp>.md` (`outcome:` frontmatter distinguishes `continue` / `close-met` / `close-abandon` / `amend` reviews) |
 | [`brief-template.md`](brief-template.md) | `/goal:brief` command (pure render — no agent dispatched) | `goals/<slug>/` | `brief.md` (current; archived as `archive/brief/<iso-timestamp>.md`) |
 | [`health-template.md`](health-template.md) | `goal-orchestrator` (every phase transition) | `goals/<slug>/` | `health.md` (current; archived as `archive/health-<iso-timestamp>.md`) |
 | [`lessons-template.md`](lessons-template.md) | filled by the user (or `loop-reviewer` in extended mode) at close-met or close-abandon | `goals/<slug>/` | `lessons.md` |

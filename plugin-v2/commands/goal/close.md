@@ -36,14 +36,14 @@ This command is the **out-of-band** close path. The in-band path (close after a 
    Constraints: <list from goal-state.md>
    Available artifacts (may be partial — manual close does not require a full iteration):
      - <list of any present observations / orientation / decisions / actions>
-   Output path: goals/<slug>/reviews/<iso-timestamp>-close.md
+   Output path: goals/<slug>/reviews/<iso-timestamp>.md (the canonical `loop-reviewer` output path; the `outcome:` frontmatter field — `close-met | close-abandon | amend` — is what distinguishes a closing review from a continue review, not the filename).
    Reminders:
      - For close-met: affirm each acceptance criterion as met / not applicable (with rationale). Any unaffirmable criterion is a warning the conductor must surface for explicit user confirmation.
      - For close-abandon: record the user rationale; do not relitigate the criteria.
      - For amend: capture the proposed amendment scope (which section(s) of goal-state.md change). Do NOT close — status stays active and the goal re-enters the Goal gate via /goal:start <slug> in amend mode.
    ```
 
-6. After the reviewer writes `reviews/<iso-timestamp>-close.md`, dispatch the [`goal-orchestrator`](../../agents/goal-orchestrator.md) subagent to apply the state change (the closing time is recorded by the `## History` row's `ended_at` column per the [shared schema](../../skills/_shared/goal-state.md) — no `closed_at` frontmatter field is added):
+6. After the reviewer writes `reviews/<iso-timestamp>.md`, dispatch the [`goal-orchestrator`](../../agents/goal-orchestrator.md) subagent to apply the state change (the closing time is recorded by the `## History` row's `ended_at` column per the [shared schema](../../skills/_shared/goal-state.md) — no `closed_at` frontmatter field is added):
    - `close-met` → `status: done`, `current_phase: closed`, append `## History` row linking the closing review.
    - `close-abandon` → `status: cancelled`, `current_phase: closed`, append `## History` row with rationale and closing review link.
    - `amend` → **preserve the prior `status` verbatim** (do NOT flip to `active`). `/goal:close` accepts goals in `active | paused | blocked` per Step 2; flipping all three to `active` would silently resume a `paused` or clear a `blocked` goal as a side effect of a maintenance amend, bypassing the explicit resume acknowledgement [`../../skills/_shared/loop-pattern.md`](../../skills/_shared/loop-pattern.md) §"Re-entry / resume rules" requires. The downstream `/goal:amend <slug>` flow owns any status transition (the orchestrator at amend Step 5 keeps `status: paused | blocked` until the user explicitly chooses to resume; the revive path is its own explicit branch). Set `current_phase: scope` (re-entry to the Goal gate via [`/goal:amend <slug>`](amend.md) or [`set-goal`](../../skills/set-goal/SKILL.md) in amend mode), and append a `## History` row noting the pending amendment.
@@ -52,7 +52,7 @@ This command is the **out-of-band** close path. The in-band path (close after a 
 
 ## Don't
 
-- Don't close a goal silently. Every close writes a `reviews/<iso-timestamp>-close.md` artifact and updates `goal-state.md` — no terminal state without an audit trail.
+- Don't close a goal silently. Every close writes a `reviews/<iso-timestamp>.md` artifact (with `outcome: close-met | close-abandon` in the frontmatter) and updates `goal-state.md` — no terminal state without an audit trail.
 - Don't mark a goal `close-met` without per-criterion affirmation. If criteria cannot be checked, prefer `amend` or surface the gap for the user.
 - Don't run any phase work (Observe / Orient / Decide / Act) from this command. `/goal:close` writes a closing review and updates state; nothing else.
 - Don't invoke the [`review-loop`](../../skills/review-loop/SKILL.md) skill from here — that skill enforces in-band Review preconditions which this out-of-band path is explicitly waiving.

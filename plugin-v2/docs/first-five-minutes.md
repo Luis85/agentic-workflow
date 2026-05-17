@@ -34,7 +34,7 @@ goals/hello-loop/
 ├── orientation.md                        ← synthesised view, every claim cites an observation
 ├── decisions.md                          ← ranked proposals + ## Human Approval block
 ├── actions/iter-1/<a-id>.md              ← execution log: what was done, what was skipped, what was verified
-└── reviews/2026-…-close.md               ← per-criterion verdict + loop outcome
+└── reviews/2026-….md                     ← per-criterion verdict + loop outcome
 ```
 
 The audit chain reconstructs from the bottom up: review verdict cites action evidence → action cites approved decision → decision cites orientation claim → orientation claim cites observation signal. `/goal:trace hello-loop` walks it for you.
