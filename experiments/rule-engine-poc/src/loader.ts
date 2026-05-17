@@ -159,6 +159,18 @@ function validateConditions(
         `Rule '${ruleId}' ${where} has non-array 'in' (got ${typeof cond.in})`,
       );
     }
+    if ("exists" in cond && typeof cond.exists !== "boolean") {
+      throw new Error(
+        `Rule '${ruleId}' ${where} has non-boolean 'exists' (got ${typeof cond.exists}) — must be true or false`,
+      );
+    }
+    for (const numOp of ["gt", "lt"] as const) {
+      if (numOp in cond && typeof cond[numOp] !== "number") {
+        throw new Error(
+          `Rule '${ruleId}' ${where} has non-number '${numOp}' (got ${typeof cond[numOp]})`,
+        );
+      }
+    }
     if (typeof cond.regex === "string") {
       try {
         new RegExp(cond.regex);

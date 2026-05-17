@@ -263,6 +263,48 @@ describe("loader", () => {
     ).toThrow(/invalid 'then\.weight'/);
   });
 
+  it("rejects conditions with non-boolean 'exists'", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: ghost
+        exists: "false"
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "exists-non-boolean",
+      ),
+    ).toThrow(/non-boolean 'exists'/);
+  });
+
+  it("rejects conditions with non-number 'gt'", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: count
+        gt: "7"
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "gt-non-number",
+      ),
+    ).toThrow(/non-number 'gt'/);
+  });
+
   it("rejects conditions with non-array 'in'", () => {
     expect(() =>
       loadRulesFromString(

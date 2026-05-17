@@ -103,7 +103,7 @@ if (!quiet && summary.length > 0) {
 // targets are present; rest are linked from console paths.
 if (config.openBrowser && !noOpen && summary.length > 0) {
   const first = resolve(summary[0]!.reportPath);
-  const ok = openInBrowser(first);
+  const ok = await openInBrowser(first);
   if (!quiet) {
     console.log("");
     console.log(

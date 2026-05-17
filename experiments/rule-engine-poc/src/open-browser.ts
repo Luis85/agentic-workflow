@@ -2,28 +2,45 @@ import { spawn } from "node:child_process";
 import { platform } from "node:os";
 
 // Best-effort: try to open `path` in the OS default browser.
-// Never throws; returns true if a child was spawned, false otherwise.
-// Intended for local dev. In containers / CI the spawn typically fails
-// silently and the caller falls back to printing the file path.
-export function openInBrowser(path: string): boolean {
-  const cmd =
-    platform() === "darwin"
-      ? "open"
-      : platform() === "win32"
-        ? "start"
-        : "xdg-open";
-  try {
-    const child = spawn(cmd, [path], {
-      stdio: "ignore",
-      detached: true,
-    });
-    child.on("error", () => {
-      // Swallow — common when the OS has no default browser handler
-      // (e.g., headless containers).
-    });
-    child.unref();
-    return true;
-  } catch {
-    return false;
-  }
+// Returns a Promise<boolean> that resolves true if the child process
+// successfully spawned, false otherwise (no xdg-open installed,
+// headless container, etc.).
+//
+// We wait briefly for either the `spawn` success event or the `error`
+// event to fire before resolving, so the caller's status message
+// reflects reality. A short timeout caps the worst case.
+export function openInBrowser(path: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (ok: boolean): void => {
+      if (settled) return;
+      settled = true;
+      resolve(ok);
+    };
+
+    const cmd =
+      platform() === "darwin"
+        ? "open"
+        : platform() === "win32"
+          ? "start"
+          : "xdg-open";
+
+    try {
+      const child = spawn(cmd, [path], {
+        stdio: "ignore",
+        detached: true,
+      });
+      child.on("error", () => finish(false));
+      child.on("spawn", () => {
+        child.unref();
+        finish(true);
+      });
+      // Safety net: if neither event fires within 250 ms (some platforms
+      // are stingy with the `spawn` event), assume success — the child
+      // has been forked, we just don't have positive confirmation.
+      setTimeout(() => finish(true), 250);
+    } catch {
+      finish(false);
+    }
+  });
 }
