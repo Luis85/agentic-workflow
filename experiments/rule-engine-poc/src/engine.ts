@@ -55,11 +55,10 @@ function evaluateCondition(
 
   // `exists` participates in the AND-chain rather than short-circuiting,
   // so `exists: true` combined with e.g. `eq: 5` correctly requires both.
+  // `exists: false` is only ever valid alone — the loader rejects it
+  // combined with value operators (which would have nothing to apply to).
   if (c.exists !== undefined) {
     matched = matched && present === c.exists;
-    // `exists: false` means "the user asserts this flag is absent" —
-    // value-ops cannot apply to an absent flag, so skip the missing-flag
-    // reason and value-op evaluation in that case.
     if (c.exists === false) {
       return { condition: c, matched, observed };
     }

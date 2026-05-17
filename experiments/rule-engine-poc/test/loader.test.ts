@@ -158,6 +158,69 @@ describe("loader", () => {
     ).toThrow(/non-array 'when\.all'/);
   });
 
+  it("rejects conditions with no operator", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: ci_passing
+        eqq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "no-op",
+      ),
+    ).toThrow(/has no operator/);
+  });
+
+  it("rejects conditions missing the flag field", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "no-flag",
+      ),
+    ).toThrow(/missing 'flag'/);
+  });
+
+  it("rejects exists:false combined with value operators", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: ghost
+        exists: false
+        eq: 5
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "exists-false-and-eq",
+      ),
+    ).toThrow(/combines 'exists: false' with value operators/);
+  });
+
   it("assigns a stable content hash to each rule", () => {
     const ruleA = loadRulesFromString(
       `

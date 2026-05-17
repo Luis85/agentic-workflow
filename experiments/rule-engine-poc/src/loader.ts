@@ -79,6 +79,7 @@ function validate(
         `Rule '${rule.id}' has empty 'when.${group}' — omit the group instead`,
       );
     }
+    validateConditions(value, group, rule.id);
   }
   if (!rule.then || typeof rule.then !== "object") {
     throw new Error(`Rule '${rule.id}' missing 'then' clause`);
@@ -100,5 +101,50 @@ function validate(
   }
   if (typeof rule.priority !== "number") {
     throw new Error(`Rule '${rule.id}' missing numeric 'priority'`);
+  }
+}
+
+const CONDITION_OPS = [
+  "eq",
+  "ne",
+  "gt",
+  "lt",
+  "in",
+  "regex",
+  "exists",
+] as const;
+
+function validateConditions(
+  conditions: unknown[],
+  group: string,
+  ruleId: string,
+): void {
+  for (let i = 0; i < conditions.length; i++) {
+    const where = `condition #${i} in 'when.${group}'`;
+    const c = conditions[i];
+    if (!c || typeof c !== "object") {
+      throw new Error(`Rule '${ruleId}' ${where} is not an object`);
+    }
+    const cond = c as Record<string, unknown>;
+    if (typeof cond.flag !== "string" || cond.flag.length === 0) {
+      throw new Error(`Rule '${ruleId}' ${where} missing 'flag' (string)`);
+    }
+    const opsPresent = CONDITION_OPS.filter((op) => cond[op] !== undefined);
+    if (opsPresent.length === 0) {
+      throw new Error(
+        `Rule '${ruleId}' ${where} has no operator. ` +
+          `Expected at least one of: ${CONDITION_OPS.join(", ")}.`,
+      );
+    }
+    // `exists: false` asserts the flag is absent, so value operators on
+    // the same condition would have no observation to apply to.
+    // Reject the combination at load time rather than allow ambiguity.
+    if (cond.exists === false && opsPresent.length > 1) {
+      throw new Error(
+        `Rule '${ruleId}' ${where} combines 'exists: false' with ` +
+          `value operators (${opsPresent.filter((op) => op !== "exists").join(", ")}) ` +
+          `— these are mutually exclusive`,
+      );
+    }
   }
 }
