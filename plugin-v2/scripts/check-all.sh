@@ -13,4 +13,5 @@ bash scripts/check-tool-lists.sh
 bash scripts/check-roster.sh
 bash scripts/check-obsidian.sh
 bash scripts/check-self-application.sh
+bash scripts/check-goal-length.sh
 echo "== all checks passed =="

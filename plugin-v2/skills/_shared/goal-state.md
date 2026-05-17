@@ -71,6 +71,10 @@ Do not add fields outside this schema without revising this file first. Stage ag
 
 The body of `goal-state.md` is plain Markdown, in this order. Section names are the canonical contract.
 
+### Body-length cap
+
+Total body length (everything after the closing `---` of the frontmatter) is capped at **3500 characters**. Frontmatter is not counted. The cap is enforced by `scripts/check-goal-length.sh` and applies equally to `templates/goal-state-template.md`, every `examples/**/goal-state.md`, every live `goals/<slug>/goal-state.md`, the `templates/session-goal-template.md`, and every live `session-goals/<slug>.md`. A goal whose body needs more than 3500 characters is usually doing too much — split it. `set-goal` and `create-goal` surface the count to the user on write and refuse to commit a file that exceeds the cap.
+
 ### `## Intent`
 
 Plain-language statement of the outcome wanted and why. Two or three sentences max. Owned by `set-goal`. Phase agents quote from it when explaining their work; they never edit it.

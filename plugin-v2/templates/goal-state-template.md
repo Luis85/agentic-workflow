@@ -42,6 +42,8 @@ updated_at: <YYYY-MM-DDTHH:MM:SSZ>
 
 Canonical state for this goal. **Two-writer ownership** (matches the matrix at [`../skills/_shared/goal-state.md`](../skills/_shared/goal-state.md) §"Ownership matrix"): the **`set-goal`** skill writes the body sections at creation and during amend mode (Intent / Constraints / Acceptance Criteria / Mode & Cadence / Observe Sources / Act Gate Policy); the **`goal-orchestrator`** subagent writes the frontmatter transitions (`status`, `current_phase`, `iteration`, `updated_at`, `goal_signed_off`, `last_review`) and the `## History` table. Phase agents (`observer`, `orienter`, `decider`, `actor`, `loop-reviewer`) read this file but never write it.
 
+**Body-length cap: 3500 characters** (frontmatter excluded). Enforced by `scripts/check-goal-length.sh`. A goal that needs more body than that is usually doing too much — split it.
+
 ## Intent
 
 <Plain-language statement of the outcome wanted. Why this goal exists. Two or three sentences max.>

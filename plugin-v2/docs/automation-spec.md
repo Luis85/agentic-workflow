@@ -293,6 +293,18 @@ Tool: `ripgrep@14.x` against `plugin-v2/scripts/.security-destructive-bash.txt`.
 
 ### G. Self-application meta-check
 
+#### G2 — `self.goal-length-cap` (error)
+
+> **Status:** implemented — see [`../scripts/check-goal-length.sh`](../scripts/check-goal-length.sh).
+
+The body of every goal artifact (everything after the closing `---` of the frontmatter) MUST be ≤ 3500 characters. The cap applies equally to:
+
+- `templates/goal-state-template.md`, `templates/session-goal-template.md`
+- `examples/**/goal-state.md`, `examples/session-goal-example.md`
+- adopter-side `goals/<slug>/goal-state.md` and `session-goals/<slug>.md`
+
+`set-goal` and `create-goal` surface the count to the user at write time. The check runs in `check-all.sh` and on PRs touching `plugin-v2/**`. A goal whose body needs more than 3500 characters is usually doing too much — split it.
+
 #### G1 — `self.release-loop` (error, release-blocking)
 
 > **Status:** implemented (static subset) — see [`../scripts/check-self-application.sh`](../scripts/check-self-application.sh). The script enforces the static preconditions the live `/goal:run` would assume: a clean `goals/` shape, template→example coverage, locked-vocabulary references, constitution-article coverage in `non-negotiable-guarantees.md`, and a semver `plugin.json` `version`. The dynamic loop run itself stays `[spec]` — it requires a Claude Code runtime and lands when the maintainer cuts the release.

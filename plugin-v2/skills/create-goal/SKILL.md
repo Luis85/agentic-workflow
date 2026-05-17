@@ -76,6 +76,8 @@ Read [`../../templates/session-goal-template.md`](../../templates/session-goal-t
 
 Create the parent directory `session-goals/` if it does not exist (`Bash` `mkdir -p session-goals`).
 
+**Body-length cap (3500 chars).** Per [`../_shared/goal-state.md`](../_shared/goal-state.md) §"Body-length cap", the body of `session-goals/<slug>.md` (everything after the closing `---` of the frontmatter) must not exceed 3500 characters. After writing, count with `awk 'NR==1 && $0=="---" {in_fm=1; next} in_fm && $0=="---" {in_fm=0; body=1; next} body {n+=length+1} END{print n+0}' session-goals/<slug>.md`. If over, loop back to the relevant Round and trim — a session goal that needs more than 3500 characters is usually doing too much for one sitting; consider `/goal:start` instead. The `scripts/check-goal-length.sh` gate enforces the same cap at verify time.
+
 Surface a one-screen summary of the drafted file via `AskUserQuestion`:
 
 - `Save and activate now` — write the file, then dispatch [`activate-goal`](../activate-goal/SKILL.md) (or hand control to the parent `/set-goal` command). Confirm with the user that they want activation in the current session.

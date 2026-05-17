@@ -16,9 +16,11 @@ tool: <claude-code | codex | cursor | other>
 
 # Session goal — <slug>
 
-> **Session goal**, distinct from a [Goal Loop iteration goal](../skills/_shared/goal-state.md). Session goals are session-scoped — they keep the assistant aligned for one sitting, then expire. Use `/set-goal <slug>` to activate; `/set-goal --clear` to deactivate. To run a Goal Loop iteration with phases, gates, and history, use `/goal:start` instead.
+> **Session goal**, distinct from a [Goal Loop iteration goal](../skills/_shared/goal-state.md). Session-scoped — keeps the assistant aligned for one sitting, then expires. `/set-goal <slug>` activates; `/set-goal --clear` deactivates. For an iterative goal with phases, gates, and history use `/goal:start` instead.
 
-Canonical state for one session goal. Owned by the `create-goal` skill (creation) and the `activate-goal` skill (activation timestamps and the `## Activation notes` section).
+Canonical state for one session goal. Owned by `create-goal` (creation) and `activate-goal` (activation timestamps + `## Activation notes`).
+
+**Body-length cap: 3500 characters** (frontmatter excluded). Enforced by `scripts/check-goal-length.sh`. More than that usually means the session is doing too much — consider `/goal:start`.
 
 ## Intent
 
@@ -53,10 +55,10 @@ Empty list is allowed; an empty `## Anti-goals` is a deliberate signal that no s
 
 ## Reversibility note
 
-<One paragraph naming what is reversible and what is not in the scope of this session. Map to one of three frontmatter values:
-- `mostly_reversible` — local edits, drafts, throwaway scratch files. Activation does not trigger an extra warning.
-- `mixed` — some local irreversible actions in scope (e.g., a `git push` to a non-protected branch). Activation surfaces a one-line caution.
-- `irreversible_actions_present` — at least one irreversible action is in scope (deploy, public post, money movement, force-push to protected branch). Activation surfaces a stronger warning and recommends per-action confirmation.>
+<One paragraph naming what is reversible and what is not. Map to one of three frontmatter values:
+- `mostly_reversible` — local edits, drafts, scratch files. No extra warning on activation.
+- `mixed` — some local irreversible actions in scope (e.g. `git push` to a non-protected branch). One-line caution on activation.
+- `irreversible_actions_present` — ≥ 1 irreversible action in scope (deploy, public post, money movement, force-push to protected branch). Stronger warning + per-action confirmation recommended.>
 
 ## Activation notes
 

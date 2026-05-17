@@ -232,6 +232,7 @@ Per-goal observability: `goals/<slug>/health.md` (rolling snapshot of counters a
 Non-negotiable:
 
 - **Goal completeness** — `goal-state.md` declares intent, constraints, acceptance, mode, cadence (if recurring), and observe sources before the first iteration runs.
+- **Goal length cap** — the body of `goal-state.md` and of `session-goals/<slug>.md` is capped at 3500 characters (frontmatter excluded). A goal that needs more is usually doing too much. Enforced by `scripts/check-goal-length.sh`; surfaced by `set-goal` and `create-goal` at write time.
 - **Phase isolation** — each phase agent writes only its own artifacts.
 - **Act audit** — every executed action records what was done, what changed, and what was skipped.
 - **Acceptance trace** — Review references each acceptance criterion explicitly.
