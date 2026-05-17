@@ -12,6 +12,17 @@ function takeOption(flag: string): string | undefined {
   const i = argv.indexOf(flag);
   if (i === -1) return undefined;
   const value = argv[i + 1];
+  // Codex round 13 P2: fail fast when the option has no value (last
+  // argv entry) or is followed by another flag. Previously a typo like
+  // `rule-engine-poc rules.yaml flags.json --html` would silently
+  // proceed with no output, breaking automation that relies on the
+  // HTML artifact being present.
+  if (value === undefined || value.startsWith("-")) {
+    console.error(
+      `Missing value for option '${flag}'. Expected: '${flag} <value>'.`,
+    );
+    process.exit(2);
+  }
   argv.splice(i, 2);
   return value;
 }
