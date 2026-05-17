@@ -121,6 +121,19 @@ function validate(
   if (!Array.isArray(rule.then.actions)) {
     throw new Error(`Rule '${rule.id}' missing 'then.actions' array`);
   }
+  // Codex round 14 P2: every action must be a non-empty string slug.
+  // Non-string entries flow into the HTML reporter as unrecognised
+  // tokens that can't map to a glossary entry, undermining the
+  // remediation guidance the verdict is meant to provide.
+  for (let i = 0; i < rule.then.actions.length; i++) {
+    const a = rule.then.actions[i];
+    if (typeof a !== "string" || a.length === 0) {
+      throw new Error(
+        `Rule '${rule.id}' has invalid 'then.actions[${i}]' (got ${typeof a}); ` +
+          `every action must be a non-empty string slug`,
+      );
+    }
+  }
   if (typeof rule.priority !== "number") {
     throw new Error(`Rule '${rule.id}' missing numeric 'priority'`);
   }
@@ -179,10 +192,21 @@ function validateConditions(
       );
     }
     for (const numOp of ["gt", "lt"] as const) {
-      if (numOp in cond && typeof cond[numOp] !== "number") {
-        throw new Error(
-          `Rule '${ruleId}' ${where} has non-number '${numOp}' (got ${typeof cond[numOp]})`,
-        );
+      if (numOp in cond) {
+        const v = cond[numOp];
+        if (typeof v !== "number") {
+          throw new Error(
+            `Rule '${ruleId}' ${where} has non-number '${numOp}' (got ${typeof v})`,
+          );
+        }
+        // Codex round 14 P2: NaN and Infinity are technically `number`
+        // but corrupt comparisons silently (every NaN comparison is
+        // false). Reject at load time alongside other malformed input.
+        if (!Number.isFinite(v)) {
+          throw new Error(
+            `Rule '${ruleId}' ${where} has non-finite '${numOp}' (got ${String(v)})`,
+          );
+        }
       }
     }
     if (typeof cond.regex === "string") {

@@ -379,6 +379,90 @@ describe("loader", () => {
     ).toThrow(/Duplicate rule id 'dup'/);
   });
 
+  it("rejects rules with non-string entries in then.actions", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: ["valid-slug", 42]
+`,
+        "actions-non-string",
+      ),
+    ).toThrow(/invalid 'then\.actions\[1\]'/);
+  });
+
+  it("rejects rules with empty-string entries in then.actions", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: [""]
+`,
+        "actions-empty-string",
+      ),
+    ).toThrow(/invalid 'then\.actions\[0\]'/);
+  });
+
+  it("rejects conditions with non-finite 'gt'", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: count
+        gt: .nan
+  then:
+    verdict: blocked
+    weight: 1
+    actions: [a]
+`,
+        "gt-nan",
+      ),
+    ).toThrow(/non-finite 'gt'/);
+  });
+
+  it("rejects conditions with infinite 'lt'", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: count
+        lt: .inf
+  then:
+    verdict: blocked
+    weight: 1
+    actions: [a]
+`,
+        "lt-inf",
+      ),
+    ).toThrow(/non-finite 'lt'/);
+  });
+
   it("assigns a stable content hash to each rule", () => {
     const ruleA = loadRulesFromString(
       `
