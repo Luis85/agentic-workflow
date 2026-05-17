@@ -1,8 +1,11 @@
 import { readdirSync, mkdirSync } from "node:fs";
 import { join, basename } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const fixturesDir = new URL("../fixtures/", import.meta.url).pathname;
+// fileURLToPath handles percent-decoding and Windows drive paths;
+// `.pathname` alone breaks for both (Codex round 15 P2).
+const fixturesDir = fileURLToPath(new URL("../fixtures/", import.meta.url));
 const rules = "rules/quality-gates.yaml";
 const reportsDir = "reports";
 

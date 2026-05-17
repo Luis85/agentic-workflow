@@ -104,13 +104,20 @@ export function validateExtraction(
       continue;
     }
     if (value === null) {
-      warnings.push({
-        severity: "warning",
-        code: "null-value-omit-instead",
+      // Codex round 16 P1: previously a warning, but the engine's
+      // `hasOwnProperty` presence check treats null as PRESENT — so
+      // `exists`/`ne` rules behave differently against {flag: null}
+      // than against {} despite the validator's old "null ≈ missing"
+      // claim. The right fix is to refuse null at the gate so the
+      // engine never sees it; LLMs are instructed to omit unknowns.
+      errors.push({
+        severity: "error",
+        code: "null-value-not-allowed",
         path: key,
         message:
-          `Flag '${key}' is null; prefer omitting unknowns over emitting null. ` +
-          `The engine will treat null and missing identically.`,
+          `Flag '${key}' is null; omit the field instead. ` +
+          `The engine's presence check treats null as PRESENT, which can ` +
+          `silently change verdicts for rules using 'exists' or 'ne'.`,
       });
       continue;
     }

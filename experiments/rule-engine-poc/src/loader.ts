@@ -137,6 +137,15 @@ function validate(
   if (typeof rule.priority !== "number") {
     throw new Error(`Rule '${rule.id}' missing numeric 'priority'`);
   }
+  // Codex round 15 P2: NaN/Infinity priorities silently break the
+  // documented sort order (b.priority - a.priority returns NaN, treated
+  // as 0), reordering the audit trail unpredictably. Same fail-fast
+  // discipline as weight + gt + lt.
+  if (!Number.isFinite(rule.priority)) {
+    throw new Error(
+      `Rule '${rule.id}' has non-finite 'priority' (got ${String(rule.priority)})`,
+    );
+  }
 }
 
 const CONDITION_OPS = [

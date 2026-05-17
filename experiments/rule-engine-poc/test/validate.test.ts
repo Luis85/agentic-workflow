@@ -105,12 +105,11 @@ describe("validateExtraction", () => {
     expect(r.errors[0]!.code).toBe("disallowed-value");
   });
 
-  it("warns (but does not error) when a flag value is null", () => {
+  it("errors when a flag value is null (engine treats null as present)", () => {
     const r = validateExtraction({ ci_passing: null }, schema);
-    expect(r.ok).toBe(true);
-    expect(r.warnings).toHaveLength(1);
-    expect(r.warnings[0]!.code).toBe("null-value-omit-instead");
-    expect(r.warnings[0]!.path).toBe("ci_passing");
+    expect(r.ok).toBe(false);
+    expect(r.errors[0]!.code).toBe("null-value-not-allowed");
+    expect(r.errors[0]!.path).toBe("ci_passing");
   });
 
   describe("with expectedPromptHash", () => {

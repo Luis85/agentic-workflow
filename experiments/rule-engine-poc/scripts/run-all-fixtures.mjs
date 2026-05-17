@@ -1,8 +1,10 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
-const fixturesDir = new URL("../fixtures/", import.meta.url).pathname;
+// fileURLToPath handles percent-decoding and Windows drive paths.
+const fixturesDir = fileURLToPath(new URL("../fixtures/", import.meta.url));
 const rules = "rules/quality-gates.yaml";
 
 const files = readdirSync(fixturesDir)

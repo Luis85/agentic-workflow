@@ -268,13 +268,24 @@ export function renderHtmlReport(
       ? `<div class="banner banner--skip" role="alert"><strong>WARNING:</strong> validation gate was skipped (<code>--skip-validate</code>). Verdict and provenance are NOT verified against the flag schema or forbidden-fields policy.</div>`
       : "";
 
-  // Reproduce command: assembled from the same fields plan/report use.
-  // Codex round 12 P2: quote paths so paths with spaces or shell
-  // metacharacters (e.g., "My Projects/rules.yaml") don't break the
-  // command. Single-quote shell-escape: replace any ' inside the
-  // path with the four-char sequence '\'' .
-  const shellQuote = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
-  const reproCmd = `npx tsx src/cli.ts ${shellQuote(ctx.rulesPath)} ${shellQuote(ctx.flagsPath)} --html <out.html> --quiet`;
+  // Reproduce command: render three flavours because the supported
+  // shells disagree on quoting AND on variable expansion:
+  // - POSIX (bash / zsh / sh): single-quote escape (' becomes '\'').
+  //   Single quotes suppress $var expansion.
+  // - cmd.exe: double-quote escape (" becomes ""). cmd doesn't
+  //   expand $var; it expands %VAR%, but our paths don't carry %.
+  // - PowerShell: single-quote escape (' becomes ''). Double quotes
+  //   in PowerShell EXPAND $var and $(), which can mutate the path
+  //   (Codex round 19 P2).
+  const posixQuote = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
+  const cmdQuote = (s: string): string => `"${s.replace(/"/g, '""')}"`;
+  const psQuote = (s: string): string => `'${s.replace(/'/g, "''")}'`;
+  // Use a literal filename, NOT `<out.html>`: angle brackets are shell
+  // I/O redirection on all three, so a copy-paste would silently send
+  // --html no value (Codex round 18 P2).
+  const reproCmdPosix = `npx tsx src/cli.ts ${posixQuote(ctx.rulesPath)} ${posixQuote(ctx.flagsPath)} --html out.html --quiet`;
+  const reproCmdCmd = `npx tsx src/cli.ts ${cmdQuote(ctx.rulesPath)} ${cmdQuote(ctx.flagsPath)} --html out.html --quiet`;
+  const reproCmdPwsh = `npx tsx src/cli.ts ${psQuote(ctx.rulesPath)} ${psQuote(ctx.flagsPath)} --html out.html --quiet`;
 
   return `<!doctype html>
 <html lang="en">
@@ -491,7 +502,12 @@ export function renderHtmlReport(
     </p>
     <div class="reproduce">
       <p>How to reproduce &mdash; run from <code>experiments/rule-engine-poc/</code>:</p>
-      <pre><code>${esc(reproCmd)}</code></pre>
+      <p class="repro-label">POSIX (macOS, Linux, WSL, Git Bash):</p>
+      <pre><code>${esc(reproCmdPosix)}</code></pre>
+      <p class="repro-label">Windows cmd.exe:</p>
+      <pre><code>${esc(reproCmdCmd)}</code></pre>
+      <p class="repro-label">PowerShell (Windows / cross-platform):</p>
+      <pre><code>${esc(reproCmdPwsh)}</code></pre>
       <p>Then verify the three hashes above match the values in the regenerated report.</p>
     </div>
   </section>
