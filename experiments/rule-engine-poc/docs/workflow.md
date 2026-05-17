@@ -88,6 +88,10 @@ Open `prompts/<target-id>.md`, copy the contents, paste into Claude, ChatGPT, or
 
 Save the JSON (just the object, without the `<output>` tags) to `extractions/<target-id>.json`.
 
+The extraction **must** include `__prompt_hash` as the **first field** of the JSON object — the prompt instructs the model to copy this verbatim from the prompt header. The hash binds the extraction to the exact prompt it was produced against; `validate` and `report` recompute it and refuse stale extractions.
+
+If you edit any source file referenced by a target after generating its prompt, **re-run `npm run plan`** for that target. The new prompt will have a new `__prompt_hash`, and the previous extraction will be detected as stale on the next `validate` / `report` and must be regenerated.
+
 > This manual paste step is the POC's defining trade-off. A production wiring would call the LLM API with a constrained-decoding response schema; the manual loop is the lo-fi way to prove the rest of the pipeline before paying for the API integration. See `research/07-workflow-risks.md` for what to watch for during this step.
 
 ## 4. Generate reports — `npm run report`
@@ -135,8 +139,22 @@ The split is intentional:
 
 This shape mirrors the [OODA orchestrator separation](ooda-integration.md): stochastic in Orient, deterministic everywhere else.
 
+### `--skip-validate` flag
+
+`report` accepts a `--skip-validate` escape hatch:
+
+```bash
+npm run report -- --skip-validate
+npm run report -- --target astro-product-page --skip-validate
+```
+
+- **What it does.** Bypasses the validate gate entirely — no forbidden-fields check, no type check against the flag schema, no `__prompt_hash` binding check. The engine runs against whatever JSON is in the extraction file.
+- **When to use it.** Debugging only — e.g., rendering a report from a known-stale extraction while iterating on rules, or inspecting how the engine handles malformed input. **Never in CI.** CI should always run with the validate gate on so a stale or malformed extraction fails the build instead of silently producing a wrong verdict.
+- **Warning.** Every target rendered with `--skip-validate` prints a stderr warning so the bypass is visible in logs and review.
+
 ## What's not yet here
 
-- **No schema-validate gate before `report`** — currently the engine treats absent flags as missing-in-extraction (which is fine) but accepts whatever JSON is in the file. A future `npm run validate` would parse the extraction, check it against the flag schema, refuse forbidden field names, and only then let `report` proceed. See `research/10-extraction-prompt-patterns.md` for the design.
-- **No stale-extraction detection** — if you edit the source files after the extraction was produced, the report still renders. The critic in `research/07-workflow-risks.md` flags this as the riskiest UX failure mode; a future iteration would hash the prompt and refuse to render a report from an extraction produced against a different prompt.
-- **No automated API call** — the manual paste step is on purpose for the POC.
+- **No automated LLM API extraction.** The manual paste step is the POC's defining trade-off; replacing it with a constrained-decoding API call is the obvious next slice but is not in scope here.
+- **No shared rule-lifecycle governance.** There is no CODEOWNERS entry, changelog, or review protocol for `rules/quality-gates.yaml` and `rules/flag-schema.yaml` — a rule edit today is just a file edit. A production wiring needs owners and a versioned changelog so weight changes are visible.
+- **No fairness / calibration audit of weights.** Weights and severity ordering are still placeholders; nothing has been calibrated against historical outcomes or stress-tested for bias across feature types. See `research/05-risks-critique.md`.
+- **No drift dashboards.** If this runs in CI across many features over time, there is no aggregation layer to surface verdict drift, rule-firing trends, or extraction-quality regressions. See `research/15-ci-operations.md`.

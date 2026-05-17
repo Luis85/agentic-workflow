@@ -18,4 +18,4 @@ Detailed documentation for the POC. Start with the project [README](../README.md
 | [`extending.md`](extending.md) | You want to add a rule, add a flag, point the engine at a new domain, or run the tests. |
 | [`ooda-integration.md`](ooda-integration.md) | You want to understand how this POC slots into the OODA orchestrator and what a production wiring would look like. |
 
-For the research that informed the design, see [`../research/`](../research/) — five briefs covering technical landscape, regulatory / auditability, positioning, design alternatives, and risks.
+For the research that informed the design, see [`../research/`](../research/) — 16 research artifacts spanning technical landscape, regulatory / auditability, positioning, design alternatives, risks, independent review, workflow risks, plan/report architecture, user flow, prompt patterns, adoption revisit, re-review at HEAD, strategy v2, new failure modes, CI operations, and JTBD switch interviews.

@@ -47,7 +47,7 @@ A feature folder's verdict becomes a function of named flags and named rules; no
 ```bash
 cd experiments/rule-engine-poc
 npm install
-npm test                          # 60 tests in <1s
+npm test                          # 100+ tests in <2s
 ```
 
 ### Run the workflow against a real feature
@@ -104,15 +104,18 @@ npm run demo:html:all         # one HTML report per fixture into reports/
 | `src/flag-schema.ts` | Flag schema loader + coverage diff |
 | `src/context.ts` | Walks target paths, collects file contents with truncation |
 | `src/prompt-builder.ts` | Builds the AI extraction prompt — role, schema, source, forcing function |
+| `src/prompt-hash.ts` | Canonical prompt hashing — binds an extraction to the prompt it was produced against |
+| `src/validate.ts` | Validate-gate logic: forbidden-fields check, type check against flag schema, `__prompt_hash` binding |
+| `src/validate-cli.ts` | `npm run validate` — runs the validate gate as a standalone command |
 | `src/plan.ts` | `npm run plan` — generates prompts |
-| `src/report.ts` | `npm run report` — runs engine, renders HTML, opens browser |
+| `src/report.ts` | `npm run report` — validates (unless `--skip-validate`), runs engine, renders HTML, opens browser |
 | `src/cli.ts` | Single-shot escape hatch for fixture-based testing |
 | `src/html-report.ts` | Self-contained HTML renderer (inline CSS, no JS) |
 | `src/open-browser.ts` | Best-effort `xdg-open` / `open` / `start` |
 | `fixtures/*.json` | Mock extractions for the single-shot demos |
-| `test/*.test.ts` | 60 tests across engine, loader, hash, config, schema, context, prompt-builder |
+| `test/*.test.ts` | 100+ tests across engine, loader, hash, config, schema, context, prompt-builder, prompt-hash, validate |
 | `docs/*.md` | Architecture, DSL reference, audit trail, workflow, extension guide, OODA integration |
-| `research/*.md` | Ten research artifacts (technical, regulatory, positioning, design, risks, review, workflow risks, architecture, UX, prompt patterns) |
+| `research/*.md` | 16 research artifacts spanning technical landscape, regulatory, positioning, design alternatives, risks, independent review, workflow risks, plan/report architecture, user flow, prompt patterns, adoption revisit, re-review at HEAD, strategy v2, new failure modes, CI operations, JTBD switch interviews |
 
 ## Documentation
 
@@ -134,7 +137,7 @@ npm run demo:html:all         # one HTML report per fixture into reports/
 
 ## Research
 
-Ten research artifacts under [`research/`](research/) informed the design across two waves:
+16 research artifacts under [`research/`](research/) informed the design across successive waves:
 
 | # | Angle |
 |---|---|
@@ -148,6 +151,12 @@ Ten research artifacts under [`research/`](research/) informed the design across
 | 08 | Plan/report workflow architecture |
 | 09 | User-flow audit & friction points |
 | 10 | LLM extraction prompt patterns |
+| 11 | Rule-engine adoption revisit |
+| 12 | Re-review at HEAD |
+| 13 | Strategy v2 |
+| 14 | New failure modes |
+| 15 | CI operations |
+| 16 | JTBD switch interviews |
 
 ## North Star
 
