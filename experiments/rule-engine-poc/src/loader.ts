@@ -93,8 +93,16 @@ function validate(
         `Expected one of: ${VERDICTS.join(", ")}.`,
     );
   }
-  if (typeof rule.then.weight !== "number") {
-    throw new Error(`Rule '${rule.id}' missing numeric 'then.weight'`);
+  if (
+    typeof rule.then.weight !== "number" ||
+    !Number.isFinite(rule.then.weight) ||
+    rule.then.weight <= 0
+  ) {
+    throw new Error(
+      `Rule '${rule.id}' has invalid 'then.weight' '${String(rule.then.weight)}' — ` +
+        `must be a positive finite number (a 'blocked' rule with weight 0 ` +
+        `would contribute no tally and silently bypass the gate)`,
+    );
   }
   if (!Array.isArray(rule.then.actions)) {
     throw new Error(`Rule '${rule.id}' missing 'then.actions' array`);
@@ -144,6 +152,25 @@ function validateConditions(
         `Rule '${ruleId}' ${where} combines 'exists: false' with ` +
           `value operators (${opsPresent.filter((op) => op !== "exists").join(", ")}) ` +
           `— these are mutually exclusive`,
+      );
+    }
+    if ("in" in cond && !Array.isArray(cond.in)) {
+      throw new Error(
+        `Rule '${ruleId}' ${where} has non-array 'in' (got ${typeof cond.in})`,
+      );
+    }
+    if (typeof cond.regex === "string") {
+      try {
+        new RegExp(cond.regex);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(
+          `Rule '${ruleId}' ${where} has invalid regex '${cond.regex}': ${msg}`,
+        );
+      }
+    } else if ("regex" in cond) {
+      throw new Error(
+        `Rule '${ruleId}' ${where} has non-string 'regex' (got ${typeof cond.regex})`,
       );
     }
   }

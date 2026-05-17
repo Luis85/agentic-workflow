@@ -56,7 +56,7 @@ describe("loader", () => {
 `,
         "no-weight",
       ),
-    ).toThrow(/missing numeric 'then.weight'/);
+    ).toThrow(/invalid 'then\.weight'/);
   });
 
   it("rejects rules with a misspelled / unknown verdict", () => {
@@ -219,6 +219,90 @@ describe("loader", () => {
         "exists-false-and-eq",
       ),
     ).toThrow(/combines 'exists: false' with value operators/);
+  });
+
+  it("rejects rules with weight: 0", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blocked
+    weight: 0
+    actions: []
+`,
+        "weight-zero",
+      ),
+    ).toThrow(/invalid 'then\.weight' '0'/);
+  });
+
+  it("rejects rules with negative weight", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blocked
+    weight: -5
+    actions: []
+`,
+        "weight-negative",
+      ),
+    ).toThrow(/invalid 'then\.weight'/);
+  });
+
+  it("rejects conditions with non-array 'in'", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: a
+        in: foo
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "in-non-array",
+      ),
+    ).toThrow(/non-array 'in'/);
+  });
+
+  it("rejects conditions with invalid regex at load time", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: branch
+        regex: "["
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "bad-regex",
+      ),
+    ).toThrow(/invalid regex/);
   });
 
   it("assigns a stable content hash to each rule", () => {
