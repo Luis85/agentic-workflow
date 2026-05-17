@@ -32,6 +32,16 @@ export function takeOpt(argv: string[], flag: string): string | undefined {
   const i = argv.indexOf(flag);
   if (i === -1) return undefined;
   const v = argv[i + 1];
+  // Codex round 11 P2: if `--target` (or any --opt) is followed by nothing
+  // or by another flag, the caller almost certainly fat-fingered the
+  // command. Failing silently makes `--target` default to "all targets",
+  // which can overwrite multiple outputs unexpectedly. Throw instead so
+  // the CLI exits with a clear error before doing any work.
+  if (v === undefined || v.startsWith("-")) {
+    throw new Error(
+      `Missing value for option '${flag}'. Expected: '${flag} <value>'.`,
+    );
+  }
   argv.splice(i, 2);
   return v;
 }

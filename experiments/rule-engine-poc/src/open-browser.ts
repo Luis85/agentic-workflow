@@ -2,13 +2,15 @@ import { spawn } from "node:child_process";
 import { platform } from "node:os";
 
 // Best-effort: try to open `path` in the OS default browser.
-// Returns a Promise<boolean> that resolves true if the child process
-// successfully spawned, false otherwise (no xdg-open installed,
-// headless container, etc.).
+// Returns a Promise<boolean> that resolves true only when the opener
+// process actually exits cleanly (or stays alive past the safety
+// window), false otherwise — including the common headless case
+// where xdg-open spawns successfully but then immediately exits
+// non-zero because no browser handler is registered.
 //
-// We wait briefly for either the `spawn` success event or the `error`
-// event to fire before resolving, so the caller's status message
-// reflects reality. A short timeout caps the worst case.
+// Codex round 11 P2: spawn alone is not a success signal because
+// xdg-open / open / cmd start can all exit non-zero after spawning.
+// We now wait for the `exit` event and check the exit code.
 export function openInBrowser(path: string): Promise<boolean> {
   return new Promise((resolve) => {
     let settled = false;
@@ -31,14 +33,17 @@ export function openInBrowser(path: string): Promise<boolean> {
         detached: true,
       });
       child.on("error", () => finish(false));
-      child.on("spawn", () => {
-        child.unref();
-        finish(true);
+      child.on("spawn", () => child.unref());
+      child.on("exit", (code) => {
+        // xdg-open / open / cmd start all exit promptly. Zero (or
+        // signal-terminated with null) means the OS handed off
+        // successfully; non-zero means no handler / unknown protocol.
+        finish(code === 0 || code === null);
       });
-      // Safety net: if neither event fires within 250 ms (some platforms
-      // are stingy with the `spawn` event), assume success — the child
-      // has been forked, we just don't have positive confirmation.
-      setTimeout(() => finish(true), 250);
+      // Safety net: if the opener daemonises and never delivers an
+      // `exit` event in our process tree within 1s, assume the
+      // hand-off worked. Rare on the three supported platforms.
+      setTimeout(() => finish(true), 1000);
     } catch {
       finish(false);
     }

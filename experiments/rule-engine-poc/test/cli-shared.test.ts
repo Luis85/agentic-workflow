@@ -86,6 +86,16 @@ describe("takeOpt", () => {
     expect(takeOpt(argv, "--config")).toBeUndefined();
     expect(argv).toEqual(["--other", "x"]);
   });
+
+  it("throws when the flag is present but no value follows", () => {
+    const argv = ["--target"];
+    expect(() => takeOpt(argv, "--target")).toThrow(/Missing value for option '--target'/);
+  });
+
+  it("throws when the next argv entry is another flag", () => {
+    const argv = ["--target", "--quiet"];
+    expect(() => takeOpt(argv, "--target")).toThrow(/Missing value for option '--target'/);
+  });
 });
 
 describe("takeFlag", () => {
