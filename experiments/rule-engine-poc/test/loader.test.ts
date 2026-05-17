@@ -463,6 +463,48 @@ describe("loader", () => {
     ).toThrow(/non-finite 'lt'/);
   });
 
+  it("rejects rules with non-finite priority", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: .nan
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: [a]
+`,
+        "priority-nan",
+      ),
+    ).toThrow(/non-finite 'priority'/);
+  });
+
+  it("rejects rules with infinite priority", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: .inf
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: [a]
+`,
+        "priority-inf",
+      ),
+    ).toThrow(/non-finite 'priority'/);
+  });
+
   it("assigns a stable content hash to each rule", () => {
     const ruleA = loadRulesFromString(
       `
