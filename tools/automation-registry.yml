@@ -720,24 +720,6 @@ entries:
     emits_json: false
     used_by: [ci]
     rerun_command: gh run list --workflow smoke-test.yml
-  - id: workflow:sync-backlog
-    kind: workflow
-    path: .github/workflows/sync-backlog.yml
-    purpose: Scheduled GitHub Issues and Pull Requests backlog sync — runs sync:backlog, opens or updates a PR against develop, and requests auto-merge. Replaces sync-github-archive.yml.
-    read_only: false
-    safe_to_run_locally: false
-    emits_json: false
-    used_by: [ci]
-    rerun_command: gh run list --workflow sync-backlog.yml
-  - id: workflow:ci-backlog-pass
-    kind: workflow
-    path: .github/workflows/ci-backlog-pass.yml
-    purpose: Pass-through CI for backlog-only PRs. Fires on docs/backlog/** changes to satisfy required status checks (Verify, spell check, scan for committed secrets) that are skipped by paths-ignore in the main CI workflows.
-    read_only: true
-    safe_to_run_locally: false
-    emits_json: false
-    used_by: [ci]
-    rerun_command: gh run list --workflow ci-backlog-pass.yml
   - id: workflow:publish-claude-plugin
     kind: workflow
     path: .github/workflows/publish-claude-plugin.yml
