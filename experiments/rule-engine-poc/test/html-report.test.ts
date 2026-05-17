@@ -289,6 +289,8 @@ describe("renderHtmlReport: provenance reframing", () => {
   it("shell-quotes paths in the reproduce command so spaces don't break it", () => {
     // Codex round 12 P2: unquoted paths break copy-pasted reproduce
     // commands on user machines (e.g., "My Projects/...").
+    // Round 17 P2: render BOTH POSIX (single-quote) and Windows
+    // (double-quote) forms so the reader picks the right one.
     const flags: ExtractionFlags = { ci_failing: true };
     const result = evaluate(rules, flags);
     const html = renderHtmlReport(
@@ -299,10 +301,15 @@ describe("renderHtmlReport: provenance reframing", () => {
         flagsPath: "extractions with spaces/x.json",
       }),
     );
-    // Single quotes are HTML-escaped (&#39;) in the rendered output,
-    // but they decode back to ' when the user pastes the command.
+    // POSIX form: single quotes (HTML-escaped to &#39;).
     expect(html).toContain("&#39;My Projects/rules.yaml&#39;");
     expect(html).toContain("&#39;extractions with spaces/x.json&#39;");
+    // Windows form: double quotes (HTML-escaped to &quot;).
+    expect(html).toContain("&quot;My Projects/rules.yaml&quot;");
+    expect(html).toContain("&quot;extractions with spaces/x.json&quot;");
+    // Both flavours are labelled so the reader knows which to use.
+    expect(html).toContain("POSIX");
+    expect(html).toContain("Windows");
   });
 
   it("truncates ruleset and flags hashes to 12-char prefixes", () => {

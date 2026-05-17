@@ -269,12 +269,15 @@ export function renderHtmlReport(
       : "";
 
   // Reproduce command: assembled from the same fields plan/report use.
-  // Codex round 12 P2: quote paths so paths with spaces or shell
-  // metacharacters (e.g., "My Projects/rules.yaml") don't break the
-  // command. Single-quote shell-escape: replace any ' inside the
-  // path with the four-char sequence '\'' .
-  const shellQuote = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
-  const reproCmd = `npx tsx src/cli.ts ${shellQuote(ctx.rulesPath)} ${shellQuote(ctx.flagsPath)} --html <out.html> --quiet`;
+  // Render two flavours — POSIX (single-quote escape) and Windows
+  // (double-quote escape) — because the two shell families don't share
+  // a quoting syntax. POSIX shells eat double quotes inside single
+  // quotes verbatim; cmd.exe and PowerShell don't recognise single
+  // quotes as path delimiters at all. Codex round 17 P2.
+  const posixQuote = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
+  const windowsQuote = (s: string): string => `"${s.replace(/"/g, '""')}"`;
+  const reproCmdPosix = `npx tsx src/cli.ts ${posixQuote(ctx.rulesPath)} ${posixQuote(ctx.flagsPath)} --html <out.html> --quiet`;
+  const reproCmdWindows = `npx tsx src/cli.ts ${windowsQuote(ctx.rulesPath)} ${windowsQuote(ctx.flagsPath)} --html <out.html> --quiet`;
 
   return `<!doctype html>
 <html lang="en">
@@ -491,7 +494,10 @@ export function renderHtmlReport(
     </p>
     <div class="reproduce">
       <p>How to reproduce &mdash; run from <code>experiments/rule-engine-poc/</code>:</p>
-      <pre><code>${esc(reproCmd)}</code></pre>
+      <p class="repro-label">POSIX (macOS, Linux, WSL, Git Bash):</p>
+      <pre><code>${esc(reproCmdPosix)}</code></pre>
+      <p class="repro-label">Windows (cmd.exe, PowerShell):</p>
+      <pre><code>${esc(reproCmdWindows)}</code></pre>
       <p>Then verify the three hashes above match the values in the regenerated report.</p>
     </div>
   </section>
