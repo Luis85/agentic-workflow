@@ -7,8 +7,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { loadConfig, findTarget } from "./config.js";
+import { collectFiles } from "./context.js";
 import { loadFlagSchema } from "./flag-schema.js";
-import { hashSidecarPath } from "./prompt-hash.js";
+import { loadRulesFromFile } from "./loader.js";
+import { computePromptHash } from "./prompt-hash.js";
 import { validateExtraction } from "./validate.js";
 import type { Target } from "./config.js";
 
@@ -26,6 +28,7 @@ const onlyTarget = takeOpt(argv, "--target");
 
 const config = loadConfig(configPath);
 const schema = loadFlagSchema(config.flagSchemaPath);
+const rules = loadRulesFromFile(config.rulesPath);
 
 const targets: Target[] = onlyTarget
   ? [findTarget(config, onlyTarget)]
@@ -61,10 +64,19 @@ for (const target of targets) {
     worstExitCode = Math.max(worstExitCode, 2);
     continue;
   }
+  // Recompute the prompt hash from current source rather than trusting
+  // the sidecar — see report.ts and research/14.
   let expectedPromptHash: string | undefined;
-  const sidecar = hashSidecarPath(join(config.promptsDirPath, `${target.id}.md`));
-  if (existsSync(sidecar)) {
-    expectedPromptHash = readFileSync(sidecar, "utf8").trim();
+  try {
+    const files = collectFiles(target.paths, { baseDir: config.configDir });
+    expectedPromptHash = computePromptHash({
+      targetId: target.id,
+      files,
+      rules,
+      flagSchema: schema,
+    });
+  } catch {
+    expectedPromptHash = undefined;
   }
   const result = validateExtraction(
     parsed as Record<string, unknown>,

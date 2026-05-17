@@ -6,12 +6,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { loadConfig, findTarget } from "./config.js";
+import { collectFiles } from "./context.js";
 import { evaluate } from "./engine.js";
 import { loadFlagSchema } from "./flag-schema.js";
 import { loadRulesFromFile } from "./loader.js";
 import { renderHtmlReport } from "./html-report.js";
 import { openInBrowser } from "./open-browser.js";
-import { hashSidecarPath } from "./prompt-hash.js";
+import { computePromptHash } from "./prompt-hash.js";
 import { validateExtraction } from "./validate.js";
 import type { ExtractionFlags, Verdict } from "./types.js";
 import type { Target } from "./config.js";
@@ -82,12 +83,33 @@ for (const target of targets) {
     continue;
   }
 
-  // Look up the sidecar prompt hash if plan wrote one. Missing sidecar
-  // = backwards-compat path (older extraction or single-shot test).
+  // Recompute the prompt hash from CURRENT source + rules + schema.
+  // Trusting only the sidecar (`prompts/<id>.hash.txt`) would let an
+  // operator under deadline pressure paste the sidecar value into the
+  // extraction's __prompt_hash to bypass staleness detection — the
+  // sidecar is plain text. Recomputing means a real source-file change
+  // always invalidates the extraction. Critic research/14 flagged this
+  // as the highest-leverage fix in the post-validate workflow.
   let expectedPromptHash: string | undefined;
-  const sidecar = hashSidecarPath(join(config.promptsDirPath, `${target.id}.md`));
-  if (existsSync(sidecar)) {
-    expectedPromptHash = readFileSync(sidecar, "utf8").trim();
+  try {
+    const files = collectFiles(target.paths, { baseDir: config.configDir });
+    expectedPromptHash = computePromptHash({
+      targetId: target.id,
+      files,
+      rules,
+      flagSchema: schema,
+    });
+  } catch (err) {
+    // Sources unavailable (deleted folder, etc.) — fall through without
+    // hash binding rather than crash. validate will warn separately if
+    // __prompt_hash is set but unverifiable.
+    expectedPromptHash = undefined;
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!quiet) {
+      console.warn(
+        `[report] ${target.id}: could not recompute prompt hash (${msg}); skipping staleness check`,
+      );
+    }
   }
 
   if (!skipValidate) {
