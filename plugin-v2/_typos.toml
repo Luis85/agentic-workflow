@@ -1,0 +1,48 @@
+[default]
+# Ignore ALL-CAPS hyphenated identifiers (trace IDs, EARS-style codes) and ADR refs.
+# Mirrors the repo-root _typos.toml convention so adopters who copy plugin-v2/ get
+# a self-contained allow-list. See docs/automation-spec.md §E1 for the contract.
+extend-ignore-re = [
+  "[A-Z]+(-[A-Z]+)+(-\\d+)?",
+  "ADR-\\d{4}",
+]
+
+[default.extend-identifiers]
+
+[default.extend-words]
+# Method / framework names cited in docs/method.md, docs/ooda-foundations.md, and
+# docs/ux-agentic-cowork.md.
+OODA = "OODA"
+Boyd = "Boyd"
+Coram = "Coram"
+Osinga = "Osinga"
+Goldratt = "Goldratt"
+Doran = "Doran"
+Doerr = "Doerr"
+Ulwick = "Ulwick"
+Hammond = "Hammond"
+Schon = "Schon"
+Cynefin = "Cynefin"
+Specorator = "Specorator"
+
+# Author surnames cited in docs/ux-agentic-cowork.md (real cited authors).
+HAX = "HAX"
+Collisson = "Collisson"
+
+# Tool / proper-noun terms.
+arc42 = "arc42"
+
+# Trigger-phrase vocabulary the plugin uses deliberately and crate-ci/typos
+# does not recognise out of the box (per docs/automation-spec.md §E1).
+falsifiable = "falsifiable"
+falsifiability = "falsifiability"
+orienter = "orienter"
+
+[files]
+extend-exclude = [
+  "node_modules",
+  ".worktrees",
+  "examples",
+  "package-lock.json",
+  "*.svg",
+]

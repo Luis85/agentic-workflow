@@ -1,0 +1,67 @@
+{
+  "name": "goal-loop",
+  "version": "2.2.0",
+  "description": "A goal-bounded OODA loop for any decision or delivery cycle. Unifies goal-oriented orchestration with Observe→Orient→Decide→Act for domain-agnostic, parallel-capable, human-gated execution.",
+  "author": {
+    "name": "Luis Mendez"
+  },
+  "homepage": "https://github.com/Luis85/agentic-workflow",
+  "bugs": {
+    "url": "https://github.com/Luis85/agentic-workflow/issues",
+    "security": "https://github.com/Luis85/agentic-workflow/security/advisories"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agentic-workflow",
+    "ooda-loop",
+    "goal-oriented",
+    "orchestration",
+    "claude-plugin",
+    "decision-support",
+    "situational-awareness"
+  ],
+  "capabilities": {
+    "agents": [
+      "agents/goal-orchestrator.md",
+      "agents/observer.md",
+      "agents/orienter.md",
+      "agents/decider.md",
+      "agents/actor.md",
+      "agents/loop-reviewer.md",
+      "agents/goal-critic.md",
+      "agents/signal-deduper.md",
+      "agents/risk-scout.md"
+    ],
+    "skills": [
+      "skills/goal-loop",
+      "skills/set-goal",
+      "skills/observe",
+      "skills/orient",
+      "skills/decide",
+      "skills/act",
+      "skills/review-loop",
+      "skills/acceptance-criteria-helper",
+      "skills/trace-loop",
+      "skills/list-goals",
+      "skills/welcome",
+      "skills/create-goal",
+      "skills/activate-goal",
+      "skills/export-trace"
+    ],
+    "commands": [
+      "commands/goal",
+      "commands/create-goal.md",
+      "commands/set-goal.md"
+    ]
+  },
+  "entrypoints": {
+    "primary_skill": "goal-loop",
+    "primary_command": "/goal:start",
+    "method_doc": "docs/method.md",
+    "readme": "README.md"
+  },
+  "compatibility": {
+    "claude_code": ">=1.0.0",
+    "adapters": ["codex", "cursor"]
+  }
+}

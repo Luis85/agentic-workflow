@@ -1,0 +1,40 @@
+---
+description: Goal Loop plugin conventions and method rules for Cursor and editor-agents
+alwaysApply: true
+---
+
+# Goal Loop — project context
+
+This project uses the **`goal-loop`** plugin: a goal-bounded OODA loop for any decision or delivery cycle. Domain-agnostic; human-gated; parallel-capable.
+
+## Source of truth
+
+[`AGENTS.md`](../../AGENTS.md) at the plugin root is the single source of truth for plugin conventions, agent roster, and operating rules. [`docs/method.md`](../../docs/method.md) is the canonical definition of the method itself. Read both for any non-trivial change.
+
+Supporting context (in load order):
+
+1. `AGENTS.md` — plugin conventions, agent roles, operating rules.
+2. `memory/constitution.md` — governing principles.
+3. `docs/method.md` — the Goal Loop definition (phases, agents, gates, state model).
+4. `docs/usage-patterns.md` — pick the right pattern for the goal.
+5. The active goal's `goals/<slug>/goal-state.md` — current state.
+
+## Key conventions
+
+- All work derives from an explicit, human-signed goal in `goals/<slug>/goal-state.md`. No iteration runs without it.
+- Each phase agent writes only its own artifact. Phase isolation is constitutional (Article II).
+- The **goal gate** and **act gate** are non-negotiable. Reversible low-risk auto-approval is allowed only when the goal explicitly declares it.
+- Domain-neutral language in core artifacts. Software metaphors are illustrative, not required.
+
+## Adapter note
+
+This rule is a thin pointer. It does not duplicate `AGENTS.md` or `docs/method.md`. When either changes, this file is automatically up to date because it references them by path. See [`../../docs/tool-adapters.md`](../../docs/tool-adapters.md).
+
+## How to drive the loop in Cursor
+
+Cursor has no slash commands. Drive the loop by opening the matching file and following it:
+
+- **Define a goal:** open [`templates/goal-state-template.md`](../../templates/goal-state-template.md), fill the frontmatter, save as `goals/<your-slug>/goal-state.md`. Then apply the rubric in [`agents/goal-critic.md`](../../agents/goal-critic.md) before flipping `goal_signed_off: true` on yourself.
+- **Run a phase:** open the matching `skills/<phase>/SKILL.md` and follow its `## What you do, step by step` block. Write artifacts into `goals/<slug>/`.
+- **Inspect state:** read `goals/<slug>/goal-state.md` directly.
+- **For everything else:** the contract is in [`docs/method.md`](../../docs/method.md). The `.mdc` rule keeps it loaded.
