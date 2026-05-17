@@ -55,8 +55,16 @@ for tpl in templates/*-template.md; do
   case "$artifact" in
     observation.md)
       hits=$(find examples -path '*/observations/*.md' -type f 2>/dev/null | wc -l) ;;
-    action-log.md|action-spec.md)
-      hits=$(find examples -path '*/actions/*.md' -type f 2>/dev/null | wc -l) ;;
+    action-log.md)
+      # Action logs: `<a-id>.md` under `actions/iter-<n>/`. Excludes the
+      # `.spec.md` sibling (action-spec) and any `_index.md` fan-in artifact.
+      hits=$(find examples -path '*/actions/*.md' -type f \
+        -not -name '*.spec.md' -not -name '_index.md' 2>/dev/null | wc -l) ;;
+    action-spec.md)
+      # Action specs: `<a-id>.spec.md` under `actions/iter-<n>/`. Distinct
+      # matcher from action-log so the gate cannot be silently satisfied by an
+      # action-log file (the bug Codex flagged on cabbfa7).
+      hits=$(find examples -path '*/actions/*.spec.md' -type f 2>/dev/null | wc -l) ;;
     review.md)
       hits=$(find examples -path '*/reviews/*.md' -type f 2>/dev/null | wc -l) ;;
     decision.md)
