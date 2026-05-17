@@ -105,8 +105,8 @@ Each item must be falsifiable — an outside observer can verify met or unmet.
 
 | iteration | phase | started_at | ended_at | outcome | artifact |
 |---|---|---|---|---|---|
-| 1 | observe | 2026-01-15T07:30:00Z | 2026-01-15T07:35:00Z | 4 parallel observers captured signals | observations/2026-01-15T07-30-00--repo.md, observations/2026-01-15T07-30-00--tracker.md, observations/2026-01-15T07-30-00--changelog.md, observations/2026-01-15T07-30-00--prior-brief.md |
-| 1 | orient | 2026-01-15T07:35:00Z | 2026-01-15T07:40:00Z | orientation refreshed | orientation.md |
-| 1 | decide | 2026-01-15T07:40:00Z | 2026-01-15T07:45:00Z | 3-item decision set proposed | decisions.md#ds-iter1-2026-01-15T07-45-00 |
-| 1 | act | 2026-01-15T07:45:00Z | 2026-01-15T07:50:00Z | brief rendered; advisory mode | brief.md, brief-2026-01-15.md |
-| 1 | review | 2026-01-15T07:50:00Z | 2026-01-15T07:55:00Z | continue | reviews/2026-01-15T07-55-00.md |
+| 1 | observe | 2026-01-15T07:30:00Z | 2026-01-15T07:35:00Z | 4 parallel observers captured signals (scoped follow-on — per-source files not shipped in this doc-only example) | null |
+| 1 | orient | 2026-01-15T07:35:00Z | 2026-01-15T07:40:00Z | orientation refreshed (scoped follow-on) | null |
+| 1 | decide | 2026-01-15T07:40:00Z | 2026-01-15T07:45:00Z | 3-item decision set proposed (scoped follow-on) | null |
+| 1 | act | 2026-01-15T07:45:00Z | 2026-01-15T07:50:00Z | brief rendered; advisory mode | brief.md |
+| 1 | review | 2026-01-15T07:50:00Z | 2026-01-15T07:55:00Z | continue (scoped follow-on) | null |
