@@ -32,6 +32,7 @@ flowchart LR
         CFG["rule-engine.config.json"]
         RULES["rules/quality-gates.yaml"]
         SCHEMA["rules/flag-schema.yaml"]
+        GLOSS["rules/action-glossary.yaml<br/>(optional sidecar)"]
         SRC["target source files<br/>(e.g. specs/&lt;slug&gt;/)"]
     end
 
@@ -69,6 +70,7 @@ flowchart LR
     CFG --> REP
     RULES --> REP
     SCHEMA --> REP
+    GLOSS --> REP
     SRC --> REP
     EXT --> REP
     REP --> RPT
@@ -77,6 +79,8 @@ flowchart LR
     RULES --> ONE
     EXT --> ONE
 ```
+
+`rules/action-glossary.yaml` is read only by the renderer; the engine never sees it. A missing glossary file is not an error — the renderer falls back to bare action slugs.
 
 Solid arrows are program reads/writes. Dashed arrows are **user actions**: the only manual steps in the loop.
 
@@ -155,11 +159,12 @@ flowchart TB
     FLAGS --> ENG
     ENG --> VRES["VerdictResult<br/>{ verdict, weightedTally,<br/>actions, evaluations,<br/>rulesetHash, flagsHash,<br/>engineVersion }"]
 
-    VRES --> HTML["reports/&lt;id&gt;.html<br/>(self-contained, inline CSS)"]
+    GLOSS["action-glossary.yaml<br/>(optional sidecar)"] --> HTML
+    VRES --> HTML["reports/&lt;id&gt;.html<br/>system-identity header,<br/>verdict banner + tier glossary,<br/>what fired, reproduce block,<br/>audit trail (non-matched collapsed)"]
     VRES -. --json .-> J["stdout JSON"]
 ```
 
-The three replay anchors at the bottom (`engineVersion`, `rulesetHash`, `flagsHash`) are what makes any verdict reproducible. Plus a fourth: the recomputed `promptHash` ties the extraction back to the source it was produced against.
+The three replay anchors at the bottom (`engineVersion`, `rulesetHash`, `flagsHash`) are what makes any verdict reproducible. Plus a fourth: the recomputed `promptHash` ties the extraction back to the source it was produced against. The renderer also surfaces these in the HTML report's reproduce block so a reader can re-run the exact tuple from the page.
 
 ---
 
@@ -300,7 +305,7 @@ Stochasticity is **confined to Orient**. Observe is mechanical, Decide is reprod
 
 ## 7. Module dependency graph
 
-`src/` has 16 modules. Pure-data and CLI layers are kept separate; the engine has no I/O dependencies.
+`src/` modules are grouped by layer. Pure-data and CLI layers are kept separate; the engine has no I/O dependencies.
 
 ```mermaid
 flowchart TB
@@ -331,6 +336,7 @@ flowchart TB
 
     subgraph RENDER["Render + I/O"]
         HTML["html-report.ts"]
+        GLOSS["action-glossary.ts"]
         BROW["open-browser.ts"]
     end
 
@@ -352,9 +358,12 @@ flowchart TB
     ENG --> REPORT & ONE
     VAL --> REPORT & VALCLI
     HTML --> REPORT
+    GLOSS --> REPORT
     BROW --> REPORT
     LOAD --> PLAN & VALCLI & REPORT & ONE
 ```
+
+`action-glossary.ts` is a render-time dependency only: `report.ts` loads it when `config.actionGlossary` resolves, and passes the map to `html-report.ts`. The engine core never sees it, so action-sentence edits cannot change a verdict.
 
 The engine core (`engine.ts` + `loader.ts` + `types.ts` + `hash.ts`) has zero I/O. It can be embedded in any environment that supplies an `ExtractionFlags` object. The CLI layer is intentionally **shallow glue** — the engine is the load-bearing module.
 
@@ -373,5 +382,9 @@ A few design choices that emerged from research and review rounds. Each is docum
 | Forbidden field names in the prompt | Naming the failure mode explicitly is more reliable than schema-only validation; the validate gate also checks. | [`research/10`](../research/10-extraction-prompt-patterns.md) |
 | Stay hand-rolled (don't adopt json-rules-engine) | Every candidate fails ≥3 of our 6 locked constraints; the wrapper would be the engine. Re-evaluate at graduation. | [`research/11`](../research/11-rule-engine-adoption-revisit.md) |
 | Severity tiers + `unknown` default | Verdicts are categorical tiers; `unknown` is the honest answer when no rule fires. | [`dsl-reference.md`](dsl-reference.md) |
+| Action glossary as a render-only sidecar (`rules/action-glossary.yaml`) | Human sentences for action slugs are presentation, not policy — keeping them out of the engine means copy changes cannot move a verdict, and a missing glossary is a soft fallback to bare slugs. | [`extending.md`](extending.md) |
+| Audit trail collapses non-matched rules by default | The signal an auditor wants first is *what fired*; non-matched rules are background detail. A `<details>` toggle keeps the full trail one click away without burying the explanation. | [`audit-trail.md`](audit-trail.md) |
+| System-identity header + reproduce block on the report | EU AI Act Art. 13 explainability requires a human-readable "why" surface, not just JSON. The header names the system + ruleset version; the reproduce block prints the exact command + hashes to re-run. | [`audit-trail.md`](audit-trail.md) |
+| Trust calibration signals (`verified` badge, `--skip-validate` banner) | A report rendered without the validate gate is materially less trustworthy than one with it. Making that visible on the page itself — not just in CLI logs — closes the gap between what the operator ran and what the reader sees. | [`workflow.md`](workflow.md) |
 
 For deeper component-level details see [`workflow.md`](workflow.md) (operational), [`dsl-reference.md`](dsl-reference.md) (rule grammar), [`audit-trail.md`](audit-trail.md) (replay), and [`extending.md`](extending.md) (adding rules, flags, fixtures).

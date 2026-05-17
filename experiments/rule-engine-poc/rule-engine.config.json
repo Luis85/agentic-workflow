@@ -1,6 +1,7 @@
 {
   "rules": "rules/quality-gates.yaml",
   "flagSchema": "rules/flag-schema.yaml",
+  "actionGlossary": "rules/action-glossary.yaml",
   "promptsDir": "prompts",
   "extractionsDir": "extractions",
   "reportsDir": "reports",

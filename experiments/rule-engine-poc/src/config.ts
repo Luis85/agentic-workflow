@@ -10,6 +10,7 @@ export interface Target {
 export interface RawConfig {
   rules: string;
   flagSchema: string;
+  actionGlossary?: string;
   promptsDir: string;
   extractionsDir: string;
   reportsDir: string;
@@ -22,6 +23,7 @@ export interface ResolvedConfig extends RawConfig {
   configDir: string;
   rulesPath: string;
   flagSchemaPath: string;
+  actionGlossaryPath?: string;
   promptsDirPath: string;
   extractionsDirPath: string;
   reportsDirPath: string;
@@ -46,6 +48,7 @@ export function loadConfig(configPath: string): ResolvedConfig {
     configDir,
     rulesPath: r(config.rules),
     flagSchemaPath: r(config.flagSchema),
+    actionGlossaryPath: config.actionGlossary ? r(config.actionGlossary) : undefined,
     promptsDirPath: r(config.promptsDir),
     extractionsDirPath: r(config.extractionsDir),
     reportsDirPath: r(config.reportsDir),
@@ -128,9 +131,20 @@ function validate(raw: unknown, file: string): RawConfig {
     return { id: tr.id, label: tr.label, paths };
   });
 
+  let actionGlossary: string | undefined;
+  if (r.actionGlossary !== undefined) {
+    if (typeof r.actionGlossary !== "string" || (r.actionGlossary as string).length === 0) {
+      throw new Error(
+        `Config ${file} field 'actionGlossary' must be a non-empty string when present`,
+      );
+    }
+    actionGlossary = r.actionGlossary as string;
+  }
+
   return {
     rules: r.rules as string,
     flagSchema: r.flagSchema as string,
+    actionGlossary,
     promptsDir: r.promptsDir as string,
     extractionsDir: r.extractionsDir as string,
     reportsDir: r.reportsDir as string,
