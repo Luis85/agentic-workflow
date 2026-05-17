@@ -66,17 +66,26 @@ for (const target of targets) {
   }
   // Recompute the prompt hash from current source rather than trusting
   // the sidecar — see report.ts and research/14.
+  //
+  // Binding trigger = presence of `prompts/<id>.md` (the prompt file),
+  // NOT the diagnostic sidecar. Deleting the sidecar must NOT disable
+  // the staleness check (research/12 S2-2). Single-shot / fixture flows
+  // that have no prompt file keep the legacy no-binding behaviour.
+  const promptPath = join(config.promptsDirPath, `${target.id}.md`);
+  const promptFileExists = existsSync(promptPath);
   let expectedPromptHash: string | undefined;
-  try {
-    const files = collectFiles(target.paths, { baseDir: config.configDir });
-    expectedPromptHash = computePromptHash({
-      targetId: target.id,
-      files,
-      rules,
-      flagSchema: schema,
-    });
-  } catch {
-    expectedPromptHash = undefined;
+  if (promptFileExists) {
+    try {
+      const files = collectFiles(target.paths, { baseDir: config.configDir });
+      expectedPromptHash = computePromptHash({
+        targetId: target.id,
+        files,
+        rules,
+        flagSchema: schema,
+      });
+    } catch {
+      expectedPromptHash = undefined;
+    }
   }
   const result = validateExtraction(
     parsed as Record<string, unknown>,

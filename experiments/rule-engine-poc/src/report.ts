@@ -90,26 +90,42 @@ for (const target of targets) {
   // sidecar is plain text. Recomputing means a real source-file change
   // always invalidates the extraction. Critic research/14 flagged this
   // as the highest-leverage fix in the post-validate workflow.
+  //
+  // Binding trigger = presence of `prompts/<id>.md` (the prompt file),
+  // NOT the diagnostic sidecar. An operator who deletes the sidecar
+  // must NOT thereby disable the staleness check (research/12 S2-2).
+  // Single-shot / fixture flows that bypass the plan step have no
+  // prompt file, so they keep the legacy no-binding behaviour.
+  const promptPath = join(config.promptsDirPath, `${target.id}.md`);
+  const promptFileExists = existsSync(promptPath);
   let expectedPromptHash: string | undefined;
-  try {
-    const files = collectFiles(target.paths, { baseDir: config.configDir });
-    expectedPromptHash = computePromptHash({
-      targetId: target.id,
-      files,
-      rules,
-      flagSchema: schema,
-    });
-  } catch (err) {
-    // Sources unavailable (deleted folder, etc.) — fall through without
-    // hash binding rather than crash. validate will warn separately if
-    // __prompt_hash is set but unverifiable.
-    expectedPromptHash = undefined;
-    const msg = err instanceof Error ? err.message : String(err);
-    if (!quiet) {
-      console.warn(
-        `[report] ${target.id}: could not recompute prompt hash (${msg}); skipping staleness check`,
-      );
+  if (promptFileExists) {
+    try {
+      const files = collectFiles(target.paths, { baseDir: config.configDir });
+      expectedPromptHash = computePromptHash({
+        targetId: target.id,
+        files,
+        rules,
+        flagSchema: schema,
+      });
+    } catch (err) {
+      // Sources unavailable (deleted folder, etc.) — fall through without
+      // hash binding rather than crash. validate will warn separately if
+      // __prompt_hash is set but unverifiable.
+      expectedPromptHash = undefined;
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!quiet) {
+        console.warn(
+          `[report] ${target.id}: could not recompute prompt hash (${msg}); skipping staleness check`,
+        );
+      }
     }
+  }
+
+  if (skipValidate) {
+    console.error(
+      `[report] WARNING: --skip-validate is set for '${target.id}'; validation gate disabled. This is for debugging only.`,
+    );
   }
 
   if (!skipValidate) {
@@ -142,6 +158,7 @@ for (const target of targets) {
     flagsPath: relative(config.configDir, extractionPath),
     flags,
     generatedAt: new Date().toISOString(),
+    promptHash: expectedPromptHash,
   });
   const reportPath = join(config.reportsDirPath, `${target.id}.html`);
   writeFileSync(reportPath, html, "utf8");

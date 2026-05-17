@@ -66,6 +66,27 @@ describe("validateExtraction", () => {
     expect(r.errors[0]!.code).toBe("type-mismatch");
   });
 
+  it("includes the observed string value in the type-mismatch message", () => {
+    const r = validateExtraction({ ci_passing: "yes" }, schema);
+    expect(r.errors[0]!.message).toContain("got string");
+    expect(r.errors[0]!.message).toContain('"yes"');
+  });
+
+  it("includes the observed array value in the type-mismatch message", () => {
+    const r = validateExtraction({ ci_passing: [1, 2, 3] }, schema);
+    expect(r.errors[0]!.code).toBe("type-mismatch");
+    expect(r.errors[0]!.message).toContain("[1,2,3]");
+  });
+
+  it("truncates very long observed values in the type-mismatch message", () => {
+    const long = "x".repeat(500);
+    const r = validateExtraction({ ci_passing: long }, schema);
+    expect(r.errors[0]!.code).toBe("type-mismatch");
+    // 80-char cap on the rendered form; ellipsis indicates truncation.
+    expect(r.errors[0]!.message).toContain("…");
+    expect(r.errors[0]!.message.length).toBeLessThan(200);
+  });
+
   it("errors on non-finite numbers", () => {
     const r = validateExtraction({ approvals_count: NaN }, schema);
     expect(r.ok).toBe(false);
@@ -84,9 +105,12 @@ describe("validateExtraction", () => {
     expect(r.errors[0]!.code).toBe("disallowed-value");
   });
 
-  it("accepts null as 'unknown' for any type", () => {
-    const r = validateExtraction({ ci_passing: null, approvals_count: null }, schema);
+  it("warns (but does not error) when a flag value is null", () => {
+    const r = validateExtraction({ ci_passing: null }, schema);
     expect(r.ok).toBe(true);
+    expect(r.warnings).toHaveLength(1);
+    expect(r.warnings[0]!.code).toBe("null-value-omit-instead");
+    expect(r.warnings[0]!.path).toBe("ci_passing");
   });
 
   describe("with expectedPromptHash", () => {

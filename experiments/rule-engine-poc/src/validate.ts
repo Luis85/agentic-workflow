@@ -103,13 +103,24 @@ export function validateExtraction(
       });
       continue;
     }
+    if (value === null) {
+      warnings.push({
+        severity: "warning",
+        code: "null-value-omit-instead",
+        path: key,
+        message:
+          `Flag '${key}' is null; prefer omitting unknowns over emitting null. ` +
+          `The engine will treat null and missing identically.`,
+      });
+      continue;
+    }
     const typeProblem = checkType(value, entry.type);
     if (typeProblem) {
       errors.push({
         severity: "error",
         code: "type-mismatch",
         path: key,
-        message: `Flag '${key}' expected '${entry.type}', got ${typeProblem}.`,
+        message: `Flag '${key}' expected '${entry.type}', got ${typeProblem} (${formatObserved(value)}).`,
       });
       continue;
     }
@@ -128,7 +139,6 @@ export function validateExtraction(
 }
 
 function checkType(value: unknown, type: FlagType): string | null {
-  if (value === null) return null;
   switch (type) {
     case "boolean":
       return typeof value === "boolean" ? null : typeof value;
@@ -146,6 +156,26 @@ function checkType(value: unknown, type: FlagType): string | null {
     default:
       return `unknown schema type '${type as string}'`;
   }
+}
+
+// Renders the observed value in a type-mismatch error message so the user
+// can see what they actually emitted. Strings are quoted; arrays/objects
+// are JSON-stringified and capped so a giant blob doesn't drown the message.
+const OBSERVED_MAX_LEN = 80;
+function formatObserved(value: unknown): string {
+  if (typeof value === "string") return truncate(JSON.stringify(value));
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  if (value === undefined) return "undefined";
+  try {
+    return truncate(JSON.stringify(value));
+  } catch {
+    return truncate(String(value));
+  }
+}
+
+function truncate(s: string): string {
+  if (s.length <= OBSERVED_MAX_LEN) return s;
+  return `${s.slice(0, OBSERVED_MAX_LEN - 1)}…`;
 }
 
 function deepEqual(a: unknown, b: unknown): boolean {

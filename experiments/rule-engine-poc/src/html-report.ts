@@ -5,6 +5,14 @@ interface RenderContext {
   flagsPath: string;
   flags: Record<string, unknown>;
   generatedAt: string;
+  /**
+   * Recomputed prompt hash (current source + rules + schema). When set,
+   * the report surfaces this in Provenance as the binding between the
+   * extraction and the inputs the operator was supposed to read. If the
+   * extraction's `__prompt_hash` matches, the report displays a
+   * "verified" badge.
+   */
+  promptHash?: string;
 }
 
 const VERDICT_PALETTE: Record<
@@ -97,7 +105,18 @@ export function renderHtmlReport(
       const status = ev.matched ? "MATCHED" : "did not match";
       const conds = ev.conditions
         .map((c) => {
-          const cls2 = c.matched ? "cond cond--ok" : "cond cond--miss";
+          // Distinguish "flag missing in extraction" (the extraction did
+          // not supply the input — operator/LLM issue, yellow/warning)
+          // from "value did not match" (the input was supplied but the
+          // rule disagreed — domain signal, red/miss).
+          let cls2: string;
+          if (c.matched) {
+            cls2 = "cond cond--ok";
+          } else if (c.reason === "flag missing in extraction") {
+            cls2 = "cond cond--missing";
+          } else {
+            cls2 = "cond cond--miss";
+          }
           const reason = c.reason
             ? ` <span class="reason">(${esc(c.reason)})</span>`
             : "";
@@ -203,6 +222,7 @@ export function renderHtmlReport(
     }
     .badge--tag { background: #eef4fb; color: #234e7a; }
     .badge--hash { font-family: "SFMono-Regular", Consolas, monospace; }
+    .badge--verified { background: #e6f6ec; color: #114a29; font-weight: 600; }
     ul.conditions { list-style: none; padding-left: 0; margin: 8px 0 0; }
     ul.conditions li { padding: 3px 0 3px 22px; position: relative; font-size: 13px; }
     ul.conditions li::before {
@@ -211,6 +231,8 @@ export function renderHtmlReport(
     }
     .cond--ok::before { content: "[+]"; color: #1f8a4c; }
     .cond--miss::before { content: "[-]"; color: #d8281b; }
+    .cond--missing::before { content: "[?]"; color: #d18900; }
+    .cond--missing { color: #d18900; background: #fff4e0; border-radius: 3px; padding-right: 6px; }
     .reason { color: var(--muted); font-style: italic; }
     .contribution { font-size: 13px; margin: 10px 0 0; padding: 8px 10px; background: var(--accent-bg); border-radius: 3px; color: var(--accent-fg); }
     .provenance { font-size: 12px; color: var(--muted); }
@@ -263,7 +285,24 @@ export function renderHtmlReport(
     <p class="provenance">
       Engine version: <code>${esc(result.engineVersion)}</code><br>
       Ruleset hash: <code>${esc(result.rulesetHash)}</code><br>
-      Flags hash: <code>${esc(result.flagsHash)}</code><br>
+      Flags hash: <code>${esc(result.flagsHash)}</code><br>${
+        ctx.promptHash
+          ? (() => {
+              // The extraction's self-declared prompt hash. If it equals
+              // the recomputed value (passed in as ctx.promptHash), the
+              // extraction was produced against the same inputs the
+              // operator is now reading; otherwise it's stale.
+              const declared = (ctx.flags as Record<string, unknown>)["__prompt_hash"];
+              const verified =
+                typeof declared === "string" && declared === ctx.promptHash;
+              const badge = verified
+                ? ` <span class="badge badge--verified" title="extraction's __prompt_hash matches the recomputed value">verified</span>`
+                : "";
+              return `
+      Prompt hash: <code>${esc(ctx.promptHash.slice(0, 12))}&hellip;</code>${badge}<br>`;
+            })()
+          : ""
+      }
       Rules file: <code>${esc(ctx.rulesPath)}</code><br>
       Flags file: <code>${esc(ctx.flagsPath)}</code>
     </p>
