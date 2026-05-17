@@ -102,10 +102,17 @@ function validate(raw: unknown, file: string): RawConfig {
           `(safe filename slug: letters, digits, hyphen, underscore; first char alphanumeric)`,
       );
     }
-    if (seen.has(tr.id)) {
-      throw new Error(`Config ${file} has duplicate target id '${tr.id}'`);
+    // Compare lowercased ids: target ids are interpolated into filenames
+    // (<id>.md, <id>.json, <id>.html), and default macOS / Windows
+    // filesystems are case-insensitive, so 'Alpha' and 'alpha' would
+    // collide on disk without a config error.
+    const idKey = tr.id.toLowerCase();
+    if (seen.has(idKey)) {
+      throw new Error(
+        `Config ${file} has duplicate target id '${tr.id}' (case-insensitive collision)`,
+      );
     }
-    seen.add(tr.id);
+    seen.add(idKey);
     if (typeof tr.label !== "string" || tr.label.length === 0) {
       throw new Error(`Config ${file} target '${tr.id}' missing string 'label'`);
     }

@@ -26,13 +26,16 @@ export function buildExtractionPrompt(input: BuildPromptInput): string {
     })
     .join("\n");
 
-  const templateObj: Record<string, unknown> = Object.fromEntries(
-    Object.entries(flagSchema).map(([name, entry]) => [name, entry.example]),
-  );
+  // Build the response template with __prompt_hash FIRST when set.
+  // JS object key order follows insertion order for string keys, so
+  // inserting promptHash before the schema entries makes it the first
+  // key the LLM sees in JSON output — harder to drop accidentally.
+  const templateObj: Record<string, unknown> = {};
   if (promptHash) {
-    // Make the __prompt_hash field the first key the LLM sees in the
-    // template so it's harder to drop accidentally.
     templateObj[PROMPT_HASH_FIELD] = promptHash;
+  }
+  for (const [name, entry] of Object.entries(flagSchema)) {
+    templateObj[name] = entry.example;
   }
   const responseTemplate = JSON.stringify(templateObj, null, 2);
 

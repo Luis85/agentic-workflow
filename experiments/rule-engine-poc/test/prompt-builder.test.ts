@@ -54,6 +54,19 @@ describe("buildExtractionPrompt", () => {
     expect(prompt).toContain("`conclusion`");
   });
 
+  it("places __prompt_hash first in the response template when set", () => {
+    const prompt = buildExtractionPrompt({ ...baseInput, promptHash: "abc123def456" });
+    // The response template JSON should have __prompt_hash before any other key.
+    // __prompt_hash must appear before the flag-schema keys in the
+    // response template so the LLM emits it first and is less likely
+    // to drop the field.
+    const hashIdx = prompt.indexOf('"__prompt_hash":');
+    const ciIdx = prompt.indexOf('"ci_passing":');
+    expect(hashIdx).toBeGreaterThan(-1);
+    expect(ciIdx).toBeGreaterThan(-1);
+    expect(hashIdx).toBeLessThan(ciIdx);
+  });
+
   it("ends with an open <output> tag as a forcing function", () => {
     const prompt = buildExtractionPrompt(baseInput);
     expect(prompt.trim().endsWith("<output>")).toBe(true);

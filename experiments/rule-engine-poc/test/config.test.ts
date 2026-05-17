@@ -60,6 +60,17 @@ describe("loadConfig", () => {
     expect(() => loadConfig(file)).toThrow(/safe filename slug/);
   });
 
+  it("rejects case-colliding target ids (case-insensitive filesystem safety)", () => {
+    const file = writeTempConfig({
+      ...validBody,
+      targets: [
+        { id: "Alpha", label: "A1", paths: ["a"] },
+        { id: "alpha", label: "A2", paths: ["b"] },
+      ],
+    });
+    expect(() => loadConfig(file)).toThrow(/case-insensitive collision/);
+  });
+
   it("accepts kebab-case and snake_case target ids", () => {
     const file = writeTempConfig({
       ...validBody,
