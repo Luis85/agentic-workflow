@@ -1,93 +1,377 @@
 ---
 title: Architecture
 folder: experiments/rule-engine-poc/docs
-description: Component layout, evaluation algorithm, and determinism strategy for the rule engine POC.
+description: System overview, user flow, data flow, engine internals, and module dependencies for the rule-engine POC. Mermaid diagrams throughout.
 entry_point: false
 ---
 
 # Architecture
 
-How the engine is organised and why it produces the same answer every time.
+A complete picture of the rule-engine POC: how the moving parts fit, how data flows between them, what the user does at each step, and what the engine does inside.
 
-## Module layout
+## Contents
 
+1. [System overview](#1-system-overview)
+2. [User flow](#2-user-flow)
+3. [Data flow](#3-data-flow)
+4. [Engine internals](#4-engine-internals)
+5. [Validate gate + prompt-hash binding](#5-validate-gate--prompt-hash-binding)
+6. [OODA mapping](#6-ooda-mapping)
+7. [Module dependency graph](#7-module-dependency-graph)
+8. [Why these shapes](#8-why-these-shapes)
+
+---
+
+## 1. System overview
+
+The POC is three CLIs (`plan`, `validate`, `report`) over a deterministic core (`engine` + `loader`), plus the supporting modules that prepare extraction prompts and render HTML reports.
+
+```mermaid
+flowchart LR
+    subgraph IN["Inputs (on disk)"]
+        CFG["rule-engine.config.json"]
+        RULES["rules/quality-gates.yaml"]
+        SCHEMA["rules/flag-schema.yaml"]
+        SRC["target source files<br/>(e.g. specs/&lt;slug&gt;/)"]
+    end
+
+    subgraph CLI["CLIs"]
+        PLAN["npm run plan"]
+        VAL["npm run validate"]
+        REP["npm run report"]
+        ONE["src/cli.ts<br/>single-shot"]
+    end
+
+    subgraph WORK["Workspace (on disk)"]
+        PMT["prompts/&lt;id&gt;.md<br/>+ &lt;id&gt;.hash.txt"]
+        EXT["extractions/&lt;id&gt;.json"]
+        RPT["reports/&lt;id&gt;.html"]
+    end
+
+    AI["AI tool<br/>Claude / ChatGPT / Gemini"]
+    BROW["Default browser"]
+
+    CFG --> PLAN
+    RULES --> PLAN
+    SCHEMA --> PLAN
+    SRC --> PLAN
+    PLAN --> PMT
+
+    PMT -. user copy/paste .-> AI
+    AI -. user save .-> EXT
+
+    CFG --> VAL
+    SCHEMA --> VAL
+    RULES --> VAL
+    SRC --> VAL
+    EXT --> VAL
+
+    CFG --> REP
+    RULES --> REP
+    SCHEMA --> REP
+    SRC --> REP
+    EXT --> REP
+    REP --> RPT
+    RPT -. best-effort .-> BROW
+
+    RULES --> ONE
+    EXT --> ONE
 ```
-src/
-  types.ts        Pure data contracts. No logic, no I/O.
-  hash.ts         canonicalJson() + sha256(). The foundation of replayability.
-  engine.ts       evaluate(rules, flags) -> VerdictResult. Pure function.
-  loader.ts       YAML -> LoadedRule[] with content hash + schema validation.
-  html-report.ts  VerdictResult -> self-contained HTML string. Pure function.
-  cli.ts          Side-effectful shell: parse argv, read files, write outputs.
+
+Solid arrows are program reads/writes. Dashed arrows are **user actions**: the only manual steps in the loop.
+
+---
+
+## 2. User flow
+
+The user touches the loop in exactly two places: after `plan` (to feed the prompt to the AI and save the result) and after `report` (to read the rendered HTML).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant P as plan CLI
+    participant FS as filesystem
+    participant AI as AI tool
+    participant V as validate CLI
+    participant R as report CLI
+    participant B as browser
+
+    U->>P: npm run plan
+    P->>FS: read config + rules + schema + sources
+    P->>FS: write prompts/&lt;id&gt;.md and &lt;id&gt;.hash.txt
+
+    U->>FS: open prompts/&lt;id&gt;.md
+    U->>AI: paste prompt
+    AI-->>U: JSON inside <output>...</output>
+    U->>FS: save extractions/&lt;id&gt;.json
+
+    opt sanity check before report
+        U->>V: npm run validate
+        V->>FS: read extraction + recompute prompt hash
+        V-->>U: per-target ok / errors / warnings
+    end
+
+    U->>R: npm run report
+    R->>FS: read extraction + recompute prompt hash
+    R->>R: validate -> engine.evaluate -> render HTML
+    R->>FS: write reports/&lt;id&gt;.html
+    R->>B: open file:// (best-effort)
+    B-->>U: rendered verdict + audit trail
 ```
 
-Three layers, one direction:
+The validate step is optional — `report` re-runs validation internally and refuses to render on errors. Most users will skip the standalone `validate` step and let `report` gate them.
 
+---
+
+## 3. Data flow
+
+The same logical pipeline as the user flow, but labelled with the data shapes that cross each seam.
+
+```mermaid
+flowchart TB
+    SRC["source files<br/>(markdown, yaml, ...)"]
+    CFG["config<br/>{ rules, flagSchema,<br/>targets:[ {id, paths} ] }"]
+    RYAML["rules YAML<br/>(operators + verdict + weight)"]
+    FSYAML["flag schema YAML<br/>(type + description + example)"]
+
+    SRC --> CTX["context<br/>CollectedFile[]<br/>(sorted, &lt;=8KB each)"]
+    RYAML --> LR["LoadedRule[]<br/>(+ per-rule content hash)"]
+    FSYAML --> FS["FlagSchema<br/>(type, description, example,<br/>allowed_values?)"]
+
+    CTX & LR & FS --> PH["promptHash<br/>sha256(targetId +<br/>per-file sha + ruleHashes +<br/>canonicalJson(schema))"]
+
+    CTX & LR & FS & PH --> PROMPT["prompts/&lt;id&gt;.md<br/>(role + rules + schema +<br/>source + response template +<br/>open &lt;output&gt; tag)"]
+    PH --> SIDECAR["prompts/&lt;id&gt;.hash.txt<br/>(diagnostic snapshot)"]
+
+    PROMPT -. paste .-> LLM["LLM"]
+    LLM -. save .-> FLAGS["extractions/&lt;id&gt;.json<br/>{ __prompt_hash, ...flags }"]
+
+    FLAGS & FS & PH --> VAL["validate<br/>forbidden-fields check<br/>type check<br/>hash check"]
+    VAL --> VR["ValidationResult<br/>{ ok, errors, warnings }"]
+
+    VR -- ok --> ENG["engine.evaluate<br/>(deterministic)"]
+    LR --> ENG
+    FLAGS --> ENG
+    ENG --> VRES["VerdictResult<br/>{ verdict, weightedTally,<br/>actions, evaluations,<br/>rulesetHash, flagsHash,<br/>engineVersion }"]
+
+    VRES --> HTML["reports/&lt;id&gt;.html<br/>(self-contained, inline CSS)"]
+    VRES -. --json .-> J["stdout JSON"]
 ```
-       loader -> engine -> renderer (text | json | html)
-              \         /
-               types ---
+
+The three replay anchors at the bottom (`engineVersion`, `rulesetHash`, `flagsHash`) are what makes any verdict reproducible. Plus a fourth: the recomputed `promptHash` ties the extraction back to the source it was produced against.
+
+---
+
+## 4. Engine internals
+
+`evaluate(rules, flags)` is a pure synchronous function. No I/O, no clock, no randomness.
+
+```mermaid
+flowchart TB
+    A["evaluate(rules, flags)"] --> B["sort rules<br/>priority desc, id asc"]
+    B --> C{"for each rule"}
+    C --> D["evaluateWhen(rule.when, flags)"]
+
+    D --> E["check when.all<br/>(AND)"]
+    D --> F["check when.any<br/>(OR)"]
+    D --> G["check when.not<br/>(invert,<br/>preserve missing reason)"]
+
+    E & F & G --> H{"rule matched?"}
+    H -- yes --> I["tally[verdict] += weight<br/>actionSet.add(actions)"]
+    H -- no --> J["record in audit trail<br/>with observed + reason"]
+    I --> J
+
+    J --> C
+
+    C -- done --> K["pick verdict by severity<br/>blocked &gt; needs-attention &gt;<br/>ready-to-progress &gt; unknown"]
+    K --> L["sort actions alphabetically"]
+    L --> M["compute rulesetHash<br/>compute flagsHash"]
+    M --> N["return VerdictResult"]
 ```
 
-The engine itself is a [pure function](https://en.wikipedia.org/wiki/Pure_function): same inputs, same output, no I/O, no clock, no randomness. All side effects live in `cli.ts`.
+Per-condition evaluation handles each operator with explicit reasoning for the audit trail:
 
-## Evaluation algorithm
+```mermaid
+flowchart TB
+    EC["evaluateCondition(c, flags)"] --> P["present = flag in flags?<br/>observed = flags[flag]"]
+    P --> EX{"exists set?"}
+    EX -- "exists: false<br/>(loader rejects + value-ops)" --> ER1["return matched=&lt;present === false&gt;"]
+    EX -- "exists: true" --> EX2["matched &= (present)"]
+    EX -- "not set" --> EX2
 
-```
-1. Load rules (already validated and content-hashed by the loader).
-2. Sort by [priority desc, id asc]. This is the only ordering that matters.
-3. For each rule, evaluate its `when` clause against the flags:
-     - `all`: every condition must match (AND).
-     - `any`: at least one condition must match (OR).
-     - `not`: inverts the inner condition's match result.
-4. If matched, add (verdict, weight) to a per-verdict tally.
-   Append the rule's actions to a deduplicated set.
-5. After all rules: pick the verdict tier by severity, not weight.
-   Severity order: blocked > needs-attention > ready-to-progress > unknown.
-   Within a tier, weight only informs action prioritisation, not verdict.
-6. Sort actions alphabetically. Compute rulesetHash and flagsHash.
-7. Return VerdictResult — the full audit trail + verdict + provenance.
+    EX2 --> MS{"hasValueOp<br/>&amp;&amp; !present?"}
+    MS -- yes --> R1["return matched=false,<br/>reason='flag missing'"]
+    MS -- no --> OPS["apply value operators<br/>eq, ne, gt, lt, in, regex<br/>(AND-chain, set reason<br/>on type mismatch)"]
+    OPS --> R2["return matched + reason"]
 ```
 
-### Why severity-first, not weighted sum?
+The `when.not` branch is the subtle one: when an inner condition fails with `reason: "flag missing in extraction"`, the `not` clause cannot meaningfully invert it (we don't know whether the value-op would have matched). The missing-flag reason is propagated through, so the rule does not silently fire on absence.
 
-A weighted sum is what most fact-checking systems use: each piece of evidence adds or subtracts from a score, and a threshold picks the verdict. That works when **all evidence is commensurable** — e.g., "this source supports the claim" is comparable in kind to "this source contradicts the claim".
+**Severity-first verdict picker** (not a weighted sum):
 
-In our domain, evidence is **categorical**: missing EARS notation is a *gate*, not a *point deduction*. A `blocked` rule expresses "this must be fixed before progressing"; weighting it against a `ready-to-progress` rule would let positive signals drown out a real blocker. Severity-first preserves the semantics of categorical gates.
+```mermaid
+flowchart LR
+    T["weighted tally"] --> S{"any blocked &gt; 0?"}
+    S -- yes --> VB["verdict = blocked"]
+    S -- no --> S2{"any needs-attention &gt; 0?"}
+    S2 -- yes --> VN["verdict = needs-attention"]
+    S2 -- no --> S3{"any ready-to-progress &gt; 0?"}
+    S3 -- yes --> VR["verdict = ready-to-progress"]
+    S3 -- no --> VU["verdict = unknown"]
+```
 
-Within a tier, weight still matters: it sorts which actions are surfaced first.
+A `blocked` rule beats any number of `ready-to-progress` rules regardless of weight. Weight only matters as a tie-breaker for **action prioritisation within a tier**, never for the verdict tier itself.
 
-## Determinism strategy
+---
 
-Determinism is **engineered**, not assumed. Specific hazards we guard against:
+## 5. Validate gate + prompt-hash binding
 
-| Hazard | Mitigation |
-|---|---|
-| Object key ordering in JSON | `canonicalJson` sorts keys recursively before serialising |
-| `Date.now()` / wall clock | Not used inside the engine; only the CLI's HTML report includes a timestamp |
-| `Math.random()` / process IDs | Not used at all |
-| `async` / event-loop interleaving | Engine is fully synchronous |
-| `Set` iteration order | Actions are collected in a `Set` then explicitly `.sort()`-ed |
-| Regex `lastIndex` | A fresh `new RegExp(...)` is constructed per evaluation; no `/g` flag |
-| Loaded-file path differences | `rulesetHash` is computed from rule content, not file paths |
+The two gates that defend the workflow from silent failure.
 
-The output of `evaluate()` is byte-identical for identical inputs. This is exercised directly by the `describe("reproducibility")` block in `test/engine.test.ts`.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant R as report / validate CLI
+    participant FS as filesystem
+    participant V as validateExtraction
 
-## Provenance
+    R->>FS: read extractions/&lt;id&gt;.json
+    R->>FS: walk target paths, read source files
+    R->>R: computePromptHash(sources, rules, schema)
+    Note over R: NOT read from sidecar —<br/>recompute defeats the<br/>'paste the sidecar hash' cheat
 
-Three hashes anchor a verdict to its inputs:
+    R->>V: validateExtraction(flags, schema,<br/>{ expectedPromptHash })
 
-- **`rulesetHash`** — `sha256(canonicalJson([{id, hash}, ...]))` over the sorted, loaded rules. Changes if any rule's content changes or the rule set is reordered after a content edit.
-- **Per-rule `hash`** — `sha256(canonicalJson({id, priority, when, then}))`. Description is intentionally excluded so documentation edits don't invalidate the hash.
-- **`flagsHash`** — `sha256(canonicalJson(flags))`. Key order in the source JSON is irrelevant.
+    V->>V: reject forbidden fields<br/>(verdict, assessment, ...)
+    V->>V: type-check each flag<br/>against schema
+    V->>V: compare __prompt_hash<br/>against recomputed hash
+    V->>V: warn on unknown flags
 
-Together with the `engineVersion`, these three fields make any verdict replayable: given the same engine version, same rules, and same flags, you reach the same answer.
+    V-->>R: { ok, errors, warnings }
 
-## What's deliberately missing
+    alt ok
+        R->>R: engine.evaluate(...)
+        R->>FS: write HTML report
+    else errors
+        R-->>R: print errors, exit 2
+    end
+```
 
-- **No rule chaining** (`Rete`-style derived facts). At < 200 rules with a single fact set per LLM extraction, the partial-match cache is pure overhead.
-- **No hot reload**. Rules are loaded once per CLI invocation.
-- **No DSL macros**, **no rule inheritance**. Each rule stands on its own; copy-paste is honest.
-- **No persistence**. The engine returns a value; storing it is the caller's concern.
+Forbidden fields (research/10): `verdict`, `assessment`, `conclusion`, `summary`, `recommendation`, `rationale`, `analysis`. Naming them out explicitly in the prompt + rejecting them at validation is more reliable than hoping the LLM stays in scope.
 
-See [`research/04-technical-design.md`](../research/04-technical-design.md) for the architect's proposal of how to evolve these toward a production rule layer.
+---
+
+## 6. OODA mapping
+
+The POC implements the **Decide** quadrant of the OODA orchestrator concept described in [`docs/backlog/502`](../../../docs/backlog/502-idea-ooda-loop-plugin-observe-orient-decide-act.md). The other quadrants are mocked by the user paste step (Orient) and the fixture / file walker (Observe).
+
+```mermaid
+flowchart LR
+    subgraph OBSERVE["OBSERVE (deterministic)"]
+        SIG["raw signals<br/>(file walker)"]
+    end
+
+    subgraph ORIENT["ORIENT (stochastic — the only one)"]
+        LLM["LLM extracts<br/>structured flags"]
+    end
+
+    subgraph DECIDE["DECIDE (deterministic — this POC)"]
+        RE["rule engine<br/>verdict + audit trail"]
+    end
+
+    subgraph ACT["ACT (deterministic)"]
+        ACTS["execute approved<br/>actions"]
+    end
+
+    SIG --> LLM
+    LLM --> RE
+    RE --> ACTS
+
+    style OBSERVE fill:#e6f6ec,stroke:#1f8a4c
+    style DECIDE fill:#e6f6ec,stroke:#1f8a4c
+    style ACT fill:#e6f6ec,stroke:#1f8a4c
+    style ORIENT fill:#fff4e0,stroke:#d18900
+```
+
+Stochasticity is **confined to Orient**. Observe is mechanical, Decide is reproducible, Act is mechanical. The article that inspired this POC (Reddit thread on AI fact-checking, quoted in `README.md`) is essentially the argument for that boundary.
+
+---
+
+## 7. Module dependency graph
+
+`src/` has 16 modules. Pure-data and CLI layers are kept separate; the engine has no I/O dependencies.
+
+```mermaid
+flowchart TB
+    subgraph DATA["Pure data"]
+        TYPES["types.ts"]
+        HASH["hash.ts"]
+    end
+
+    subgraph CORE["Engine core (pure, synchronous)"]
+        ENG["engine.ts"]
+        LOAD["loader.ts"]
+    end
+
+    subgraph SCHEMA["Schema + validation"]
+        FS["flag-schema.ts"]
+        VAL["validate.ts"]
+    end
+
+    subgraph PROMPT["Prompt pipeline"]
+        CTX["context.ts"]
+        PB["prompt-builder.ts"]
+        PH["prompt-hash.ts"]
+    end
+
+    subgraph CFG["Config"]
+        CFGTS["config.ts"]
+    end
+
+    subgraph RENDER["Render + I/O"]
+        HTML["html-report.ts"]
+        BROW["open-browser.ts"]
+    end
+
+    subgraph CLIs["CLIs"]
+        PLAN["plan.ts"]
+        VALCLI["validate-cli.ts"]
+        REPORT["report.ts"]
+        ONE["cli.ts"]
+    end
+
+    TYPES --> ENG & LOAD & VAL & HTML
+    HASH --> ENG & LOAD & PH
+    LOAD --> ENG
+    FS --> VAL & PB & PLAN & VALCLI & REPORT
+    CTX --> PLAN & REPORT & VALCLI
+    PH --> PLAN & REPORT & VALCLI
+    PB --> PLAN
+    CFGTS --> PLAN & VALCLI & REPORT
+    ENG --> REPORT & ONE
+    VAL --> REPORT & VALCLI
+    HTML --> REPORT
+    BROW --> REPORT
+    LOAD --> PLAN & VALCLI & REPORT & ONE
+```
+
+The engine core (`engine.ts` + `loader.ts` + `types.ts` + `hash.ts`) has zero I/O. It can be embedded in any environment that supplies an `ExtractionFlags` object. The CLI layer is intentionally **shallow glue** — the engine is the load-bearing module.
+
+---
+
+## 8. Why these shapes
+
+A few design choices that emerged from research and review rounds. Each is documented in more depth in the `research/` artifacts.
+
+| Choice | Rationale | Where to read more |
+|---|---|---|
+| Severity-first verdict (not weighted sum) | Gate conditions are categorical; weighted sum lets positive signals drown out a real blocker. | [`research/04`](../research/04-technical-design.md) |
+| Canonical-JSON content hashes per rule | Diff which rules changed between two runs without comparing YAML text. | [`audit-trail.md`](audit-trail.md) |
+| YAML rules (not TS function rules) | Diff-able, reviewable in a PR, no rebuild needed to edit. | [`research/01`](../research/01-technical-landscape.md) |
+| Recompute prompt hash on report (not trust sidecar) | A sidecar text file an operator can `cat` into the extraction is no defence. Recomputing forces a real source-file change to invalidate the extraction. | [`research/14`](../research/14-new-failure-modes.md) |
+| Forbidden field names in the prompt | Naming the failure mode explicitly is more reliable than schema-only validation; the validate gate also checks. | [`research/10`](../research/10-extraction-prompt-patterns.md) |
+| Stay hand-rolled (don't adopt json-rules-engine) | Every candidate fails ≥3 of our 6 locked constraints; the wrapper would be the engine. Re-evaluate at graduation. | [`research/11`](../research/11-rule-engine-adoption-revisit.md) |
+| Severity tiers + `unknown` default | Verdicts are categorical tiers; `unknown` is the honest answer when no rule fires. | [`dsl-reference.md`](dsl-reference.md) |
+
+For deeper component-level details see [`workflow.md`](workflow.md) (operational), [`dsl-reference.md`](dsl-reference.md) (rule grammar), [`audit-trail.md`](audit-trail.md) (replay), and [`extending.md`](extending.md) (adding rules, flags, fixtures).
