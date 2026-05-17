@@ -6,11 +6,14 @@ export type FlagValue = boolean | string | number | string[] | null;
 
 export type ExtractionFlags = Record<string, FlagValue>;
 
-export type Verdict =
-  | "blocked"
-  | "needs-attention"
-  | "ready-to-progress"
-  | "unknown";
+export const VERDICTS = [
+  "blocked",
+  "needs-attention",
+  "ready-to-progress",
+  "unknown",
+] as const;
+
+export type Verdict = (typeof VERDICTS)[number];
 
 export interface Condition {
   flag: string;

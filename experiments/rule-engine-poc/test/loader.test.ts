@@ -59,6 +59,67 @@ describe("loader", () => {
     ).toThrow(/missing numeric 'then.weight'/);
   });
 
+  it("rejects rules with a misspelled / unknown verdict", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      - flag: a
+        eq: true
+  then:
+    verdict: blokced
+    weight: 1
+    actions: []
+`,
+        "bad-verdict",
+      ),
+    ).toThrow(/unknown 'then\.verdict' 'blokced'/);
+  });
+
+  it("rejects rules with a non-array when.any", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    any: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "non-array-any",
+      ),
+    ).toThrow(/non-array 'when\.any'/);
+  });
+
+  it("rejects rules with a non-array when.all", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all:
+      flag: a
+      eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "non-array-all",
+      ),
+    ).toThrow(/non-array 'when\.all'/);
+  });
+
   it("assigns a stable content hash to each rule", () => {
     const ruleA = loadRulesFromString(
       `

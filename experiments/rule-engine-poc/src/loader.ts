@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import { canonicalJson, sha256 } from "./hash.js";
+import { VERDICTS } from "./types.js";
 import type { LoadedRule, Rule } from "./types.js";
 
 export function loadRulesFromFile(filePath: string): LoadedRule[] {
@@ -62,11 +63,25 @@ function validate(
       `Rule '${rule.id}' must have at least one of 'when.all', 'when.any', 'when.not'`,
     );
   }
+  for (const group of ["all", "any", "not"] as const) {
+    const value = rule.when[group];
+    if (value !== undefined && !Array.isArray(value)) {
+      throw new Error(
+        `Rule '${rule.id}' has non-array 'when.${group}' (got ${typeof value})`,
+      );
+    }
+  }
   if (!rule.then || typeof rule.then !== "object") {
     throw new Error(`Rule '${rule.id}' missing 'then' clause`);
   }
   if (!rule.then.verdict) {
     throw new Error(`Rule '${rule.id}' missing 'then.verdict'`);
+  }
+  if (!(VERDICTS as readonly string[]).includes(rule.then.verdict)) {
+    throw new Error(
+      `Rule '${rule.id}' has unknown 'then.verdict' '${rule.then.verdict}'. ` +
+        `Expected one of: ${VERDICTS.join(", ")}.`,
+    );
   }
   if (typeof rule.then.weight !== "number") {
     throw new Error(`Rule '${rule.id}' missing numeric 'then.weight'`);
