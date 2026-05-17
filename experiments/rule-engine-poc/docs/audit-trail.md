@@ -100,7 +100,7 @@ From `research/02-regulatory-auditability.md`, an auditable AI-derived decision 
 | Ruleset version + hash | `rulesetHash` + per-rule `hash` | yes |
 | Ordered rule trace | `evaluations` in deterministic order | yes |
 | Verdict + rationale | `verdict` + matched `conditions`, surfaced on the HTML report as the **what-fired section** with human sentences from `rules/action-glossary.yaml` | yes |
-| Human-readable "why" presentation (Art. 13) | HTML report: system-identity header, verdict-tier glossary + glyph legend, what-fired section, reproduce block | yes — closes research/02 open item §6.4 |
+| Human-readable "why" presentation (Art. 13) | HTML report: system-identity header, verdict-tier glossary + glyph legend, what-fired section, reproduce block | yes — closes [research/02 §6 item 4](../research/02-regulatory-auditability.md) |
 | Confidence | n/a (verdicts are categorical) | by design |
 | Human-oversight record | Caller's responsibility (Act-phase gate) | **upstream** |
 | Replay manifest | `engineVersion` + the two hashes, plus the on-page reproduce block that prints the exact `npm run report` invocation | yes |
