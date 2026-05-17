@@ -52,6 +52,7 @@ function evaluateCondition(
     c.regex !== undefined;
 
   let matched = true;
+  let reason: string | undefined;
 
   // `exists` participates in the AND-chain rather than short-circuiting,
   // so `exists: true` combined with e.g. `eq: 5` correctly requires both.
@@ -75,23 +76,39 @@ function evaluateCondition(
 
   if (c.eq !== undefined) matched = matched && deepEqual(observed, c.eq);
   if (c.ne !== undefined) matched = matched && !deepEqual(observed, c.ne);
+
+  // Numeric and regex operators that observe a wrong-typed value record
+  // an explicit reason in the audit trail, so it's clear in the report
+  // why the condition didn't match (vs the value just being out of range).
   if (c.gt !== undefined) {
-    matched = matched && typeof observed === "number" && observed > c.gt;
+    if (typeof observed !== "number") {
+      matched = false;
+      reason ??= `expected number for 'gt', got ${typeof observed}`;
+    } else if (!(observed > c.gt)) {
+      matched = false;
+    }
   }
   if (c.lt !== undefined) {
-    matched = matched && typeof observed === "number" && observed < c.lt;
+    if (typeof observed !== "number") {
+      matched = false;
+      reason ??= `expected number for 'lt', got ${typeof observed}`;
+    } else if (!(observed < c.lt)) {
+      matched = false;
+    }
   }
   if (c.in !== undefined) {
     matched = matched && c.in.some((v) => deepEqual(observed, v));
   }
   if (c.regex !== undefined) {
-    matched =
-      matched &&
-      typeof observed === "string" &&
-      new RegExp(c.regex).test(observed);
+    if (typeof observed !== "string") {
+      matched = false;
+      reason ??= `expected string for 'regex', got ${typeof observed}`;
+    } else if (!new RegExp(c.regex).test(observed)) {
+      matched = false;
+    }
   }
 
-  return { condition: c, matched, observed };
+  return { condition: c, matched, observed, reason };
 }
 
 function evaluateWhen(
@@ -118,6 +135,15 @@ function evaluateWhen(
   if (when.not) {
     for (const c of when.not) {
       const r = evaluateCondition(c, flags);
+      // If the inner condition couldn't be evaluated because the flag
+      // was missing, the 'not' clause cannot meaningfully invert it.
+      // Surface the missing premise rather than silently firing the
+      // rule on absence — the reviewer flagged this as silent firing.
+      if (r.reason === "flag missing in extraction") {
+        conditions.push(r);
+        matched = false;
+        continue;
+      }
       // Record the inverted result so the audit trail shows what we required.
       conditions.push({ ...r, matched: !r.matched });
       if (r.matched) matched = false;

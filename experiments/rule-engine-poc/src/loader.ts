@@ -12,9 +12,11 @@ export function loadRulesFromFile(filePath: string): LoadedRule[] {
   if (!Array.isArray(parsed)) {
     throw new Error(`Rule file ${filePath} must be a YAML list of rules`);
   }
-  return parsed.map((rule, index) =>
+  const rules = parsed.map((rule, index) =>
     normalize(rule as Rule, abs, index),
   );
+  assertUniqueIds(rules, abs);
+  return rules;
 }
 
 export function loadRulesFromString(
@@ -25,9 +27,21 @@ export function loadRulesFromString(
   if (!Array.isArray(parsed)) {
     throw new Error(`Rule source must be a YAML list of rules`);
   }
-  return parsed.map((rule, index) =>
+  const rules = parsed.map((rule, index) =>
     normalize(rule as Rule, sourceLabel, index),
   );
+  assertUniqueIds(rules, sourceLabel);
+  return rules;
+}
+
+function assertUniqueIds(rules: LoadedRule[], where: string): void {
+  const seen = new Set<string>();
+  for (const r of rules) {
+    if (seen.has(r.id)) {
+      throw new Error(`Duplicate rule id '${r.id}' in ${where}`);
+    }
+    seen.add(r.id);
+  }
 }
 
 function normalize(

@@ -347,6 +347,38 @@ describe("loader", () => {
     ).toThrow(/invalid regex/);
   });
 
+  it("rejects rule files with duplicate rule ids", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: dup
+  description: a
+  priority: 10
+  when:
+    all:
+      - flag: x
+        eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+- id: dup
+  description: b
+  priority: 5
+  when:
+    all:
+      - flag: y
+        eq: true
+  then:
+    verdict: needs-attention
+    weight: 1
+    actions: []
+`,
+        "dup-ids",
+      ),
+    ).toThrow(/Duplicate rule id 'dup'/);
+  });
+
   it("assigns a stable content hash to each rule", () => {
     const ruleA = loadRulesFromString(
       `

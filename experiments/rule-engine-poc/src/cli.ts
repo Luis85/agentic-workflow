@@ -40,9 +40,22 @@ if (!rulesPath || !flagsPath) {
 }
 
 const rules = loadRulesFromFile(rulesPath);
-const flags: ExtractionFlags = JSON.parse(
+const parsedFlags: unknown = JSON.parse(
   readFileSync(resolve(flagsPath), "utf8"),
 );
+if (!parsedFlags || typeof parsedFlags !== "object" || Array.isArray(parsedFlags)) {
+  const kind =
+    parsedFlags === null
+      ? "null"
+      : Array.isArray(parsedFlags)
+        ? "array"
+        : typeof parsedFlags;
+  console.error(
+    `Flags file ${flagsPath} must contain a JSON object (got ${kind})`,
+  );
+  process.exit(2);
+}
+const flags = parsedFlags as ExtractionFlags;
 const result = evaluate(rules, flags);
 
 if (htmlPath) {

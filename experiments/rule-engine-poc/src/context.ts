@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 
 const DEFAULT_EXTENSIONS = new Set([
@@ -62,9 +62,17 @@ function walk(
 ): void {
   let stat;
   try {
-    stat = statSync(abs);
+    // lstat (not stat) so we see the symlink itself rather than its
+    // target. Symlinked directories are then skipped entirely, which
+    // sidesteps cycles like a/ -> a/sub/back-to-a.
+    stat = lstatSync(abs);
   } catch {
     throw new Error(`Path does not exist: ${abs}`);
+  }
+  if (stat.isSymbolicLink()) {
+    // Deliberate: symlinks are an opt-in surface, not a default
+    // recursion target. Skip silently.
+    return;
   }
   if (stat.isFile()) {
     if (!extensions.has(extname(abs))) return;

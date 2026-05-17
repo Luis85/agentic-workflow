@@ -224,6 +224,81 @@ describe("exists operator interaction", () => {
   });
 });
 
+describe("reason surfacing in audit trail", () => {
+  it("emits explicit reason when gt receives a non-number", () => {
+    const r = loadRulesFromString(
+      `
+- id: numeric
+  description: numeric
+  priority: 10
+  when:
+    all:
+      - flag: count
+        gt: 0
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+      "gt-non-number",
+    );
+    const result = evaluate(r, { count: "five" as unknown as number });
+    const ev = result.evaluations[0]!;
+    const cond = ev.conditions[0]!;
+    expect(cond.matched).toBe(false);
+    expect(cond.reason).toMatch(/expected number for 'gt'/);
+  });
+
+  it("emits explicit reason when regex receives a non-string", () => {
+    const r = loadRulesFromString(
+      `
+- id: regex
+  description: regex
+  priority: 10
+  when:
+    all:
+      - flag: tag
+        regex: "^x"
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+      "regex-non-string",
+    );
+    const result = evaluate(r, { tag: 42 as unknown as string });
+    const cond = result.evaluations[0]!.conditions[0]!;
+    expect(cond.matched).toBe(false);
+    expect(cond.reason).toMatch(/expected string for 'regex'/);
+  });
+
+  it("does not silently fire when.not against a missing flag", () => {
+    const r = loadRulesFromString(
+      `
+- id: not-missing
+  description: blocks unless x is true
+  priority: 10
+  when:
+    not:
+      - flag: x
+        eq: true
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+      "not-missing",
+    );
+    // Before fix: rule would fire because the inner eq=true returns matched=false
+    // (missing), and not inverts to matched=true. Now we surface the missing reason.
+    const result = evaluate(r, {});
+    expect(result.verdict).toBe("unknown");
+    const cond = result.evaluations[0]!.conditions[0]!;
+    expect(cond.matched).toBe(false);
+    expect(cond.reason).toMatch(/flag missing/);
+  });
+});
+
 describe("when-clause operators", () => {
   it("matches 'any' when at least one condition matches", () => {
     const r = loadRulesFromString(
