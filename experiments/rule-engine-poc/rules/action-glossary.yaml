@@ -1,0 +1,139 @@
+# Action glossary for the quality-gates rule set.
+#
+# Every action slug emitted by rules/quality-gates.yaml maps to a
+# human-readable sentence written in imperative second-person voice
+# (Specorator brand). The HTML report renders these sentences instead
+# of bare slug chips so reviewers don't have to guess what each chip
+# means.
+#
+# This is a SIDECAR file: the rule engine does not read it. The HTML
+# renderer consumes it when present; if a slug is missing here the
+# renderer falls back to the bare slug.
+#
+# Format per action:
+#   <action-slug>:
+#     human: imperative sentence telling the reader what to do next.
+#     urgency: high | medium | low   (optional)
+#     category: ci | review | qa | governance | dod | traceability | ...
+#                                     (optional)
+
+# --- Cross-cutting severity / blockers --------------------------------
+
+triage-s1-finding:
+  human: "Triage the open S1 finding; resolve or downgrade before progressing."
+  urgency: high
+  category: qa
+
+schedule-s2-fix:
+  human: "Schedule a fix for the open S2 finding this sprint."
+  urgency: medium
+  category: qa
+
+resolve-clarifications:
+  human: "Resolve every open clarification before progressing the stage."
+  urgency: high
+  category: governance
+
+clear-blockers:
+  human: "Clear the open blockers tagged against the current stage."
+  urgency: high
+  category: governance
+
+# --- Stage: Idea ------------------------------------------------------
+
+draft-problem-statement:
+  human: "Draft a one-paragraph problem statement a non-expert can read."
+  urgency: high
+  category: dod
+
+tighten-idea-scope:
+  human: "Tighten the idea scope; drop \"boil the ocean\" framing."
+  urgency: medium
+  category: dod
+
+advance-to-research:
+  human: "Advance the feature to /spec:research; the idea DoD is satisfied."
+  urgency: low
+  category: dod
+
+# --- Stage: Requirements ----------------------------------------------
+
+rewrite-non-ears-requirements:
+  human: "Rewrite non-EARS requirements in EARS notation before progressing."
+  urgency: high
+  category: dod
+
+assign-requirement-ids:
+  human: "Assign a stable REQ-<AREA>-NNN id to every functional requirement."
+  urgency: high
+  category: traceability
+
+rewrite-acceptance-criteria:
+  human: "Rewrite acceptance criteria so a test can verify each one."
+  urgency: medium
+  category: dod
+
+# --- Stage: Design ----------------------------------------------------
+
+file-missing-adrs:
+  human: "File an ADR for each irreversible architectural decision."
+  urgency: high
+  category: governance
+
+propose-risk-mitigations:
+  human: "Propose a mitigation for each identified design risk."
+  urgency: medium
+  category: dod
+
+# --- Stage: Specification ---------------------------------------------
+
+link-spec-items-to-requirements:
+  human: "Link each spec item to at least one requirement id."
+  urgency: high
+  category: traceability
+
+# --- Stage: Implementation --------------------------------------------
+
+fix-lint-errors:
+  human: "Fix the outstanding lint errors on the changed surface."
+  urgency: high
+  category: dod
+
+fix-type-errors:
+  human: "Fix the outstanding TypeScript / type errors on the changed surface."
+  urgency: high
+  category: dod
+
+fix-failing-tests:
+  human: "Fix the failing unit tests for the changed surface."
+  urgency: high
+  category: dod
+
+advance-to-testing:
+  human: "Advance the feature to /spec:test; the implementation DoD is satisfied."
+  urgency: low
+  category: dod
+
+# --- Stage: Testing ---------------------------------------------------
+
+add-missing-tests:
+  human: "Add tests for the EARS clauses that currently have none."
+  urgency: high
+  category: traceability
+
+cover-critical-paths:
+  human: "Cover the critical paths — happy path plus key edge cases — with tests."
+  urgency: high
+  category: dod
+
+# --- Stage: Review ----------------------------------------------------
+
+regenerate-traceability:
+  human: "Regenerate the traceability matrix; close every dangling chain."
+  urgency: high
+  category: traceability
+
+request-brand-review:
+  human: "Request a brand review; the diff touches user-visible surfaces."
+  urgency: high
+  category: review
