@@ -11,6 +11,7 @@ import { loadFlagSchema } from "./flag-schema.js";
 import { loadRulesFromFile } from "./loader.js";
 import { renderHtmlReport } from "./html-report.js";
 import { openInBrowser } from "./open-browser.js";
+import { hashSidecarPath } from "./prompt-hash.js";
 import { validateExtraction } from "./validate.js";
 import type { ExtractionFlags, Verdict } from "./types.js";
 import type { Target } from "./config.js";
@@ -81,8 +82,18 @@ for (const target of targets) {
     continue;
   }
 
+  // Look up the sidecar prompt hash if plan wrote one. Missing sidecar
+  // = backwards-compat path (older extraction or single-shot test).
+  let expectedPromptHash: string | undefined;
+  const sidecar = hashSidecarPath(join(config.promptsDirPath, `${target.id}.md`));
+  if (existsSync(sidecar)) {
+    expectedPromptHash = readFileSync(sidecar, "utf8").trim();
+  }
+
   if (!skipValidate) {
-    const v = validateExtraction(flags as Record<string, unknown>, schema);
+    const v = validateExtraction(flags as Record<string, unknown>, schema, {
+      expectedPromptHash,
+    });
     if (!v.ok) {
       console.error(
         `[report] ${target.id}: extraction failed validation (${v.errors.length} error(s)):`,

@@ -8,6 +8,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { loadConfig, findTarget } from "./config.js";
 import { loadFlagSchema } from "./flag-schema.js";
+import { hashSidecarPath } from "./prompt-hash.js";
 import { validateExtraction } from "./validate.js";
 import type { Target } from "./config.js";
 
@@ -60,7 +61,16 @@ for (const target of targets) {
     worstExitCode = Math.max(worstExitCode, 2);
     continue;
   }
-  const result = validateExtraction(parsed as Record<string, unknown>, schema);
+  let expectedPromptHash: string | undefined;
+  const sidecar = hashSidecarPath(join(config.promptsDirPath, `${target.id}.md`));
+  if (existsSync(sidecar)) {
+    expectedPromptHash = readFileSync(sidecar, "utf8").trim();
+  }
+  const result = validateExtraction(
+    parsed as Record<string, unknown>,
+    schema,
+    { expectedPromptHash },
+  );
   if (result.ok && result.warnings.length === 0) {
     console.log(`[validate] ${target.id}: OK`);
     cleanCount++;

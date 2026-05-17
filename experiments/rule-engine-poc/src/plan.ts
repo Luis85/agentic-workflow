@@ -10,6 +10,7 @@ import { collectFiles } from "./context.js";
 import { diffSchemaCoverage, loadFlagSchema } from "./flag-schema.js";
 import { loadRulesFromFile } from "./loader.js";
 import { buildExtractionPrompt } from "./prompt-builder.js";
+import { computePromptHash, hashSidecarPath } from "./prompt-hash.js";
 import type { Target } from "./config.js";
 
 function takeOpt(argv: string[], flag: string): string | undefined {
@@ -60,18 +61,26 @@ for (const target of targets) {
       `[plan] target '${target.id}' resolved zero readable files from paths: ${target.paths.join(", ")}`,
     );
   }
+  const promptHash = computePromptHash({
+    targetId: target.id,
+    files,
+    rules,
+    flagSchema: schema,
+  });
   const prompt = buildExtractionPrompt({
     targetId: target.id,
     targetLabel: target.label,
     flagSchema: schema,
     rules,
     files,
+    promptHash,
   });
   const outPath = join(config.promptsDirPath, `${target.id}.md`);
   writeFileSync(outPath, prompt, "utf8");
+  writeFileSync(hashSidecarPath(outPath), promptHash + "\n", "utf8");
   const totalBytes = files.reduce((sum, f) => sum + Buffer.byteLength(f.content, "utf8"), 0);
   console.log(
-    `[plan] ${target.id}: ${files.length} files (${Math.round(totalBytes / 1024)} KB) -> ${relative(config.configDir, outPath)}`,
+    `[plan] ${target.id}: ${files.length} files (${Math.round(totalBytes / 1024)} KB) -> ${relative(config.configDir, outPath)}  hash=${promptHash.slice(0, 12)}`,
   );
 }
 

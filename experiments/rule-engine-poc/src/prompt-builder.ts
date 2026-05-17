@@ -1,7 +1,7 @@
 import type { CollectedFile } from "./context.js";
 import type { FlagSchema } from "./flag-schema.js";
 import type { LoadedRule } from "./types.js";
-import { FORBIDDEN_FIELDS } from "./validate.js";
+import { FORBIDDEN_FIELDS, PROMPT_HASH_FIELD } from "./validate.js";
 
 export interface BuildPromptInput {
   targetId: string;
@@ -9,10 +9,11 @@ export interface BuildPromptInput {
   flagSchema: FlagSchema;
   rules: LoadedRule[];
   files: CollectedFile[];
+  promptHash?: string;
 }
 
 export function buildExtractionPrompt(input: BuildPromptInput): string {
-  const { targetId, targetLabel, flagSchema, rules, files } = input;
+  const { targetId, targetLabel, flagSchema, rules, files, promptHash } = input;
 
   const schemaRows = Object.entries(flagSchema)
     .sort(([a], [b]) => a.localeCompare(b))
@@ -25,13 +26,23 @@ export function buildExtractionPrompt(input: BuildPromptInput): string {
     })
     .join("\n");
 
-  const responseTemplate = JSON.stringify(
-    Object.fromEntries(
-      Object.entries(flagSchema).map(([name, entry]) => [name, entry.example]),
-    ),
-    null,
-    2,
+  const templateObj: Record<string, unknown> = Object.fromEntries(
+    Object.entries(flagSchema).map(([name, entry]) => [name, entry.example]),
   );
+  if (promptHash) {
+    // Make the __prompt_hash field the first key the LLM sees in the
+    // template so it's harder to drop accidentally.
+    templateObj[PROMPT_HASH_FIELD] = promptHash;
+  }
+  const responseTemplate = JSON.stringify(templateObj, null, 2);
+
+  const promptHashLine = promptHash
+    ? `\n<!-- prompt-hash: ${promptHash} -->\n`
+    : "";
+
+  const promptHashRule = promptHash
+    ? `\n7. **Include \`"${PROMPT_HASH_FIELD}": "${promptHash}"\`** in your JSON output exactly as shown. The engine uses this to detect stale extractions when the source files change.`
+    : "";
 
   const ruleSummary = rules
     .map((r) => `- \`${r.id}\` (priority ${r.priority}) — ${r.description}`)
@@ -51,8 +62,7 @@ export function buildExtractionPrompt(input: BuildPromptInput): string {
   // markdown headers as redundancy (GPT/Gemini-friendly). Opening an
   // `<output>` tag at the end is a forcing function: the next token the
   // model emits has to look like the start of valid JSON.
-  return `# Extraction request — ${targetLabel}
-
+  return `# Extraction request — ${targetLabel}${promptHashLine}
 <role>
 You are an evidence extractor for a deterministic rule engine — not a fact-checker, not an assistant, not a reviewer. Your only job is to read the source material in \`<source>\` and emit structured flags in \`<output>\`.
 
@@ -65,7 +75,7 @@ A separate engine consumes your flags and produces a verdict. If you add interpr
 3. **Do NOT include any of these fields:** ${FORBIDDEN_FIELDS.map((f) => `\`${f}\``).join(", ")}. They are verdict-shaped; the engine produces the verdict, not you.
 4. **Omit any flag you cannot determine** from the source. Do not guess. A missing flag is correct behaviour — the engine surfaces it as "flag missing in extraction" and the rule that needed it does not fire.
 5. Each flag value must match the declared type. Booleans are \`true\`/\`false\` not \`"true"\`/\`"false"\`.
-6. If you genuinely cannot extract anything (source is empty or unrelated), respond with \`<output>{}</output>\`.
+6. If you genuinely cannot extract anything (source is empty or unrelated), respond with \`<output>{}</output>\`.${promptHashRule}
 </rules>
 
 <flag_schema>
