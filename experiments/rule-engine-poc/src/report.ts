@@ -17,6 +17,7 @@ import { evaluate } from "./engine.js";
 import { renderHtmlReport } from "./html-report.js";
 import { openInBrowser } from "./open-browser.js";
 import { validateExtraction } from "./validate.js";
+import { loadActionGlossary, type ActionGlossary } from "./action-glossary.js";
 import type { Target } from "./config.js";
 import type { Verdict } from "./types.js";
 
@@ -27,6 +28,21 @@ const skipValidate = takeFlag(remaining, "--skip-validate");
 
 const ctx = loadCliBaseContext(configPath);
 mkdirSync(ctx.config.reportsDirPath, { recursive: true });
+
+// Action glossary is optional: load when configured, tolerate absence
+// or load failure with a stderr warning so the renderer falls back to
+// slug-only rendering (research/18).
+let actionGlossary: ActionGlossary | undefined;
+if (ctx.config.actionGlossaryPath) {
+  try {
+    actionGlossary = loadActionGlossary(ctx.config.actionGlossaryPath);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(
+      `[report] WARNING: could not load action glossary at ${ctx.config.actionGlossaryPath}: ${msg}. Falling back to slug-only rendering.`,
+    );
+  }
+}
 
 const targets = selectTargets(ctx.config, targetFilter);
 
@@ -79,6 +95,8 @@ for (const target of targets) {
     flags,
     generatedAt: new Date().toISOString(),
     promptHash: expectedPromptHash,
+    actionGlossary,
+    validationStatus: skipValidate ? "skipped" : "validated",
   });
   const reportPath = join(ctx.config.reportsDirPath, `${target.id}.html`);
   writeFileSync(reportPath, html, "utf8");

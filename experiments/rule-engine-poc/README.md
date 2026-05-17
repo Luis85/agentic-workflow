@@ -47,7 +47,7 @@ A feature folder's verdict becomes a function of named flags and named rules; no
 ```bash
 cd experiments/rule-engine-poc
 npm install
-npm test                          # 100+ tests in <2s
+npm test                          # 123 tests in <10s
 ```
 
 ### Run the workflow against a real feature
@@ -96,6 +96,7 @@ npm run demo:html:all         # one HTML report per fixture into reports/
 | `rule-engine.config.json` | Targets + paths + directory layout |
 | `rules/quality-gates.yaml` | Definition-of-Done-as-rules |
 | `rules/flag-schema.yaml` | Documentation of every flag (type, description, example) |
+| `rules/action-glossary.yaml` | Render-only sidecar: maps each action slug to a human imperative sentence + optional urgency/category |
 | `src/types.ts` | Data contracts |
 | `src/hash.ts` | Canonical JSON + SHA-256 — the foundation of replayability |
 | `src/engine.ts` | Deterministic evaluation: severity-first verdict, weighted tally, audit trail |
@@ -110,10 +111,11 @@ npm run demo:html:all         # one HTML report per fixture into reports/
 | `src/plan.ts` | `npm run plan` — generates prompts |
 | `src/report.ts` | `npm run report` — validates (unless `--skip-validate`), runs engine, renders HTML, opens browser |
 | `src/cli.ts` | Single-shot escape hatch for fixture-based testing |
-| `src/html-report.ts` | Self-contained HTML renderer (inline CSS, no JS) |
+| `src/html-report.ts` | Self-contained HTML renderer (inline CSS, no JS) — system-identity header, verdict banner + tier glossary, what-fired section, audit trail (non-matched rules collapsed), reproduce block |
+| `src/action-glossary.ts` | Loader for `rules/action-glossary.yaml`; coverage diff (undocumented / unused slugs). Render-only — never touched by the engine |
 | `src/open-browser.ts` | Best-effort `xdg-open` / `open` / `start` |
 | `fixtures/*.json` | Mock extractions for the single-shot demos |
-| `test/*.test.ts` | 100+ tests across engine, loader, hash, config, schema, context, prompt-builder, prompt-hash, validate |
+| `test/*.test.ts` | 123 tests across engine, loader, hash, config, schema, context, prompt-builder, prompt-hash, validate, action glossary, report flow |
 | `docs/*.md` | Architecture, DSL reference, audit trail, workflow, extension guide, OODA integration |
 | `research/*.md` | 16 research artifacts spanning technical landscape, regulatory, positioning, design alternatives, risks, independent review, workflow risks, plan/report architecture, user flow, prompt patterns, adoption revisit, re-review at HEAD, strategy v2, new failure modes, CI operations, JTBD switch interviews |
 
