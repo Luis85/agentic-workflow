@@ -92,6 +92,16 @@ function validate(raw: unknown, file: string): RawConfig {
     if (typeof tr.id !== "string" || tr.id.length === 0) {
       throw new Error(`Config ${file} target #${i} missing string 'id'`);
     }
+    // Target id is interpolated into file paths (prompts/<id>.md,
+    // extractions/<id>.json, reports/<id>.html). Restrict it to a safe
+    // filename slug so traversal segments or path separators can't
+    // escape the workspace.
+    if (!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(tr.id)) {
+      throw new Error(
+        `Config ${file} target id '${tr.id}' must match /^[A-Za-z0-9][A-Za-z0-9_-]*$/ ` +
+          `(safe filename slug: letters, digits, hyphen, underscore; first char alphanumeric)`,
+      );
+    }
     if (seen.has(tr.id)) {
       throw new Error(`Config ${file} has duplicate target id '${tr.id}'`);
     }

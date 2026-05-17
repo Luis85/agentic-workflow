@@ -44,7 +44,7 @@ export function collectFiles(
   return collected.map((f) => {
     const truncated = f.bytes > maxBytes;
     const content = truncated
-      ? f.content.slice(0, maxBytes) + TRUNCATION_NOTE
+      ? truncateToBytes(f.content, maxBytes) + TRUNCATION_NOTE
       : f.content;
     return {
       ...f,
@@ -53,6 +53,22 @@ export function collectFiles(
       relativePath: relative(options.baseDir, f.absolutePath),
     };
   });
+}
+
+// Truncate a string to at most `maxBytes` of its UTF-8 encoding, ending
+// on a codepoint boundary. Previously we called `.slice(0, maxBytes)`
+// which counts UTF-16 code units, so a CJK / emoji-heavy file could
+// emit a prompt block far larger than the advertised cap.
+export function truncateToBytes(s: string, maxBytes: number): string {
+  const buf = Buffer.from(s, "utf8");
+  if (buf.byteLength <= maxBytes) return s;
+  // Walk back from `maxBytes` until we land on a codepoint start byte.
+  // In UTF-8, continuation bytes have the high two bits 10xxxxxx.
+  let cut = maxBytes;
+  while (cut > 0 && (buf[cut]! & 0xc0) === 0x80) {
+    cut--;
+  }
+  return buf.subarray(0, cut).toString("utf8");
 }
 
 function walk(

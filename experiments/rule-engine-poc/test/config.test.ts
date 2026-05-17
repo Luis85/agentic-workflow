@@ -44,6 +44,33 @@ describe("loadConfig", () => {
     expect(() => loadConfig(file)).toThrow(/duplicate target id 'alpha'/);
   });
 
+  it("rejects target ids with path separators", () => {
+    const file = writeTempConfig({
+      ...validBody,
+      targets: [{ id: "../escape", label: "x", paths: ["a"] }],
+    });
+    expect(() => loadConfig(file)).toThrow(/safe filename slug/);
+  });
+
+  it("rejects target ids starting with non-alphanumeric", () => {
+    const file = writeTempConfig({
+      ...validBody,
+      targets: [{ id: "-leading-dash", label: "x", paths: ["a"] }],
+    });
+    expect(() => loadConfig(file)).toThrow(/safe filename slug/);
+  });
+
+  it("accepts kebab-case and snake_case target ids", () => {
+    const file = writeTempConfig({
+      ...validBody,
+      targets: [
+        { id: "kebab-case", label: "k", paths: ["a"] },
+        { id: "snake_case", label: "s", paths: ["a"] },
+      ],
+    });
+    expect(() => loadConfig(file)).not.toThrow();
+  });
+
   it("rejects targets with empty paths", () => {
     const file = writeTempConfig({
       ...validBody,
