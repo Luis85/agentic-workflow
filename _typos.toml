@@ -28,6 +28,10 @@ AGS = "AGS"          # agentic security checklist item prefix
 
 # Tool / library names
 wrk = "wrk"          # HTTP load-testing tool
+HAX = "HAX"          # Microsoft Human-AI Experience Toolkit (proper noun)
+
+# Researcher surnames cited in docs (real authors of cited works)
+Collisson = "Collisson"  # Penny Collisson, co-author of Microsoft Guidelines for Human-AI Interaction
 
 # Intentional non-words used in prose
 mis = "mis"          # used in compound forms ("mis-typed")
