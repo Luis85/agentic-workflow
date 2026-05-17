@@ -3,125 +3,44 @@
 // engine, render HTML, optionally open in the browser. Per-target HTML
 // is written to config.reportsDir.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { loadConfig, findTarget } from "./config.js";
-import { collectFiles } from "./context.js";
+import {
+  loadCliBaseContext,
+  loadExtractionForTarget,
+  logExtractionError,
+  parseStandardArgs,
+  selectTargets,
+  takeFlag,
+} from "./cli-shared.js";
 import { evaluate } from "./engine.js";
-import { loadFlagSchema } from "./flag-schema.js";
-import { loadRulesFromFile } from "./loader.js";
 import { renderHtmlReport } from "./html-report.js";
 import { openInBrowser } from "./open-browser.js";
-import { computePromptHash } from "./prompt-hash.js";
 import { validateExtraction } from "./validate.js";
-import type { ExtractionFlags, Verdict } from "./types.js";
 import type { Target } from "./config.js";
-
-function takeOpt(argv: string[], flag: string): string | undefined {
-  const i = argv.indexOf(flag);
-  if (i === -1) return undefined;
-  const v = argv[i + 1];
-  argv.splice(i, 2);
-  return v;
-}
-function takeFlag(argv: string[], flag: string): boolean {
-  const i = argv.indexOf(flag);
-  if (i === -1) return false;
-  argv.splice(i, 1);
-  return true;
-}
+import type { Verdict } from "./types.js";
 
 const argv = process.argv.slice(2);
-const configPath = takeOpt(argv, "--config") ?? "rule-engine.config.json";
-const onlyTarget = takeOpt(argv, "--target");
-const noOpen = takeFlag(argv, "--no-open");
-const quiet = takeFlag(argv, "--quiet");
+const { configPath, targetFilter, quiet, remaining } = parseStandardArgs(argv);
+const noOpen = takeFlag(remaining, "--no-open");
+const skipValidate = takeFlag(remaining, "--skip-validate");
 
-const skipValidate = takeFlag(argv, "--skip-validate");
+const ctx = loadCliBaseContext(configPath);
+mkdirSync(ctx.config.reportsDirPath, { recursive: true });
 
-const config = loadConfig(configPath);
-const rules = loadRulesFromFile(config.rulesPath);
-const schema = loadFlagSchema(config.flagSchemaPath);
-
-mkdirSync(config.reportsDirPath, { recursive: true });
-
-const targets: Target[] = onlyTarget
-  ? [findTarget(config, onlyTarget)]
-  : config.targets;
+const targets = selectTargets(ctx.config, targetFilter);
 
 let worstExitCode = 0;
 const summary: { target: Target; verdict: Verdict; reportPath: string }[] = [];
 
 for (const target of targets) {
-  const extractionPath = join(config.extractionsDirPath, `${target.id}.json`);
-  if (!existsSync(extractionPath)) {
-    console.error(
-      `[report] missing extraction for '${target.id}': ${relative(config.configDir, extractionPath)}`,
-    );
-    console.error(
-      `         run: npm run plan -- --target ${target.id}  (paste the prompt into your AI tool, save the JSON here)`,
-    );
+  const loaded = loadExtractionForTarget(target, ctx);
+  if (loaded.kind !== "ok") {
+    logExtractionError("report", loaded, ctx.config.configDir);
     worstExitCode = Math.max(worstExitCode, 2);
     continue;
   }
-
-  let flags: ExtractionFlags;
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(extractionPath, "utf8"));
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      console.error(
-        `[report] extraction ${extractionPath} must be a JSON object (got ${parsed === null ? "null" : Array.isArray(parsed) ? "array" : typeof parsed})`,
-      );
-      worstExitCode = Math.max(worstExitCode, 2);
-      continue;
-    }
-    flags = parsed as ExtractionFlags;
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    console.error(`[report] invalid JSON in ${extractionPath}: ${msg}`);
-    worstExitCode = Math.max(worstExitCode, 2);
-    continue;
-  }
-
-  // Recompute the prompt hash from CURRENT source + rules + schema.
-  // Trusting only the sidecar (`prompts/<id>.hash.txt`) would let an
-  // operator under deadline pressure paste the sidecar value into the
-  // extraction's __prompt_hash to bypass staleness detection — the
-  // sidecar is plain text. Recomputing means a real source-file change
-  // always invalidates the extraction. Critic research/14 flagged this
-  // as the highest-leverage fix in the post-validate workflow.
-  //
-  // Binding trigger = presence of `prompts/<id>.md` (the prompt file),
-  // NOT the diagnostic sidecar. An operator who deletes the sidecar
-  // must NOT thereby disable the staleness check (research/12 S2-2).
-  // Single-shot / fixture flows that bypass the plan step have no
-  // prompt file, so they keep the legacy no-binding behaviour.
-  const promptPath = join(config.promptsDirPath, `${target.id}.md`);
-  const promptFileExists = existsSync(promptPath);
-  let expectedPromptHash: string | undefined;
-  if (promptFileExists) {
-    try {
-      const files = collectFiles(target.paths, { baseDir: config.configDir });
-      expectedPromptHash = computePromptHash({
-        targetId: target.id,
-        files,
-        rules,
-        flagSchema: schema,
-      });
-    } catch (err) {
-      // Fail closed (Codex round 9 P1). If we can't recompute the prompt
-      // hash but the prompt file exists, silently rendering would let a
-      // stale extraction sneak through after source drift. Surface the
-      // failure and skip the target rather than downgrade integrity.
-      const msg = err instanceof Error ? err.message : String(err);
-      console.error(
-        `[report] ${target.id}: prompt file exists but source files are unreadable (${msg}). ` +
-          `Cannot verify the extraction is not stale. Restore the sources or re-run 'npm run plan'.`,
-      );
-      worstExitCode = Math.max(worstExitCode, 2);
-      continue;
-    }
-  }
+  const { flags, extractionPath, expectedPromptHash } = loaded;
 
   if (skipValidate) {
     console.error(
@@ -130,7 +49,7 @@ for (const target of targets) {
   }
 
   if (!skipValidate) {
-    const v = validateExtraction(flags as Record<string, unknown>, schema, {
+    const v = validateExtraction(flags as Record<string, unknown>, ctx.schema, {
       expectedPromptHash,
     });
     if (!v.ok) {
@@ -153,21 +72,21 @@ for (const target of targets) {
     }
   }
 
-  const result = evaluate(rules, flags);
+  const result = evaluate(ctx.rules, flags);
   const html = renderHtmlReport(result, {
-    rulesPath: relative(config.configDir, config.rulesPath),
-    flagsPath: relative(config.configDir, extractionPath),
+    rulesPath: relative(ctx.config.configDir, ctx.config.rulesPath),
+    flagsPath: relative(ctx.config.configDir, extractionPath),
     flags,
     generatedAt: new Date().toISOString(),
     promptHash: expectedPromptHash,
   });
-  const reportPath = join(config.reportsDirPath, `${target.id}.html`);
+  const reportPath = join(ctx.config.reportsDirPath, `${target.id}.html`);
   writeFileSync(reportPath, html, "utf8");
   summary.push({ target, verdict: result.verdict, reportPath });
 
   if (!quiet) {
     console.log(
-      `[report] ${target.id}: ${result.verdict.toUpperCase()} -> ${relative(config.configDir, reportPath)}`,
+      `[report] ${target.id}: ${result.verdict.toUpperCase()} -> ${relative(ctx.config.configDir, reportPath)}`,
     );
   }
   if (result.verdict === "blocked") {
@@ -185,14 +104,14 @@ if (!quiet && summary.length > 0) {
 
 // Best-effort browser open. Only opens the first report when multiple
 // targets are present; rest are linked from console paths.
-if (config.openBrowser && !noOpen && summary.length > 0) {
+if (ctx.config.openBrowser && !noOpen && summary.length > 0) {
   const first = resolve(summary[0]!.reportPath);
   const ok = await openInBrowser(first);
   if (!quiet) {
     console.log("");
     console.log(
       ok
-        ? `[report] opened ${relative(config.configDir, first)} in default browser (best-effort)`
+        ? `[report] opened ${relative(ctx.config.configDir, first)} in default browser (best-effort)`
         : `[report] could not spawn a browser; open manually: file://${first}`,
     );
   }

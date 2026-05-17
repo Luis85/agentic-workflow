@@ -5,29 +5,20 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { loadConfig, findTarget } from "./config.js";
+import {
+  loadCliBaseContext,
+  parseStandardArgs,
+  selectTargets,
+} from "./cli-shared.js";
 import { collectFiles } from "./context.js";
-import { diffSchemaCoverage, loadFlagSchema } from "./flag-schema.js";
-import { loadRulesFromFile } from "./loader.js";
+import { diffSchemaCoverage } from "./flag-schema.js";
 import { buildExtractionPrompt } from "./prompt-builder.js";
 import { computePromptHash, hashSidecarPath } from "./prompt-hash.js";
-import type { Target } from "./config.js";
 
-function takeOpt(argv: string[], flag: string): string | undefined {
-  const i = argv.indexOf(flag);
-  if (i === -1) return undefined;
-  const v = argv[i + 1];
-  argv.splice(i, 2);
-  return v;
-}
+const { configPath, targetFilter } = parseStandardArgs(process.argv.slice(2));
 
-const argv = process.argv.slice(2);
-const configPath = takeOpt(argv, "--config") ?? "rule-engine.config.json";
-const onlyTarget = takeOpt(argv, "--target");
-
-const config = loadConfig(configPath);
-const rules = loadRulesFromFile(config.rulesPath);
-const schema = loadFlagSchema(config.flagSchemaPath);
+const ctx = loadCliBaseContext(configPath);
+const { config, rules, schema } = ctx;
 
 // Collect every flag referenced by rules so we can warn on schema drift.
 const ruleFlags = new Set<string>();
@@ -50,9 +41,7 @@ if (coverage.unused.length > 0) {
 
 mkdirSync(config.promptsDirPath, { recursive: true });
 
-const targets: Target[] = onlyTarget
-  ? [findTarget(config, onlyTarget)]
-  : config.targets;
+const targets = selectTargets(config, targetFilter);
 
 for (const target of targets) {
   const files = collectFiles(target.paths, { baseDir: config.configDir });
