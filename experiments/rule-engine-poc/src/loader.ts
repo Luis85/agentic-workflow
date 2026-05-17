@@ -65,9 +65,18 @@ function validate(
   }
   for (const group of ["all", "any", "not"] as const) {
     const value = rule.when[group];
-    if (value !== undefined && !Array.isArray(value)) {
+    if (value === undefined) continue;
+    if (!Array.isArray(value)) {
       throw new Error(
         `Rule '${rule.id}' has non-array 'when.${group}' (got ${typeof value})`,
+      );
+    }
+    if (value.length === 0) {
+      // Empty `all` is vacuously true, empty `any` is vacuously false,
+      // empty `not` is vacuously true — all surprising. Force the
+      // author to express intent explicitly by omitting the group.
+      throw new Error(
+        `Rule '${rule.id}' has empty 'when.${group}' — omit the group instead`,
       );
     }
   }

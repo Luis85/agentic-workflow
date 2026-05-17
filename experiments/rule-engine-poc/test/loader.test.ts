@@ -99,6 +99,44 @@ describe("loader", () => {
     ).toThrow(/non-array 'when\.any'/);
   });
 
+  it("rejects rules with an empty when.any", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    any: []
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "empty-any",
+      ),
+    ).toThrow(/empty 'when\.any'/);
+  });
+
+  it("rejects rules with an empty when.all", () => {
+    expect(() =>
+      loadRulesFromString(
+        `
+- id: r1
+  priority: 1
+  description: x
+  when:
+    all: []
+  then:
+    verdict: blocked
+    weight: 1
+    actions: []
+`,
+        "empty-all",
+      ),
+    ).toThrow(/empty 'when\.all'/);
+  });
+
   it("rejects rules with a non-array when.all", () => {
     expect(() =>
       loadRulesFromString(

@@ -12,7 +12,9 @@ import type {
   WhenClause,
 } from "./types.js";
 
-export const ENGINE_VERSION = "0.1.0";
+// Bump on any change to evaluation semantics (operator interaction,
+// conflict resolution, audit-trail shape) — see docs/extending.md.
+export const ENGINE_VERSION = "0.2.0";
 
 // Severity ordering: a higher-severity verdict wins over a lower-severity one,
 // regardless of weight. Weight only breaks ties within a tier and informs
@@ -41,12 +43,29 @@ function evaluateCondition(
   const present = Object.prototype.hasOwnProperty.call(flags, c.flag);
   const observed: FlagValue | undefined = present ? flags[c.flag] : undefined;
 
+  const hasValueOp =
+    c.eq !== undefined ||
+    c.ne !== undefined ||
+    c.gt !== undefined ||
+    c.lt !== undefined ||
+    c.in !== undefined ||
+    c.regex !== undefined;
+
+  let matched = true;
+
+  // `exists` participates in the AND-chain rather than short-circuiting,
+  // so `exists: true` combined with e.g. `eq: 5` correctly requires both.
   if (c.exists !== undefined) {
-    const matched = present === c.exists;
-    return { condition: c, matched, observed };
+    matched = matched && present === c.exists;
+    // `exists: false` means "the user asserts this flag is absent" —
+    // value-ops cannot apply to an absent flag, so skip the missing-flag
+    // reason and value-op evaluation in that case.
+    if (c.exists === false) {
+      return { condition: c, matched, observed };
+    }
   }
 
-  if (!present) {
+  if (hasValueOp && !present) {
     return {
       condition: c,
       matched: false,
@@ -55,7 +74,6 @@ function evaluateCondition(
     };
   }
 
-  let matched = true;
   if (c.eq !== undefined) matched = matched && deepEqual(observed, c.eq);
   if (c.ne !== undefined) matched = matched && !deepEqual(observed, c.ne);
   if (c.gt !== undefined) {

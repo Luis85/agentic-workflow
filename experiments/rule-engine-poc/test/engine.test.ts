@@ -170,6 +170,60 @@ describe("reproducibility (North Star)", () => {
   });
 });
 
+describe("exists operator interaction", () => {
+  // `exists` participates in the AND-chain rather than short-circuiting.
+  const r = loadRulesFromString(
+    `
+- id: presence-and-value
+  description: flag must exist AND equal 5
+  priority: 10
+  when:
+    all:
+      - flag: count
+        exists: true
+        eq: 5
+  then:
+    verdict: needs-attention
+    weight: 10
+    actions: [check]
+`,
+    "exists-and-eq",
+  );
+
+  it("requires both exists:true AND the value operator to match", () => {
+    expect(evaluate(r, { count: 5 }).verdict).toBe("needs-attention");
+  });
+
+  it("rejects when flag exists but value does not match", () => {
+    expect(evaluate(r, { count: 6 }).verdict).toBe("unknown");
+  });
+
+  it("rejects when flag does not exist", () => {
+    expect(evaluate(r, {}).verdict).toBe("unknown");
+  });
+
+  it("exists:false with no value op matches absent flag", () => {
+    const r2 = loadRulesFromString(
+      `
+- id: absent-only
+  description: flag must be absent
+  priority: 10
+  when:
+    all:
+      - flag: ghost
+        exists: false
+  then:
+    verdict: needs-attention
+    weight: 10
+    actions: [a]
+`,
+      "exists-false",
+    );
+    expect(evaluate(r2, {}).verdict).toBe("needs-attention");
+    expect(evaluate(r2, { ghost: "boo" }).verdict).toBe("unknown");
+  });
+});
+
 describe("when-clause operators", () => {
   it("matches 'any' when at least one condition matches", () => {
     const r = loadRulesFromString(
