@@ -33,7 +33,7 @@ flowchart TD
     Or --> DS[DecisionSet<br/>block in decisions.md]:::artifact
     DS -->|contains| D[Decision rows]:::artifact
     DS -->|contains| HA[HumanApproval<br/>act-gate record]:::artifact
-    HA --> AS[ActionSpec optional<br/>actions slash a-id-spec.md]:::artifact
+    HA --> AS[ActionSpec optional<br/>actions slash a-id.spec.md]:::artifact
     HA --> AL[ActionLog<br/>actions slash a-id.md]:::artifact
     AL --> Rev[Review<br/>reviews slash iso.md]:::artifact
 
@@ -197,7 +197,7 @@ Documented in dependency order. Each entry follows the same shape: purpose, live
 ### 11. ActionSpec
 
 - **Purpose** — Pre-execution specification for one approved action. The actor follows it verbatim and records deviations in the corresponding ActionLog. Optional but recommended for any non-trivial or irreversible action.
-- **Lives at** — `goals/<slug>/actions/iter-<n>/<a-id>-spec.md` (or co-located with the ActionLog at adopter discretion). Namespaced under `iter-<n>/` so recurring goals with repeating action ids do not overwrite prior-iteration specs.
+- **Lives at** — `goals/<slug>/actions/iter-<n>/<a-id>.spec.md` (or co-located with the ActionLog at adopter discretion). Namespaced under `iter-<n>/` so recurring goals with repeating action ids do not overwrite prior-iteration specs.
 - **Owned by** — Written verbatim from the approved Decision by the actor at dispatch (or by the `decide` skill when it scaffolds specs ahead of Act).
 - **Shape** — Frontmatter (`goal_slug`, `iteration`, `action_id`, `reversible`) + body sections `## Goal Of Action`, `## Steps` (ordered, verb + object), `## Expected Outcome`, `## Rollback Plan` (required when `reversible: N`), `## Verification`. Template: [`templates/action-spec-template.md`](../templates/action-spec-template.md).
 - **Transitions** — Written once per action. Never edited after Act starts — deviations land in the ActionLog instead.
