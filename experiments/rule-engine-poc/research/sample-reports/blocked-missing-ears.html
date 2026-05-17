@@ -28,6 +28,8 @@
     h1 { font-size: 24px; margin: 0 0 4px; }
     h2 { font-size: 18px; margin: 32px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
     h3 { font-size: 15px; margin: 4px 0; }
+    .system-identity { margin: 6px 0 12px; font-size: 13px; color: var(--muted); }
+    .system-identity .ts { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
     .verdict-card {
       background: var(--accent-bg);
       border-left: 6px solid var(--accent);
@@ -39,11 +41,20 @@
     .verdict-card .label { text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; font-weight: 600; opacity: 0.7; }
     .verdict-card .value { font-size: 28px; font-weight: 700; margin: 2px 0 0; }
     .verdict-card .stats { margin: 8px 0 0; font-size: 13px; }
+    .banner {
+      padding: 10px 14px; border-radius: 4px; margin: 12px 0; font-size: 13px;
+      border-left: 4px solid var(--border); background: var(--code-bg);
+    }
+    .banner--missing { background: #fff4e0; border-left-color: #d18900; color: #6c4400; }
+    .banner--skip { background: #fdecea; border-left-color: #d8281b; color: #7a160d; }
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 16px;
       margin-top: 16px;
+    }
+    @media (max-width: 540px) {
+      .summary-grid { grid-template-columns: 1fr; }
     }
     table { border-collapse: collapse; width: 100%; font-size: 13px; }
     th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
@@ -51,11 +62,21 @@
     td.num { text-align: right; font-variant-numeric: tabular-nums; }
     ul.actions { padding-left: 20px; margin: 0; }
     ul.actions li { margin: 4px 0; }
+    .action-slug { font-size: 0.82em; color: var(--muted); margin-left: 4px; }
+    .action-sentence { }
     .muted { color: var(--muted); }
     .rule { border: 1px solid var(--border); border-left: 4px solid var(--border); border-radius: 4px; padding: 14px 16px; margin: 10px 0; }
     .rule--matched { border-left-color: var(--accent); background: #fcfcfb; }
     .rule--skipped { opacity: 0.78; }
     .rule header { display: block; }
+    .rule-collapsed { margin: 6px 0; }
+    .rule-collapsed > summary {
+      cursor: pointer; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px;
+      background: #fafbfc; font-size: 13px;
+    }
+    .rule-collapsed > summary::marker { color: var(--muted); }
+    .rule-collapsed[open] > summary { background: var(--code-bg); }
+    .rule-collapsed .rule { margin-top: 6px; }
     .status-pill {
       display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
       padding: 2px 6px; border-radius: 3px; background: var(--code-bg); color: var(--muted); margin-bottom: 4px;
@@ -78,83 +99,83 @@
     }
     .cond--ok::before { content: "[+]"; color: #1f8a4c; }
     .cond--miss::before { content: "[-]"; color: #d8281b; }
+    .cond--miss { background: #fdecea; border-radius: 3px; padding-right: 6px; }
     .cond--missing::before { content: "[?]"; color: #d18900; }
     .cond--missing { color: #d18900; background: #fff4e0; border-radius: 3px; padding-right: 6px; }
     .reason { color: var(--muted); font-style: italic; }
     .contribution { font-size: 13px; margin: 10px 0 0; padding: 8px 10px; background: var(--accent-bg); border-radius: 3px; color: var(--accent-fg); }
     .provenance { font-size: 12px; color: var(--muted); }
     .provenance code { word-break: break-all; }
+    .provenance-preamble { font-size: 13px; color: var(--fg); margin: 6px 0 12px; }
+    .reproduce { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; margin: 12px 0; }
+    .reproduce p { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+    .reproduce pre { margin: 0; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+    .legend { margin: 12px 0; font-size: 13px; }
+    .legend summary { cursor: pointer; font-weight: 500; }
+    .legend dl { margin: 8px 0 0; }
+    .legend dt { font-weight: 600; margin-top: 6px; }
+    .legend dd { margin: 0 0 4px 12px; color: var(--muted); }
     footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
     <h1>Rule engine report</h1>
-    <p class="muted">Deterministic verdict from extracted flags &mdash; "LLM extracts, rules decide".</p>
+    <p class="system-identity">
+      Rule engine POC v0.2.0 &mdash; deterministic verdict from extracted flags. LLM produces the flags; this engine produces the verdict and audit trail.<br>
+      Generated <span class="ts">2026-05-17T13:12:45.354Z</span>.
+    </p>
   </header>
 
+  
+
   <section class="verdict-card" aria-label="verdict">
-    <div class="label">Verdict</div>
+    <div class="label">Verdict.</div>
     <div class="value">Blocked</div>
-    <p class="stats">1 of 21 rules matched &middot; 1 suggested action</p>
+    <p class="stats">1 rule fired &middot; 1 action to take</p>
   </section>
+
+  <div class="banner banner--missing" role="note"><strong>14</strong> rules could not be evaluated because the LLM did not supply <code>testing_ears_test_coverage</code>, <code>design_irreversible_have_adrs</code>, <code>implementation_lint_clean</code>, <code>implementation_types_clean</code>, <code>implementation_unit_tests_pass</code>, <code>review_traceability_complete</code>, <code>spec_each_item_traces_to_requirement</code>, <code>brand_review_required</code>, <code>brand_review_passed</code>, <code>idea_problem_statement_present</code>, <code>testing_critical_paths_covered</code>, <code>design_risks_have_mitigations</code>, <code>idea_scope_bounded</code>, <code>idea_target_users_named</code>.</div>
+
+  <details class="legend" aria-label="legend">
+    <summary>Verdict tiers and audit-trail glyphs.</summary>
+    <dl>
+      <dt>Blocked</dt><dd>At least one high-severity rule fired. Do not progress until the listed actions are taken.</dd>
+      <dt>Needs attention</dt><dd>Medium-severity signals fired. Progress is possible but the reviewer should weigh the listed actions.</dd>
+      <dt>Ready to progress</dt><dd>All gating rules cleared. The stage may advance.</dd>
+      <dt>Unknown</dt><dd>No rule fired with non-zero weight. Usually means the extraction was insufficient to decide.</dd>
+      <dt><code>[+]</code></dt><dd>Condition matched against the extracted flags.</dd>
+      <dt><code>[-]</code></dt><dd>Condition did not match (value was supplied but disagreed).</dd>
+      <dt><code>[?]</code></dt><dd>Condition could not be evaluated because the flag was missing from the extraction.</dd>
+    </dl>
+  </details>
 
   <div class="summary-grid">
     <section aria-label="weighted tally">
-      <h2>Weighted tally</h2>
+      <h2>Weighted tally.</h2>
       <table>
         <thead><tr><th>Verdict tier</th><th class="num">Weight</th></tr></thead>
         <tbody><tr><th scope="row">Blocked</th><td class="num">100</td></tr><tr><th scope="row">Needs attention</th><td class="num">0</td></tr><tr><th scope="row">Ready to progress</th><td class="num">0</td></tr><tr><th scope="row">Unknown</th><td class="num">0</td></tr></tbody>
       </table>
     </section>
 
-    <section aria-label="suggested actions">
-      <h2>Suggested actions</h2>
+    <section aria-label="actions to take">
+      <h2>Take these actions.</h2>
       <ul class="actions"><li><code>rewrite-non-ears-requirements</code></li></ul>
     </section>
   </div>
 
   <section aria-label="extraction flags">
-    <h2>Extraction flags <span class="muted" style="font-size:13px; font-weight:400;">(input from the Orient quadrant)</span></h2>
+    <h2>Extraction flags. <span class="muted" style="font-size:13px; font-weight:400;">(input from the Orient quadrant)</span></h2>
     <table>
       <thead><tr><th>Flag</th><th>Value</th></tr></thead>
       <tbody><tr><th scope="row"><code>blockers_count</code></th><td><code>0</code></td></tr><tr><th scope="row"><code>current_stage</code></th><td><code>&quot;requirements&quot;</code></td></tr><tr><th scope="row"><code>feature_slug</code></th><td><code>&quot;auth-refresh&quot;</code></td></tr><tr><th scope="row"><code>open_clarifications_count</code></th><td><code>0</code></td></tr><tr><th scope="row"><code>requirements_acceptance_criteria_testable</code></th><td><code>true</code></td></tr><tr><th scope="row"><code>requirements_ears_coverage</code></th><td><code>0.6</code></td></tr><tr><th scope="row"><code>requirements_have_stable_ids</code></th><td><code>true</code></td></tr><tr><th scope="row"><code>s1_findings_count</code></th><td><code>0</code></td></tr><tr><th scope="row"><code>s2_findings_count</code></th><td><code>0</code></td></tr><tr><th scope="row"><code>s3_findings_count</code></th><td><code>1</code></td></tr></tbody>
     </table>
   </section>
 
-  <section aria-label="audit trail">
-    <h2>Audit trail <span class="muted" style="font-size:13px; font-weight:400;">(deterministic order: priority desc, id asc)</span></h2>
+  <section aria-label="what fired">
+    <h2>What fired.</h2>
     
-<article class="rule rule--skipped">
-  <header>
-    <span class="status-pill">did not match</span>
-    <h3><code>any-s1-finding-blocks</code></h3>
-    <p class="rule-desc">Any S1 (critical) finding blocks all progression.</p>
-    <p class="meta">
-      <span class="badge">priority: 200</span>
-      <span class="badge">stage: any</span>
-      <span class="badge badge--tag">severity</span> <span class="badge badge--tag">gate</span>
-      <span class="badge badge--hash" title="content hash of the rule">e8ff14765412</span>
-    </p>
-  </header>
-  <ul class="conditions"><li class="cond cond--miss"><code>s1_findings_count</code> gt=0 &rarr; observed=<code>0</code></li></ul>
-  
-</article>
-<article class="rule rule--skipped">
-  <header>
-    <span class="status-pill">did not match</span>
-    <h3><code>any-s2-finding-needs-attention</code></h3>
-    <p class="rule-desc">S2 (high) finding requires attention this sprint.</p>
-    <p class="meta">
-      <span class="badge">priority: 100</span>
-      <span class="badge">stage: any</span>
-      <span class="badge badge--tag">severity</span>
-      <span class="badge badge--hash" title="content hash of the rule">35db2ac7fc96</span>
-    </p>
-  </header>
-  <ul class="conditions"><li class="cond cond--miss"><code>s2_findings_count</code> gt=0 &rarr; observed=<code>0</code></li></ul>
-  
-</article>
 <article class="rule rule--matched">
   <header>
     <span class="status-pill">MATCHED</span>
@@ -170,6 +191,57 @@
   <ul class="conditions"><li class="cond cond--ok"><code>current_stage</code> in=[&quot;requirements&quot;,&quot;design&quot;,&quot;specification&quot;,&quot;tasks&quot;,&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--ok"><code>requirements_ears_coverage</code> lt=1 &rarr; observed=<code>0.6</code></li></ul>
   <p class="contribution">Contributes <strong>Blocked</strong> with weight <strong>100</strong>. Actions: <code>rewrite-non-ears-requirements</code>.</p>
 </article>
+  </section>
+
+  <section aria-label="audit trail">
+    <h2>Audit trail. <span class="muted" style="font-size:13px; font-weight:400;">(deterministic order: priority desc, id asc)</span></h2>
+    
+<article class="rule rule--matched">
+  <header>
+    <span class="status-pill">MATCHED</span>
+    <h3><code>req-ears-mandatory</code></h3>
+    <p class="rule-desc">All functional requirements must use EARS notation.</p>
+    <p class="meta">
+      <span class="badge">priority: 100</span>
+      <span class="badge">stage: requirements</span>
+      <span class="badge badge--tag">dod</span> <span class="badge badge--tag">requirements</span> <span class="badge badge--tag">gate</span>
+      <span class="badge badge--hash" title="content hash of the rule">a666b2a5ae60</span>
+    </p>
+  </header>
+  <ul class="conditions"><li class="cond cond--ok"><code>current_stage</code> in=[&quot;requirements&quot;,&quot;design&quot;,&quot;specification&quot;,&quot;tasks&quot;,&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--ok"><code>requirements_ears_coverage</code> lt=1 &rarr; observed=<code>0.6</code></li></ul>
+  <p class="contribution">Contributes <strong>Blocked</strong> with weight <strong>100</strong>. Actions: <code>rewrite-non-ears-requirements</code>.</p>
+</article>
+    <details class="rule-collapsed"><summary><code>any-s1-finding-blocks</code> &middot; <span class="muted">Any S1 (critical) finding blocks all progression.</span> &middot; <span class="badge">priority: 200</span></summary>
+<article class="rule rule--skipped">
+  <header>
+    <span class="status-pill">did not match</span>
+    <h3><code>any-s1-finding-blocks</code></h3>
+    <p class="rule-desc">Any S1 (critical) finding blocks all progression.</p>
+    <p class="meta">
+      <span class="badge">priority: 200</span>
+      <span class="badge">stage: any</span>
+      <span class="badge badge--tag">severity</span> <span class="badge badge--tag">gate</span>
+      <span class="badge badge--hash" title="content hash of the rule">e8ff14765412</span>
+    </p>
+  </header>
+  <ul class="conditions"><li class="cond cond--miss"><code>s1_findings_count</code> gt=0 &rarr; observed=<code>0</code></li></ul>
+  
+</article></details><details class="rule-collapsed"><summary><code>any-s2-finding-needs-attention</code> &middot; <span class="muted">S2 (high) finding requires attention this sprint.</span> &middot; <span class="badge">priority: 100</span></summary>
+<article class="rule rule--skipped">
+  <header>
+    <span class="status-pill">did not match</span>
+    <h3><code>any-s2-finding-needs-attention</code></h3>
+    <p class="rule-desc">S2 (high) finding requires attention this sprint.</p>
+    <p class="meta">
+      <span class="badge">priority: 100</span>
+      <span class="badge">stage: any</span>
+      <span class="badge badge--tag">severity</span>
+      <span class="badge badge--hash" title="content hash of the rule">35db2ac7fc96</span>
+    </p>
+  </header>
+  <ul class="conditions"><li class="cond cond--miss"><code>s2_findings_count</code> gt=0 &rarr; observed=<code>0</code></li></ul>
+  
+</article></details><details class="rule-collapsed"><summary><code>blockers-block</code> &middot; <span class="muted">Open blockers must be cleared.</span> &middot; <span class="badge">priority: 95</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -184,7 +256,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>blockers_count</code> gt=0 &rarr; observed=<code>0</code></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>open-clarifications-block</code> &middot; <span class="muted">Open clarifications must be resolved before stage progression.</span> &middot; <span class="badge">priority: 95</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -199,7 +271,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>open_clarifications_count</code> gt=0 &rarr; observed=<code>0</code></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>testing-ears-coverage-incomplete</code> &middot; <span class="muted">Every EARS clause must have &gt;= 1 test.</span> &middot; <span class="badge">priority: 95</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -214,7 +286,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>testing_ears_test_coverage</code> lt=1 &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>design-irreversible-needs-adr</code> &middot; <span class="muted">Irreversible architectural decisions must have ADRs.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -229,7 +301,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;design&quot;,&quot;specification&quot;,&quot;tasks&quot;,&quot;implementation&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>design_irreversible_have_adrs</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>impl-lint-clean</code> &middot; <span class="muted">Implementation must be lint clean.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -244,7 +316,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>implementation_lint_clean</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>impl-types-clean</code> &middot; <span class="muted">TypeScript / type checks must pass.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -259,7 +331,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>implementation_types_clean</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>impl-unit-tests-pass</code> &middot; <span class="muted">Unit tests for the changed surface must pass.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -274,7 +346,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>implementation_unit_tests_pass</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>req-has-stable-ids</code> &middot; <span class="muted">Each requirement must have a stable REQ-&lt;AREA&gt;-NNN id.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -289,7 +361,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--ok"><code>current_stage</code> in=[&quot;requirements&quot;,&quot;design&quot;,&quot;specification&quot;,&quot;tasks&quot;,&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--miss"><code>requirements_have_stable_ids</code> eq=false &rarr; observed=<code>true</code></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>review-traceability-incomplete</code> &middot; <span class="muted">Traceability matrix must be complete and consistent.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -304,7 +376,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;review&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>review_traceability_complete</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>spec-items-trace-to-requirements</code> &middot; <span class="muted">Each spec item must trace to &gt;= 1 requirement.</span> &middot; <span class="badge">priority: 90</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -319,7 +391,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;specification&quot;,&quot;tasks&quot;,&quot;implementation&quot;,&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>spec_each_item_traces_to_requirement</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>review-brand-required-but-missing</code> &middot; <span class="muted">Brand review required (touches sites/, UI surfaces) but not posted.</span> &middot; <span class="badge">priority: 85</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -334,7 +406,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;review&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>brand_review_required</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li><li class="cond cond--missing"><code>brand_review_passed</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>idea-problem-statement-present</code> &middot; <span class="muted">Idea must have a one-paragraph problem statement.</span> &middot; <span class="badge">priority: 80</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -349,7 +421,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;idea&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>idea_problem_statement_present</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>req-acceptance-testable</code> &middot; <span class="muted">Acceptance criteria must be testable.</span> &middot; <span class="badge">priority: 80</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -364,7 +436,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--ok"><code>current_stage</code> eq=&quot;requirements&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--miss"><code>requirements_acceptance_criteria_testable</code> eq=false &rarr; observed=<code>true</code></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>testing-critical-paths-uncovered</code> &middot; <span class="muted">Critical paths (happy + key edge cases) must be covered.</span> &middot; <span class="badge">priority: 80</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -379,7 +451,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> in=[&quot;testing&quot;,&quot;review&quot;] &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>testing_critical_paths_covered</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>design-risks-have-mitigations</code> &middot; <span class="muted">Identified risks must have mitigations.</span> &middot; <span class="badge">priority: 70</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -394,7 +466,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;design&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>design_risks_have_mitigations</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>idea-scope-bounded</code> &middot; <span class="muted">Idea scope must be bounded (no &quot;boil the ocean&quot; framing).</span> &middot; <span class="badge">priority: 70</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -409,7 +481,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;idea&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>idea_scope_bounded</code> eq=false &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>idea-ready</code> &middot; <span class="muted">Idea DoD satisfied — ready for /spec:research.</span> &middot; <span class="badge">priority: 10</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -424,7 +496,7 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;idea&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>idea_problem_statement_present</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li><li class="cond cond--missing"><code>idea_target_users_named</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li><li class="cond cond--missing"><code>idea_scope_bounded</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li></ul>
   
-</article>
+</article></details><details class="rule-collapsed"><summary><code>impl-ready</code> &middot; <span class="muted">Implementation DoD satisfied — ready for /spec:test.</span> &middot; <span class="badge">priority: 10</span></summary>
 <article class="rule rule--skipped">
   <header>
     <span class="status-pill">did not match</span>
@@ -439,22 +511,28 @@
   </header>
   <ul class="conditions"><li class="cond cond--miss"><code>current_stage</code> eq=&quot;implementation&quot; &rarr; observed=<code>&quot;requirements&quot;</code></li><li class="cond cond--missing"><code>implementation_lint_clean</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li><li class="cond cond--missing"><code>implementation_types_clean</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li><li class="cond cond--missing"><code>implementation_unit_tests_pass</code> eq=true &rarr; observed=<code>undefined</code> <span class="reason">(flag missing in extraction)</span></li><li class="cond cond--ok"><code>open_clarifications_count</code> eq=0 &rarr; observed=<code>0</code></li><li class="cond cond--ok"><code>s1_findings_count</code> eq=0 &rarr; observed=<code>0</code></li></ul>
   
-</article>
+</article></details>
   </section>
 
   <section aria-label="provenance">
-    <h2>Provenance</h2>
+    <h2>Provenance.</h2>
+    <p class="provenance-preamble">Provenance &mdash; these hashes let an auditor replay the verdict against a specific (engine, rules, source) tuple.</p>
     <p class="provenance">
       Engine version: <code>0.2.0</code><br>
-      Ruleset hash: <code>84a35f019743b26e106d82332b2e07cc12979c9ce1fdf4b466550b3b37e25d92</code><br>
-      Flags hash: <code>019a8f31666f943bd178a38a89cc5ef99c2d4476993e4b28c478054e381bb680</code><br>
+      Ruleset hash: <code>84a35f019743&hellip;</code><br>
+      Flags hash: <code>019a8f31666f&hellip;</code><br>
       Rules file: <code>rules/quality-gates.yaml</code><br>
       Flags file: <code>fixtures/blocked-missing-ears.json</code>
     </p>
+    <div class="reproduce">
+      <p>How to reproduce &mdash; run from <code>experiments/rule-engine-poc/</code>:</p>
+      <pre><code>npx tsx src/cli.ts rules/quality-gates.yaml fixtures/blocked-missing-ears.json --html &lt;out.html&gt; --quiet</code></pre>
+      <p>Then verify the three hashes above match the values in the regenerated report.</p>
+    </div>
   </section>
 
   <footer>
-    Generated 2026-05-17T12:56:59.541Z &middot; experiments/rule-engine-poc &middot; same inputs &rarr; identical report, byte-for-byte (except this timestamp).
+    experiments/rule-engine-poc &middot; same inputs &rarr; identical report, byte-for-byte (except the generated-at timestamp).
   </footer>
 </body>
 </html>
