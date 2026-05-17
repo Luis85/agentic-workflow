@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildExtractionPrompt } from "../src/prompt-builder.js";
+import { buildExtractionPrompt, pickFence } from "../src/prompt-builder.js";
 import { loadRulesFromString } from "../src/loader.js";
 import type { FlagSchema } from "../src/flag-schema.js";
 
@@ -76,5 +76,29 @@ describe("buildExtractionPrompt", () => {
       files: [{ ...baseInput.files[0]!, truncated: true }],
     });
     expect(prompt).toContain("_(truncated)_");
+  });
+
+  it("uses a fence longer than any backtick run inside the source", () => {
+    const filey = {
+      absolutePath: "/abs/x.md",
+      relativePath: "x.md",
+      bytes: 0,
+      truncated: false,
+      content: "regular ``` triple\nand a ```` quad fence",
+    };
+    const prompt = buildExtractionPrompt({ ...baseInput, files: [filey] });
+    // Fence used must be >= 5 backticks to outrun the 4-tick run in content.
+    expect(prompt).toContain("`````markdown");
+  });
+});
+
+describe("pickFence", () => {
+  it("returns 3 backticks for content with no fences", () => {
+    expect(pickFence("plain text")).toBe("```");
+  });
+
+  it("returns one more than the longest backtick run", () => {
+    expect(pickFence("a ``` b")).toBe("````");
+    expect(pickFence("a ``` b ```` c")).toBe("`````");
   });
 });

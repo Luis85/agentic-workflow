@@ -52,7 +52,10 @@ export function buildExtractionPrompt(input: BuildPromptInput): string {
   const sourceBlocks = files
     .map((f) => {
       const lang = guessLang(f.relativePath);
-      return `### \`${f.relativePath}\`${f.truncated ? " _(truncated)_" : ""}\n\n\`\`\`${lang}\n${f.content}\n\`\`\``;
+      // Use a fence longer than any backtick run inside the file so the
+      // file's own ``` blocks don't prematurely close the prompt fence.
+      const fence = pickFence(f.content);
+      return `### \`${f.relativePath}\`${f.truncated ? " _(truncated)_" : ""}\n\n${fence}${lang}\n${f.content}\n${fence}`;
     })
     .join("\n\n");
 
@@ -110,4 +113,16 @@ function guessLang(path: string): string {
   if (path.endsWith(".ts") || path.endsWith(".tsx")) return "typescript";
   if (path.endsWith(".js") || path.endsWith(".mjs")) return "javascript";
   return "text";
+}
+
+// Pick a backtick fence longer than any run in the content. Markdown
+// allows fences of length >= 3 and requires the closing fence to match
+// the opening fence length, so a fence longer than any inner run
+// guarantees the source block's own fences don't close ours.
+export function pickFence(content: string): string {
+  let max = 2;
+  for (const m of content.matchAll(/`+/g)) {
+    if (m[0].length > max) max = m[0].length;
+  }
+  return "`".repeat(max + 1);
 }

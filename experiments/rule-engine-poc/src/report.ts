@@ -62,7 +62,15 @@ for (const target of targets) {
 
   let flags: ExtractionFlags;
   try {
-    flags = JSON.parse(readFileSync(extractionPath, "utf8"));
+    const parsed: unknown = JSON.parse(readFileSync(extractionPath, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      console.error(
+        `[report] extraction ${extractionPath} must be a JSON object (got ${parsed === null ? "null" : Array.isArray(parsed) ? "array" : typeof parsed})`,
+      );
+      worstExitCode = Math.max(worstExitCode, 2);
+      continue;
+    }
+    flags = parsed as ExtractionFlags;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`[report] invalid JSON in ${extractionPath}: ${msg}`);

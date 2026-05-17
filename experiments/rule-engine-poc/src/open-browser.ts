@@ -18,15 +18,15 @@ export function openInBrowser(path: string): Promise<boolean> {
       resolve(ok);
     };
 
-    const cmd =
-      platform() === "darwin"
-        ? "open"
-        : platform() === "win32"
-          ? "start"
-          : "xdg-open";
+    const isWin = platform() === "win32";
+    const cmd = isWin ? "cmd" : platform() === "darwin" ? "open" : "xdg-open";
+    // On Windows, `start` is a cmd.exe built-in, not a standalone exe;
+    // spawning it directly raises ENOENT. The empty "" is the window
+    // title — without it, cmd interprets the first quoted arg as the title.
+    const args = isWin ? ["/c", "start", "", path] : [path];
 
     try {
-      const child = spawn(cmd, [path], {
+      const child = spawn(cmd, args, {
         stdio: "ignore",
         detached: true,
       });
