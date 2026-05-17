@@ -287,10 +287,8 @@ describe("renderHtmlReport: provenance reframing", () => {
   });
 
   it("shell-quotes paths in the reproduce command so spaces don't break it", () => {
-    // Codex round 12 P2: unquoted paths break copy-pasted reproduce
-    // commands on user machines (e.g., "My Projects/...").
-    // Round 17 P2: render BOTH POSIX (single-quote) and Windows
-    // (double-quote) forms so the reader picks the right one.
+    // Codex rounds 12/17/19: render three forms — POSIX, cmd.exe,
+    // PowerShell — because each uses different quoting + expansion.
     const flags: ExtractionFlags = { ci_failing: true };
     const result = evaluate(rules, flags);
     const html = renderHtmlReport(
@@ -301,15 +299,38 @@ describe("renderHtmlReport: provenance reframing", () => {
         flagsPath: "extractions with spaces/x.json",
       }),
     );
-    // POSIX form: single quotes (HTML-escaped to &#39;).
+    // POSIX + PowerShell: single quotes (HTML-escaped to &#39;).
     expect(html).toContain("&#39;My Projects/rules.yaml&#39;");
     expect(html).toContain("&#39;extractions with spaces/x.json&#39;");
-    // Windows form: double quotes (HTML-escaped to &quot;).
+    // cmd.exe: double quotes (HTML-escaped to &quot;).
     expect(html).toContain("&quot;My Projects/rules.yaml&quot;");
     expect(html).toContain("&quot;extractions with spaces/x.json&quot;");
-    // Both flavours are labelled so the reader knows which to use.
+    // All three labels appear.
     expect(html).toContain("POSIX");
-    expect(html).toContain("Windows");
+    expect(html).toContain("cmd.exe");
+    expect(html).toContain("PowerShell");
+  });
+
+  it("PowerShell repro form uses single quotes so $var stays literal", () => {
+    // Codex round 19 P2: PowerShell double-quoted strings expand
+    // $var / $(...) — single quotes suppress that. The PowerShell
+    // labelled block must use single quotes so a path like
+    // 'src/$something/x.json' is reproduced literally.
+    const flags: ExtractionFlags = { ci_failing: true };
+    const result = evaluate(rules, flags);
+    const html = renderHtmlReport(
+      result,
+      baseCtx({
+        flags,
+        rulesPath: "My$Projects/rules.yaml",
+        flagsPath: "src/$something/x.json",
+      }),
+    );
+    const psStart = html.indexOf("PowerShell");
+    expect(psStart).toBeGreaterThan(-1);
+    const psBlock = html.slice(psStart, psStart + 800);
+    expect(psBlock).toContain("&#39;My$Projects/rules.yaml&#39;");
+    expect(psBlock).toContain("&#39;src/$something/x.json&#39;");
   });
 
   it("truncates ruleset and flags hashes to 12-char prefixes", () => {
