@@ -83,8 +83,16 @@ for (const target of targets) {
         rules,
         flagSchema: schema,
       });
-    } catch {
-      expectedPromptHash = undefined;
+    } catch (err) {
+      // Fail closed (Codex round 9 P1) — silently disabling the hash
+      // check after a source-tree mutation would defeat the point.
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error(
+        `[validate] ${target.id}: prompt file exists but source files are unreadable (${msg}). ` +
+          `Cannot verify the extraction is not stale. Restore the sources or re-run 'npm run plan'.`,
+      );
+      worstExitCode = Math.max(worstExitCode, 2);
+      continue;
     }
   }
   const result = validateExtraction(

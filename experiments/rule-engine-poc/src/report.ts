@@ -109,16 +109,17 @@ for (const target of targets) {
         flagSchema: schema,
       });
     } catch (err) {
-      // Sources unavailable (deleted folder, etc.) — fall through without
-      // hash binding rather than crash. validate will warn separately if
-      // __prompt_hash is set but unverifiable.
-      expectedPromptHash = undefined;
+      // Fail closed (Codex round 9 P1). If we can't recompute the prompt
+      // hash but the prompt file exists, silently rendering would let a
+      // stale extraction sneak through after source drift. Surface the
+      // failure and skip the target rather than downgrade integrity.
       const msg = err instanceof Error ? err.message : String(err);
-      if (!quiet) {
-        console.warn(
-          `[report] ${target.id}: could not recompute prompt hash (${msg}); skipping staleness check`,
-        );
-      }
+      console.error(
+        `[report] ${target.id}: prompt file exists but source files are unreadable (${msg}). ` +
+          `Cannot verify the extraction is not stale. Restore the sources or re-run 'npm run plan'.`,
+      );
+      worstExitCode = Math.max(worstExitCode, 2);
+      continue;
     }
   }
 
