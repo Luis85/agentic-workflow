@@ -14,7 +14,7 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:13:07Z
-updated_at: 2026-05-14T04:04:26Z
+updated_at: 2026-05-14T18:09:44Z
 closed_at: null
 comments_count: 0
 events_count: 0
@@ -25,7 +25,7 @@ roadmap_status: planned
 draft: false
 merged: false
 merged_at: null
-merge_commit_sha: 5d4057a6c8b91df20b09d367e6dbedc1bba69583
+merge_commit_sha: a29bb7836b79fc1ab0b3cf88c2f9f058b3e067d7
 base_ref: develop
 head_ref: claude/create-plugin-concept-issues-TeFk9
 review_count: null

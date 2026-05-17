@@ -6,7 +6,7 @@ type_locked: false
 title: "feat(ci): add claude plugin validate step (#453)"
 aliases:
   - "feat(ci): add claude plugin validate step (#453)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/505
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:31:37Z
-updated_at: 2026-05-14T03:21:27Z
-closed_at: null
+updated_at: 2026-05-14T10:29:12Z
+closed_at: 2026-05-14T10:29:10Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: b61fe5220683d90f3dd7246c7dad158d27d3ee1b
+merged: true
+merged_at: 2026-05-14T10:29:10Z
+merge_commit_sha: 2683b6366e04a722f4f7e3c2f51a7e21bec44de2
 base_ref: develop
 head_ref: feat/p1-ci-plugin-validate
 review_count: null

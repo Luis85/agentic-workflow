@@ -7,7 +7,7 @@ title: "chore: ISO 9001:2026 watch item"
 aliases:
   - "chore: ISO 9001:2026 watch item"
   - "chore(v06): PR-G ISO 9001:2026 watch item (T-V06-013)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/181
 author: Luis85
@@ -16,8 +16,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-02T09:41:04Z
-updated_at: 2026-05-14T03:20:44Z
-closed_at: null
+updated_at: 2026-05-14T09:33:54Z
+closed_at: 2026-05-14T09:26:44Z
 comments_count: 0
 events_count: 2
 locked: false
@@ -25,9 +25,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: 7fc083a7865fe9f02ef2649b96d324b32063fea9
+merged: true
+merged_at: 2026-05-14T09:26:44Z
+merge_commit_sha: dbf41c21296833dc1623649b1985df37f47fa0a9
 base_ref: develop
 head_ref: chore/v06-iso-9001-watch
 review_count: 0

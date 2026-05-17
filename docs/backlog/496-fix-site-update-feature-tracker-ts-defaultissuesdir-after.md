@@ -6,8 +6,8 @@ type_locked: false
 title: "fix(site): update feature-tracker.ts defaultIssuesDir after issues/ consolidation"
 aliases:
   - "fix(site): update feature-tracker.ts defaultIssuesDir after issues/ consolidation"
-state: open
-state_reason: null
+state: closed
+state_reason: completed
 url: https://github.com/Luis85/agentic-workflow/issues/496
 author: Luis85
 labels:
@@ -18,8 +18,8 @@ labels:
 milestone: null
 assignees: []
 created_at: 2026-05-11T21:34:16Z
-updated_at: 2026-05-13T21:07:26Z
-closed_at: null
+updated_at: 2026-05-14T10:07:07Z
+closed_at: 2026-05-14T10:07:07Z
 comments_count: 0
 events_count: 0
 locked: false

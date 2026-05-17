@@ -6,7 +6,7 @@ type_locked: false
 title: "feat(plugin): expose Specorator scripts via bin/ (#449)"
 aliases:
   - "feat(plugin): expose Specorator scripts via bin/ (#449)"
-state: open
+state: closed
 state_reason: null
 url: https://github.com/Luis85/agentic-workflow/pull/506
 author: Luis85
@@ -14,8 +14,8 @@ labels: []
 milestone: null
 assignees: []
 created_at: 2026-05-13T21:34:08Z
-updated_at: 2026-05-14T03:23:51Z
-closed_at: null
+updated_at: 2026-05-14T17:53:10Z
+closed_at: 2026-05-14T17:53:08Z
 comments_count: 0
 events_count: 0
 locked: false
@@ -23,9 +23,9 @@ feature_slug: null
 stage: null
 roadmap_status: planned
 draft: false
-merged: false
-merged_at: null
-merge_commit_sha: e5563e6e344e5516f2ceed1d5f0287f8b5a72d3a
+merged: true
+merged_at: 2026-05-14T17:53:08Z
+merge_commit_sha: 6b268e504dda34bc10044efab2121052b0c7bdf6
 base_ref: develop
 head_ref: feat/p1-plugin-bin-scripts
 review_count: null
