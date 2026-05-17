@@ -53,7 +53,7 @@ Canonical state for this goal. Owned by `goal-orchestrator`. Other agents read; 
 
 ## Intent
 
-The wiki's legacy URLs (paths beginning `/old/`) are returning 404 instead of redirecting to the renamed article slugs. The reporter on the issue thread observed it across 41 distinct URLs over the past week. Goal is to restore correct redirect behaviour for every URL in the legacy inventory, ship the change through a reviewed PR, and confirm zero residual 404s on a fresh crawl.
+Legacy wiki URLs (paths beginning `/old/`) return 404 instead of redirecting to the renamed slugs. Reporter observed it across 41 URLs in the past week. Restore correct redirects for every URL in the legacy inventory, ship via a reviewed PR, confirm zero residual 404s on a fresh crawl.
 
 ## Constraints
 

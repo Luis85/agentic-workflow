@@ -80,8 +80,8 @@ Create the parent directory `session-goals/` if it does not exist (`Bash` `mkdir
 
 Surface a one-screen summary of the drafted file via `AskUserQuestion`:
 
-- `Save and activate now` — write the file, then dispatch [`activate-goal`](../activate-goal/SKILL.md) (or hand control to the parent `/set-goal` command). Confirm with the user that they want activation in the current session.
 - `Save without activating` (Recommended for first runs) — write the file, exit with the path and the recommended next command `/set-goal <slug>`.
+- `Save and activate now` — write the file, then dispatch [`activate-goal`](../activate-goal/SKILL.md) (or hand control to the parent `/set-goal` command). Confirm with the user that they want activation in the current session.
 - `Edit before saving` — free-text in "Other"; loop back to the relevant Round.
 - `Discard` — exit without writing.
 

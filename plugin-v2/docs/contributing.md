@@ -119,7 +119,7 @@ npm run check:frontmatter  # YAML frontmatter is well-formed and complete
 
 Both must be green. A red gate is not a request for the reviewer to help fix it — it is a request to fix it before re-asking for review.
 
-Once implemented, every PR touching `plugin-v2/**` is gated by the **seven check categories** specified in [`automation-spec.md`](automation-spec.md):
+Once implemented, every PR touching `plugin-v2/**` is gated by the **eight check categories** specified in [`automation-spec.md`](automation-spec.md):
 
 | Category | Check ids | Purpose |
 |---|---|---|
@@ -129,7 +129,8 @@ Once implemented, every PR touching `plugin-v2/**` is gated by the **seven check
 | **D — format** | D1–D5 | Whitespace, heading levels, list shape, code-block fencing. |
 | **E — spell-check** | E1 | Glossary-aware spell-check across docs and prompts. |
 | **F — security** | F1–F3 | Secret scanning, dependency surface check, tool-list audit. |
-| **G — self-application** | G1 | The plugin runs the Goal Loop against each release goal at release time. |
+| **G — self-application** | G1, G2 | The plugin runs the Goal Loop against each release goal at release time (G1); goal artifact bodies stay under the 3500-character cap (G2). |
+| **H — Obsidian compliance** | H1–H8 | Vault-shape checks on plugin-emitted artifacts. |
 
 Until the scripts under `plugin-v2/scripts/` land, run the equivalent checks by hand, or invoke the parent repository's `npm run verify`. See [`automation-spec.md`](automation-spec.md) for the full check-id list and the JSON shape each check emits.
 
@@ -153,7 +154,7 @@ This plugin lives inside the [parent `agentic-workflow` repository](../../README
 - [`customizing.md`](customizing.md) — adopter-facing extension guide. **Most "I want to add X" needs land there.**
 - [`improvement-strategy.md`](improvement-strategy.md) — maintainer rubric and roadmap shape.
 - [`maintenance.md`](maintenance.md) — versioning, deprecation, security, EOL.
-- [`automation-spec.md`](automation-spec.md) — the seven check categories that will gate every PR once implemented.
+- [`automation-spec.md`](automation-spec.md) — the eight check categories that will gate every PR once implemented.
 - [`../templates/agent-template.md`](../templates/agent-template.md) — scaffold for new agents.
 - [`../templates/skill-template.md`](../templates/skill-template.md) — scaffold for new skills.
 - [`../templates/constitution-amendment-template.md`](../templates/constitution-amendment-template.md) — required form for any constitution change.

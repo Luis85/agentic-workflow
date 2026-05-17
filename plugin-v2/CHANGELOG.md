@@ -15,6 +15,20 @@ The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/
 
 _No changes yet — open an entry under the appropriate category when work begins._
 
+## [2.2.0] — 2026-05-17
+
+Additive release. Lands the new `check-goal-length.sh` quality gate (G2 in the automation spec) and threads the body-length cap through the authoring surfaces. No state-file schema change; no breaking change.
+
+### Added
+
+- **Quality gate — body-length cap.** [`scripts/check-goal-length.sh`](scripts/check-goal-length.sh) enforces a 3500-character cap on the body (everything after the closing `---` of the frontmatter) of every goal artifact — `templates/goal-state-template.md`, `templates/session-goal-template.md`, `examples/**/goal-state.md`, `examples/session-goal-example.md`, adopter live `goals/**/goal-state.md`, and `session-goals/*.md`. CRLF-safe; malformed frontmatter is treated as FAIL. Wired into [`scripts/check-all.sh`](scripts/check-all.sh). Documented at [`skills/_shared/goal-state.md`](skills/_shared/goal-state.md) §"Body-length cap", [`docs/method.md`](docs/method.md) §"Quality gates", [`docs/automation-spec.md`](docs/automation-spec.md) §G2.
+- **Write-time enforcement.** [`skills/set-goal/SKILL.md`](skills/set-goal/SKILL.md) Step 4 and [`skills/create-goal/SKILL.md`](skills/create-goal/SKILL.md) Step 6 count body characters after writing and refuse to advance past the goal gate when the cap is exceeded.
+- **Fan-in index artifacts.** Six worked `_index.md` files added across `examples/{continuous-awareness,incident-triage,policy-review,release-readiness}/` for the canonical N ≥ 2 fan-in pattern (`observations/<iso>--_index.md`, `actions/iter-<n>/_index.md`).
+
+### Changed
+
+- **Worked examples trimmed.** Four oversized example `goal-state.md` files (continuous-awareness, incident-triage, policy-review, release-readiness) tightened to fit under the cap without losing illustrative value. `templates/session-goal-template.md` trimmed by ~250 chars to make room for the cap notice.
+
 ## [2.1.0] — 2026-05-16
 
 Additive release. Broadens the consult surface, ships a first-run welcome flow, and rounds out the docs set. No state-file schema change; no breaking change. Adopters on `v2.0.0` may upgrade without action.

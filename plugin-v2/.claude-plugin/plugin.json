@@ -1,6 +1,6 @@
 {
   "name": "goal-loop",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "A goal-bounded OODA loop for any decision or delivery cycle. Unifies goal-oriented orchestration with Observe→Orient→Decide→Act for domain-agnostic, parallel-capable, human-gated execution.",
   "author": {
     "name": "Luis Mendez"

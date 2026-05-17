@@ -73,7 +73,7 @@ Dispatch the `goal-orchestrator` subagent to:
 
 - Set `current_phase: decide`.
 - Bump `updated_at`.
-- Append a `## History` row whose `artifact` column is **one resolvable goal-relative path** per the canonical row format ([`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`"). For Orient, the immutable per-iteration archive is the right target: `archive/orientation-<iso-timestamp>.md` (the iteration-specific snapshot the orienter wrote in Step 7 before overwriting the live `orientation.md`). The live `orientation.md` itself is intentionally mutable — it gets overwritten every iteration — so it cannot serve as the History artifact (a later iteration's reader would see the wrong content). Trace/export readers resolve the archive path directly; the body of `orientation.md` is current-state, while the History column points to immutable evidence per iteration.
+- Append a `## History` row whose `artifact` column is **one resolvable goal-relative path** per the canonical row format ([`../_shared/goal-state.md`](../_shared/goal-state.md) §"`## History`"). For Orient, the path is the live current-pointer: `orientation.md`. The immutable per-iteration archive at `archive/orientation-<iso-timestamp>.md` (which the orienter always writes per Step 7) is the iteration-specific snapshot; trace/export readers resolve it implicitly by matching the History row's `ended_at` ISO timestamp against the archive filename. Citing the live file keeps the History row resolvable on every iteration (including iteration 1) without forcing the column to encode the archive filename, which would otherwise have to be reconstructed from the orienter's run timestamp.
 
 ### Step 5 — Report and hand back
 

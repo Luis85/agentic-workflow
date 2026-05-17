@@ -153,7 +153,7 @@ Pick activities by tempo. Resist the urge to do everything every week.
 
 ## Automated quality pipeline
 
-Once implemented, every PR touching `plugin-v2/**` is gated by the seven check categories specified in [`automation-spec.md`](automation-spec.md) — lint (A), verification (B), validation (C), formatting (D), spell-check (E), security (F), and the release-time self-application meta-check (G). The spec is the **acceptance contract** for the follow-up implementation PR: scripts under `plugin-v2/scripts/`, a CI workflow at `.github/workflows/plugin-v2-quality.yml`, an opt-in pre-commit hook, and the G1 self-application loop against each release goal. Until the scripts land, the maintainer runs the checks manually using the spec's check ids; once they land, this section becomes the index into them.
+Once implemented, every PR touching `plugin-v2/**` is gated by the eight check categories specified in [`automation-spec.md`](automation-spec.md) — lint (A), verification (B), validation (C), formatting (D), spell-check (E), security (F), the release-time self-application meta-check (G — including the G2 body-length cap), and Obsidian compliance (H). The spec is the **acceptance contract** for the follow-up implementation PR: scripts under `plugin-v2/scripts/`, a CI workflow at `.github/workflows/plugin-v2-quality.yml`, an opt-in pre-commit hook, and the G1 self-application loop against each release goal. Until the scripts land, the maintainer runs the checks manually using the spec's check ids; once they land, this section becomes the index into them.
 
 ## Contribution
 

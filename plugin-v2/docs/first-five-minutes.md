@@ -39,13 +39,14 @@ goals/hello-loop/
 
 The audit chain reconstructs from the bottom up: review verdict cites action evidence → action cites approved decision → decision cites orientation claim → orientation claim cites observation signal. `/goal:trace hello-loop` walks it for you.
 
-## Step 4 — Pick one of these five next (15 seconds)
+## Step 4 — Pick one of these six next (15 seconds)
 
-1. **Run a real goal** — `/goal:start <slug>` opens the intake interview. See [`goal-orientation.md`](goal-orientation.md) for what makes a goal worth running.
-2. **Understand the full method** — [`method.md`](method.md). 5–10 minute read.
-3. **Compare patterns** — [`usage-patterns.md`](usage-patterns.md) shows when to use one-shot vs. recurring vs. compressed-tempo loops.
-4. **Session-scoped intent (different surface, different tool)** — [`session-vs-iteration-goals.md`](session-vs-iteration-goals.md) explains when `/create-goal` (session-scoped) is the right call instead of `/goal:start` (iteration-scoped).
-5. **Skim the type map** — [`domain-model.md`](domain-model.md) sections 1–8 cover the day-one types in one read.
+1. **Resume a goal you already started** — `/goal:list` shows every goal under `goals/`, recency-sorted. Filter with `--active` / `--stalled` / `--done` to narrow. The shortest path back into work after a context switch.
+2. **Run a real goal** — `/goal:start <slug>` opens the intake interview. See [`goal-orientation.md`](goal-orientation.md) for what makes a goal worth running.
+3. **Understand the full method** — [`method.md`](method.md). 5–10 minute read.
+4. **Compare patterns** — [`usage-patterns.md`](usage-patterns.md) shows when to use one-shot vs. recurring vs. compressed-tempo loops.
+5. **Session-scoped intent (different surface, different tool)** — [`session-vs-iteration-goals.md`](session-vs-iteration-goals.md) explains when `/create-goal` (session-scoped) is the right call instead of `/goal:start` (iteration-scoped).
+6. **Skim the type map** — [`domain-model.md`](domain-model.md) sections 1–8 cover the day-one types in one read.
 
 ## What this page deliberately leaves out
 
