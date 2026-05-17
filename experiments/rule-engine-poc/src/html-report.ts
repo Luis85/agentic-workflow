@@ -276,8 +276,12 @@ export function renderHtmlReport(
   // quotes as path delimiters at all. Codex round 17 P2.
   const posixQuote = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
   const windowsQuote = (s: string): string => `"${s.replace(/"/g, '""')}"`;
-  const reproCmdPosix = `npx tsx src/cli.ts ${posixQuote(ctx.rulesPath)} ${posixQuote(ctx.flagsPath)} --html <out.html> --quiet`;
-  const reproCmdWindows = `npx tsx src/cli.ts ${windowsQuote(ctx.rulesPath)} ${windowsQuote(ctx.flagsPath)} --html <out.html> --quiet`;
+  // Use a literal filename, NOT `<out.html>`: angle brackets are shell
+  // I/O redirection on both POSIX and cmd.exe / PowerShell, so a
+  // copy-paste would silently consume the placeholder as a redirection
+  // target and `--html` would receive no value (Codex round 18 P2).
+  const reproCmdPosix = `npx tsx src/cli.ts ${posixQuote(ctx.rulesPath)} ${posixQuote(ctx.flagsPath)} --html out.html --quiet`;
+  const reproCmdWindows = `npx tsx src/cli.ts ${windowsQuote(ctx.rulesPath)} ${windowsQuote(ctx.flagsPath)} --html out.html --quiet`;
 
   return `<!doctype html>
 <html lang="en">
