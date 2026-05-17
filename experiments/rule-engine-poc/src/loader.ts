@@ -1,0 +1,80 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import yaml from "js-yaml";
+import { canonicalJson, sha256 } from "./hash.js";
+import type { LoadedRule, Rule } from "./types.js";
+
+export function loadRulesFromFile(filePath: string): LoadedRule[] {
+  const abs = resolve(filePath);
+  const raw = readFileSync(abs, "utf8");
+  const parsed = yaml.load(raw);
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Rule file ${filePath} must be a YAML list of rules`);
+  }
+  return parsed.map((rule, index) =>
+    normalize(rule as Rule, abs, index),
+  );
+}
+
+export function loadRulesFromString(
+  source: string,
+  sourceLabel = "<inline>",
+): LoadedRule[] {
+  const parsed = yaml.load(source);
+  if (!Array.isArray(parsed)) {
+    throw new Error(`Rule source must be a YAML list of rules`);
+  }
+  return parsed.map((rule, index) =>
+    normalize(rule as Rule, sourceLabel, index),
+  );
+}
+
+function normalize(
+  rule: Rule,
+  sourceFile: string,
+  sourceIndex: number,
+): LoadedRule {
+  validate(rule, sourceFile, sourceIndex);
+  const hashable = {
+    id: rule.id,
+    priority: rule.priority,
+    when: rule.when,
+    then: rule.then,
+  };
+  const hash = sha256(canonicalJson(hashable));
+  return { ...rule, hash, sourceFile, sourceIndex };
+}
+
+function validate(
+  rule: Rule,
+  sourceFile: string,
+  sourceIndex: number,
+): void {
+  const where = `${sourceFile}#${sourceIndex}`;
+  if (!rule.id || typeof rule.id !== "string") {
+    throw new Error(`Rule at ${where} missing required string 'id'`);
+  }
+  if (!rule.when || typeof rule.when !== "object") {
+    throw new Error(`Rule '${rule.id}' missing 'when' clause`);
+  }
+  if (!rule.when.all && !rule.when.any && !rule.when.not) {
+    throw new Error(
+      `Rule '${rule.id}' must have at least one of 'when.all', 'when.any', 'when.not'`,
+    );
+  }
+  if (!rule.then || typeof rule.then !== "object") {
+    throw new Error(`Rule '${rule.id}' missing 'then' clause`);
+  }
+  if (!rule.then.verdict) {
+    throw new Error(`Rule '${rule.id}' missing 'then.verdict'`);
+  }
+  if (typeof rule.then.weight !== "number") {
+    throw new Error(`Rule '${rule.id}' missing numeric 'then.weight'`);
+  }
+  if (!Array.isArray(rule.then.actions)) {
+    throw new Error(`Rule '${rule.id}' missing 'then.actions' array`);
+  }
+  if (typeof rule.priority !== "number") {
+    throw new Error(`Rule '${rule.id}' missing numeric 'priority'`);
+  }
+}

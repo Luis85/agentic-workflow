@@ -1,0 +1,14 @@
+{
+  "feature_slug": "telemetry-opt-in",
+  "current_stage": "idea",
+
+  "idea_problem_statement_present": true,
+  "idea_target_users_named": true,
+  "idea_scope_bounded": true,
+
+  "open_clarifications_count": 0,
+  "blockers_count": 0,
+  "s1_findings_count": 0,
+  "s2_findings_count": 0,
+  "s3_findings_count": 0
+}

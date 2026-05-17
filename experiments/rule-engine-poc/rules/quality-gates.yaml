@@ -1,0 +1,404 @@
+# Quality-gate rules for Specorator features.
+#
+# These rules encode the per-stage Definition of Done from
+# docs/quality-framework.md as machine-checkable rules. An LLM extracts
+# structured flags from a feature folder (specs/<slug>/); this rule
+# engine deterministically maps flags to a verdict + suggested actions.
+#
+# Severity ordering: blocked > needs-attention > ready-to-progress.
+# Within a tier, weight determines how loudly an action is recommended.
+
+# ----------------------------------------------------------------------
+# Cross-cutting severity gates
+# ----------------------------------------------------------------------
+
+- id: any-s1-finding-blocks
+  description: Any S1 (critical) finding blocks all progression.
+  stage: any
+  priority: 200
+  when:
+    all:
+      - flag: s1_findings_count
+        gt: 0
+  then:
+    verdict: blocked
+    weight: 200
+    actions:
+      - triage-s1-finding
+  tags: [severity, gate]
+
+- id: any-s2-finding-needs-attention
+  description: S2 (high) finding requires attention this sprint.
+  stage: any
+  priority: 100
+  when:
+    all:
+      - flag: s2_findings_count
+        gt: 0
+  then:
+    verdict: needs-attention
+    weight: 60
+    actions:
+      - schedule-s2-fix
+  tags: [severity]
+
+- id: open-clarifications-block
+  description: Open clarifications must be resolved before stage progression.
+  stage: any
+  priority: 95
+  when:
+    all:
+      - flag: open_clarifications_count
+        gt: 0
+  then:
+    verdict: blocked
+    weight: 95
+    actions:
+      - resolve-clarifications
+  tags: [gate]
+
+- id: blockers-block
+  description: Open blockers must be cleared.
+  stage: any
+  priority: 95
+  when:
+    all:
+      - flag: blockers_count
+        gt: 0
+  then:
+    verdict: blocked
+    weight: 95
+    actions:
+      - clear-blockers
+  tags: [gate]
+
+# ----------------------------------------------------------------------
+# Stage: Idea
+# ----------------------------------------------------------------------
+
+- id: idea-problem-statement-present
+  description: Idea must have a one-paragraph problem statement.
+  stage: idea
+  priority: 80
+  when:
+    all:
+      - flag: current_stage
+        eq: idea
+      - flag: idea_problem_statement_present
+        eq: false
+  then:
+    verdict: blocked
+    weight: 80
+    actions:
+      - draft-problem-statement
+  tags: [dod, idea]
+
+- id: idea-scope-bounded
+  description: Idea scope must be bounded (no "boil the ocean" framing).
+  stage: idea
+  priority: 70
+  when:
+    all:
+      - flag: current_stage
+        eq: idea
+      - flag: idea_scope_bounded
+        eq: false
+  then:
+    verdict: needs-attention
+    weight: 40
+    actions:
+      - tighten-idea-scope
+  tags: [dod, idea]
+
+- id: idea-ready
+  description: Idea DoD satisfied — ready for /spec:research.
+  stage: idea
+  priority: 10
+  when:
+    all:
+      - flag: current_stage
+        eq: idea
+      - flag: idea_problem_statement_present
+        eq: true
+      - flag: idea_target_users_named
+        eq: true
+      - flag: idea_scope_bounded
+        eq: true
+  then:
+    verdict: ready-to-progress
+    weight: 100
+    actions:
+      - advance-to-research
+  tags: [dod, idea]
+
+# ----------------------------------------------------------------------
+# Stage: Requirements
+# ----------------------------------------------------------------------
+
+- id: req-ears-mandatory
+  description: All functional requirements must use EARS notation.
+  stage: requirements
+  priority: 100
+  when:
+    all:
+      - flag: current_stage
+        in: [requirements, design, specification, tasks, implementation, testing, review]
+      - flag: requirements_ears_coverage
+        lt: 1.0
+  then:
+    verdict: blocked
+    weight: 100
+    actions:
+      - rewrite-non-ears-requirements
+  tags: [dod, requirements, gate]
+
+- id: req-has-stable-ids
+  description: Each requirement must have a stable REQ-<AREA>-NNN id.
+  stage: requirements
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        in: [requirements, design, specification, tasks, implementation, testing, review]
+      - flag: requirements_have_stable_ids
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - assign-requirement-ids
+  tags: [dod, requirements, traceability]
+
+- id: req-acceptance-testable
+  description: Acceptance criteria must be testable.
+  stage: requirements
+  priority: 80
+  when:
+    all:
+      - flag: current_stage
+        eq: requirements
+      - flag: requirements_acceptance_criteria_testable
+        eq: false
+  then:
+    verdict: needs-attention
+    weight: 50
+    actions:
+      - rewrite-acceptance-criteria
+  tags: [dod, requirements, testability]
+
+# ----------------------------------------------------------------------
+# Stage: Design
+# ----------------------------------------------------------------------
+
+- id: design-irreversible-needs-adr
+  description: Irreversible architectural decisions must have ADRs.
+  stage: design
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        in: [design, specification, tasks, implementation]
+      - flag: design_irreversible_have_adrs
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - file-missing-adrs
+  tags: [dod, design, governance]
+
+- id: design-risks-have-mitigations
+  description: Identified risks must have mitigations.
+  stage: design
+  priority: 70
+  when:
+    all:
+      - flag: current_stage
+        eq: design
+      - flag: design_risks_have_mitigations
+        eq: false
+  then:
+    verdict: needs-attention
+    weight: 40
+    actions:
+      - propose-risk-mitigations
+  tags: [dod, design]
+
+# ----------------------------------------------------------------------
+# Stage: Specification
+# ----------------------------------------------------------------------
+
+- id: spec-items-trace-to-requirements
+  description: Each spec item must trace to >= 1 requirement.
+  stage: specification
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        in: [specification, tasks, implementation, testing, review]
+      - flag: spec_each_item_traces_to_requirement
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - link-spec-items-to-requirements
+  tags: [dod, specification, traceability]
+
+# ----------------------------------------------------------------------
+# Stage: Implementation
+# ----------------------------------------------------------------------
+
+- id: impl-lint-clean
+  description: Implementation must be lint clean.
+  stage: implementation
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        in: [implementation, testing, review]
+      - flag: implementation_lint_clean
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - fix-lint-errors
+  tags: [dod, implementation]
+
+- id: impl-types-clean
+  description: TypeScript / type checks must pass.
+  stage: implementation
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        in: [implementation, testing, review]
+      - flag: implementation_types_clean
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - fix-type-errors
+  tags: [dod, implementation]
+
+- id: impl-unit-tests-pass
+  description: Unit tests for the changed surface must pass.
+  stage: implementation
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        in: [implementation, testing, review]
+      - flag: implementation_unit_tests_pass
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - fix-failing-tests
+  tags: [dod, implementation]
+
+- id: impl-ready
+  description: Implementation DoD satisfied — ready for /spec:test.
+  stage: implementation
+  priority: 10
+  when:
+    all:
+      - flag: current_stage
+        eq: implementation
+      - flag: implementation_lint_clean
+        eq: true
+      - flag: implementation_types_clean
+        eq: true
+      - flag: implementation_unit_tests_pass
+        eq: true
+      - flag: open_clarifications_count
+        eq: 0
+      - flag: s1_findings_count
+        eq: 0
+  then:
+    verdict: ready-to-progress
+    weight: 100
+    actions:
+      - advance-to-testing
+  tags: [dod, implementation]
+
+# ----------------------------------------------------------------------
+# Stage: Testing
+# ----------------------------------------------------------------------
+
+- id: testing-ears-coverage-incomplete
+  description: Every EARS clause must have >= 1 test.
+  stage: testing
+  priority: 95
+  when:
+    all:
+      - flag: current_stage
+        in: [testing, review]
+      - flag: testing_ears_test_coverage
+        lt: 1.0
+  then:
+    verdict: blocked
+    weight: 95
+    actions:
+      - add-missing-tests
+  tags: [dod, testing, traceability]
+
+- id: testing-critical-paths-uncovered
+  description: Critical paths (happy + key edge cases) must be covered.
+  stage: testing
+  priority: 80
+  when:
+    all:
+      - flag: current_stage
+        in: [testing, review]
+      - flag: testing_critical_paths_covered
+        eq: false
+  then:
+    verdict: blocked
+    weight: 80
+    actions:
+      - cover-critical-paths
+  tags: [dod, testing]
+
+# ----------------------------------------------------------------------
+# Stage: Review
+# ----------------------------------------------------------------------
+
+- id: review-traceability-incomplete
+  description: Traceability matrix must be complete and consistent.
+  stage: review
+  priority: 90
+  when:
+    all:
+      - flag: current_stage
+        eq: review
+      - flag: review_traceability_complete
+        eq: false
+  then:
+    verdict: blocked
+    weight: 90
+    actions:
+      - regenerate-traceability
+  tags: [dod, review, traceability]
+
+- id: review-brand-required-but-missing
+  description: Brand review required (touches sites/, UI surfaces) but not posted.
+  stage: review
+  priority: 85
+  when:
+    all:
+      - flag: current_stage
+        eq: review
+      - flag: brand_review_required
+        eq: true
+      - flag: brand_review_passed
+        eq: false
+  then:
+    verdict: blocked
+    weight: 85
+    actions:
+      - request-brand-review
+  tags: [dod, review, brand]
