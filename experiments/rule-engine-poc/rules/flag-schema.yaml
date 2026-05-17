@@ -1,0 +1,171 @@
+# Flag schema for the quality-gates rule set.
+#
+# Every flag referenced by rules/quality-gates.yaml must be documented
+# here. The plan command bundles this schema into the LLM extraction
+# prompt; the loader (TODO) warns when a rule references a flag not in
+# the schema; the report command reports schema-coverage gaps.
+#
+# Format per flag:
+#   <flag_name>:
+#     type: boolean | number | string | string[]
+#     description: one sentence the LLM uses to decide what to set the flag to.
+#     example: a concrete sample value.
+#     stage: (optional) which Specorator stage this flag relates to.
+
+# --- Identity ---------------------------------------------------------
+
+feature_slug:
+  type: string
+  description: The feature folder slug under specs/.
+  example: "astro-product-page"
+
+current_stage:
+  type: string
+  description: Which Specorator lifecycle stage the feature is currently in.
+  example: "implementation"
+  allowed_values:
+    [idea, research, requirements, design, specification, tasks,
+     implementation, testing, review, release, retrospective]
+
+# --- Cross-cutting severity / blockers --------------------------------
+
+s1_findings_count:
+  type: number
+  description: Count of open S1 (critical) findings — data loss, security breach, full outage, regulatory exposure.
+  example: 0
+
+s2_findings_count:
+  type: number
+  description: Count of open S2 (high) findings — critical user flow broken with no acceptable workaround.
+  example: 1
+
+s3_findings_count:
+  type: number
+  description: Count of open S3 (medium) findings — non-critical flow broken with workaround, or quality regression.
+  example: 3
+
+open_clarifications_count:
+  type: number
+  description: Count of open clarifications surfaced by /spec:clarify or marked in artifacts that need a human answer before progressing.
+  example: 0
+
+blockers_count:
+  type: number
+  description: Count of open blockers — items explicitly tagged as blocking the current stage.
+  example: 0
+
+# --- Stage: Idea ------------------------------------------------------
+
+idea_problem_statement_present:
+  type: boolean
+  stage: idea
+  description: Idea.md has a one-paragraph problem statement understandable to a non-expert.
+  example: true
+
+idea_target_users_named:
+  type: boolean
+  stage: idea
+  description: Idea.md names the target users.
+  example: true
+
+idea_scope_bounded:
+  type: boolean
+  stage: idea
+  description: Idea scope is bounded — no "boil the ocean" framing.
+  example: true
+
+# --- Stage: Requirements (PRD) ----------------------------------------
+
+requirements_have_stable_ids:
+  type: boolean
+  stage: requirements
+  description: Every functional requirement has a stable REQ-<AREA>-NNN id.
+  example: true
+
+requirements_ears_coverage:
+  type: number
+  stage: requirements
+  description: Fraction of functional requirements that use EARS notation (0.0 to 1.0).
+  example: 1.0
+
+requirements_acceptance_criteria_testable:
+  type: boolean
+  stage: requirements
+  description: All acceptance criteria are written in a form a test can verify.
+  example: true
+
+# --- Stage: Design ----------------------------------------------------
+
+design_irreversible_have_adrs:
+  type: boolean
+  stage: design
+  description: Every irreversible architectural decision has an ADR in docs/adr/.
+  example: true
+
+design_risks_have_mitigations:
+  type: boolean
+  stage: design
+  description: Each identified risk in design.md has a documented mitigation.
+  example: true
+
+# --- Stage: Specification ---------------------------------------------
+
+spec_each_item_traces_to_requirement:
+  type: boolean
+  stage: specification
+  description: Every spec item has an id and references at least one requirement id.
+  example: true
+
+# --- Stage: Implementation --------------------------------------------
+
+implementation_lint_clean:
+  type: boolean
+  stage: implementation
+  description: Lint runs clean on the changed surface (no errors, warnings within project tolerance).
+  example: true
+
+implementation_types_clean:
+  type: boolean
+  stage: implementation
+  description: TypeScript / type checks pass with no errors on the changed surface.
+  example: true
+
+implementation_unit_tests_pass:
+  type: boolean
+  stage: implementation
+  description: Unit tests for the changed surface pass.
+  example: true
+
+# --- Stage: Testing ---------------------------------------------------
+
+testing_ears_test_coverage:
+  type: number
+  stage: testing
+  description: Fraction of EARS clauses that have at least one corresponding test (0.0 to 1.0).
+  example: 1.0
+
+testing_critical_paths_covered:
+  type: boolean
+  stage: testing
+  description: Critical paths (happy + key edge cases) are exercised by at least one test.
+  example: true
+
+# --- Stage: Review ----------------------------------------------------
+
+review_traceability_complete:
+  type: boolean
+  stage: review
+  description: Traceability matrix is complete and consistent — every requirement chains to a finding or test.
+  example: true
+
+brand_review_required:
+  type: boolean
+  stage: review
+  description: The diff touches sites/, .claude/skills/specorator-design/, or any HTML/CSS/JSX producing user-visible UI.
+  example: false
+
+brand_review_passed:
+  type: boolean
+  stage: review
+  description: When brand_review_required is true, whether the brand-reviewer agent posted PASS.
+  example: true

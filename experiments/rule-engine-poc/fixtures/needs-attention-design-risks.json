@@ -1,0 +1,17 @@
+{
+  "feature_slug": "search-relevance",
+  "current_stage": "design",
+
+  "requirements_have_stable_ids": true,
+  "requirements_ears_coverage": 1.0,
+  "requirements_acceptance_criteria_testable": true,
+
+  "design_irreversible_have_adrs": true,
+  "design_risks_have_mitigations": false,
+
+  "open_clarifications_count": 0,
+  "blockers_count": 0,
+  "s1_findings_count": 0,
+  "s2_findings_count": 2,
+  "s3_findings_count": 3
+}

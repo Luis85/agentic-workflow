@@ -1,0 +1,14 @@
+{
+  "feature_slug": "auth-refresh",
+  "current_stage": "requirements",
+
+  "requirements_have_stable_ids": true,
+  "requirements_ears_coverage": 0.6,
+  "requirements_acceptance_criteria_testable": true,
+
+  "open_clarifications_count": 0,
+  "blockers_count": 0,
+  "s1_findings_count": 0,
+  "s2_findings_count": 0,
+  "s3_findings_count": 1
+}
