@@ -6,6 +6,8 @@
   "description": "Proof-of-concept rule engine for the Specorator OODA orchestrator: LLM extracts, rules decide. Applied to the repo's own quality framework.",
   "scripts": {
     "build": "tsc -p .",
+    "plan": "tsx src/plan.ts",
+    "report": "tsx src/report.ts",
     "demo": "tsx src/cli.ts rules/quality-gates.yaml fixtures/ready-implementation.json",
     "demo:blocked-ears": "tsx src/cli.ts rules/quality-gates.yaml fixtures/blocked-missing-ears.json",
     "demo:blocked-s1": "tsx src/cli.ts rules/quality-gates.yaml fixtures/blocked-s1-finding.json",

@@ -1,0 +1,24 @@
+{
+  "rules": "rules/quality-gates.yaml",
+  "flagSchema": "rules/flag-schema.yaml",
+  "promptsDir": "prompts",
+  "extractionsDir": "extractions",
+  "reportsDir": "reports",
+  "openBrowser": true,
+  "targets": [
+    {
+      "id": "astro-product-page",
+      "label": "Astro product page feature (specs/astro-product-page/)",
+      "paths": [
+        "../../specs/astro-product-page"
+      ]
+    },
+    {
+      "id": "shape-b-branching-adoption",
+      "label": "Shape B branching adoption feature (specs/shape-b-branching-adoption/)",
+      "paths": [
+        "../../specs/shape-b-branching-adoption"
+      ]
+    }
+  ]
+}
