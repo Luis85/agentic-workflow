@@ -124,6 +124,12 @@ function missingFlagNames(evaluations: RuleEvaluation[]): {
   const flags: string[] = [];
   let ruleCount = 0;
   for (const ev of evaluations) {
+    // Codex round 12 P2: a rule that matched (e.g., when.any with one
+    // branch satisfied and another branch missing) is NOT
+    // "un-evaluable" — it contributed to the verdict. Only count
+    // rules whose final outcome was determined by the missing input
+    // (matched === false). Flag names still gather across all missing
+    // conditions so the banner can name what the LLM didn't supply.
     let ruleHasMissing = false;
     for (const c of ev.conditions) {
       if (c.reason !== "flag missing in extraction") continue;
@@ -134,7 +140,7 @@ function missingFlagNames(evaluations: RuleEvaluation[]): {
         flags.push(name);
       }
     }
-    if (ruleHasMissing) ruleCount += 1;
+    if (ruleHasMissing && !ev.matched) ruleCount += 1;
   }
   return { flags, ruleCount };
 }
@@ -263,7 +269,12 @@ export function renderHtmlReport(
       : "";
 
   // Reproduce command: assembled from the same fields plan/report use.
-  const reproCmd = `npx tsx src/cli.ts ${ctx.rulesPath} ${ctx.flagsPath} --html <out.html> --quiet`;
+  // Codex round 12 P2: quote paths so paths with spaces or shell
+  // metacharacters (e.g., "My Projects/rules.yaml") don't break the
+  // command. Single-quote shell-escape: replace any ' inside the
+  // path with the four-char sequence '\'' .
+  const shellQuote = (s: string): string => `'${s.replace(/'/g, "'\\''")}'`;
+  const reproCmd = `npx tsx src/cli.ts ${shellQuote(ctx.rulesPath)} ${shellQuote(ctx.flagsPath)} --html <out.html> --quiet`;
 
   return `<!doctype html>
 <html lang="en">

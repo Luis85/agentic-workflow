@@ -158,6 +158,34 @@ describe("renderHtmlReport: blocker-by-absence banner", () => {
     expect(html).toContain("<strong>1</strong> rule could not be evaluated");
   });
 
+  it("does not count rules that matched despite a missing branch", () => {
+    // Codex round 12 P2: a `when.any` rule with one branch matched and
+    // another branch missing is NOT un-evaluable — it contributed to
+    // the verdict. The banner must not claim the rule failed on absence.
+    const inlineRules = loadRulesFromString(
+      `
+- id: any-rule-one-branch-matches
+  description: matches when either flag is true
+  priority: 50
+  when:
+    any:
+      - flag: present_flag
+        eq: true
+      - flag: never_supplied
+        eq: true
+  then:
+    verdict: needs-attention
+    weight: 10
+    actions: []
+`,
+      "any-with-missing-branch",
+    );
+    const flags: ExtractionFlags = { present_flag: true };
+    const result = evaluate(inlineRules, flags);
+    const html = renderHtmlReport(result, baseCtx({ flags }));
+    expect(html).not.toContain('<div class="banner banner--missing"');
+  });
+
   it("omits the banner DOM element when no rule references a missing flag", () => {
     // Supply every flag the rule set asks for so no rule reports
     // "flag missing in extraction".
@@ -256,6 +284,25 @@ describe("renderHtmlReport: provenance reframing", () => {
     expect(html).toContain("npx tsx src/cli.ts");
     expect(html).toContain("rules/test.yaml");
     expect(html).toContain("fixtures/test.json");
+  });
+
+  it("shell-quotes paths in the reproduce command so spaces don't break it", () => {
+    // Codex round 12 P2: unquoted paths break copy-pasted reproduce
+    // commands on user machines (e.g., "My Projects/...").
+    const flags: ExtractionFlags = { ci_failing: true };
+    const result = evaluate(rules, flags);
+    const html = renderHtmlReport(
+      result,
+      baseCtx({
+        flags,
+        rulesPath: "My Projects/rules.yaml",
+        flagsPath: "extractions with spaces/x.json",
+      }),
+    );
+    // Single quotes are HTML-escaped (&#39;) in the rendered output,
+    // but they decode back to ' when the user pastes the command.
+    expect(html).toContain("&#39;My Projects/rules.yaml&#39;");
+    expect(html).toContain("&#39;extractions with spaces/x.json&#39;");
   });
 
   it("truncates ruleset and flags hashes to 12-char prefixes", () => {
