@@ -11,6 +11,7 @@ import { loadFlagSchema } from "./flag-schema.js";
 import { loadRulesFromFile } from "./loader.js";
 import { renderHtmlReport } from "./html-report.js";
 import { openInBrowser } from "./open-browser.js";
+import { validateExtraction } from "./validate.js";
 import type { ExtractionFlags, Verdict } from "./types.js";
 import type { Target } from "./config.js";
 
@@ -34,9 +35,11 @@ const onlyTarget = takeOpt(argv, "--target");
 const noOpen = takeFlag(argv, "--no-open");
 const quiet = takeFlag(argv, "--quiet");
 
+const skipValidate = takeFlag(argv, "--skip-validate");
+
 const config = loadConfig(configPath);
 const rules = loadRulesFromFile(config.rulesPath);
-loadFlagSchema(config.flagSchemaPath); // validate-only here; warnings live in `plan`.
+const schema = loadFlagSchema(config.flagSchemaPath);
 
 mkdirSync(config.reportsDirPath, { recursive: true });
 
@@ -76,6 +79,28 @@ for (const target of targets) {
     console.error(`[report] invalid JSON in ${extractionPath}: ${msg}`);
     worstExitCode = Math.max(worstExitCode, 2);
     continue;
+  }
+
+  if (!skipValidate) {
+    const v = validateExtraction(flags as Record<string, unknown>, schema);
+    if (!v.ok) {
+      console.error(
+        `[report] ${target.id}: extraction failed validation (${v.errors.length} error(s)):`,
+      );
+      for (const e of v.errors) {
+        console.error(`  ERROR ${e.code}${e.path ? ` (${e.path})` : ""}: ${e.message}`);
+      }
+      console.error(
+        `[report] re-run with --skip-validate to render anyway, or fix the extraction and try again`,
+      );
+      worstExitCode = Math.max(worstExitCode, 2);
+      continue;
+    }
+    if (!quiet && v.warnings.length > 0) {
+      for (const w of v.warnings) {
+        console.warn(`[report] ${target.id} warn ${w.code}${w.path ? ` (${w.path})` : ""}: ${w.message}`);
+      }
+    }
   }
 
   const result = evaluate(rules, flags);

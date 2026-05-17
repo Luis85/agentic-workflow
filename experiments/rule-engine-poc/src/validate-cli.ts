@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// `validate` CLI: parse each extraction, check against the flag schema
+// + forbidden-fields list, surface issues. Exits 0 when every target
+// is clean, 1 when any target has errors, 2 when any extraction is
+// missing or unreadable. Intended as a pre-flight before `report`.
+
+import { existsSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { loadConfig, findTarget } from "./config.js";
+import { loadFlagSchema } from "./flag-schema.js";
+import { validateExtraction } from "./validate.js";
+import type { Target } from "./config.js";
+
+function takeOpt(argv: string[], flag: string): string | undefined {
+  const i = argv.indexOf(flag);
+  if (i === -1) return undefined;
+  const v = argv[i + 1];
+  argv.splice(i, 2);
+  return v;
+}
+
+const argv = process.argv.slice(2);
+const configPath = takeOpt(argv, "--config") ?? "rule-engine.config.json";
+const onlyTarget = takeOpt(argv, "--target");
+
+const config = loadConfig(configPath);
+const schema = loadFlagSchema(config.flagSchemaPath);
+
+const targets: Target[] = onlyTarget
+  ? [findTarget(config, onlyTarget)]
+  : config.targets;
+
+let worstExitCode = 0;
+let cleanCount = 0;
+let issueCount = 0;
+
+for (const target of targets) {
+  const extractionPath = join(config.extractionsDirPath, `${target.id}.json`);
+  if (!existsSync(extractionPath)) {
+    console.error(
+      `[validate] missing extraction for '${target.id}': ${relative(config.configDir, extractionPath)}`,
+    );
+    worstExitCode = Math.max(worstExitCode, 2);
+    continue;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(extractionPath, "utf8"));
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error(`[validate] invalid JSON in ${extractionPath}: ${msg}`);
+    worstExitCode = Math.max(worstExitCode, 2);
+    continue;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    const kind = parsed === null ? "null" : Array.isArray(parsed) ? "array" : typeof parsed;
+    console.error(
+      `[validate] extraction ${extractionPath} must be a JSON object (got ${kind})`,
+    );
+    worstExitCode = Math.max(worstExitCode, 2);
+    continue;
+  }
+  const result = validateExtraction(parsed as Record<string, unknown>, schema);
+  if (result.ok && result.warnings.length === 0) {
+    console.log(`[validate] ${target.id}: OK`);
+    cleanCount++;
+    continue;
+  }
+  console.log(
+    `[validate] ${target.id}: ${result.errors.length} error(s), ${result.warnings.length} warning(s)`,
+  );
+  for (const e of result.errors) {
+    console.log(`  ERROR ${e.code}${e.path ? ` (${e.path})` : ""}: ${e.message}`);
+    issueCount++;
+  }
+  for (const w of result.warnings) {
+    console.log(`  warn  ${w.code}${w.path ? ` (${w.path})` : ""}: ${w.message}`);
+  }
+  if (result.errors.length > 0) {
+    worstExitCode = Math.max(worstExitCode, 1);
+  } else {
+    cleanCount++;
+  }
+}
+
+console.log("");
+console.log(`Summary: ${cleanCount}/${targets.length} clean, ${issueCount} error(s) total`);
+
+process.exitCode = worstExitCode;

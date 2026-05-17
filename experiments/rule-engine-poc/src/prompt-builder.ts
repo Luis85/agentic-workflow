@@ -1,6 +1,7 @@
 import type { CollectedFile } from "./context.js";
 import type { FlagSchema } from "./flag-schema.js";
 import type { LoadedRule } from "./types.js";
+import { FORBIDDEN_FIELDS } from "./validate.js";
 
 export interface BuildPromptInput {
   targetId: string;
@@ -9,19 +10,6 @@ export interface BuildPromptInput {
   rules: LoadedRule[];
   files: CollectedFile[];
 }
-
-// Forbidden field names (from research/10-extraction-prompt-patterns.md).
-// Naming them explicitly inside the prompt is more reliable than hoping
-// the model won't drift into verdict-shaped output.
-const FORBIDDEN_FIELDS = [
-  "verdict",
-  "assessment",
-  "conclusion",
-  "summary",
-  "recommendation",
-  "rationale",
-  "analysis",
-];
 
 export function buildExtractionPrompt(input: BuildPromptInput): string {
   const { targetId, targetLabel, flagSchema, rules, files } = input;
