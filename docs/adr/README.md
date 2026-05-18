@@ -58,6 +58,9 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0043](0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md) | Distribute Claude Code plugin bundle from an orphan dist branch via git-subdir | Accepted |
 | [0044](0044-restore-npmjs-trusted-publishing.md) | Restore npmjs.com Trusted Publishing — re-enable OIDC + provenance | Accepted |
 | [0045](0045-adopt-docs-backlog-canonical.md) | Adopt docs/backlog/ as the canonical issue and pull-request mirror | Accepted |
+| [0046](0046-expand-orchestrator-tool-list-to-dispatch-authority.md) | Expand orchestrator tool list from Read/Grep to full dispatch authority | Accepted |
+| [0047](0047-adopt-goal-loop-workflow-state-schema-extensions.md) | Extend workflow-state.md schema with goal-loop fields | Accepted |
+| [0048](0048-introduce-scope-md-and-session-summary-md-as-goal-loop-artifacts.md) | Introduce scope.md and session-summary.md as canonical goal-loop artifacts | Accepted |
 <!-- END GENERATED: adr-index -->
 
 ## ADR Dispositions
