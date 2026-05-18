@@ -6,6 +6,7 @@
   "plugins": [
     {
       "name": "specorator",
+      "category": "development",
       "source": {
         "source": "git-subdir",
         "url": "https://github.com/Luis85/agentic-workflow.git",

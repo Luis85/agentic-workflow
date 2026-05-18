@@ -2,11 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { failIfErrors, parseSimpleYaml, readText, repoRoot } from "./lib/repo.js";
+import { failIfErrors, parseSimpleYaml, readText, repoRoot, walkFiles } from "./lib/repo.js";
 
 const scriptsDir = path.dirname(fileURLToPath(import.meta.url));
 
 type PluginManifest = {
+  $schema?: unknown;
   name?: unknown;
   version?: unknown;
   description?: unknown;
@@ -34,6 +35,9 @@ const errors: string[] = [];
 // Structural checks against canonical/committed sources always run.
 checkMarketplace();
 checkPluginReadme();
+checkPluginHooks();
+checkPluginSettings();
+warnMissingSkillDescriptions();
 
 // Generated-output checks (per ADR-0043) gate as a single all-or-nothing
 // group. The bundle is gitignored on develop/main and produced by the CI
@@ -109,6 +113,7 @@ function checkPluginManifest(): void {
   const manifest = readJson<PluginManifest>(manifestPath, "plugin manifest");
   if (!manifest) return;
 
+  requireString(manifest.$schema, "claude-plugin/specorator/.claude-plugin/plugin.json $schema");
   requireString(manifest.name, "claude-plugin/specorator/.claude-plugin/plugin.json name");
   requireString(manifest.version, "claude-plugin/specorator/.claude-plugin/plugin.json version");
   requireString(manifest.description, "claude-plugin/specorator/.claude-plugin/plugin.json description");
@@ -136,6 +141,10 @@ function checkMarketplace(): void {
   if (!specorator) {
     errors.push(".claude-plugin/marketplace.json must include a specorator plugin entry");
     return;
+  }
+
+  if (typeof specorator["category"] !== "string" || !(specorator["category"] as string).trim()) {
+    errors.push(".claude-plugin/marketplace.json specorator entry must have a non-empty category string");
   }
 
   // ADR-0043 — source must be a git-subdir object pinning ref to dist/claude-plugin.
@@ -230,4 +239,80 @@ function countFiles(root: string): number {
     if (entry.isDirectory()) count += countFiles(path.join(root, entry.name));
   }
   return count;
+}
+
+function checkPluginHooks(): void {
+  const hooksPath = path.join(pluginRoot, "hooks", "hooks.json");
+  const hooksJson = readJson<{ hooks?: Record<string, unknown> }>(hooksPath, "claude-plugin/specorator/hooks/hooks.json");
+  if (!hooksJson) return;
+  if (!hooksJson.hooks?.["PreToolUse"]) {
+    errors.push("claude-plugin/specorator/hooks/hooks.json must define PreToolUse (branch guard requires it)");
+  }
+
+  // Extract command strings only from Bash-matcher PreToolUse hooks to
+  // avoid false positives from non-Bash hooks that happen to mention
+  // sys.exit(2) in a non-command field.
+  const preToolUseHooks = hooksJson.hooks?.["PreToolUse"];
+  const bashCommands: string[] = Array.isArray(preToolUseHooks)
+    ? preToolUseHooks
+        .filter((h: unknown): h is Record<string, unknown> =>
+          !!h && typeof h === "object" && !Array.isArray(h) &&
+          (h as Record<string, unknown>)["matcher"] === "Bash"
+        )
+        .flatMap((h) => {
+          const inner = h["hooks"];
+          return Array.isArray(inner)
+            ? inner
+                .filter((ih: unknown): ih is Record<string, unknown> =>
+                  !!ih && typeof ih === "object"
+                )
+                .map((ih) => (typeof ih["command"] === "string" ? ih["command"] : ""))
+            : [];
+        })
+    : [];
+
+  // PreToolUse must use sys.exit(2) for blocking semantics — catches absent,
+  // empty, and wrong-exit-code commands in one check.
+  if (!bashCommands.some((cmd) => cmd.includes("sys.exit(2)"))) {
+    errors.push("hooks/hooks.json: PreToolUse branch guard must use sys.exit(2) for blocking semantics");
+  }
+
+  // Verify no swallowed-failure suffix: `|| exit N` after the hook command
+  // would neutralise sys.exit(2) blocking semantics and allow commits on
+  // protected branches to pass through silently.
+  if (bashCommands.some((cmd) => /\|\|\s*exit\s+\d/.test(cmd))) {
+    errors.push(
+      "claude-plugin/specorator/hooks/hooks.json PreToolUse branch guard must not end with || exit <N> — " +
+        "this swallows the blocking exit code and neutralises branch protection"
+    );
+  }
+}
+
+function checkPluginSettings(): void {
+  const settingsPath = path.join(pluginRoot, "settings.json");
+  const settings = readJson<Record<string, unknown>>(settingsPath, "claude-plugin/specorator/settings.json");
+  if (!settings) return;
+  if (typeof settings["agent"] !== "string" || !(settings["agent"] as string).trim()) {
+    errors.push("claude-plugin/specorator/settings.json must have a non-empty agent string field");
+  }
+}
+
+function warnMissingSkillDescriptions(): void {
+  const skillsDir = path.join(repoRoot, ".claude", "skills");
+  if (!fs.existsSync(skillsDir)) return;
+  if (!fs.statSync(skillsDir).isDirectory()) return;
+  const skillsDirRel = path.relative(repoRoot, skillsDir);
+  for (const skillPath of walkFiles(skillsDirRel, (f) => path.basename(f) === "SKILL.md")) {
+    const text = readText(skillPath);
+    if (!text.startsWith("---\n")) {
+      console.warn(`[warn] check:claude-plugin: ${path.relative(repoRoot, skillPath)} missing frontmatter (no description:)`);
+      continue;
+    }
+    const endFm = text.indexOf("\n---\n", 4);
+    if (endFm === -1) continue;
+    const fm = text.slice(4, endFm);
+    if (!fm.includes("description:")) {
+      console.warn(`[warn] check:claude-plugin: ${path.relative(repoRoot, skillPath)} missing description: in frontmatter`);
+    }
+  }
 }
