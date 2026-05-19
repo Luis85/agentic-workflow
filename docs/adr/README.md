@@ -58,6 +58,8 @@ Records of architecturally significant decisions. Format follows Michael Nygard'
 | [0043](0043-distribute-claude-plugin-bundle-from-orphan-dist-branch.md) | Distribute Claude Code plugin bundle from an orphan dist branch via git-subdir | Accepted |
 | [0044](0044-restore-npmjs-trusted-publishing.md) | Restore npmjs.com Trusted Publishing — re-enable OIDC + provenance | Accepted |
 | [0045](0045-adopt-docs-backlog-canonical.md) | Adopt docs/backlog/ as the canonical issue and pull-request mirror | Accepted |
+| [0046](0046-package-ooda-loop-plugin-as-standalone-plugin-group.md) | Package the OODA Loop plugin as a standalone plugin group under plugins/ooda/ | Accepted |
+| [0047](0047-adopt-two-file-hybrid-orient-memory.md) | Adopt two-file hybrid orient memory for the OODA Loop plugin | Accepted |
 <!-- END GENERATED: adr-index -->
 
 ## ADR Dispositions

@@ -38,6 +38,18 @@ mis = "mis"          # used in compound forms ("mis-typed")
 criticals = "criticals"  # plural informal noun for critical findings
 caf = "caf"          # substring of slug-derive test fixture "caf-r-sum" (slugifies "café — résumé")
 
+# British spellings used in OODA Loop plugin spec artifacts
+# (spec.md, design.md, research.md, ADR-0047) — kept verbatim as authored.
+summariser = "summariser"
+Summariser = "Summariser"
+summarise = "summarise"
+summarised = "summarised"
+summarisation = "summarisation"
+behaviour = "behaviour"
+Behaviour = "Behaviour"
+initialise = "initialise"
+recognise = "recognise"
+
 [files]
 extend-exclude = [
   "node_modules",
