@@ -1,0 +1,24 @@
+{
+  "id": "conv-1779834396022-vcbqssj67",
+  "providerId": "claude",
+  "title": "Commit and push changes",
+  "titleGenerationStatus": "success",
+  "createdAt": 1779834396049,
+  "updatedAt": 1779834422946,
+  "lastResponseAt": 1779834422946,
+  "sessionId": "3ed08525-fe53-41b3-b472-b31204b1fbfa",
+  "providerState": {
+    "providerSessionId": "3ed08525-fe53-41b3-b472-b31204b1fbfa"
+  },
+  "currentNote": "sites/README.md",
+  "usage": {
+    "model": "haiku",
+    "inputTokens": 8,
+    "cacheCreationInputTokens": 390,
+    "cacheReadInputTokens": 57773,
+    "contextWindow": 200000,
+    "contextTokens": 58171,
+    "percentage": 29,
+    "contextWindowIsAuthoritative": true
+  }
+}
