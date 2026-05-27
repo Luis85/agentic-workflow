@@ -62,3 +62,6 @@ claude-plugin/specorator/skills/
 claude-plugin/specorator/commands/
 claude-plugin/specorator/.claude-plugin/
 claude-plugin/specorator/.mcp.json
+.claudian
+.claude
+.specorator
