@@ -129,6 +129,16 @@ A running record of what was implemented, why a deviation was taken, and what wa
 - **Deviation from spec:** none
 - **Notes:** Five persona profiles (solo builder, product team, agency delivery, enterprise governance, brownfield migration). Each links to existing tracks without duplicating method content. Folder README carries `entry_point: true` frontmatter. Root README and `docs/specorator-product/product.md` cross-link the index. Codex P2 finding (plan file referenced `sites/index.html` instead of `sites/src/pages/index.astro`) resolved in the same commit.
 
+### 2026-05-14 - T-V06-013 - Add ISO 9001:2026 follow-up
+
+- **Files changed:** `specs/version-0-6-plan/pr-plan-g-iso-9001-watch.md` (new); `docs/quality-assurance-track.md` (FDIS reference in line 11, added as part of agentic-security PR)
+- **Commit:** dbf41c2 (PR #181 — merged to develop)
+- **Spec reference:** SPEC-V06-008 (REQ-V06-011)
+- **Owner:** qa
+- **Outcome:** partial — plan file and FDIS prose reference landed; dedicated Watch-items section with named review trigger not yet added to `docs/quality-assurance-track.md`
+- **Deviation from spec:** PR #181 delivered the PR plan file and verified the ISO/FDIS reference exists in `docs/quality-assurance-track.md` line 11. A dedicated "Watch items" section with an explicit review trigger was not added. REQ-V06-011 acceptance criterion is partially met. FINDING-V06-001 in the test report captures this gap for dev resolution.
+- **Notes:** The ISO/FDIS 9001 publication timeline reference is present in `docs/quality-assurance-track.md`. The named follow-up record and review trigger are absent. Dev should add a "Watch items" subsection before the review stage closes or the reviewer should accept this as a v0.7 follow-up.
+
 ## Deviations summary
 
 | Date | Task | Deviation | Reason | ADR |
@@ -136,6 +146,7 @@ A running record of what was implemented, why a deviation was taken, and what wa
 | 2026-05-02 | T-V06-001 | None | Existing template ownership preserved. | - |
 | 2026-05-02 | T-V06-002 | None | Implementation follows SPEC-V06-001. | - |
 | 2026-05-02 | T-V06-008/T-V06-009 | Slipped to v0.7 | Optional hook automation expands pre-v1.0 surface area and is not required for v1.0 readiness. | - |
+| 2026-05-14 | T-V06-013 | Watch-item section not added to quality-assurance-track.md | Plan file and FDIS reference landed; dedicated Watch-items section with review trigger deferred. FINDING-V06-001 in test-report.md. | - |
 
 ## Quality gate
 

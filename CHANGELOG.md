@@ -8,6 +8,40 @@ All notable changes to Specorator are documented here. Format follows [Keep a Ch
 
 ---
 
+## [v0.8.1] — 2026-05-14
+
+### Added
+
+- **Specorator product steering split** (`docs/specorator-product/`) — Specorator's own product steering is now in a dedicated folder, separated from blank downstream starter templates in `docs/steering/`. `AGENTS.md` and `CLAUDE.md` route template-improvement agents to the new folder. T-V06-001/002, PR #175.
+- **Golden-path demo contract and evidence** (`docs/golden-path-contract.md`, `examples/glossary-term/EVIDENCE.md`) — the first-feature tutorial is backed by a maintainer-run evidence note. A deterministic check in `scripts/lib/spec-state.ts` validates EVIDENCE.md presence in every example directory. T-V06-003/004, PR #176.
+- **Cross-tool adapter inventory** (`docs/adapters.md`) with thin pointer files for GitHub Copilot (`.github/copilot-instructions.md`), Cursor/editor-agents (`.cursor/rules/agents.mdc`), and Codex (`.codex/instructions.md`) — each references `AGENTS.md` as source of truth. T-V06-005/006/007, PR #177.
+- **Opt-in advisory hook packs** (`.claude/hooks/`) — five scripts covering worktree guard, branch guard, Markdown guard, secrets guard, and handoff-context. Advisory by default (exit 0); activate via `settings.example.json`. `docs/hooks.md` documents disable paths and the ADR-gated promotion path to blocking behavior. T-V06-008/009, PR #178.
+- **Agentic security review path** (`docs/agentic-security-review.md`, skill, and findings template) — OWASP-aligned internal risk-reduction guidance covering seven risk categories. No certification or completeness claims. T-V06-010, PR #179.
+- **Adoption profiles** (`docs/adoption-profiles/`) — five persona-keyed starting paths: solo builder, product team, agency delivery, enterprise governance, and brownfield migration. T-V06-011, PR #180.
+- **ISO 9001:2026 watch item** — FDIS timeline reference added to `docs/quality-assurance-track.md`; named follow-up tracked in issue #91. T-V06-013, PR #181.
+- **Tiered verify gate** — `git hooks` path and `verify:ci` split for CI use without a local git-hooks setup. PR #494.
+- **`docs/backlog/` as canonical issue + PR mirror** — feature tracker page defaults to `docs/backlog/`. PR #476.
+- **CI pass-through for backlog-only PRs** — dedicated workflow passes CI on mirror-only `docs/backlog/` updates. PR #498.
+
+### Fixed
+
+- Site feature tracker defaults to `docs/backlog/` source. PR #504.
+- `specorator init` edge cases in target-path resolution. PR #499.
+
+### Internal
+
+- `@octokit/rest` bumped from 21.1.1 to 22.0.1 (#490).
+- `yaml` dev dependency bumped (#489).
+- GitHub Actions toolchain maintenance bumps.
+
+### Notes
+
+- REQ-V06-010 (evidence-first public positioning of README and product page) is deferred to PR-H branch. Owner: release-manager. Expected: v0.8.1 or v0.8.2.
+- REQ-V06-011 (named "Watch items" section in `docs/quality-assurance-track.md`) is a v0.7 follow-up tracked in issue #91. Owner: qa.
+- Hook-pack positioning in the root README and product page is intentionally withheld until v0.7.
+
+---
+
 ## [v0.8.0-rc.1] — 2026-05-10
 
 Release candidate for the v0.8.0 cycle. Smoke-tests npmjs.com Trusted Publishing on the `specorator` package after [ADR-0044](docs/adr/0044-restore-npmjs-trusted-publishing.md) restored the OIDC + `--provenance` path (supersedes ADR-0041). The first successful RC dispatch confirms `release.yml` mints an OIDC token, `npmjs.com` accepts the publish, and the package page surfaces a sigstore provenance attestation. Surface content is identical to the v0.8.0 final entry below.
